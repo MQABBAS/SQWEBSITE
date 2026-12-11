@@ -8,13 +8,15 @@ import { toast } from '../ui/Toast.js';
 import { openShop } from '../ui/Shop.js';
 import { openWardrobe } from '../ui/Wardrobe.js';
 import { openSettings } from '../ui/Settings.js';
+import { openPetDen } from '../ui/PetDen.js';
+import { openJournal } from '../ui/Journal.js';
 
 export const LEVELS = [
   { n: 1, name: 'The Green Capsule', icon: '🧪', pos: [0.13, 0.66], playable: true },
-  { n: 2, name: 'Whispering Forest', icon: '🌲', pos: [0.32, 0.42], playable: false },
-  { n: 3, name: 'Sunny Shore', icon: '🏖️', pos: [0.5, 0.7], playable: false },
-  { n: 4, name: 'Starlight Mountain', icon: '🌌', pos: [0.69, 0.38], playable: false },
-  { n: 5, name: 'Home Sweet Lab', icon: '🏡', pos: [0.87, 0.64], playable: false },
+  { n: 2, name: 'Whispering Forest', icon: '🌲', pos: [0.32, 0.42], playable: true },
+  { n: 3, name: 'Sunny Shore', icon: '🏖️', pos: [0.5, 0.7], playable: true },
+  { n: 4, name: 'Starlight Mountain', icon: '🌌', pos: [0.69, 0.38], playable: true },
+  { n: 5, name: 'Home Sweet Lab', icon: '🏡', pos: [0.87, 0.64], playable: true },
 ];
 
 export class WorldMapScene extends Scene {
@@ -27,13 +29,13 @@ export class WorldMapScene extends Scene {
       const done = s.levelsDone.includes(L.n);
       const open = L.playable && L.n <= s.levelUnlocked;
       return `<button class="map-node ${done ? 'done' : ''} ${open ? 'open' : 'locked'}" data-n="${L.n}" style="left:${L.pos[0] * 100}%;top:${L.pos[1] * 100}%">
-        <span class="bubble" style="position:relative">${open || done ? L.icon : '🔒'}</span><span class="label">${L.n}. ${esc(L.name)}</span></button>`;
+        <span class="bubble" style="position:relative">${open || done ? L.icon : '🔒'}</span><span class="label">${L.n}. ${esc(L.name)}</span><span class="stars">${[1, 2, 3].map(k => `<i class="${(s.stars?.[L.n] || 0) >= k ? '' : 'dim'}">⭐</i>`).join('')}</span></button>`;
     }).join('');
     const node = el(`<div class="screen" style="padding:0">
       <div class="map-top"><span class="hero-name"></span><span class="pill">🪙 ${s.coins}</span><span class="pill">❤️ ${s.hearts}</span><span class="grow"></span>
-        <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button></div>
+        <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button>${s.endingSeen || s.house.owned.length ? '<button class="btn small green" data-a="house">🏠 House</button>' : ''}<button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button></div>
       ${nodes}
-      <div class="map-hint">Tap a level to play!</div></div>`);
+      <div class="map-hint">${s.endingSeen ? 'You saved everyone! Replay any level to earn all the ⭐' : 'Tap a level to play! ⭐ = finish · find every coin · find the lab note'}</div></div>`);
     node.querySelector('.hero-name').textContent = `${s.hero.type === 'chicken' ? '🐔' : '🐱'} ${s.hero.name}`;
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
@@ -41,6 +43,9 @@ export class WorldMapScene extends Scene {
         Audio.sfx('boop');
         if (a === 'shop') openShop(() => this.game.go('map'));
         if (a === 'wardrobe') openWardrobe();
+        if (a === 'pets') openPetDen();
+        if (a === 'journal') openJournal();
+        if (a === 'house') this.game.go('house');
         if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
         return;
       }
@@ -71,7 +76,8 @@ export class WorldMapScene extends Scene {
     ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.setLineDash([2, 18]); ctx.stroke(); ctx.setLineDash([]);
     // hero standing by the next level
     const s = Save.data;
-    const L = LEVELS[Math.min(s.levelUnlocked, 1) - 1];
-    if (s.hero) drawCharacter(ctx, s.hero, { x: L.pos[0] * w + 70, y: L.pos[1] * h + 40, scale: 1.2, t: this.t, anim: 'idle', facing: -1, cos: s.cosmetics.equipped });
+    const L = LEVELS[Math.max(1, Math.min(s.levelUnlocked, 5)) - 1];
+    const side = L.n === 5 ? -1 : 1;
+    if (s.hero) drawCharacter(ctx, s.hero, { x: L.pos[0] * w + 78 * side, y: L.pos[1] * h + 20, scale: 1.1, t: this.t, anim: 'idle', facing: -side, cos: s.cosmetics.equipped });
   }
 }

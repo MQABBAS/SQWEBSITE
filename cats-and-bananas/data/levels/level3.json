@@ -1,0 +1,100 @@
+{
+  "id": 3,
+  "name": "Sunny Shore",
+  "world": "beach",
+  "music": "beach",
+  "unlockPower": "water",
+  "petReward": "crab",
+  "worldWidth": 4700,
+  "playerStart": 200,
+  "jumpHeight": 140,
+  "startNeeds": {"hunger": 75, "thirst": 60},
+  "companion": true,
+  "noWaterHint": "Sea water is too salty! Find the beach shower 🚿",
+  "objects": [
+    {"type": "sign", "x": 130, "text": "🏖️ Sunny Shore"},
+    {"type": "umbrella", "x": 330, "color": "#FF8FB1"},
+    {"type": "nest", "id": "nest", "x": 560},
+    {"type": "palm", "x": 740, "top": 190},
+    {"type": "shower", "id": "shower", "x": 920, "drink": true},
+    {"type": "sandcastle", "id": "castle", "x": 1120, "power": "water", "range": 220},
+    {"type": "palm", "x": 1250, "top": 210},
+    {"type": "bed", "id": "bed1", "x": 1380, "power": "water", "range": 150},
+    {"type": "dig", "x": 1500},
+    {"type": "bed", "id": "bed2", "x": 1640, "power": "water", "range": 150},
+    {"type": "coin", "x": 1640, "y": 330},
+    {"type": "banana", "x": 1760, "y": 430},
+    {"type": "bed", "id": "bed3", "x": 1900, "power": "water", "range": 150},
+    {"type": "palm", "x": 2020, "top": 180},
+    {"type": "bed", "id": "bed4", "x": 2160, "power": "water", "range": 150},
+    {"type": "umbrella", "x": 2260, "color": "#5BC0EB"},
+    {"type": "npc", "id": "shell", "x": 2370},
+    {"type": "shell", "x": 2300, "lowTide": true},
+    {"type": "shell", "x": 2340, "lowTide": true},
+    {"type": "shell", "x": 2420, "lowTide": true},
+    {"type": "marker", "id": "seaEdge", "x": 2440, "arrowH": 60},
+    {"type": "water", "id": "sea", "x": 2460, "w": 1100, "y": 440, "floor": 528},
+    {"type": "ledge", "x": 2660, "y": 430, "w": 80},
+    {"type": "coin", "x": 2700, "y": 380},
+    {"type": "coin", "x": 2820, "y": 512},
+    {"type": "ledge", "x": 2960, "y": 420, "w": 90},
+    {"type": "chestSunk", "x": 3080, "y": 528},
+    {"type": "note", "x": 3080, "y": 500},
+    {"type": "coin", "x": 3200, "y": 505},
+    {"type": "ledge", "x": 3300, "y": 430, "w": 80},
+    {"type": "coin", "x": 3340, "y": 380},
+    {"type": "palm", "x": 3680, "top": 200},
+    {"type": "banana", "x": 3780, "y": 430},
+    {"type": "npc", "id": "gully", "x": 3850},
+    {"type": "shack", "id": "shack", "x": 3990},
+    {"type": "coin", "x": 4120, "y": 330},
+    {"type": "dig", "x": 4230},
+    {"type": "picnic", "id": "picnic", "x": 4420, "arrowH": 60},
+    {"type": "coin", "x": 4560, "y": 320},
+    {"type": "umbrella", "x": 4600, "color": "#FFE066"}
+  ],
+  "tasks": [
+    {"id": "explore", "type": "timer", "seconds": 60, "text": "Explore Sunny Shore",
+      "startDialogue": [
+        {"who": "hero", "text": "The SEA! It's so big and sparkly!"},
+        {"who": "buddy", "text": "Look at the tide. It goes in and out, slowly. At low tide shiny shells appear 🐚"}
+      ] },
+    {"id": "turtles", "type": "minigame", "minigame": "turtles", "at": "nest", "radius": 90, "count": 5, "text": "Lead the baby turtles to the sea 🐢",
+      "startDialogue": [
+        {"who": "buddy", "text": "Look! That nest of eggs is wiggling!"},
+        {"who": "buddy", "text": "Baby turtles need to reach the sea. Walk to the nest and they'll follow you!"},
+        {"who": "buddy", "text": "If a nosy seagull lands on one, walk over (or tap it) to shoo it away."}
+      ] },
+    {"id": "shell", "type": "talk", "npc": "shell", "text": "Say hello to the grandma turtle", "grant": {"power": "water", "friend": "shell", "hearts": 1},
+      "endDialogue": [
+        {"who": "shell", "text": "My little grandbabies! You brought every one of them safely to the sea."},
+        {"who": "shell", "text": "Here's a secret, dear. Hold this shell to your ear…"},
+        {"who": "hero", "text": "I can hear waves… and now they're inside my paws!"},
+        {"who": "shell", "text": "That's 🌊 WATER POWER. The flower beds on the beach are SO thirsty. Will you help them?"}
+      ] },
+    {"id": "beds", "type": "usePower", "power": "water", "targetType": "bed", "count": 4, "text": "Water the thirsty flower beds 🌊" },
+    {"id": "castle", "type": "usePower", "power": "water", "target": "castle", "text": "Splash the big sandcastle. Something is inside!", "grant": {"pet": "crab", "friend": "pinchy"},
+      "startDialogue": [
+        {"who": "buddy", "text": "Did you see that? Two little eyes peeked out of the sandcastle!"}
+      ],
+      "endDialogue": [
+        {"who": "pinchy", "text": "Snip snap! Thanks for the cool bath! I'm Pinchy."},
+        {"who": "pinchy", "text": "Can I come along? I'm GREAT at finding buried treasure! ✨"}
+      ] },
+    {"id": "gully", "type": "talk", "npc": "gully", "text": "Swim to Gully's surf shack on the island 🏊", "grant": {"friend": "gully"},
+      "startDialogue": [
+        {"who": "buddy", "text": "There's a surf shack on that island. We have to swim!"},
+        {"who": "buddy", "text": "In the water, hold ▲ to paddle up and ▼ to dive. There might be treasure down there!"}
+      ],
+      "endDialogue": [
+        {"who": "gully", "text": "Ahoy! I'm Gully, the gnarliest gull on the shore!"},
+        {"who": "gully", "text": "Want a surf contest? Just for fun. Catch as many stars as you can!"}
+      ] },
+    {"id": "surf", "type": "minigame", "minigame": "surf", "seconds": 45, "text": "Surf contest with Gully! 🏄" },
+    {"id": "picnic", "type": "reach", "target": "picnic", "radius": 90, "text": "Watermelon picnic time! 🍉",
+      "endDialogue": [
+        {"who": "buddy", "text": "Watermelon, sunshine and my best friend. Best. Day. EVER."},
+        {"who": "gully", "text": "Hey, see that mountain? At night the stars fall there. Professor Hoot knows all about it!"}
+      ] }
+  ]
+}

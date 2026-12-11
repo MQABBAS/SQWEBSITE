@@ -9,15 +9,20 @@ import { toast } from '../ui/Toast.js';
 
 // Level 1 opening: wake up in the green capsule, grab the floating wrench,
 // unscrew 20 bolts while Dr. Peel sleeps, then swipe to jump out.
+// Level 5 reuses it (fewer bolts) to rescue other friends: opts.drawInside draws them.
 export class CapsuleEscape {
-  constructor(scene) {
+  constructor(scene, task = null, opts = {}) {
     this.scene = scene;
     this.game = scene.game;
+    this.opts = opts;
+    this.fullscreen = true;
+    this.hud = false;
     this.particles = scene.particles;
     this.state = 'wake';
     this.t = 0; this.stateT = 0;
-    const half = CONFIG.BOLTS / 2;
-    this.bolts = Array.from({ length: CONFIG.BOLTS }, (_, i) => ({ side: i < half ? -1 : 1, idx: i % half, out: false, spin: 0, back: 0 }));
+    this.total = opts.bolts || CONFIG.BOLTS;
+    const half = this.total / 2;
+    this.bolts = Array.from({ length: this.total }, (_, i) => ({ side: i < half ? -1 : 1, idx: i % half, out: false, spin: 0, back: 0 }));
     this.sci = new Scientist();
     this.shake = 0; this.flash = 0;
     this.caughtCount = 0;
@@ -38,7 +43,7 @@ export class CapsuleEscape {
 
   setState(s) { this.state = s; this.stateT = 0; }
   boltPos(b) {
-    const half = CONFIG.BOLTS / 2;
+    const half = this.total / 2;
     return { x: this.cx + b.side * (this.halfW + 18), y: this.top + 24 + b.idx * ((this.bottom - this.top - 48) / (half - 1)) };
   }
   get boltsLeft() { return this.bolts.filter(b => !b.out).length; }
@@ -125,7 +130,7 @@ export class CapsuleEscape {
         const f = this.fly;
         f.vy += 1400 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
         if (f.y > this.floor) { f.y = this.floor; f.vy = 0; f.vx *= 0.9; }
-        if (this.stateT > 1.4 && !this.done) { this.done = true; this.scene.finishCapsule(); }
+        if (this.stateT > 1.4 && !this.done) { this.done = true; (this.opts.onDone || (() => this.scene.finishCapsule()))(); }
         break;
       }
     }
@@ -157,13 +162,14 @@ export class CapsuleEscape {
 
   caught() {
     const outs = this.bolts.filter(b => b.out);
-    for (const b of outs.slice(-CONFIG.CAUGHT_PENALTY)) { b.out = false; b.back = 0.5; }
+    const pen = Math.min(CONFIG.CAUGHT_PENALTY, Math.ceil(this.total / 4));
+    for (const b of outs.slice(-pen)) { b.out = false; b.back = 0.5; }
     this.bolts.filter(b => b.spin > 0).forEach(b => { b.spin = 0; });
     this.sci.mumble = 2.2;
     this.flash = 1; this.shake = 0.5;
     this.caughtCount++;
     Audio.sfx('oops');
-    toast('👀 Dr. Peel saw you! 3 bolts went back in.', 'bad');
+    toast(`👀 Dr. Peel saw you! ${pen} bolt${pen > 1 ? 's' : ''} went back in.`, 'bad');
   }
 
   launch(dir) {
@@ -172,7 +178,7 @@ export class CapsuleEscape {
     const h = this.heroPos();
     this.fly = { x: h.x, y: h.y, vx: nx * 420 + (nx >= 0 ? 120 : -120), vy: Math.min(-520, ny * 600 - 300), facing: nx >= 0 ? 1 : -1 };
     Audio.sfx('jump');
-    Audio.sfx(Save.data.hero.type === 'chicken' ? 'bawk' : 'meow');
+    Audio.sfx(this.opts.sound || (Save.data.hero.type === 'chicken' ? 'bawk' : 'meow'));
     this.particles.burst(h.x, h.y, 20, { color: 'rgba(124,232,163,.9)', speed: 260, up: 100, g: 600, life: 0.9, size: 5 });
     this.setState('jump');
   }
@@ -243,12 +249,15 @@ export class CapsuleEscape {
     // hero (inside, or flying out)
     const sleeping = this.state === 'wake' && this.stateT < 1.6;
     const hero = Save.data.hero;
+    const inside = this.opts.drawInside;
     if (this.state === 'jump') {
       const f = this.fly;
-      drawCharacter(ctx, hero, { x: f.x, y: f.y, scale: 1.3, facing: f.facing, anim: f.vy < 0 ? 'jump' : 'fall', t: this.t, cos: Save.data.cosmetics.equipped });
+      if (inside) inside(ctx, f.x, f.y, this.t, { facing: f.facing, sleeping: false });
+      else drawCharacter(ctx, hero, { x: f.x, y: f.y, scale: 1.3, facing: f.facing, anim: f.vy < 0 ? 'jump' : 'fall', t: this.t, cos: Save.data.cosmetics.equipped });
     } else {
       const p = this.heroPos();
-      drawCharacter(ctx, hero, { x: p.x, y: p.y, scale: 1.3, facing: 1, anim: 'idle', t: this.t, sleeping, shadow: false, cos: Save.data.cosmetics.equipped });
+      if (inside) inside(ctx, p.x, p.y, this.t, { facing: 1, sleeping });
+      else drawCharacter(ctx, hero, { x: p.x, y: p.y, scale: 1.3, facing: 1, anim: 'idle', t: this.t, sleeping, shadow: false, cos: Save.data.cosmetics.equipped });
       if (this.state === 'wake' && this.stateT > 1.6) text(ctx, '?!', p.x + 40, p.y - 130, { size: 30, color: '#FFE066' });
     }
 
@@ -322,11 +331,11 @@ export class CapsuleEscape {
 
   drawUI(ctx, w, h) {
     const hint = {
-      wake: '…where am I?',
+      wake: this.opts.wakeText || '…where am I?',
       find: '🔧 Tap the floating wrench!',
       unscrew: '🔩 Tap the bolts while Dr. Peel sleeps!',
       open: '💥 POP!',
-      swipe: '👆 Swipe the way you want to jump out!',
+      swipe: this.opts.swipeText || '👆 Swipe the way you want to jump out!',
       jump: 'Wheee!',
     }[this.state];
     const bw = Math.min(560, w - 40);
@@ -335,7 +344,7 @@ export class CapsuleEscape {
 
     if (this.state === 'unscrew' || this.state === 'find') {
       rr(ctx, 16, 72, 170, 38, 16); ctx.fillStyle = 'rgba(255,246,229,.95)'; ctx.fill(); ctx.stroke();
-      text(ctx, `🔩 ${this.boltsLeft} / ${CONFIG.BOLTS} left`, 101, 92, { size: 19, color: OUT, stroke: null });
+      text(ctx, `🔩 ${this.boltsLeft} / ${this.total} left`, 101, 92, { size: 19, color: OUT, stroke: null });
 
       const st = this.sci.state;
       const chip = { sleep: ['#B8F5CC', `😴 Sleeping… ${Math.ceil(this.sci.timeToLook)}s`], warn: ['#FFE680', '⚠️ Waking up! STOP!'], look: ['#FF9DB0', '👀 LOOKING! Freeze!'] }[st];

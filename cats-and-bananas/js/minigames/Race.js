@@ -63,9 +63,10 @@ export class Race {
     await this.scene.say(won
       ? [{ who: 'zippy', text: 'WHOA! You beat me! You\'re super speedy, {name}!' }, { who: 'zippy', text: "That was so fun. Let's be friends! 🤝" }]
       : [{ who: 'zippy', text: 'Ha! I won this time, but you were SO close!' }, { who: 'zippy', text: "That was fun, {name}. Let's be friends! 🤝" }]);
-    this.scene.race = null;
-    this.scene.tasks.complete();
+    this.scene.endMini();
   }
+
+  target() { return this.state === 'go' ? this.scene.world.find('fountain') : null; }
 
   drawScreen(ctx, w, h) {
     if (this.state === 'countdown') {

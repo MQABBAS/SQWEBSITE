@@ -11,8 +11,14 @@ const DEFAULT = {
   levelUnlocked: 1,
   levelsDone: [],
   powers: { earth: 0, wind: 0, water: 0, space: 0 }, // 0 = locked, 1–4 = power level
-  cosmetics: { owned: [], equipped: { hat: null, face: null, eyes: null, aura: null } },
+  cosmetics: { owned: [], equipped: { hat: null, face: null, eyes: null, neck: null, aura: null } },
   missedBoxLevel1: null,
+  pets: { owned: [], active: null, love: {} }, // pets that follow you around
+  friends: [],          // everyone you have met (Journal)
+  notes: [],            // hidden lab notes found (level numbers)
+  stars: {},            // best stars per level { 1: 3 }
+  house: { owned: [], slots: [null, null, null, null, null, null] },
+  endingSeen: false,
   settings: { music: true, sfx: true, vibration: true, bigButtons: false, calmMode: false },
 };
 

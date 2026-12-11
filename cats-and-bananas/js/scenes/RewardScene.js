@@ -23,7 +23,11 @@ export class RewardScene extends Scene {
       <button class="btn green hidden" data-continue>Continue ▶</button></div></div>`);
     let picked = false;
     node.addEventListener('click', e => {
-      if (e.target.closest('[data-continue]')) { Audio.sfx('boop'); this.game.go('map'); return; }
+      if (e.target.closest('[data-continue]')) {
+        Audio.sfx('boop');
+        this.game.go(this.level === 5 && !this.data.replay ? 'ending' : 'map');
+        return;
+      }
       const g = e.target.closest('.gift');
       if (!g || picked) return;
       picked = true;
@@ -42,7 +46,7 @@ export class RewardScene extends Scene {
         if (this.level === 1 && !this.data.replay && boxes[1 - i].kind === 'cosmetic') {
           other.classList.add('saved');
           after.textContent = `The ${boxes[1 - i].name} is saved for you — it comes back after Level 2! 🔒`;
-        } else after.textContent = boxes[i].kind === 'cosmetic' ? 'You are wearing it now! Change looks in the 👗 Wardrobe.' : 'Spend coins in the 🛒 Shop!';
+        } else after.textContent = { cosmetic: 'You are wearing it now! Change looks in the 👗 Wardrobe.', pet: 'A new pet! It follows you now. Visit them in the 🐾 Pet Den.', coins: 'Spend coins in the 🛒 Shop!' }[boxes[i].kind];
         node.querySelector('[data-continue]').classList.remove('hidden');
       }, 800);
     });

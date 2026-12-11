@@ -1,11 +1,16 @@
 import { Save } from '../core/Save.js';
-import { Data, cosmetic } from '../core/Assets.js';
+import { Data, cosmetic, petDef } from '../core/Assets.js';
 import { Economy } from './EconomySystem.js';
+import { Pets } from './PetSystem.js';
 
 // The two-box reward after each level. The first box tapped is the one you get.
 const cosBox = id => {
   const c = cosmetic(id);
   return { kind: 'cosmetic', id, icon: c.icon, name: c.name };
+};
+const petBox = id => {
+  const p = petDef(id);
+  return { kind: 'pet', id, icon: p.icon, name: p.name };
 };
 const coinBox = amount => ({ kind: 'coins', id: `coins${amount}`, amount, icon: '💰', name: `${amount} Mew Coins` });
 
@@ -18,6 +23,8 @@ export const RewardSystem = {
       const missed = s.missedBoxLevel1 && !s.cosmetics.owned.includes(s.missedBoxLevel1);
       return [missed ? cosBox(s.missedBoxLevel1) : coinBox(300), coinBox(500)];
     }
+    if (level === 3) return shuffle([Pets.owned('butterfly') ? coinBox(400) : petBox('butterfly'), s.cosmetics.owned.includes('shellNecklace') ? coinBox(350) : cosBox('shellNecklace')]);
+    if (level === 4) return shuffle([s.cosmetics.owned.includes('starCape') ? coinBox(450) : cosBox('starCape'), coinBox(600)]);
     if (level === 5) return [cosBox('goldenCrown'), cosBox('rainbowAura')];
     const pool = Data.cosmetics.filter(c => c.price && !s.cosmetics.owned.includes(c.id));
     const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -27,6 +34,7 @@ export const RewardSystem = {
   grant(box, level, otherBox) {
     const s = Save.data;
     if (box.kind === 'coins') Economy.add(box.amount);
+    else if (box.kind === 'pet') Pets.give(box.id, { quiet: true });
     else {
       if (!s.cosmetics.owned.includes(box.id)) s.cosmetics.owned.push(box.id);
       const slot = cosmetic(box.id).slot;

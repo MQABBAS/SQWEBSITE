@@ -1,31 +1,14 @@
-import { CONFIG } from '../config.js';
-import { Events } from '../core/EventBus.js';
 import { Audio } from '../core/Audio.js';
-import { Save } from '../core/Save.js';
 import { OUTLINE as OUT, rng, ell, rr, cloud, text, star, shade } from '../core/Renderer.js';
-import { drawPickup, PICKUP_TYPES } from '../entities/Pickup.js';
-import { drawPeapod } from '../entities/NPC.js';
-import { Economy } from '../systems/EconomySystem.js';
 import { toast } from '../ui/Toast.js';
-
-const G = CONFIG.GROUND_Y;
+import { BaseWorld, G } from './BaseWorld.js';
 const HOUSE_COLORS = ['#FFB3C7', '#9ED8FF', '#FFE3A3', '#C9F2C7', '#E3D9FF', '#FFCFA8'];
 
 // Level 1 street: layout from JSON, drawn in layers (sky → far → mid → street → objects).
-export class StreetWorld {
+export class StreetWorld extends BaseWorld {
   constructor(scene, level) {
-    this.scene = scene;
-    this.worldW = level.worldWidth;
-    this.objects = level.objects.map(o => ({ ...o, y: o.y ?? G, taken: false }));
-    this.platforms = [];
-    for (const o of this.objects) {
-      if (o.type === 'crate') this.platforms.push({ x: o.x, y: G - o.h, w: o.w });
-      if (o.type === 'building') this.platforms.push({ x: o.x, y: o.roofY, w: o.w });
-    }
-    this.flowers = [];
-    this.t = 0;
+    super(scene, level);
     this.dripT = 0;
-
     const r = rng(7);
     this.far = [];
     for (let x = -50; x < this.worldW * 0.25 + 1600; x += 50 + r() * 70) this.far.push({ x, w: 50 + r() * 70, h: 90 + r() * 120, round: r() < 0.3 });
@@ -36,35 +19,13 @@ export class StreetWorld {
     this.clouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 330 + r() * 100, y: 40 + r() * 110, s: 0.7 + r() * 0.6 }));
   }
 
-  find(id) { return this.objects.find(o => o.id === id); }
-  visible(o) { return !o.task || this.scene.tasks.current?.id === o.task; }
-
-  nearWater(x) {
-    return this.objects.find(o => (o.type === 'drain' || o.type === 'fountain') && Math.abs(o.x - x) < 85);
-  }
-
-  interact(p) {
-    const s = Save.data;
-    for (const o of this.objects) {
-      if (o.taken || !this.visible(o)) continue;
-      if (PICKUP_TYPES.has(o.type)) {
-        if (Math.abs(p.x - o.x) < 34 && Math.abs((p.y - 30) - (o.y - 14)) < 48) {
-          o.taken = true;
-          Audio.sfx(o.type === 'coin' ? 'coin' : 'pop');
-          this.scene.particles.burst(o.x, o.y - 14, 10, { type: 'sparkle', color: '#FFF3A6', speed: 120, life: 0.6, size: 6 });
-          if (o.type === 'banana') { s.inventory.banana++; Save.write(); toast('+1 🍌 Banana! Tap EAT when hungry'); }
-          if (o.type === 'coin') { Economy.add(10); this.scene.particles.floatText(o.x, o.y - 30, '+10 🪙'); }
-          if (o.type === 'apple') Events.emit('item:collected', { item: 'apple' });
-        }
-      }
-      if (o.type === 'npc') {
-        const t = this.scene.tasks.current;
-        if (t?.type === 'talk' && t.npc === o.id && !this.scene.tasks.busy && Math.abs(p.x - o.x) < 90 && p.onGround) {
-          o.happy = 3;
-          Events.emit('npc:talked', { id: o.id });
-        }
-      }
+  onPower(id, o) {
+    if (id === 'earth' && o.type === 'vineSpot') {
+      this.growVine(o);
+      toast('🌱 A giant vine ladder grew! Jump up it!', 'gold');
+      return true;
     }
+    return false;
   }
 
   growVine(spot) {
@@ -79,21 +40,10 @@ export class StreetWorld {
     this.scene.particles.burst(spot.x, G - 20, 30, { type: 'leaf', colors: ['#5DBB63', '#7CE8A3', '#A8E6A1'], speed: 220, up: 120, g: 300, life: 1.4, size: 6 });
   }
 
-  growFlowers(x, lvl) {
-    const n = 3 + lvl * 2;
-    for (let i = 0; i < n; i++) {
-      this.flowers.push({ x: x + (Math.random() - 0.5) * 120, grow: 0, color: ['#FF8FB1', '#FFE066', '#B79CFF', '#FFFFFF', '#FF9F43'][i % 5], delay: i * 0.06 });
-    }
-    if (this.flowers.length > 80) this.flowers.splice(0, this.flowers.length - 80);
-    Audio.sfx('magic');
-  }
-
   update(dt) {
-    this.t += dt;
-    for (const f of this.flowers) { if (f.delay > 0) f.delay -= dt; else f.grow = Math.min(1, f.grow + dt * 2.5); }
+    super.update(dt);
     const spot = this.find('vineSpot');
     if (spot?.grown) spot.growT = Math.min(1, spot.growT + dt * 1.2);
-    for (const o of this.objects) if (o.happy > 0) o.happy -= dt;
 
     // drain drips (with sound when the hero is looking for it)
     const drain = this.find('drain');
@@ -152,7 +102,7 @@ export class StreetWorld {
     }
   }
 
-  drawWorld(ctx, camX, w) {
+  drawGround(ctx, camX, w) {
     const x0 = Math.floor(camX / 60) * 60 - 60, x1 = camX + w + 60;
     // sidewalk
     ctx.fillStyle = '#EBCFA5'; ctx.fillRect(camX - 10, G, w + 20, 30);
@@ -172,41 +122,18 @@ export class StreetWorld {
       ctx.fillStyle = 'rgba(255,240,160,.35)'; ell(ctx, x, G - 150, 26, 22); ctx.fill();
       ell(ctx, x, G - 154, 12, 11); ctx.fillStyle = '#FFF3A6'; ctx.fill(); ctx.stroke();
     }
+  }
 
-    for (const o of this.objects) {
-      if (o.x < camX - 400 || o.x > x1 + 200) continue;
-      switch (o.type) {
-        case 'lab': this.drawLab(ctx, o); break;
-        case 'stall': this.drawStall(ctx, o); break;
-        case 'crate': this.drawCrate(ctx, o); break;
-        case 'drain': this.drawDrain(ctx, o); break;
-        case 'fountain': this.drawFountain(ctx, o); break;
-        case 'building': this.drawBuilding(ctx, o); break;
-        case 'vineSpot': this.drawVine(ctx, o); break;
-        case 'chest': this.drawChest(ctx, o); break;
-      }
-    }
-
-    for (const f of this.flowers) {
-      if (f.grow <= 0) continue;
-      const hgt = 16 * f.grow;
-      ctx.strokeStyle = '#5DBB63'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(f.x, G); ctx.lineTo(f.x, G - hgt); ctx.stroke();
-      for (let p = 0; p < 5; p++) {
-        const a = (p / 5) * Math.PI * 2;
-        ctx.fillStyle = f.color; ell(ctx, f.x + Math.cos(a) * 4 * f.grow, G - hgt + Math.sin(a) * 4 * f.grow, 3.2 * f.grow, 3.2 * f.grow); ctx.fill();
-      }
-      ctx.fillStyle = '#FFC233'; ell(ctx, f.x, G - hgt, 2.4 * f.grow, 2.4 * f.grow); ctx.fill();
-    }
-
-    for (const o of this.objects) {
-      if (o.taken || !this.visible(o) || o.x < camX - 60 || o.x > x1) continue;
-      if (PICKUP_TYPES.has(o.type)) drawPickup(ctx, o, this.t);
-      if (o.type === 'npc' && o.id === 'peapod') {
-        const facing = this.scene.player.x < o.x ? -1 : 1;
-        drawPeapod(ctx, o.x, o.y, this.t, facing, o.happy > 0);
-        text(ctx, 'Mrs. Peapod', o.x, o.y - 128, { size: 15, width: 4 });
-      }
+  drawObject(ctx, o) {
+    switch (o.type) {
+      case 'lab': this.drawLab(ctx, o); break;
+      case 'stall': this.drawStall(ctx, o); break;
+      case 'drain': this.drawDrain(ctx, o); break;
+      case 'fountain': this.drawFountain(ctx, o); break;
+      case 'building': this.drawBuilding(ctx, o); break;
+      case 'vineSpot': this.drawVine(ctx, o); break;
+      case 'chest': this.drawChest(ctx, o); break;
+      default: this.drawCommon(ctx, o);
     }
   }
 
@@ -253,13 +180,6 @@ export class StreetWorld {
     text(ctx, 'Fresh Veg!', x + 95, G - 127, { size: 15, color: OUT, stroke: null });
   }
 
-  drawCrate(ctx, o) {
-    const x = o.x, y = G - o.h;
-    ctx.lineWidth = 3; ctx.strokeStyle = OUT;
-    rr(ctx, x, y, o.w, o.h, 6); ctx.fillStyle = '#D9A066'; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 6, y + 6); ctx.lineTo(x + o.w - 6, y + o.h - 6); ctx.moveTo(x + o.w - 6, y + 6); ctx.lineTo(x + 6, y + o.h - 6); ctx.stroke();
-  }
-
   drawDrain(ctx, o) {
     const active = this.scene.tasks.current?.id === 'drain' || this.scene.tasks.current?.id === 'drink';
     ctx.fillStyle = 'rgba(91,192,235,.45)'; ell(ctx, o.x + 26, G + 16, 34, 6); ctx.fill();
@@ -282,7 +202,7 @@ export class StreetWorld {
     ell(ctx, x, G - 110, 34, 9); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = 'rgba(120,200,255,.9)'; ctx.lineWidth = 4;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x, G - 116); ctx.quadraticCurveTo(x + s * 50, G - 160, x + s * 64, G - 30); ctx.stroke(); }
-    if (this.scene.race) {
+    if (this.scene.mini?.kind === 'race') {
       rr(ctx, x - 4, G - 200, 6, 90, 2); ctx.fillStyle = '#5A6B7A'; ctx.fill();
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
         ctx.fillStyle = (i + j) % 2 ? '#fff' : '#2A1E14';

@@ -4,5 +4,19 @@
     { "id": "water", "name": "Water Bottle", "desc": "Tap DRINK anywhere", "icon": "🧃", "price": 30 },
     { "id": "onion", "name": "Super Onion", "desc": "3× speed + big jumps for 30 s", "icon": "🧅", "price": 50 }
   ],
-  "powerUpgradeCosts": [200, 400, 800]
+  "powerUpgradeCosts": [200, 400, 800],
+  "furniture": [
+    { "id": "bed", "name": "Cosy Bed", "icon": "🛏️", "price": 150 },
+    { "id": "sofa", "name": "Squishy Sofa", "icon": "🛋️", "price": 200 },
+    { "id": "plant", "name": "Happy Plant", "icon": "🪴", "price": 80 },
+    { "id": "painting", "name": "Banana Painting", "icon": "🖼️", "price": 120 },
+    { "id": "teddy", "name": "Teddy Bear", "icon": "🧸", "price": 100 },
+    { "id": "piano", "name": "Tiny Piano", "icon": "🎹", "price": 300 },
+    { "id": "books", "name": "Story Books", "icon": "📚", "price": 90 },
+    { "id": "balloons", "name": "Party Balloons", "icon": "🎈", "price": 60 },
+    { "id": "lamp", "name": "Star Lamp", "icon": "🌟", "price": 140 },
+    { "id": "aquarium", "name": "Fish Tank", "icon": "🐠", "price": 250 },
+    { "id": "clock", "name": "Cuckoo Clock", "icon": "🕰️", "price": 110 },
+    { "id": "cake", "name": "Banana Cake", "icon": "🎂", "price": 70 }
+  ]
 }

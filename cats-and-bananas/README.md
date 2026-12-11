@@ -2,7 +2,7 @@
 
 A cosy, peaceful 2D adventure for phones, tablets and computers, built with plain **HTML + CSS + JavaScript**. You don't need a game engine or a build step.
 
-**Playable now:** character creation and the full **Level 1 ("The Green Capsule")**, plus the reward boxes, shop, wardrobe, settings and world map. Levels 2–5 appear on the map as "coming soon".
+**Playable now:** the whole adventure. Make your hero, play all **5 levels**, collect **pets** that follow you, and reach the happy ending in **Banana Haven**, where you get your own house to decorate.
 
 ## Run it
 
@@ -29,17 +29,25 @@ Add `?fast` to the address (`http://localhost:8000/?fast`) to make the timers sh
 | Powers | ✨ POWER | F |
 | Pause | ⏸ | Esc |
 
-## What's in Level 1
+## The five levels
 
-1. **Capsule:** wake up in green liquid, tap the floating 🔧 wrench, then tap the **20 bolts**. Dr. Peel snores, snorts (a 1-second warning), then **looks for 2 seconds every 5 seconds**. If you get caught, 3 bolts screw back in. When the capsule pops open, **swipe** to jump out.
-2. **Street tasks** (each one gives +50 Mew Coins):
-   - Roam the street for 2 minutes.
-   - Find Mrs. Peapod's 3 apples, then bring them back to her.
-   - Eat the onion she gives you (🧅 3× speed and big jumps for 30 s).
-   - Find the drain and drink from it.
-   - Race Zippy to the fountain. Win or lose, you become friends.
-   - 🌱 **Earth power** unlocks. Use it to grow a vine ladder, then climb to the rooftop treasure.
-3. **Reward boxes:** face paint 🎨 or heart and star stamps 💖. The box you don't pick is saved for after Level 2.
+Each level adds a new way to play.
+
+| Level | New idea | What you do |
+|---|---|---|
+| 1 · 🧪 The Green Capsule | Stealth bolts and a super bouncy street | Unscrew 20 bolts while Dr. Peel naps, help Mrs. Peapod, race Zippy, and get 🌱 **Earth** power |
+| 2 · 🌲 Whispering Forest | Bouncy mushrooms and best friends | Meet **Qaimi** (cat) or **Quimi** (Chicken Banana) and fill in the **Friendship Form**. Then pick berries, grow a bridge, run with a kite to get 🌪️ **Wind**, and blow away a leaf pile to find 🦊 Kit |
+| 3 · 🏖️ Sunny Shore | Swimming and a rising, falling tide | Lead 5 baby turtles to the sea (shoo the seagulls!) and get 🌊 **Water**. Water the flower beds, find 🦀 Pinchy in a sandcastle, then have a surf contest with Gully |
+| 4 · 🌌 Starlight Mountain | Night lighting, climbing and gliding | Light the lanterns, catch falling stars for 🌌 **Space** power, lift a boulder, and join the dots of the constellations. Professor Hoot gives you 🦉 Hootie |
+| 5 · 🏡 Home Sweet Lab | Stealth walking | Hide behind cover while Dr. Peel looks around, rescue 3 friends from capsules (🐶 Bean becomes your pet), brew the cure with all 4 powers in order, wake up Pip, and party! |
+
+**Species skills:** 🐱 cats **climb** rocky walls (hold ▲ against them). 🐔 Chicken Bananas **glide** (hold ▲ while falling) and ride warm updrafts. Everyone can **swim** (▲ paddles up, ▼ dives).
+
+**Pets** (🐾 Pet Den on the map): 🐞 Banana Bug, 🦊 Kit, 🦀 Pinchy, 🦉 Hootie, 🐶 Bean and 🦋 Flutter. The pet you choose follows you through every level and has a helper perk: a coin magnet, a coin sniffer, finding buried treasure, a night glow, a warning bark, or slower hunger. Tap your pet to pat it, and tap your buddy to chat.
+
+**Stars:** every level has ⭐⭐⭐: one for finishing it, one for finding every hidden 🪙 coin, and one for finding Dr. Peel's secret 📜 lab note. Read the notes and the Friend Book in the 📖 **Journal**.
+
+**After the ending:** decorate your 🏠 **house** with furniture from the shop. You can replay any level to earn more stars.
 
 There's no scary dying. If hunger 🍌 or thirst 💧 runs out, your hero takes a nap and wakes up at the last checkpoint.
 
@@ -51,24 +59,22 @@ css/                  base, ui (menus/panels), hud (controls), animations
 js/main.js            starts everything
 js/config.js          all the tuning numbers (speeds, timers, coins…)
 js/core/              Game loop, Scene, Input, Save, Audio, Camera, Physics, Renderer helpers
-js/entities/          Character (layered cat/chicken drawing + cosmetics), Player, NPC, Scientist, Pickup
-js/systems/           Tasks, Needs, Economy, Rewards, Powers, Particles, Dialogue
-js/scenes/            Title, CharacterSelect, Customise, Name, WorldMap, Level, Reward
-js/minigames/         CapsuleEscape, Race
-js/world/             StreetWorld (Level 1 layout + art)
-js/ui/                HUD, TouchControls, Shop, Wardrobe, Settings, PowerWheel, Toast
-data/                 levels/level1.json, cosmetics.json, shop.json, powers.json
+js/entities/          Character (layered cat/chicken drawing + cosmetics), Player, NPC, Scientist, Pickup, Critters (animals), Follower (pets & buddy)
+js/systems/           Tasks, Needs, Economy, Rewards, Powers, Pets, Particles, Dialogue
+js/scenes/            Title, CharacterSelect, Customise, Name, WorldMap, Level, Reward, Ending, House
+js/minigames/         CapsuleEscape, Race, FriendshipForm, KiteRun, TurtleEscort, Surf, StarCatch, Stargaze, Rescue, CureMaker
+js/world/             BaseWorld (shared) + Street, Forest, Beach, Mountain, Lab worlds
+js/ui/                HUD, TouchControls, Shop, Wardrobe, Settings, PowerWheel, PetDen, Journal, Toast
+data/                 levels/level1–5.json, cosmetics.json, shop.json, powers.json, pets.json
 ```
 
 All the art is drawn in code, so there are no image files yet. Characters are built from layers (tail → legs → body → pattern → head → face → cosmetics), which is why any fur colour and any mix of cosmetics works. All the sounds are synthesised with the Web Audio API.
 
-## Adding Level 2 (the Whispering Forest)
+## Making a new level
 
-1. Copy `data/levels/level1.json` to `level2.json`. Change the objects (trees, berries, Qaimi/Quimi) and the task list. The task types are `timer`, `collect`, `talk`, `useItem`, `reach`, `action`, `usePower` and `minigame`.
-2. Add a `ForestWorld.js` next to `StreetWorld.js` for the forest art (and the friendship-form minigame).
-3. In `js/scenes/WorldMapScene.js`, set `playable: true` for level 2.
-
-The reward boxes for Level 2 already work: the box you missed in Level 1, or 500 Mew Coins.
+1. Add `data/levels/levelN.json`. It sets `world`, `music`, `width`, its `objects` and its `tasks`. The task types are `timer`, `collect`, `talk`, `useItem`, `reach`, `action`, `usePower` and `minigame`. A task can `grant` items, coins, hearts, a power, a pet or a friend.
+2. Add a world class that extends `BaseWorld` for the art, and register it in `WORLDS` in `js/scenes/LevelScene.js`. New minigames go in `MINIGAMES`.
+3. Add the level to `LEVELS` in `js/scenes/WorldMapScene.js`.
 
 ## Put it on the web (free)
 

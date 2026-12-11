@@ -5,7 +5,7 @@ import { drawCharacter } from '../entities/Character.js';
 import { UI, el, esc } from './UIManager.js';
 import { previewCanvas } from './Preview.js';
 
-const SLOTS = [['hat', '🎩 Hats'], ['face', '🎨 Face'], ['eyes', '😎 Eyes'], ['aura', '✨ Aura']];
+const SLOTS = [['hat', '🎩 Hats'], ['face', '🎨 Face'], ['eyes', '😎 Eyes'], ['neck', '🎀 Neck & capes'], ['aura', '✨ Aura']];
 
 // Mix and match unlocked cosmetics.
 export function openWardrobe(onClose) {

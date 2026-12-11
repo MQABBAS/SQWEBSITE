@@ -12,8 +12,8 @@ export const RIVALS = {
 };
 
 const ANCH = {
-  cat: { hat: [16, -71], eyes: [[9, -56], [24, -56]], cheeks: [[5, -47], [29, -47]] },
-  chicken: { hat: [13, -80], eyes: [[14, -63]], cheeks: [[8, -54], [19, -46]] },
+  cat: { hat: [16, -71], eyes: [[9, -56], [24, -56]], cheeks: [[5, -47], [29, -47]], neck: [12, -37] },
+  chicken: { hat: [13, -80], eyes: [[14, -63]], cheeks: [[8, -54], [19, -46]], neck: [14, -46] },
 };
 
 export function drawCharacter(ctx, hero, o = {}) {
@@ -46,6 +46,7 @@ export function drawCharacter(ctx, hero, o = {}) {
     ell(ctx, 6, -40, 44, 50); ctx.fill();
   }
 
+  if (cos.neck === 'starCape') drawCape(ctx, hero.type, t, moving);
   if (hero.type === 'chicken') drawChicken(ctx, phase, moving, t, sleeping);
   else drawCat(ctx, hero, phase, moving, t, sleeping);
   drawCosmetics(ctx, hero.type, cos, t, sleeping);
@@ -240,9 +241,41 @@ function drawAura(ctx, aura, t) {
   }
 }
 
+function drawCape(ctx, type, t, moving) {
+  const [nx, ny] = ANCH[type === 'chicken' ? 'chicken' : 'cat'].neck;
+  const flap = Math.sin(t * (moving ? 12 : 2)) * (moving ? 6 : 2);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(nx - 4, ny - 2);
+  ctx.quadraticCurveTo(nx - 30, ny + 4, -34 - flap, -8);
+  ctx.quadraticCurveTo(-18, -2 + flap * 0.3, -6, -14);
+  ctx.quadraticCurveTo(nx - 8, ny + 10, nx + 4, ny + 2);
+  ctx.closePath();
+  ctx.fillStyle = '#6B5BD6'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+  star(ctx, -18 - flap * 0.5, -16, 3.5, '#FFE066', null);
+  star(ctx, -6, -26, 2.5, '#FFE066', null);
+  ctx.restore();
+}
+
 function drawCosmetics(ctx, type, cos, t, sleeping) {
   const a = ANCH[type === 'chicken' ? 'chicken' : 'cat'];
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+  if (cos.neck === 'shellNecklace' || cos.neck === 'starCape' || cos.neck === 'bowTie') {
+    const [nx, ny] = a.neck;
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    if (cos.neck === 'shellNecklace') {
+      ctx.beginPath(); ctx.arc(nx, ny - 8, 12, 0.2 * Math.PI, 0.8 * Math.PI); ctx.strokeStyle = '#F2E6DA'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
+      for (const [dx, c] of [[-6, '#FFC4D6'], [0, '#FFE3A3'], [6, '#BDE6FF']]) { ell(ctx, nx + dx, ny + 3 - Math.abs(dx) * 0.4, 3.5, 3); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); }
+    } else if (cos.neck === 'bowTie') {
+      ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx - 9, ny - 5); ctx.lineTo(nx - 9, ny + 5); ctx.closePath(); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx + 9, ny - 5); ctx.lineTo(nx + 9, ny + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ell(ctx, nx, ny, 2.8, 2.8); ctx.fillStyle = '#8A5A2B'; ctx.fill(); ctx.stroke();
+    } else {
+      ell(ctx, nx, ny, 4, 3.5); ctx.fillStyle = '#FFE066'; ctx.fill(); ctx.stroke();
+    }
+  }
 
   if (cos.face === 'facePaint') {
     for (const [cx, cy] of a.cheeks) {
@@ -254,6 +287,15 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
   } else if (cos.face === 'heartStarStamps') {
     heart(ctx, a.cheeks[0][0], a.cheeks[0][1], 3.6, '#FF4D7A');
     star(ctx, a.cheeks[1][0], a.cheeks[1][1], 4.6, '#FFC233', null);
+  }
+
+  if (cos.eyes === 'heartGlasses') {
+    for (const [ex, ey] of a.eyes) heart(ctx, ex, ey + 1, 6.5, 'rgba(255,77,122,.85)');
+    ctx.strokeStyle = '#FF4D7A'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (a.eyes.length === 2) { ctx.moveTo(a.eyes[0][0] + 6, a.eyes[0][1] - 1); ctx.lineTo(a.eyes[1][0] - 6, a.eyes[1][1] - 1); }
+    else { ctx.moveTo(a.eyes[0][0] - 6, a.eyes[0][1] - 1); ctx.lineTo(a.eyes[0][0] - 16, a.eyes[0][1] - 3); }
+    ctx.stroke();
   }
 
   if (cos.eyes === 'sunglasses') {
@@ -302,6 +344,23 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
           }
           ctx.fillStyle = '#fff'; ell(ctx, dx, dy, 1.4, 1.4); ctx.fill();
         });
+        break;
+      case 'leafCrown':
+        ctx.strokeStyle = '#8A6142'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 10, 16, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
+        [['#FF9F43', -14, -0.8], ['#FFC233', -7, -0.4], ['#E8664B', 0, 0], ['#FFC233', 7, 0.4], ['#FF9F43', 14, 0.8]].forEach(([c, dx, r]) => {
+          const dy = 10 - Math.sqrt(Math.max(0, 256 - dx * dx));
+          ell(ctx, dx, dy - 4, 3.5, 7, r); ctx.fillStyle = c; ctx.fill(); ctx.stroke();
+        });
+        break;
+      case 'snowHat':
+        ctx.beginPath(); ctx.ellipse(0, 2, 14, 15, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FF8FB1'; ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+        for (const dx of [-6, 0, 6]) { ctx.beginPath(); ctx.moveTo(dx, -1); ctx.lineTo(dx, -10); ctx.stroke(); }
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-15, -2, 30, 7, 3.5); ctx.fillStyle = '#FFF6E5'; ctx.fill(); ctx.stroke();
+        ell(ctx, 0, -14, 5.5, 5.5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
         break;
       case 'goldenCrown':
         ctx.beginPath();

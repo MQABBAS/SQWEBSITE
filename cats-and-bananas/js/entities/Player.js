@@ -5,6 +5,9 @@ import { Save } from '../core/Save.js';
 import { drawCharacter } from './Character.js';
 
 // The hero the player controls.
+// Species skills: 🐱 cats CLIMB rocky walls (hold ▲ against them),
+// 🐔 Chicken Bananas GLIDE (hold ▲ while falling) and ride warm updrafts.
+// Everyone can SWIM in deep water.
 export class Player {
   constructor(hero, x) {
     this.hero = hero;
@@ -20,47 +23,121 @@ export class Player {
     this.dropT = 0;
     this.frozen = false;
     this.napping = false;
+    this.climbing = false;
+    this.gliding = false;
+    this.swimming = false;
+    this.still = 0;        // seconds without moving (for hiding)
   }
 
+  get isCat() { return this.hero.type !== 'chicken'; }
+
   doAction(name, secs = 0.7) { this.action = name; this.actionT = secs; }
+
+  jumpHeight(scene) {
+    const L = scene.level;
+    let h = L.jumpHeight ?? (L.bouncyJump ? CONFIG.JUMP_HEIGHT * CONFIG.BOUNCY_MULT : CONFIG.JUMP_HEIGHT);
+    if (this.boost > 0) h *= CONFIG.ONION.jump;
+    return Math.min(h, CONFIG.MAX_JUMP);
+  }
 
   update(dt, input, scene) {
     this.t += dt;
     if (this.boost > 0) this.boost = Math.max(0, this.boost - dt);
     if (this.actionT > 0) this.actionT -= dt;
     if (this.dropT > 0) this.dropT -= dt;
+    const world = scene.world;
+    const canMove = !this.frozen && !this.napping;
 
     let dir = 0;
-    if (!this.frozen && !this.napping) {
+    if (canMove) {
       if (input.dir.left) dir -= 1;
       if (input.dir.right) dir += 1;
     }
     const sprinting = input.sprinting && dir !== 0;
-    const speed = CONFIG.WALK_SPEED * (sprinting ? CONFIG.SPRINT_MULT : 1) * (this.boost > 0 ? CONFIG.ONION.speed : 1);
+    const water = world?.waterAt?.(this.x);
+    this.swimming = !!water && this.y > water.surface + 18;
+    let speed = CONFIG.WALK_SPEED * (sprinting ? CONFIG.SPRINT_MULT : 1) * (this.boost > 0 ? CONFIG.ONION.speed : 1);
+    if (this.swimming) speed *= 0.7;
     this.vx = dir * speed;
     if (dir) this.facing = dir;
+    const up = canMove && input.dir.up;
+    const jumpTap = input.consume('jump');
 
-    const wantJump = input.consume('jump') || input.dir.up;
-    if (!this.frozen && !this.napping && wantJump && this.onGround) {
-      let h = CONFIG.JUMP_HEIGHT * (scene.level.bouncyJump ? CONFIG.BOUNCY_MULT : 1) * (this.boost > 0 ? CONFIG.ONION.jump : 1);
-      h = Math.min(h, CONFIG.MAX_JUMP);
-      this.vy = -Math.sqrt(2 * CONFIG.GRAVITY * h);
-      this.onGround = false;
-      Audio.sfx('jump');
-      scene.particles.burst(this.x, this.y, 6, { color: '#E8D2B0', speed: 90, life: 0.4, size: 5, g: 200 });
+    // --- climbing (cats only) ---
+    const wall = this.isCat && canMove ? this.touchingClimbWall(world) : null;
+    if (wall && up) {
+      if (!this.climbing) Audio.sfx('pop');
+      this.climbing = true;
+    } else if (this.climbing && (!wall || !up)) this.climbing = false;
+
+    let gravity = CONFIG.GRAVITY;
+    if (this.climbing) {
+      gravity = 0;
+      this.vy = -170;
+      this.vx = 0;
+      this.x = this.x < wall.x + wall.w / 2 ? wall.x - 14 : wall.x + wall.w + 14;
+      if (this.y - 6 <= wall.y) {          // reached the top: hop on
+        this.climbing = false;
+        this.y = wall.y - 2; this.vy = -200;
+        this.x = this.x < wall.x ? wall.x + 14 : wall.x + wall.w - 14;
+      }
+    } else if (this.swimming) {
+      // floaty water: sink slowly, bob at the surface, paddle up with ▲
+      gravity = CONFIG.GRAVITY * 0.12;
+      const float = water.surface + 46;
+      if (this.y > float) this.vy -= 1100 * dt;
+      this.vy *= 1 - Math.min(1, 3 * dt);
+      if (canMove && input.dir.down) this.vy += 1700 * dt;
+      if ((up || jumpTap) && this.y < float + 14) { this.vy = -Math.sqrt(2 * CONFIG.GRAVITY * Math.min(150, this.jumpHeight(scene))); Audio.sfx('splash'); this.splash(scene, water); }
+      else if (up) this.vy -= 700 * dt;
+      if (Math.random() < dt * 4) scene.particles.add({ type: 'bubble', x: this.x + this.facing * 16, y: this.y - 50, vy: -50, wob: 14, size: 3 + Math.random() * 3, life: 1.2 });
+    } else {
+      const wantJump = jumpTap || up;
+      if (canMove && wantJump && this.onGround) {
+        const h = this.jumpHeight(scene);
+        this.vy = -Math.sqrt(2 * CONFIG.GRAVITY * h);
+        this.onGround = false;
+        Audio.sfx('jump');
+        scene.particles.burst(this.x, this.y, 6, { color: '#E8D2B0', speed: 90, life: 0.4, size: 5, g: 200 });
+      }
+      // gliding (Chicken Bananas)
+      this.gliding = !this.isCat && canMove && up && !this.onGround && this.vy > 0;
+      const draft = world?.updraftAt?.(this.x);
+      if (!this.isCat && canMove && up && !this.onGround && draft && this.y > draft.top) {
+        this.gliding = true;
+        this.vy = Math.max(this.vy - 2600 * dt, -260);
+      } else if (this.gliding) {
+        this.vy = Math.min(this.vy, 85);
+        this.vx = dir * Math.max(speed, CONFIG.WALK_SPEED * 1.2);
+      }
+      if (this.gliding && Math.random() < dt * 12) scene.particles.add({ type: 'sparkle', x: this.x - this.facing * 22, y: this.y - 40, vx: -this.facing * 40, vy: 20, life: 0.5, size: 4, color: '#FFF3A6' });
     }
-    if (!this.frozen && input.dir.down && this.onGround && this.y < CONFIG.GROUND_Y - 1) {
+    if (canMove && input.dir.down && this.onGround && this.y < (world?.groundY?.(this.x) ?? CONFIG.GROUND_Y) - 1) {
       this.dropT = 0.25; this.onGround = false;
     }
 
-    const res = stepBody(this, dt, scene.platforms, scene.worldW);
-    if (res.landed && res.impact > 600) {
+    const wasSwim = this.swimming, prevY = this.y;
+    this.hitWall = null;
+    const res = stepBody(this, dt, scene.platforms, scene.worldW, world, gravity);
+    if (res.plat?.bounce && canMove) {
+      this.vy = -Math.sqrt(2 * CONFIG.GRAVITY * res.plat.bounce * (this.boost > 0 ? 1.2 : 1));
+      this.onGround = false;
+      if (res.plat.obj) res.plat.obj.squish = 0.4;
+      Audio.sfx('boing');
+      scene.particles.burst(this.x, this.y, 10, { type: 'sparkle', colors: ['#FF8FB1', '#FFF3A6'], speed: 160, life: 0.6, size: 6 });
+    } else if (res.landed && res.impact > 600) {
       scene.particles.burst(this.x, this.y, 8, { color: '#E8D2B0', speed: 120, life: 0.45, size: 6, g: 250 });
     }
+    if (water && !wasSwim && prevY <= water.surface + 18 && this.y > water.surface + 18) { Audio.sfx('splash'); this.splash(scene, water); scene.onSplash?.(water); }
+
+    const moved = Math.abs(this.vx) > 1 || !this.onGround;
+    this.still = moved ? 0 : this.still + dt;
 
     if (this.napping) this.state = 'sleep';
     else if (this.actionT > 0) this.state = this.action;
-    else if (!this.onGround) this.state = this.vy < 0 ? 'jump' : 'fall';
+    else if (this.climbing) this.state = 'climb';
+    else if (this.swimming) this.state = 'swim';
+    else if (!this.onGround) this.state = this.gliding ? 'glide' : this.vy < 0 ? 'jump' : 'fall';
     else if (dir) this.state = (sprinting || this.boost > 0) ? 'run' : 'walk';
     else if (input.dir.down) this.state = 'crouch';
     else this.state = 'idle';
@@ -70,11 +147,42 @@ export class Player {
     }
   }
 
+  splash(scene, water) {
+    scene.particles.burst(this.x, water.surface + 4, 14, { type: 'drop', color: '#9ED8FF', speed: 220, up: 160, g: 700, life: 0.8, size: 5 });
+  }
+
+  touchingClimbWall(world) {
+    if (!world?.walls) return null;
+    for (const w of world.walls) {
+      if (!w.climb || w.off) continue;
+      if (this.y <= w.y + 2) continue;
+      if (Math.abs(this.x - (w.x - 16)) < 8 || Math.abs(this.x - (w.x + w.w + 16)) < 8) return w;
+    }
+    return null;
+  }
+
   draw(ctx) {
+    const anim = { climb: 'walk', swim: 'walk', glide: 'jump' }[this.state] || this.state;
+    if (this.gliding) {
+      // little banana-leaf wings
+      ctx.save(); ctx.translate(this.x, this.y - 44);
+      for (const s of [-1, 1]) {
+        ctx.save(); ctx.scale(s, 1); ctx.rotate(-0.4 + Math.sin(this.t * 14) * 0.15);
+        ctx.beginPath(); ctx.ellipse(30, 0, 30, 9, -0.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,240,170,.9)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#4A3B2A'; ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    if (this.swimming) {
+      ctx.translate(this.x, this.y); ctx.rotate(this.facing * 0.12 + Math.sin(this.t * 6) * 0.04); ctx.translate(-this.x, -this.y);
+    }
     drawCharacter(ctx, this.hero, {
-      x: this.x, y: this.y, facing: this.facing, anim: this.state, t: this.t,
-      cos: Save.data.cosmetics.equipped, sleeping: this.napping, glow: this.boost > 0 ? 1 : 0,
+      x: this.x, y: this.y, facing: this.facing, anim, t: this.t * (this.climbing ? 0.7 : 1),
+      cos: Save.data.cosmetics.equipped, sleeping: this.napping, glow: this.boost > 0 ? 1 : 0, shadow: this.onGround && !this.swimming,
     });
+    ctx.restore();
     // little emoji for actions
     const icon = { eat: '🍌', drink: '💧', cast: '✨' }[this.state];
     if (icon) {

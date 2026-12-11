@@ -9,6 +9,11 @@ const THEMES = {
   map:    { base: 349, tempo: 0.34, notes: [0, 2, 4, 7, 4, 2, 0, 9, 7, 4, 2, 4, 7, 9, 12, 7], bass: [0, 5, 7, 5] },
   lab:    { base: 330, tempo: 0.42, notes: [0, 3, 7, 3, 5, 3, 0, -2, 0, 3, 7, 10, 8, 7, 3, 2], bass: [0, 0, -4, -4, -2, -2, -5, -5] },
   street: { base: 440, tempo: 0.28, notes: [0, 2, 4, 7, 9, 7, 4, 2, 4, 7, 9, 12, 9, 7, 4, 2], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
+  forest: { base: 392, tempo: 0.36, notes: [0, 4, 7, 11, 9, 7, 4, 2, 0, 2, 4, 7, 4, 2, 0, -1], bass: [0, 0, -3, -3, 5, 5, 7, 7] },
+  beach:  { base: 466, tempo: 0.26, notes: [0, 4, 7, 4, 9, 7, 4, 7, 0, 4, 7, 12, 11, 9, 7, 4], bass: [0, 5, 7, 5, 0, 5, 7, 0] },
+  mountain: { base: 349, tempo: 0.48, notes: [0, 7, 12, 7, 14, 12, 7, 5, 0, 7, 12, 16, 14, 12, 7, 9], bass: [0, 0, 5, 5, -2, -2, 3, 3] },
+  haven:  { base: 523, tempo: 0.3, notes: [0, 4, 7, 12, 11, 7, 9, 7, 5, 4, 2, 4, 7, 9, 12, 7], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
+  ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };
 
 export const Audio = {
@@ -72,6 +77,13 @@ export const Audio = {
       case 'drip': T(1500, 0.07, { vol: 0.1, slide: 0.45 }); break;
       case 'open': T(260, 0.35, { type: 'triangle', vol: 0.3, slide: 2.5 }); break;
       case 'yawn': T(400, 0.8, { type: 'triangle', vol: 0.2, slide: 0.5 }); break;
+      case 'whoosh': T(900, 0.45, { type: 'sawtooth', vol: 0.05, slide: 0.3 }); T(500, 0.5, { vol: 0.12, slide: 0.4, delay: 0.05 }); break;
+      case 'splash': T(700, 0.18, { type: 'triangle', vol: 0.2, slide: 0.4 }); T(1200, 0.12, { vol: 0.08, delay: 0.05, slide: 0.5 }); break;
+      case 'portal': [300, 450, 600, 900, 1200].forEach((f, i) => T(f, 0.3, { type: 'sine', vol: 0.15, delay: i * 0.05, slide: 1.4 })); break;
+      case 'boing': T(220, 0.3, { type: 'triangle', vol: 0.3, slide: 3 }); break;
+      case 'bark': T(520, 0.08, { type: 'square', vol: 0.1, slide: 0.7 }); T(480, 0.1, { type: 'square', vol: 0.1, delay: 0.14, slide: 0.7 }); break;
+      case 'squawk': T(1000, 0.14, { type: 'sawtooth', vol: 0.06, slide: 0.7 }); T(900, 0.16, { type: 'sawtooth', vol: 0.06, delay: 0.16, slide: 0.6 }); break;
+      case 'hoot': T(420, 0.25, { vol: 0.25, slide: 0.9 }); T(380, 0.35, { vol: 0.25, delay: 0.3, slide: 0.9 }); break;
     }
   },
 

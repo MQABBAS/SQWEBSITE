@@ -3,6 +3,7 @@ import { Data } from '../core/Assets.js';
 import { Audio } from '../core/Audio.js';
 import { Economy } from '../systems/EconomySystem.js';
 import { Powers } from '../systems/PowerSystem.js';
+import { Pets } from '../systems/PetSystem.js';
 import { UI, el, esc } from './UIManager.js';
 import { toast } from './Toast.js';
 
@@ -37,6 +38,18 @@ export function openShop(onClose) {
       html += row(c.icon, c.name, `Wear it in the 👗 Wardrobe · ${c.slot}`,
         owned ? `<button class="btn small ghost" disabled>Owned ✓</button>` : `<button class="btn small pink" data-cos="${c.id}" ${s.coins < c.price ? 'disabled' : ''}>${c.price} 🪙</button>`);
     }
+    html += '</div><h3>🐾 Pets</h3><div class="shop-list">';
+    for (const p of Data.pets.filter(p => p.price)) {
+      const owned = Pets.owned(p.id);
+      html += row(p.icon, p.name, p.perkText,
+        owned ? `<button class="btn small ghost" disabled>Yours ✓</button>` : `<button class="btn small blue" data-pet="${p.id}" ${s.coins < p.price ? 'disabled' : ''}>${p.price} 🪙</button>`);
+    }
+    html += '</div><h3>🏠 Furniture for your house</h3><div class="shop-list">';
+    for (const f of Data.shop.furniture) {
+      const n = s.house.owned.filter(id => id === f.id).length;
+      html += row(f.icon, f.name, n ? `You have ${n} · place it in your 🏠 House` : 'Decorate your house after the big adventure!',
+        `<button class="btn small green" data-fur="${f.id}" ${s.coins < f.price ? 'disabled' : ''}>${f.price} 🪙</button>`);
+    }
     html += '</div><p class="muted center">Earn Mew Coins by finishing tasks and finding hidden coins!</p>';
     body.innerHTML = html;
   };
@@ -52,6 +65,12 @@ export function openShop(onClose) {
     } else if (b.dataset.up) {
       const id = b.dataset.up, cost = Powers.upgradeCost(id);
       if (cost && Economy.spend(cost)) { Powers.upgrade(id); Audio.sfx('powerup'); toast(`${Data.powers[id].icon} ${Data.powers[id].name} is now Lv ${Powers.level(id)}!`, 'gold'); }
+    } else if (b.dataset.pet) {
+      const p = Data.pets.find(p => p.id === b.dataset.pet);
+      if (!Pets.owned(p.id) && Economy.spend(p.price)) Pets.give(p.id);
+    } else if (b.dataset.fur) {
+      const f = Data.shop.furniture.find(f => f.id === b.dataset.fur);
+      if (Economy.spend(f.price)) { s.house.owned.push(f.id); Save.write(); Audio.sfx('coin'); toast(`${f.icon} ${f.name} is waiting in your house!`, 'good'); }
     } else if (b.dataset.cos) {
       const c = Data.cosmetics.find(c => c.id === b.dataset.cos);
       if (Economy.spend(c.price)) { s.cosmetics.owned.push(c.id); s.cosmetics.equipped[c.slot] = c.id; Save.write(); Audio.sfx('magic'); toast(`${c.icon} ${c.name} — now wearing it!`, 'gold'); }

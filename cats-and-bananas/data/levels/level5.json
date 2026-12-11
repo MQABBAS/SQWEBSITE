@@ -1,0 +1,102 @@
+{
+  "id": 5,
+  "name": "Home Sweet Lab",
+  "world": "lab",
+  "music": "lab",
+  "petReward": "puppy",
+  "worldWidth": 3950,
+  "playerStart": 180,
+  "jumpHeight": 140,
+  "startNeeds": {"hunger": 80, "thirst": 80},
+  "companion": true,
+  "stealthTasks": ["rescue"],
+  "noWaterHint": "Find the water cooler 💧",
+  "objects": [
+    {"type": "sign", "x": 150, "text": "🏡 Home Sweet Lab"},
+    {"type": "banana", "x": 420, "y": 430},
+    {"type": "dig", "x": 330},
+    {"type": "labFront", "x": 640},
+    {"type": "marker", "id": "labDoor", "x": 780, "arrowH": 90},
+    {"type": "cooler", "id": "cooler", "x": 840, "drink": true},
+    {"type": "shelf", "x": 960, "y": 250, "w": 140},
+    {"type": "cover", "kind": "plant", "x": 1000, "w": 84},
+    {"type": "capsule", "id": "cap1", "x": 1260, "friend": "bunny", "arrowH": 230},
+    {"type": "npc", "id": "bunny", "x": 1340},
+    {"type": "coin", "x": 1160, "y": 330},
+    {"type": "cover", "kind": "crate", "x": 1480, "w": 96},
+    {"type": "shelf", "x": 1560, "y": 230, "w": 140},
+    {"type": "cover", "kind": "cabinet", "x": 1720, "w": 84},
+    {"type": "capsule", "id": "cap2", "x": 1950, "friend": "bean", "arrowH": 230},
+    {"type": "coin", "x": 2060, "y": 320},
+    {"type": "cover", "kind": "plant", "x": 2170, "w": 84},
+    {"type": "ledge", "x": 2250, "y": 330, "w": 110, "color": "#C98B55"},
+    {"type": "note", "x": 2305, "y": 330},
+    {"type": "cover", "kind": "crate", "x": 2420, "w": 96},
+    {"type": "capsule", "id": "cap3", "x": 2620, "friend": "fish", "arrowH": 230},
+    {"type": "npc", "id": "fish", "x": 2700},
+    {"type": "coin", "x": 2560, "y": 320},
+    {"type": "cover", "kind": "cabinet", "x": 2810, "w": 84},
+    {"type": "desk", "id": "desk", "x": 3020},
+    {"type": "npc", "id": "peel", "x": 3020},
+    {"type": "coin", "x": 3140, "y": 320},
+    {"type": "cauldron", "id": "cauldron", "x": 3260},
+    {"type": "dig", "x": 3360},
+    {"type": "bed", "id": "pipBed", "x": 3460},
+    {"type": "npc", "id": "pip", "x": 3460},
+    {"type": "banner", "x": 3700, "w": 420, "from": "party"},
+    {"type": "marker", "id": "party", "x": 3700, "arrowH": 90},
+    {"type": "npc", "id": "peapod", "x": 3560, "from": "party"},
+    {"type": "npc", "id": "zippy", "x": 3640, "from": "party"},
+    {"type": "npc", "id": "shell", "x": 3780, "from": "party"},
+    {"type": "npc", "id": "gully", "x": 3860, "from": "party"},
+    {"type": "npc", "id": "hoot", "look": "hoot", "name": "Professor Hoot", "x": 3910, "from": "party"},
+    {"type": "coin", "x": 3800, "y": 320}
+  ],
+  "tasks": [
+    {"id": "sneak", "type": "reach", "target": "labDoor", "radius": 70, "text": "Go back into the lab",
+      "startDialogue": [
+        {"who": "hero", "text": "Home Sweet Lab… This is where my adventure started."},
+        {"who": "hero", "text": "The other capsules! There are still friends trapped inside!"},
+        {"who": "buddy", "text": "Shh! Dr. Peel is napping at his desk. Let's sneak in quietly."}
+      ] },
+    {"id": "rescue", "type": "minigame", "minigame": "rescue", "text": "Free your 3 friends from the capsules",
+      "startDialogue": [
+        {"who": "buddy", "text": "When Dr. Peel wakes up and looks around, stand STILL behind a plant, crate or cabinet!"},
+        {"who": "buddy", "text": "Walk up to a capsule to open it. Only 6 bolts each this time. Go go go!"}
+      ],
+      "endDialogue": [
+        {"who": "bunny", "text": "We're FREE! Thank you, {name}!"},
+        {"who": "hero", "text": "Now there's one more thing we need to do…"}
+      ] },
+    {"id": "talkPeel", "type": "talk", "npc": "peel", "text": "Wake Dr. Peel up… gently", "grant": {"friend": "peel"},
+      "endDialogue": [
+        {"who": "peel", "text": "*yaaawn*… Oh! My little experiments… you got out!"},
+        {"who": "hero", "text": "We're not experiments. We're friends! And Professor Hoot told us about Pip."},
+        {"who": "peel", "text": "*sniff*… Pip is my best friend. He's been so tired for so long. I only wanted to make him better."},
+        {"who": "hero", "text": "We have ALL FOUR powers now. Let's make the cure TOGETHER!"},
+        {"who": "peel", "text": "Together? Oh… yes! The old recipe needs 🌱 Earth, 🌪️ Wind, 🌊 Water and 🌌 Space, in that order!"}
+      ] },
+    {"id": "cure", "type": "minigame", "minigame": "cure", "text": "Brew the cure: 🌱 → 🌪️ → 🌊 → 🌌",
+      "startDialogue": [
+        {"who": "peel", "text": "Stand by the cure pot and use your powers one by one. Tap ✨ POWER!"}
+      ],
+      "endDialogue": [
+        {"who": "peel", "text": "It's… it's glowing GOLD! You did it!"}
+      ] },
+    {"id": "pip", "type": "talk", "npc": "pip", "text": "Give Pip the cure 🐹", "grant": {"hearts": 3, "friend": ["pip", "bunny", "bean", "fish"]},
+      "endDialogue": [
+        {"who": "pip", "text": "*sniff sniff*… *squeak*… SQUEAK SQUEAK! I feel WONDERFUL!"},
+        {"who": "peel", "text": "Pip! Oh, Pip! 😭💛"},
+        {"who": "peel", "text": "Thank you, all of you. No more capsules, ever. From now on this lab is a home for EVERYONE."}
+      ] },
+    {"id": "party", "type": "reach", "target": "party", "radius": 110, "text": "Join the big party! 🎉",
+      "startDialogue": [
+        {"who": "buddy", "text": "Listen… music! Everybody came to celebrate!"}
+      ],
+      "endDialogue": [
+        {"who": "peapod", "text": "Oh my, what a party! Apples for everyone, sweetie!"},
+        {"who": "zippy", "text": "Race you to the cake, {name}! …Just kidding. Today we dance!"},
+        {"who": "peel", "text": "Welcome to Banana Haven, my friends. Your home, forever. 🍌🏡"}
+      ] }
+  ]
+}
