@@ -1,0 +1,68 @@
+{
+  "id": 1,
+  "name": "The Green Capsule",
+  "world": "street",
+  "music": "street",
+  "introMusic": "lab",
+  "unlockPower": "earth",
+  "bouncyJump": true,
+  "worldWidth": 3400,
+  "playerStart": 300,
+  "startNeeds": {"hunger": 70, "thirst": 55},
+  "noWaterHint": "No water here. Look for a drain or the fountain 💧",
+  "objects": [
+    {"type": "lab", "x": 0},
+    {"type": "banana", "x": 470, "y": 430},
+    {"type": "coin", "x": 640, "y": 240},
+    {"type": "apple", "x": 720, "task": "fruit"},
+    {"type": "stall", "x": 880},
+    {"type": "npc", "id": "peapod", "x": 1080},
+    {"type": "crate", "x": 1180, "w": 70, "h": 60},
+    {"type": "apple", "x": 1215, "y": 378, "task": "fruit"},
+    {"type": "apple", "x": 1380, "task": "fruit"},
+    {"type": "banana", "x": 1540, "y": 430},
+    {"type": "drain", "id": "drain", "x": 1780},
+    {"type": "coin", "x": 2150, "y": 280},
+    {"type": "banana", "x": 2380, "y": 430},
+    {"type": "fountain", "id": "fountain", "x": 2720},
+    {"type": "vineSpot", "id": "vineSpot", "x": 2950, "power": "earth"},
+    {"type": "building", "x": 3000, "w": 340, "roofY": 230},
+    {"type": "chest", "id": "chest", "x": 3190, "y": 230},
+    {"type": "coin", "x": 3290, "y": 190},
+    {"type": "note", "x": 2560, "y": 180},
+    {"type": "dig", "x": 1000},
+    {"type": "dig", "x": 2480}
+  ],
+  "tasks": [
+    {"id": "escape", "type": "minigame", "minigame": "capsule", "text": "Escape the capsule!" },
+    {"id": "roam", "type": "timer", "seconds": 120, "text": "Roam the street",
+      "startDialogue": [
+        {"who": "hero", "text": "I'm... OUTSIDE! Everything is so big and bright!"},
+        {"who": "hero", "text": "Use the arrows to walk, ▲ to jump (super bouncy!), and SPRINT to run. Let's explore!"}
+      ] },
+    {"id": "fruit", "type": "collect", "item": "apple", "count": 3, "text": "Help Mrs. Peapod find her apples",
+      "startDialogue": [
+        {"who": "peapod", "text": "Oh dear, oh dear! My apples rolled all over the street!"},
+        {"who": "peapod", "text": "Could you find my 3 apples, little {name}? One rolled up onto a crate!"}
+      ] },
+    {"id": "peapod", "type": "talk", "npc": "peapod", "text": "Bring the apples back to Mrs. Peapod", "grant": {"item": "onion", "hearts": 1},
+      "endDialogue": [
+        {"who": "peapod", "text": "You found them all! Thank you, sweetie! 💛"},
+        {"who": "peapod", "text": "Here, take this onion. Eat it and you'll feel super zippy!"}
+      ] },
+    {"id": "eat", "type": "useItem", "item": "onion", "action": "eat", "text": "Eat the onion (tap 🍌 EAT)" },
+    {"id": "drain", "type": "reach", "target": "drain", "text": "So thirsty... find a drain (drip, drip!)" },
+    {"id": "drink", "type": "action", "action": "drink", "near": "drain", "text": "Drink from the drain (tap 💧 DRINK)" },
+    {"id": "race", "type": "minigame", "minigame": "race", "text": "Race Zippy to the fountain! 🏁", "grant": {"power": "earth"},
+      "endDialogue": [
+        {"who": "zippy", "text": "Wait... a little sprout just popped out of your paw!"},
+        {"who": "zippy", "text": "You have 🌱 EARTH POWER! Tap ✨ POWER near the glowing sprout by the tall house!"}
+      ] },
+    {"id": "vine", "type": "usePower", "power": "earth", "target": "vineSpot", "text": "Use ✨ Earth power at the glowing sprout" },
+    {"id": "roof", "type": "reach", "target": "chest", "radius": 70, "text": "Climb the vine to the rooftop treasure!",
+      "endDialogue": [
+        {"who": "hero", "text": "A treasure chest! And look... the whole town! Somewhere out there is a forest..."},
+        {"who": "zippy", "text": "Great job, {name}! The Whispering Forest is next. See you there, friend!"}
+      ] }
+  ]
+}

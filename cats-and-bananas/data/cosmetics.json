@@ -1,0 +1,18 @@
+[
+  { "id": "facePaint", "name": "Rainbow Face Paint", "slot": "face", "icon": "🎨", "price": null },
+  { "id": "heartStarStamps", "name": "Heart & Star Stamps", "slot": "face", "icon": "💖", "price": null },
+  { "id": "partyHat", "name": "Party Hat", "slot": "hat", "icon": "🥳", "price": 150 },
+  { "id": "flowerCrown", "name": "Flower Crown", "slot": "hat", "icon": "🌸", "price": 250 },
+  { "id": "explorerHat", "name": "Explorer Hat", "slot": "hat", "icon": "🤠", "price": 300 },
+  { "id": "leafCrown", "name": "Autumn Leaf Crown", "slot": "hat", "icon": "🍂", "price": 300 },
+  { "id": "snowHat", "name": "Cosy Bobble Hat", "slot": "hat", "icon": "🧶", "price": 350 },
+  { "id": "topHat", "name": "Tiny Top Hat", "slot": "hat", "icon": "🎩", "price": 400 },
+  { "id": "sunglasses", "name": "Banana Sunglasses", "slot": "eyes", "icon": "😎", "price": 300 },
+  { "id": "heartGlasses", "name": "Heart Glasses", "slot": "eyes", "icon": "😍", "price": 350 },
+  { "id": "shellNecklace", "name": "Seashell Necklace", "slot": "neck", "icon": "🐚", "price": null },
+  { "id": "bowTie", "name": "Banana Bow Tie", "slot": "neck", "icon": "🎀", "price": 200 },
+  { "id": "starCape", "name": "Starry Cape", "slot": "neck", "icon": "🌟", "price": null },
+  { "id": "sparkleAura", "name": "Sparkle Aura", "slot": "aura", "icon": "✨", "price": 600 },
+  { "id": "goldenCrown", "name": "Golden Crown", "slot": "hat", "icon": "👑", "price": null },
+  { "id": "rainbowAura", "name": "Rainbow Aura", "slot": "aura", "icon": "🌈", "price": null }
+]

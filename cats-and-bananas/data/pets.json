@@ -1,0 +1,8 @@
+[
+  { "id": "bug", "name": "Banana Bug", "icon": "🐞", "how": "Buy it in the 🛒 Shop", "price": 400, "move": "fly", "perk": "magnet", "perkText": "Pulls nearby coins, bananas and berries to you" },
+  { "id": "fox", "name": "Kit the Fox Cub", "icon": "🦊", "how": "Hiding in the Whispering Forest (Level 2)", "move": "walk", "perk": "sniff", "perkText": "Sniffs out coins: follow the little 🪙 arrow!" },
+  { "id": "crab", "name": "Pinchy the Crab", "icon": "🦀", "how": "Living in a sandcastle on Sunny Shore (Level 3)", "move": "walk", "perk": "dig", "perkText": "Finds buried treasure ✨ spots in every level" },
+  { "id": "owl", "name": "Hootie the Owlet", "icon": "🦉", "how": "A gift from Professor Hoot (Level 4)", "move": "fly", "perk": "light", "perkText": "Glows softly to light up dark places" },
+  { "id": "puppy", "name": "Bean the Puppy", "icon": "🐶", "how": "Rescued from a capsule (Level 5)", "move": "hop", "perk": "warn", "perkText": "Barks to warn you before Dr. Peel looks" },
+  { "id": "butterfly", "name": "Flutter the Butterfly", "icon": "🦋", "how": "A reward box after Level 3, or the 🛒 Shop", "price": 600, "move": "fly", "perk": "nectar", "perkText": "Shares nectar, so you get hungry more slowly" }
+]

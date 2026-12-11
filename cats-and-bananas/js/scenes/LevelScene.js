@@ -1,0 +1,591 @@
+import { CONFIG } from '../config.js';
+import { Scene } from '../core/Scene.js';
+import { Input, NO_INPUT } from '../core/Input.js';
+import { Events } from '../core/EventBus.js';
+import { Audio } from '../core/Audio.js';
+import { Save } from '../core/Save.js';
+import { Camera } from '../core/Camera.js';
+import { Data, loadLevel, petDef } from '../core/Assets.js';
+import { text } from '../core/Renderer.js';
+import { Player } from '../entities/Player.js';
+import { NPC } from '../entities/NPC.js';
+import { RIVALS } from '../entities/Character.js';
+import { petFollower, buddyFollower } from '../entities/Follower.js';
+import { Particles } from '../systems/ParticleSystem.js';
+import { NeedsSystem } from '../systems/NeedsSystem.js';
+import { TaskSystem } from '../systems/TaskSystem.js';
+import { Dialogue } from '../systems/DialogueSystem.js';
+import { Powers } from '../systems/PowerSystem.js';
+import { Pets } from '../systems/PetSystem.js';
+import { StreetWorld } from '../world/StreetWorld.js';
+import { ForestWorld } from '../world/ForestWorld.js';
+import { BeachWorld } from '../world/BeachWorld.js';
+import { MountainWorld } from '../world/MountainWorld.js';
+import { LabWorld } from '../world/LabWorld.js';
+import { CapsuleEscape } from '../minigames/CapsuleEscape.js';
+import { Race } from '../minigames/Race.js';
+import { FriendshipForm } from '../minigames/FriendshipForm.js';
+import { KiteRun } from '../minigames/KiteRun.js';
+import { TurtleEscort } from '../minigames/TurtleEscort.js';
+import { Surf } from '../minigames/Surf.js';
+import { StarCatch } from '../minigames/StarCatch.js';
+import { Stargaze } from '../minigames/Stargaze.js';
+import { Rescue } from '../minigames/Rescue.js';
+import { CureMaker } from '../minigames/CureMaker.js';
+import { HUD } from '../ui/HUD.js';
+import { UI, el } from '../ui/UIManager.js';
+import { toast } from '../ui/Toast.js';
+import { openShop } from '../ui/Shop.js';
+import { openSettings } from '../ui/Settings.js';
+import { openPowerWheel } from '../ui/PowerWheel.js';
+
+// Each level JSON names its world and its minigames; everything else is shared.
+const WORLDS = { street: StreetWorld, forest: ForestWorld, beach: BeachWorld, mountain: MountainWorld, lab: LabWorld };
+const MINIGAMES = { capsule: CapsuleEscape, race: Race, form: FriendshipForm, kite: KiteRun, turtles: TurtleEscort, surf: Surf, starCatch: StarCatch, stargaze: Stargaze, rescue: Rescue, cure: CureMaker };
+
+// Your best friend from Level 2 on: Qaimi the cat, or Quimi the Chicken Banana.
+export const BUDDY = {
+  cat: { name: 'Qaimi', face: '😺', hero: { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', second: '#F4A340', third: '#5A4636' } }, cos: { hat: 'flowerCrown' } },
+  chicken: { name: 'Quimi', face: '🐤', hero: { type: 'chicken', pattern: 'plain', colors: { main: '#FFE066', second: '#fff', third: '#fff' } }, cos: { hat: 'explorerHat' } },
+};
+
+const BUDDY_CHAT = [
+  'I saved you some {food}! …okay, I ate it. Sorry! 😋',
+  '{catch}',
+  "Did you know {color} is the BEST colour? You're right!",
+  'Race you! …just kidding, my paws are tired.',
+  'I love going on adventures with you, {name}!',
+  'Sip of {drink} later? 🥤',
+  'Look! Is that a coin over there?',
+];
+
+export class LevelScene extends Scene {
+  async enter() {
+    this.levelNum = this.data.level || 1;
+    this.level = await loadLevel(this.levelNum);
+    if (this.exited) return;
+    const L = this.level;
+    this.hero = Save.data.hero;
+    this.worldW = L.worldWidth;
+    this.wasDone = Save.data.levelsDone.includes(this.levelNum);
+    this.coinsAtStart = Save.data.coins;
+    this.particles = new Particles();
+    this.camera = new Camera();
+    this.hud = new HUD();
+    this.needs = new NeedsSystem(L.startNeeds);
+    this.needs.onEmpty = why => this.nap(why);
+    this.player = new Player(this.hero, L.playerStart);
+    const b = BUDDY[this.hero.type === 'chicken' ? 'chicken' : 'cat'];
+    this.buddyInfo = b; this.buddyHero = b.hero; this.buddyCos = b.cos;
+    this.zippyHero = RIVALS[this.hero.type];
+    this.zippy = new NPC('zippy', 'Zippy', this.zippyHero, { eyes: 'sunglasses' });
+    this.tasks = new TaskSystem(L, this);
+    this.world = new (WORLDS[L.world] || StreetWorld)(this, L);
+    this.platforms = this.world.platforms;
+    if (Save.data.notes.includes(this.levelNum)) {
+      const n = this.world.objects.find(o => o.type === 'note');
+      if (n) n.taken = true;
+      this.world.noteFound = true;
+    }
+    this.trail = [];
+    this.buddy = buddyFollower(b.hero, b.cos, b.name);
+    this.buddy.snap(this.player.x - 60, this.player.y);
+    this.chatT = 30;
+    this.pet = null;
+    this.onPetChanged();
+    this.mini = null;
+    this.pendingMini = null;
+    this.paused = false;
+    this.napping = false;
+    this.finished = false;
+    this.checkpointX = L.playerStart;
+    this.fade = { a: 1, dir: -1, mid: null };
+    this.sprintTipT = 0;
+    this.hudShown = null;
+    this.camera.snap(this.player.x, this.game.view.w, this.worldW);
+
+    this.unsub = [
+      Events.on('level:complete', () => this.complete()),
+      Events.on('sprint:changed', v => { if (v) this.hud.showSprintTip(false); }),
+      Events.on('pet:changed', () => this.onPetChanged()),
+    ];
+
+    UI.clear();
+    this.hud.show(false);
+    Input.setSprint(false);
+    Audio.music(L.introMusic || L.music || 'street');
+    this.tasks.next();
+  }
+
+  exit() {
+    super.exit();
+    this.unsub?.forEach(u => u());
+    this.tasks?.destroy();
+    this.mini?.destroy?.();
+    this.hud?.show(false);
+    this.hud?.showSprintTip(false);
+  }
+
+  get speakers() {
+    const cat = this.hero.type !== 'chicken';
+    return {
+      hero: { name: this.hero.name, face: cat ? '🐱' : '🐔' },
+      buddy: { name: this.buddyInfo.name, face: this.buddyInfo.face },
+      peapod: { name: 'Mrs. Peapod', face: '🐰' },
+      zippy: { name: 'Zippy', face: cat ? '😼' : '🐥' },
+      peel: { name: 'Dr. Peel', face: '🧑‍🔬' },
+      shell: { name: 'Grandma Shell', face: '🐢' },
+      gully: { name: 'Gully', face: '🐦' },
+      hoot: { name: 'Professor Hoot', face: '🦉' },
+      pip: { name: 'Pip', face: '🐹' },
+      bunny: { name: 'Clover', face: '🐰' },
+      bean: { name: 'Bean', face: '🐶' },
+      fish: { name: 'Bubbles', face: '🐠' },
+      kit: { name: 'Kit', face: '🦊' },
+      pinchy: { name: 'Pinchy', face: '🦀' },
+      hootie: { name: 'Hootie', face: '🦉' },
+      narrator: { name: '✨', face: '📖' },
+    };
+  }
+
+  fill(str) {
+    const f = Save.data.form || {};
+    return str
+      .replaceAll('{name}', this.hero.name)
+      .replaceAll('{buddy}', this.buddyInfo.name)
+      .replaceAll('{food}', f.food || 'banana bread')
+      .replaceAll('{drink}', f.drink || 'banana milk')
+      .replaceAll('{color}', f.color || 'yellow')
+      .replaceAll('{catch}', f.catchphrase || 'Banana-tastic!')
+      .replaceAll('{age}', f.age || '7')
+      .replaceAll('{pet}', this.pet ? petDef(this.pet.petId)?.name.split(' ')[0] : 'pet');
+  }
+
+  say(lines) {
+    return Dialogue.say(lines.map(l => ({ ...l, text: this.fill(l.text) })), this.speakers);
+  }
+
+  get buddyActive() {
+    const L = this.level;
+    if (L.companion) return true;
+    if (L.companionFrom) return this.tasks.i >= this.world.taskIndex(L.companionFrom);
+    return false;
+  }
+
+  // ---------- tasks & minigames ----------
+  onTaskStart(t) {
+    if (t.type === 'minigame') {
+      if (t.at) this.pendingMini = t;
+      else this.startMini(t);
+    }
+    if (t.buddySays && this.buddyActive) this.buddy.say(this.fill(t.buddySays), 5);
+    this.world.onTaskStart?.(t);
+  }
+
+  onTaskEnd(t) { this.world.onTaskEnd?.(t); }
+
+  startMini(t) {
+    this.pendingMini = null;
+    const M = MINIGAMES[t.minigame];
+    if (!M) { console.warn('Unknown minigame', t.minigame); return; }
+    this.mini = new M(this, t);
+    this.mini.kind = t.minigame;
+  }
+
+  // Minigames call this when they are finished.
+  endMini({ fade = false, then = null } = {}) {
+    const done = () => {
+      this.mini?.destroy?.();
+      this.mini = null;
+      then?.();
+      this.tasks.complete();
+    };
+    if (fade) this.fadeTo(() => { done(); this.camera.snap(this.player.x, this.game.view.w, this.worldW); });
+    else done();
+  }
+
+  finishCapsule() {
+    this.fadeTo(() => {
+      this.mini = null;
+      this.particles = new Particles();
+      this.teleport(this.level.playerStart, CONFIG.GROUND_Y);
+      this.hud.showSprintTip(true);
+      this.sprintTipT = 12;
+      Audio.music(this.level.music || 'street');
+      this.tasks.complete();
+    });
+  }
+
+  checkpoint() {
+    if (this.player.onGround && !this.player.swimming) this.checkpointX = this.player.x;
+  }
+
+  teleport(x, y = CONFIG.GROUND_Y) {
+    const p = this.player;
+    p.x = x; p.y = y; p.vx = 0; p.vy = 0; p.climbing = false;
+    this.trail.length = 0;
+    this.buddy.snap(x - 50, y);
+    this.pet?.snap(x - 80, y);
+    this.camera.snap(x, this.game.view.w, this.worldW);
+  }
+
+  onSplash(w) {
+    if (!w.river || this.splashing) return;
+    this.splashing = true;
+    toast('💦 SPLASH! Too deep to swim across. Paddle back to the bank!', 'bad');
+    setTimeout(() => {
+      if (this.exited) return;
+      this.fadeTo(() => { this.teleport(w.bankX); this.splashing = false; });
+    }, 700);
+  }
+
+  onPetChanged() {
+    const id = Pets.active;
+    if (this.pet?.petId === id) return;
+    this.pet = id ? petFollower(id) : null;
+    this.pet?.snap(this.player.x - 80, this.player.y);
+  }
+
+  fadeTo(mid) { this.fade = { a: this.fade.a, dir: 1, mid }; }
+
+  updateFade(dt) {
+    const f = this.fade;
+    if (f.dir === 1) {
+      f.a = Math.min(1, f.a + dt * 2.5);
+      if (f.a >= 1) { f.dir = -1; const m = f.mid; f.mid = null; m?.(); }
+    } else if (f.dir === -1) {
+      f.a = Math.max(0, f.a - dt * 2);
+      if (f.a <= 0) f.dir = 0;
+    }
+  }
+
+  // ---------- actions ----------
+  handleActions() {
+    if (Input.consume('pause')) return this.openPause();
+    if (Input.consume('shop')) return this.openShop();
+    if (Input.consume('power')) return this.openPowers();
+    if (Input.consume('eat')) this.eat();
+    if (Input.consume('drink')) this.drink();
+  }
+
+  eat() {
+    const inv = Save.data.inventory;
+    if (inv.onion > 0) {
+      inv.onion--;
+      this.needs.eat(20);
+      this.player.boost = CONFIG.ONION.seconds;
+      this.player.doAction('eat');
+      Audio.sfx('nom'); Audio.sfx('powerup');
+      this.particles.burst(this.player.x, this.player.y - 40, 24, { type: 'sparkle', colors: ['#C8F8A0', '#FFF3A6'], speed: 200, life: 0.8, size: 7 });
+      toast('🧅 ONION POWER! Super fast + big jumps for 30 s!', 'gold');
+      Events.emit('item:used', { item: 'onion', action: 'eat' });
+    } else if (inv.banana > 0) {
+      inv.banana--;
+      this.needs.eat(35);
+      this.player.doAction('eat');
+      Audio.sfx('nom');
+      toast('🍌 Yum! Hunger refilled.', 'good');
+      Events.emit('item:used', { item: 'banana', action: 'eat' });
+    } else {
+      toast('No food! Find a 🍌 or buy one in the 🛒 shop.', 'bad');
+      return;
+    }
+    Save.write();
+  }
+
+  drink() {
+    const src = this.world.nearWater(this.player.x);
+    if (src) {
+      this.needs.drink(60);
+      this.player.doAction('drink');
+      Audio.sfx('gulp');
+      this.particles.burst(this.player.x + this.player.facing * 20, this.player.y - 40, 10, { type: 'drop', color: '#5BC0EB', speed: 100, g: 400, life: 0.6, size: 4 });
+      toast('💧 Ahh, refreshing!', 'good');
+      Events.emit('player:action', { action: 'drink', near: src.id });
+    } else if (Save.data.inventory.water > 0) {
+      Save.data.inventory.water--; Save.write();
+      this.needs.drink(50);
+      this.player.doAction('drink');
+      Audio.sfx('gulp');
+      Events.emit('player:action', { action: 'drink', near: 'bottle' });
+    } else {
+      toast(this.level.noWaterHint || 'No water here. Look for something to drink 💧', 'bad');
+    }
+  }
+
+  openPowers() {
+    if (!Powers.anyUnlocked()) return;
+    this.paused = true; Input.releaseAll();
+    openPowerWheel(id => { this.paused = false; if (id) this.usePower(id); });
+  }
+
+  usePower(id) {
+    if (!Powers.ready(id)) { toast(`Recharging… ${Powers.cooldownLeft(id).toFixed(1)}s`); return; }
+    Powers.trigger(id);
+    const p = this.player;
+    p.doAction('cast', 0.8);
+    const cols = { earth: ['#7CE8A3', '#FFF3A6', '#A8E6A1'], wind: ['#FFFFFF', '#D8F3FF', '#BDE6FF'], water: ['#9ED8FF', '#5BC0EB', '#FFFFFF'], space: ['#B79CFF', '#FFF3A6', '#7B68D9'] }[id];
+    this.particles.burst(p.x, p.y - 50, 20, { type: 'sparkle', colors: cols, speed: 180, life: 0.8, size: 7 });
+    if (this.mini?.onPower?.(id)) { Events.emit('power:used', { power: id, target: this.mini.kind }); return; }
+    const target = this.world.powerTarget(id, p.x);
+    if (target && this.world.onPower(id, target)) {
+      target.powered = true;
+      Events.emit('power:used', { power: id, target: target.id, type: target.type });
+    } else {
+      this.world.powerFallback(id, p);
+      Events.emit('power:used', { power: id, target: null });
+    }
+  }
+
+  openShop() {
+    this.paused = true; Input.releaseAll();
+    openShop(() => { this.paused = false; });
+  }
+
+  openPause() {
+    this.paused = true; Input.releaseAll();
+    const node = el(`<div class="screen overlay"><div class="panel center" style="width:min(380px,92vw)"><h2>⏸ Paused</h2><div class="spacer"></div>
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:stretch">
+        <button class="btn green" data-a="resume">▶ Keep playing</button>
+        <button class="btn" data-a="shop">🛒 Shop</button>
+        <button class="btn blue" data-a="settings">⚙️ Settings</button>
+        <button class="btn purple" data-a="restart">🔄 Restart level</button>
+        <button class="btn ghost" data-a="map">🗺️ Back to map</button>
+      </div></div></div>`);
+    node.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (!a) return;
+      Audio.sfx('boop');
+      if (a === 'resume') { UI.close(node); this.paused = false; }
+      if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; }); }
+      if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
+      if (a === 'restart') { UI.close(node); this.game.go('level', { level: this.levelNum }); }
+      if (a === 'map') { UI.close(node); this.game.go('map'); }
+    });
+    UI.overlay(node);
+  }
+
+  nap(why) {
+    if (this.napping || this.finished) return;
+    this.napping = true;
+    this.player.napping = true;
+    Input.setSprint(false);
+    Audio.sfx('yawn');
+    toast(why === 'hungry' ? '😴 Too hungry… nap time! Eat 🍌 more often.' : '😴 Too thirsty… nap time! Drink 💧 more often.', 'bad');
+    setTimeout(() => {
+      if (this.exited) return;
+      this.fadeTo(() => {
+        this.needs.refill();
+        this.player.napping = false;
+        this.teleport(this.checkpointX);
+        this.napping = false;
+        toast('☀️ All rested! Back at your last checkpoint.', 'good');
+      });
+    }, 2200);
+  }
+
+  complete() {
+    if (this.finished) return;
+    this.finished = true;
+    const s = Save.data;
+    if (!s.levelsDone.includes(this.levelNum)) s.levelsDone.push(this.levelNum);
+    s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(5, this.levelNum + 1));
+    const W = this.world;
+    const allCoins = W.coinsTaken >= W.coinTotal;
+    const note = W.noteFound || s.notes.includes(this.levelNum);
+    const stars = 1 + (allCoins ? 1 : 0) + (note ? 1 : 0);
+    s.stars[this.levelNum] = Math.max(s.stars[this.levelNum] || 0, stars);
+    Save.write();
+    Audio.sfx('fanfare');
+    this.particles.confetti(this.player.x, this.player.y - 120, 90);
+    this.hud.setTask('🎉 Level complete!', { pop: true });
+    setTimeout(() => {
+      if (this.exited) return;
+      const earned = Save.data.coins - this.coinsAtStart;
+      const pw = this.level.unlockPower && Data.powers[this.level.unlockPower];
+      const pet = this.level.petReward && petDef(this.level.petReward);
+      const starRow = [1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'dim'}">⭐</span>`).join('');
+      const node = el(`<div class="screen overlay"><div class="panel complete-panel"><div class="stars">${starRow}</div><h2>Level ${this.levelNum} Complete!</h2><p class="muted">${this.level.name}</p>
+        <div class="stat"><span>🪙 Mew Coins earned</span><span>+${earned}</span></div>
+        <div class="stat"><span>🪙 Coins found</span><span>${W.coinsTaken} / ${W.coinTotal} ${allCoins ? '⭐' : ''}</span></div>
+        <div class="stat"><span>📜 Secret lab note</span><span>${note ? 'Found! ⭐' : 'Still hidden…'}</span></div>
+        <div class="stat"><span>❤️ Kindness hearts</span><span>${Save.data.hearts}</span></div>
+        ${pw ? `<div class="stat"><span>✨ Power unlocked</span><span>${pw.icon} ${pw.name}</span></div>` : ''}
+        ${pet ? `<div class="stat"><span>🐾 New pet</span><span>${pet.icon} ${pet.name}</span></div>` : ''}
+        <div class="spacer"></div><button class="btn big green pulse">🎁 Open your reward!</button></div></div>`);
+      node.querySelector('button').onclick = () => { Audio.sfx('boop'); this.game.go('reward', { level: this.levelNum, replay: this.wasDone }); };
+      UI.overlay(node);
+    }, 1800);
+  }
+
+  // ---------- loop ----------
+  syncHud() {
+    const want = !this.mini?.fullscreen || !!this.mini.hud;
+    if (want !== this.hudShown) { this.hudShown = want; this.hud.show(want); }
+  }
+
+  update(dt) {
+    super.update(dt);
+    if (!this.world) return;
+    this.updateFade(dt);
+    this.syncHud();
+    if (this.mini?.fullscreen) {
+      if (Input.consume('pause') && !this.paused) this.openPause();
+      if (!Dialogue.active && this.fade.dir !== 1 && !this.paused) this.mini.update(dt);
+      this.particles.update(dt);
+      return;
+    }
+
+    this.particles.update(dt);
+    this.world.update(dt);
+    this.zippy.update(dt);
+    const blocked = this.paused || Dialogue.active || this.fade.dir === 1 || this.finished;
+    const p = this.player;
+    if (!blocked) {
+      this.handleActions();
+      p.update(dt, this.napping ? NO_INPUT : Input, this);
+      const calm = Save.data.settings.calmMode ? 1 / CONFIG.CALM_MULT : 1;
+      if (!this.napping) {
+        this.needs.update(dt * calm);
+        if (Pets.perk === 'nectar') this.needs.eat(dt * 0.1);
+      }
+      this.world.interact(p);
+      this.mini?.update(dt);
+      if (this.pendingMini && !this.tasks.busy) {
+        const at = this.world.find(this.pendingMini.at);
+        if (at && Math.abs(p.x - at.x) < (this.pendingMini.radius || 80) && Math.abs(p.y - at.y) < 90) this.startMini(this.pendingMini);
+      }
+      this.tasks.update(dt);
+      Powers.update(dt);
+      if (this.sprintTipT > 0) { this.sprintTipT -= dt; if (this.sprintTipT <= 0) this.hud.showSprintTip(false); }
+      this.handleTaps();
+      this.chatter(dt);
+    } else if (this.finished) {
+      p.update(dt, NO_INPUT, this);
+    }
+
+    // followers walk the hero's path
+    const last = this.trail[this.trail.length - 1];
+    if (!last || Math.hypot(last.x - p.x, last.y - p.y) > 5) { this.trail.push({ x: p.x, y: p.y, g: p.onGround || p.state === 'climb' || p.state === 'swim' }); if (this.trail.length > 160) this.trail.shift(); }
+    if (this.buddyActive) {
+      if (!this.buddyWasOn) { const o = this.world.find('buddy'); this.buddy.snap(o ? o.x : p.x - 60, o ? o.y : p.y); this.buddyWasOn = true; }
+      this.buddy.update(dt, this.trail, p);
+    }
+    this.pet?.update(dt, this.trail, p);
+
+    this.camera.follow(p.x, dt, this.game.view.w, this.worldW);
+    const inv = Save.data.inventory;
+    this.hud.setNeeds(this.needs.hunger, this.needs.thirst);
+    this.hud.setCoins(Save.data.coins);
+    this.hud.setInventory();
+    this.hud.setReady(inv.banana + inv.onion > 0 && (this.needs.hunger < 70 || inv.onion > 0), !!this.world.nearWater(p.x) || (inv.water > 0 && this.needs.thirst < 60));
+  }
+
+  // Tap a pet to pat it; tap your buddy for a chat.
+  handleTaps() {
+    for (const tp of Input.taps) {
+      const wx = tp.x + this.camera.x, wy = tp.y;
+      if (this.pet && Math.hypot(wx - this.pet.x, wy - (this.pet.y - 20)) < 45) {
+        this.pet.love = 1; Pets.pat(this.pet.petId);
+        for (let i = 0; i < 4; i++) this.particles.add({ type: 'text', text: '💕', x: this.pet.x + (Math.random() - 0.5) * 30, y: this.pet.y - 40, vy: -60, life: 1, size: 18 });
+      } else if (this.buddyActive && Math.hypot(wx - this.buddy.x, wy - (this.buddy.y - 45)) < 50) {
+        this.buddy.say(this.fill(BUDDY_CHAT[Math.floor(Math.random() * BUDDY_CHAT.length)]));
+        Audio.sfx(this.hero.type === 'chicken' ? 'bawk' : 'meow');
+      }
+    }
+  }
+
+  chatter(dt) {
+    if (!this.buddyActive) return;
+    this.chatT -= dt;
+    if (this.chatT <= 0) {
+      this.chatT = 40 + Math.random() * 30;
+      const lines = this.pet ? [...BUDDY_CHAT, 'Your {pet} is SO cute! 🥰'] : BUDDY_CHAT;
+      this.buddy.say(this.fill(lines[Math.floor(Math.random() * lines.length)]));
+    }
+  }
+
+  targetObj() {
+    const t = this.tasks.current;
+    if (!t || this.tasks.busy) return null;
+    const W = this.world, px = this.player.x;
+    const nearest = test => {
+      const items = W.objects.filter(o => test(o) && W.visible(o));
+      items.sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px));
+      return items[0] || null;
+    };
+    switch (t.type) {
+      case 'reach': return W.find(t.target);
+      case 'usePower': return t.target ? W.find(t.target) : nearest(o => o.type === t.targetType && !o.powered);
+      case 'action': return t.near ? W.find(t.near) : null;
+      case 'talk': return W.find(t.npc);
+      case 'collect': return nearest(o => o.type === t.item && !o.taken && !o.lit);
+      case 'minigame':
+        if (this.pendingMini) return W.find(this.pendingMini.at);
+        return this.mini?.target?.() || null;
+    }
+    return null;
+  }
+
+  draw(ctx) {
+    const { w, h } = this.game.view;
+    if (!this.world) { ctx.fillStyle = '#2b2140'; ctx.fillRect(0, 0, w, h); return; }
+    if (this.mini?.fullscreen) {
+      this.mini.draw(ctx);
+      this.particles.draw(ctx);
+    } else {
+      const camX = this.camera.x;
+      this.world.drawBackground(ctx, camX, w, h);
+      ctx.save();
+      this.camera.apply(ctx);
+      this.world.drawWorld(ctx, camX, w);
+      this.mini?.drawWorld?.(ctx);
+      this.zippy.draw(ctx);
+      if (this.buddyActive) this.buddy.draw(ctx);
+      this.pet?.draw(ctx);
+      this.player.draw(ctx);
+      this.world.drawFront(ctx, camX, w);
+      this.particles.draw(ctx);
+      ctx.restore();
+      this.world.drawOverlay(ctx, camX, w, h);
+
+      ctx.save();
+      ctx.translate(-Math.round(camX), 0);
+      const tgt = this.targetObj();
+      if (tgt && tgt.x > camX && tgt.x < camX + w) {
+        const top = tgt.y - (tgt.arrowH || (tgt.type === 'npc' ? 150 : tgt.type === 'fountain' ? 240 : 70));
+        text(ctx, '⬇', tgt.x, top + Math.sin(this.t * 5) * 6, { size: 34, color: '#FFE066', width: 6 });
+      }
+      this.drawSniff(ctx);
+      ctx.restore();
+      if (tgt && (tgt.x < camX || tgt.x > camX + w)) {
+        const right = tgt.x > camX + w;
+        const ax = right ? w - 70 : 70, ay = h * 0.5;
+        const dist = Math.round(Math.abs(tgt.x - this.player.x) / 40);
+        text(ctx, right ? '➡' : '⬅', ax + Math.sin(this.t * 6) * 5 * (right ? 1 : -1), ay, { size: 44, color: '#FFE066', width: 7 });
+        text(ctx, `${dist} m`, ax, ay + 34, { size: 16, width: 4 });
+      }
+      this.mini?.drawScreen?.(ctx, w, h);
+      if (this.player.boost > 0) text(ctx, `🧅 ${Math.ceil(this.player.boost)}s`, w / 2, 96, { size: 20, color: '#C8F8A0', width: 5 });
+    }
+    if (this.fade.a > 0) { ctx.fillStyle = `rgba(30,20,40,${this.fade.a})`; ctx.fillRect(0, 0, w, h); }
+  }
+
+  // Kit the fox points its nose at the nearest coin.
+  drawSniff(ctx) {
+    if (!this.pet || Pets.perk !== 'sniff') return;
+    const W = this.world, f = this.pet;
+    let best = null, bd = 1400;
+    for (const o of W.objects) {
+      if (o.type !== 'coin' || o.taken || !W.visible(o)) continue;
+      const d = Math.abs(o.x - f.x);
+      if (d < bd) { bd = d; best = o; }
+    }
+    if (!best) return;
+    const dir = best.x > f.x ? 1 : -1;
+    const y = f.y - 52 + Math.sin(this.t * 4) * 3;
+    text(ctx, '🪙', f.x, y, { size: 16, stroke: null });
+    text(ctx, dir > 0 ? '▶' : '◀', f.x + dir * 18, y, { size: 14, color: '#FFE066', width: 3 });
+    if (best.y < CONFIG.GROUND_Y - 60) text(ctx, '▲', f.x, y - 16, { size: 12, color: '#FFE066', width: 3 });
+  }
+}

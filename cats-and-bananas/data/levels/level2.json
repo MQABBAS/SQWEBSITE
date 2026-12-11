@@ -1,0 +1,115 @@
+{
+  "id": 2,
+  "name": "Whispering Forest",
+  "world": "forest",
+  "music": "forest",
+  "unlockPower": "wind",
+  "petReward": "fox",
+  "worldWidth": 4300,
+  "playerStart": 200,
+  "jumpHeight": 140,
+  "startNeeds": {"hunger": 80, "thirst": 70},
+  "companionFrom": "berries",
+  "noWaterHint": "No water here. Look for the bubbling spring or the river 💧",
+  "objects": [
+    {"type": "sign", "x": 140, "text": "🌲 Whispering Forest"},
+    {"type": "spring", "id": "spring", "x": 560, "drink": true},
+    {"type": "coin", "x": 620, "y": 320},
+    {"type": "bush", "x": 720},
+    {"type": "berry", "x": 690, "from": "berries"},
+    {"type": "berry", "x": 750, "from": "berries"},
+    {"type": "banana", "x": 900, "y": 430},
+    {"type": "mushroom", "x": 1020, "h": 60, "bounce": 240},
+    {"type": "berry", "x": 1020, "y": 250, "from": "berries"},
+    {"type": "oak", "x": 1300, "top": 140},
+    {"type": "ledge", "branch": true, "x": 1225, "y": 330, "w": 120},
+    {"type": "ledge", "branch": true, "x": 1330, "y": 245, "w": 120},
+    {"type": "berry", "x": 1280, "y": 330, "from": "berries"},
+    {"type": "coin", "x": 1390, "y": 205},
+    {"type": "bush", "x": 1520},
+    {"type": "berry", "x": 1490, "from": "berries"},
+    {"type": "berry", "x": 1550, "from": "berries"},
+    {"type": "log", "id": "log", "x": 1760},
+    {"type": "npc", "id": "buddy", "x": 1760, "y": 420, "sit": true, "until": "berries"},
+    {"type": "dig", "x": 1880},
+    {"type": "bush", "x": 1990},
+    {"type": "berry", "x": 1960, "from": "berries"},
+    {"type": "berry", "x": 2020, "from": "berries"},
+    {"type": "coin", "x": 2060, "y": 300},
+    {"type": "berry", "x": 2200, "from": "berries"},
+    {"type": "mushroom", "x": 2330, "h": 64, "bounce": 320, "color": "#B79CFF"},
+    {"type": "oak", "x": 2470, "top": 120},
+    {"type": "ledge", "branch": true, "x": 2400, "y": 195, "w": 130},
+    {"type": "note", "x": 2460, "y": 195},
+    {"type": "coin", "x": 2500, "y": 140},
+    {"type": "berry", "x": 2420, "y": 195, "from": "berries"},
+    {"type": "riverSpot", "id": "riverSpot", "x": 2615, "power": "earth"},
+    {"type": "water", "id": "river", "x": 2660, "w": 400, "y": 472, "floor": 530, "river": true, "bankX": 2580},
+    {"type": "banana", "x": 3140, "y": 430},
+    {"type": "coin", "x": 3180, "y": 330},
+    {"type": "mushroom", "x": 3310, "h": 60, "bounce": 250},
+    {"type": "oak", "x": 3480, "top": 130},
+    {"type": "ledge", "branch": true, "x": 3380, "y": 300, "w": 110},
+    {"type": "ledge", "branch": true, "x": 3470, "y": 215, "w": 130},
+    {"type": "kite", "id": "kite", "x": 3540, "y": 215, "arrowH": 110},
+    {"type": "coin", "x": 3560, "y": 150},
+    {"type": "dig", "x": 3700},
+    {"type": "leafPile", "id": "leafPile", "x": 3920, "power": "wind", "range": 240},
+    {"type": "coin", "x": 4060, "y": 330},
+    {"type": "arch", "id": "exit", "x": 4190, "label": "To Sunny Shore 🏖️", "arrowH": 220}
+  ],
+  "tasks": [
+    {"id": "explore", "type": "timer", "seconds": 90, "text": "Explore the Whispering Forest",
+      "startDialogue": [
+        {"who": "hero", "text": "Whoa… trees as tall as buildings! It smells like honey and moss."},
+        {"who": "hero", "text": "Those big mushrooms look SUPER bouncy. Let's explore!"}
+      ] },
+    {"id": "meet", "type": "talk", "npc": "buddy", "text": "Who's sitting on that old log?",
+      "endDialogue": [
+        {"who": "buddy", "text": "Oh! Hello! Who are YOU? I've never met anyone with a banana tail before!"},
+        {"who": "hero", "text": "I'm {name}! I just escaped from a capsule in a big lab."},
+        {"who": "buddy", "text": "WOW. I'm {buddy}! Let's be friends… but first, the Friendship Form. Everybody fills one in!"}
+      ] },
+    {"id": "form", "type": "minigame", "minigame": "form", "text": "Fill in {buddy}'s Friendship Form 📝", "grant": {"friend": "buddy"},
+      "endDialogue": [
+        {"who": "buddy", "text": "You're {age} and you love {food}? Me too!! And {drink} is the best."},
+        {"who": "buddy", "text": "\"{catch}\" — what a great catchphrase! Okay, best friend, I'm coming with you!"}
+      ] },
+    {"id": "berries", "type": "collect", "item": "berry", "count": 10, "text": "Pick 10 wild berries with {buddy}", "grant": {"hearts": 1},
+      "startDialogue": [
+        {"who": "buddy", "text": "My tummy is rumbling. Let's pick wild berries! They're purple and yummy."},
+        {"who": "buddy", "text": "Some are up high. Bounce on a mushroom to reach them!"}
+      ],
+      "endDialogue": [
+        {"who": "buddy", "text": "Berry delicious! 😋 Now, let's cross the river."}
+      ] },
+    {"id": "bridge", "type": "usePower", "power": "earth", "target": "riverSpot", "text": "Grow a vine bridge over the river 🌱",
+      "startDialogue": [
+        {"who": "buddy", "text": "Uh-oh. The river is too deep to swim across."},
+        {"who": "hero", "text": "I know! My Earth power. I'll stand by the glowing sprout and tap ✨ POWER."}
+      ] },
+    {"id": "kite", "type": "reach", "target": "kite", "radius": 80, "text": "Rescue {buddy}'s kite from the old oak 🪁",
+      "startDialogue": [
+        {"who": "buddy", "text": "Look! My kite is still stuck in the old oak from last week!"},
+        {"who": "buddy", "text": "Bounce on the mushroom to reach the high branch!"}
+      ] },
+    {"id": "kiteRun", "type": "minigame", "minigame": "kite", "seconds": 5, "text": "Run with the kite! Tap 🏃 SPRINT to make it fly high", "grant": {"power": "wind"},
+      "startDialogue": [
+        {"who": "buddy", "text": "You got it! Now run with it, as fast as you can!"}
+      ],
+      "endDialogue": [
+        {"who": "hero", "text": "The wind… it's swirling around my paws!"},
+        {"who": "buddy", "text": "You have 🌪️ WIND POWER now! Try it on that giant leaf pile. I heard snoring in there…"}
+      ] },
+    {"id": "leaves", "type": "usePower", "power": "wind", "target": "leafPile", "text": "Blow away the big leaf pile with ✨ Wind", "grant": {"pet": "fox", "friend": "kit"},
+      "endDialogue": [
+        {"who": "kit", "text": "*yaaawn*… who blew my blanket away? Ooh! New friends!"},
+        {"who": "buddy", "text": "A baby fox! I think she wants to come with us!"},
+        {"who": "hero", "text": "Welcome to the team, Kit! 🦊 Tap her any time to give her a pat."}
+      ] },
+    {"id": "exit", "type": "reach", "target": "exit", "radius": 90, "text": "Follow the path to the sea 🏖️",
+      "endDialogue": [
+        {"who": "buddy", "text": "Can you smell that? Salty air… the sea is close! Sunny Shore, here we come!"}
+      ] }
+  ]
+}

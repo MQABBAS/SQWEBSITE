@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#FFD84D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Cats and Bananas</title>
+  <meta name="claude:search" content="A cosy, peaceful 2D adventure game for phones, tablets and computers with 5 levels: escape a lab capsule, explore a whispering forest with your best friend, swim and surf at a sunny beach, catch falling stars on a night mountain, then sneak back into the lab to rescue friends and brew a cure. Play as a cat (cats climb) or a Chicken Banana (chickens glide), unlock Earth, Wind, Water and Space powers, collect pets that follow you, earn stars, read a journal and decorate your own house.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Layer 1: the game world -->
+    <canvas id="game"></canvas>
+
+    <!-- Layer 2: in-game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="needs">
+          <div class="need" title="Hunger"><span class="ico">🍌</span><div class="bar hunger"><span class="fill"></span></div></div>
+          <div class="need" title="Thirst"><span class="ico">💧</span><div class="bar thirst"><span class="fill"></span></div></div>
+        </div>
+        <div id="task-banner"><span class="label">TASK</span><span class="text"></span></div>
+        <div class="hud-right">
+          <div id="coins" class="pill">🪙 <span>0</span></div>
+          <button id="btn-pause" class="icon-btn" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <button id="shop-tab" aria-label="Shop">🛒</button>
+      <div id="keys-hint">⌨️ Arrows / WASD move · Space jump · Shift sprint · E eat · Q drink · F power</div>
+
+      <div id="dpad">
+        <button data-dir="up" class="d up" aria-label="Up / jump">▲</button>
+        <button data-dir="left" class="d left" aria-label="Left">◀</button>
+        <button data-dir="right" class="d right" aria-label="Right">▶</button>
+        <button data-dir="down" class="d down" aria-label="Down">▼</button>
+      </div>
+
+      <div id="actions">
+        <div id="inventory"></div>
+        <button id="btn-power" class="act power hidden" aria-label="Powers">✨<small>POWER</small></button>
+        <button id="btn-drink" class="act drink" aria-label="Drink">💧<small>DRINK</small></button>
+        <button id="btn-eat" class="act eat" aria-label="Eat">🍌<small>EAT</small></button>
+        <button id="btn-sprint" class="act sprint" aria-label="Sprint">🏃<small>SPRINT</small></button>
+        <div id="sprint-tip" class="hidden"><span>Tap SPRINT to run fast!</span><b>⬇</b></div>
+      </div>
+    </div>
+
+    <!-- Layer 3: menus, dialogs, shop, reward boxes -->
+    <div id="screens"></div>
+    <div id="dialogue"></div>
+    <div id="toasts"></div>
+
+    <div id="rotate-hint"><div class="phone">📱</div><p>Please turn your device sideways!</p></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+import { Save } from '../core/Save.js';
+import { Audio } from '../core/Audio.js';
+import { UI, el, esc } from './UIManager.js';
+
+// The Journal: a Friend Book, Dr. Peel's secret lab notes, and your Friendship Form.
+const FRIENDS = [
+  { id: 'peapod', icon: '🐰', name: 'Mrs. Peapod', where: 'The street · Level 1', desc: 'A kind grandma bunny who sells vegetables. Loves apples and hugs.' },
+  { id: 'zippy', icon: '🏃', name: 'Zippy', where: 'The street · Level 1', desc: 'The fastest paws on the street, and a very good sport.' },
+  { id: 'buddy', icon: '💛', name: 'Your best buddy', where: 'Whispering Forest · Level 2', desc: 'Your best friend in the whole world. Never skips a snack.' },
+  { id: 'kit', icon: '🦊', name: 'Kit', where: 'Whispering Forest · Level 2', desc: 'A sleepy fox cub with a super sniffer.' },
+  { id: 'shell', icon: '🐢', name: 'Grandma Shell', where: 'Sunny Shore · Level 3', desc: 'A wise old sea turtle with 100 grandbabies.' },
+  { id: 'pinchy', icon: '🦀', name: 'Pinchy', where: 'Sunny Shore · Level 3', desc: 'Lived in a sandcastle. Loves digging for treasure.' },
+  { id: 'gully', icon: '🐦', name: 'Gully', where: 'Sunny Shore · Level 3', desc: 'The gnarliest surfing gull on the shore.' },
+  { id: 'hoot', icon: '🦉', name: 'Professor Hoot', where: 'Starlight Mountain · Level 4', desc: 'Knows every star by name.' },
+  { id: 'hootie', icon: '🦉', name: 'Hootie', where: 'Starlight Mountain · Level 4', desc: "Professor Hoot's granddaughter. Glows in the dark!" },
+  { id: 'peel', icon: '🧑‍🔬', name: 'Dr. Peel', where: 'Home Sweet Lab · Level 5', desc: 'A sleepy scientist with a big heart. Was only trying to help Pip.' },
+  { id: 'pip', icon: '🐹', name: 'Pip', where: 'Home Sweet Lab · Level 5', desc: "Dr. Peel's hamster. Wide awake now, thanks to you!" },
+  { id: 'bunny', icon: '🐰', name: 'Clover', where: 'Home Sweet Lab · Level 5', desc: 'A shy little bunny you freed from a capsule.' },
+  { id: 'bean', icon: '🐶', name: 'Bean', where: 'Home Sweet Lab · Level 5', desc: 'A wiggly puppy who barks to warn you of danger.' },
+  { id: 'fish', icon: '🐠', name: 'Bubbles', where: 'Home Sweet Lab · Level 5', desc: 'A goldfish who says "blub" a lot.' },
+];
+
+export const NOTES = {
+  1: "Lab Note #1. Pip slept ALL day again. The vet says nothing is wrong, but my little friend is so, so tired. I will find a cure. — Dr. P.",
+  2: "Lab Note #2. Nature has magic! The forest moss grows when I hum to it. If I put that magic into a capsule… maybe it can help Pip wake up.",
+  3: "Lab Note #3. The capsules give animals POWERS: Earth, Wind, Water, Space. But the cure needs all four, mixed in the right order. Nobody can hold all four… yet.",
+  4: "Lab Note #4. I'm sorry, little ones in the capsules. I was too sad to think straight, and I keep falling asleep at my desk. Pip, I miss our walks.",
+  5: "Lab Note #5. Note to self: if anyone ever has all four powers, ASK FOR HELP. Don't keep friends in capsules. Friends work better than bolts. 💛",
+};
+
+export function openJournal(onClose) {
+  const node = el(`<div class="screen overlay"><div class="panel has-close journal"><button class="close-x" aria-label="Close">✕</button><h2>📖 Journal</h2>
+    <div class="seg tabs"><button data-tab="friends" class="sel">👫 Friends</button><button data-tab="notes">📜 Lab notes</button><button data-tab="form">📝 My form</button></div>
+    <div class="jbody"></div></div></div>`);
+  const body = node.querySelector('.jbody');
+  const s = Save.data;
+  const met = id => s.friends.includes(id) || ((id === 'peapod' || id === 'zippy') && s.levelsDone.includes(1));
+  const buddyName = s.hero?.type === 'chicken' ? 'Quimi' : 'Qaimi';
+
+  const tabs = {
+    friends: () => {
+      const n = FRIENDS.filter(f => met(f.id)).length;
+      return `<p class="center muted">You have met ${n} of ${FRIENDS.length} friends!</p><div class="fgrid">` + FRIENDS.map(f => met(f.id)
+        ? `<div class="fcard"><span class="ico">${f.icon}</span><b>${esc(f.id === 'buddy' ? buddyName : f.name)}</b><small>${esc(f.where)}</small><p>${esc(f.desc)}</p></div>`
+        : `<div class="fcard locked"><span class="ico">❔</span><b>???</b><small>${esc(f.where)}</small></div>`).join('') + '</div>';
+    },
+    notes: () => {
+      return `<p class="center muted">Dr. Peel hid one secret note in every level. Found: ${s.notes.length} / 5</p>` + [1, 2, 3, 4, 5].map(n => s.notes.includes(n)
+        ? `<div class="note-card"><b>📜 Level ${n}</b><p>${esc(NOTES[n])}</p></div>`
+        : `<div class="note-card locked"><b>🔒 Level ${n}</b><p>Still hidden somewhere in Level ${n}… look up high, or even underwater!</p></div>`).join('');
+    },
+    form: () => {
+      const f = s.form || {};
+      if (!f.food) return `<p class="center" style="margin-top:24px">Meet your new best friend in the 🌲 Whispering Forest to fill in your Friendship Form!</p>`;
+      const row = (k, v) => `<div class="stat"><span>${k}</span><span>${esc(v)}</span></div>`;
+      return `<div class="form-card">${row('😺 Name', s.hero?.name || '')}${row('🎂 Age', f.age)}${row('🍽️ Favourite food', f.food)}${row('🥤 Favourite drink', f.drink)}${row('🎨 Favourite colour', f.color)}${row('💬 Catchphrase', f.catchphrase)}</div><p class="center muted">${esc(buddyName)} keeps this form forever! 💛</p>`;
+    },
+  };
+  const show = tab => {
+    node.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('sel', b.dataset.tab === tab));
+    body.innerHTML = tabs[tab]();
+  };
+  node.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('close-x')) { Audio.sfx('boop'); UI.close(node); onClose?.(); return; }
+    if (b.dataset.tab) { Audio.sfx('pop'); show(b.dataset.tab); }
+  });
+  show('friends');
+  UI.overlay(node);
+}
