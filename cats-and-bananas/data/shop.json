@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "banana", "name": "Banana Snack", "desc": "Tap EAT to fill your hunger", "icon": "🍌", "price": 30 },
+    { "id": "water", "name": "Water Bottle", "desc": "Tap DRINK anywhere", "icon": "🧃", "price": 30 },
+    { "id": "onion", "name": "Super Onion", "desc": "3× speed + big jumps for 30 s", "icon": "🧅", "price": 50 }
+  ],
+  "powerUpgradeCosts": [200, 400, 800]
+}

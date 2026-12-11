@@ -1,0 +1,12 @@
+[
+  { "id": "facePaint", "name": "Rainbow Face Paint", "slot": "face", "icon": "🎨", "price": null },
+  { "id": "heartStarStamps", "name": "Heart & Star Stamps", "slot": "face", "icon": "💖", "price": null },
+  { "id": "partyHat", "name": "Party Hat", "slot": "hat", "icon": "🥳", "price": 150 },
+  { "id": "flowerCrown", "name": "Flower Crown", "slot": "hat", "icon": "🌸", "price": 250 },
+  { "id": "explorerHat", "name": "Explorer Hat", "slot": "hat", "icon": "🤠", "price": 300 },
+  { "id": "topHat", "name": "Tiny Top Hat", "slot": "hat", "icon": "🎩", "price": 400 },
+  { "id": "sunglasses", "name": "Banana Sunglasses", "slot": "eyes", "icon": "😎", "price": 300 },
+  { "id": "sparkleAura", "name": "Sparkle Aura", "slot": "aura", "icon": "✨", "price": 600 },
+  { "id": "goldenCrown", "name": "Golden Crown", "slot": "hat", "icon": "👑", "price": null },
+  { "id": "rainbowAura", "name": "Rainbow Aura", "slot": "aura", "icon": "🌈", "price": null }
+]

@@ -1,0 +1,57 @@
+import { CONFIG } from './config.js';
+import { Game } from './core/Game.js';
+import { Input } from './core/Input.js';
+import { Save } from './core/Save.js';
+import { Audio } from './core/Audio.js';
+import { loadData } from './core/Assets.js';
+import { bindTouchControls } from './ui/TouchControls.js';
+import { applySettings } from './ui/Settings.js';
+import { TitleScene } from './scenes/TitleScene.js';
+import { CharacterSelectScene } from './scenes/CharacterSelectScene.js';
+import { CustomiseScene } from './scenes/CustomiseScene.js';
+import { NameScene } from './scenes/NameScene.js';
+import { WorldMapScene } from './scenes/WorldMapScene.js';
+import { LevelScene } from './scenes/LevelScene.js';
+import { RewardScene } from './scenes/RewardScene.js';
+
+// Older browsers: tiny roundRect fallback
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    const rad = Array.isArray(r) ? r[0] : r || 0;
+    this.moveTo(x + rad, y);
+    this.arcTo(x + w, y, x + w, y + h, rad);
+    this.arcTo(x + w, y + h, x, y + h, rad);
+    this.arcTo(x, y + h, x, y, rad);
+    this.arcTo(x, y, x + w, y, rad);
+    this.closePath();
+  };
+}
+
+async function start() {
+  Save.load();
+  await loadData();
+  const game = new Game(document.getElementById('game'));
+  game.register({
+    title: TitleScene,
+    select: CharacterSelectScene,
+    customise: CustomiseScene,
+    name: NameScene,
+    map: WorldMapScene,
+    level: LevelScene,
+    reward: RewardScene,
+  });
+  Input.init(game);
+  bindTouchControls();
+  applySettings();
+  addEventListener('pointerdown', () => Audio.unlock());
+  addEventListener('keydown', () => Audio.unlock());
+  window.CB = { game, Save, Input, CONFIG }; // handy for debugging in the console
+  game.start();
+  await document.fonts?.ready;
+  await game.go('title');
+}
+
+start().catch(err => {
+  console.error(err);
+  document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#FFF6E5;font:20px sans-serif;padding:20px;text-align:center">Oops! The game could not start.<br>Open it through a web server (not file://).<br><small>${err.message}</small></div>`);
+});

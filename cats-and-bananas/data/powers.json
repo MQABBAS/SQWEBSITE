@@ -1,0 +1,6 @@
+{
+  "earth": { "icon": "🌱", "name": "Earth", "desc": "Grows vine ladders and flowers", "cooldown": 3, "unlockLevel": 1 },
+  "wind":  { "icon": "🌪️", "name": "Wind",  "desc": "Blows leaves and lifts kites", "cooldown": 2, "unlockLevel": 2 },
+  "water": { "icon": "🌊", "name": "Water", "desc": "A gentle wave that waters plants", "cooldown": 3, "unlockLevel": 3 },
+  "space": { "icon": "🌌", "name": "Space", "desc": "A tiny star portal that lifts things", "cooldown": 4, "unlockLevel": 4 }
+}

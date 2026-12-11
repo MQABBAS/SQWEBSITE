@@ -1,0 +1,10 @@
+{
+  "name": "Cats and Bananas",
+  "short_name": "Cats&Bananas",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#FFE3B8",
+  "theme_color": "#FFD84D",
+  "icons": []
+}

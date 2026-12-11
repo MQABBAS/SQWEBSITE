@@ -1,0 +1,40 @@
+import { Save } from '../core/Save.js';
+import { Data, cosmetic } from '../core/Assets.js';
+import { Economy } from './EconomySystem.js';
+
+// The two-box reward after each level. The first box tapped is the one you get.
+const cosBox = id => {
+  const c = cosmetic(id);
+  return { kind: 'cosmetic', id, icon: c.icon, name: c.name };
+};
+const coinBox = amount => ({ kind: 'coins', id: `coins${amount}`, amount, icon: '💰', name: `${amount} Mew Coins` });
+
+export const RewardSystem = {
+  boxes(level, replay) {
+    const s = Save.data;
+    if (replay) return shuffle([coinBox(100), coinBox(150)]);
+    if (level === 1) return [cosBox('facePaint'), cosBox('heartStarStamps')];
+    if (level === 2) {
+      const missed = s.missedBoxLevel1 && !s.cosmetics.owned.includes(s.missedBoxLevel1);
+      return [missed ? cosBox(s.missedBoxLevel1) : coinBox(300), coinBox(500)];
+    }
+    if (level === 5) return [cosBox('goldenCrown'), cosBox('rainbowAura')];
+    const pool = Data.cosmetics.filter(c => c.price && !s.cosmetics.owned.includes(c.id));
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    return shuffle([pick ? cosBox(pick.id) : coinBox(400), coinBox(300 + level * 100)]);
+  },
+
+  grant(box, level, otherBox) {
+    const s = Save.data;
+    if (box.kind === 'coins') Economy.add(box.amount);
+    else {
+      if (!s.cosmetics.owned.includes(box.id)) s.cosmetics.owned.push(box.id);
+      const slot = cosmetic(box.id).slot;
+      s.cosmetics.equipped[slot] = box.id; // wear it straight away
+    }
+    if (level === 1 && otherBox?.kind === 'cosmetic') s.missedBoxLevel1 = otherBox.id;
+    Save.write();
+  },
+};
+
+function shuffle(a) { return Math.random() < 0.5 ? a : a.reverse(); }

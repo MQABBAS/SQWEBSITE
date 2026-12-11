@@ -1,0 +1,316 @@
+import { OUTLINE as OUT, ell, shade, star, heart } from '../core/Renderer.js';
+
+// Characters are drawn from layered shapes in code, so any fur colour,
+// pattern and cosmetic can be combined. Real sprite art can replace this later.
+
+export const DEFAULT_CAT = { type: 'cat', pattern: 'plain', colors: { main: '#F4A340', second: '#B5651D', third: '#2E2A33' }, name: '' };
+export const DEFAULT_CHICKEN = { type: 'chicken', pattern: 'plain', colors: { main: '#FFE066', second: '#fff', third: '#fff' }, name: '' };
+
+export const RIVALS = {
+  cat: { type: 'cat', pattern: 'tabby', colors: { main: '#A7B3C2', second: '#5E6B7A', third: '#FFFFFF' } },
+  chicken: { type: 'chicken', pattern: 'plain', colors: { main: '#FFE066', second: '#fff', third: '#fff' } },
+};
+
+const ANCH = {
+  cat: { hat: [16, -71], eyes: [[9, -56], [24, -56]], cheeks: [[5, -47], [29, -47]] },
+  chicken: { hat: [13, -80], eyes: [[14, -63]], cheeks: [[8, -54], [19, -46]] },
+};
+
+export function drawCharacter(ctx, hero, o = {}) {
+  const { x = 0, y = 0, scale = 1, facing = 1, anim = 'idle', t = 0, cos = {}, sleeping = false, alpha = 1, glow = 0, shadow = true } = o;
+  ctx.save();
+  ctx.translate(x, y);
+  if (alpha < 1) ctx.globalAlpha = alpha;
+  if (shadow) {
+    ctx.fillStyle = 'rgba(40,20,0,.16)';
+    ell(ctx, 0, 0, 24 * scale, 5 * scale); ctx.fill();
+  }
+  ctx.scale(scale * facing, scale);
+
+  const moving = anim === 'walk' || anim === 'run';
+  const phase = moving ? t * (anim === 'run' ? 20 : 12) : 0;
+  const bob = moving ? -Math.abs(Math.sin(phase)) * 4 : sleeping ? Math.sin(t * 1.5) : Math.sin(t * 2.2) * 1.2;
+  let sx = 1, sy = 1;
+  if (anim === 'jump') { sx = 0.9; sy = 1.1; }
+  else if (anim === 'fall') { sx = 1.04; sy = 0.97; }
+  else if (anim === 'crouch') { sx = 1.12; sy = 0.82; }
+  else if (anim === 'eat' || anim === 'drink') { sy = 1 + Math.sin(t * 22) * 0.04; }
+  else if (anim === 'cast') { sy = 1.06; sx = 0.96; }
+  ctx.translate(0, bob);
+  ctx.scale(sx, sy);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = OUT;
+
+  if (cos.aura) drawAura(ctx, cos.aura, t);
+  if (glow > 0) {
+    ctx.fillStyle = `rgba(150,240,150,${0.18 + Math.sin(t * 10) * 0.08})`;
+    ell(ctx, 6, -40, 44, 50); ctx.fill();
+  }
+
+  if (hero.type === 'chicken') drawChicken(ctx, phase, moving, t, sleeping);
+  else drawCat(ctx, hero, phase, moving, t, sleeping);
+  drawCosmetics(ctx, hero.type, cos, t, sleeping);
+  ctx.restore();
+}
+
+function eye(ctx, x, y, closed, r = 5) {
+  ctx.strokeStyle = OUT;
+  if (closed) {
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(x, y - 1, r * 0.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    return;
+  }
+  ell(ctx, x, y, r, r * 1.15); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  ell(ctx, x + 1, y + 0.5, r * 0.62, r * 0.85); ctx.fillStyle = '#2A1E14'; ctx.fill();
+  ell(ctx, x + 2.2, y - 2, r * 0.26, r * 0.26); ctx.fillStyle = '#fff'; ctx.fill();
+}
+
+function bodyPattern(ctx, pat, second, third) {
+  if (pat === 'tabby') {
+    ctx.strokeStyle = second; ctx.lineWidth = 4.5;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath(); ctx.moveTo(i * 8 - 3, -48); ctx.quadraticCurveTo(i * 8 + 4, -30, i * 8 - 2, -12); ctx.stroke();
+    }
+  } else if (pat === 'calico') {
+    ctx.fillStyle = second; ell(ctx, -12, -34, 11, 9); ctx.fill();
+    ctx.fillStyle = third; ell(ctx, 9, -21, 10, 7); ctx.fill();
+    ctx.fillStyle = second; ell(ctx, 15, -38, 7, 5); ctx.fill();
+  }
+}
+
+function headPattern(ctx, pat, second, third) {
+  if (pat === 'tabby') {
+    ctx.strokeStyle = second; ctx.lineWidth = 3.5;
+    for (const [a, b, c, d] of [[9, -73, 10, -64], [16, -74, 16, -64], [23, -73, 22, -64], [-4, -55, 3, -54], [-4, -50, 3, -50]]) {
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
+    }
+  } else if (pat === 'calico') {
+    ctx.fillStyle = third; ell(ctx, 5, -63, 10, 9); ctx.fill();
+    ctx.fillStyle = second; ell(ctx, 31, -61, 7, 7); ctx.fill();
+  }
+}
+
+function drawCat(ctx, h, phase, moving, t, sleeping) {
+  const { main, second, third } = h.colors;
+  const pat = h.pattern;
+
+  // tail with a banana-peel tip
+  ctx.save();
+  ctx.translate(-22, -32);
+  ctx.rotate(Math.sin(t * 3) * 0.2);
+  const tail = () => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-16, -2, -22, -22, -12, -36); };
+  tail(); ctx.lineWidth = 12; ctx.strokeStyle = OUT; ctx.stroke();
+  tail(); ctx.lineWidth = 6; ctx.strokeStyle = main; ctx.stroke();
+  ell(ctx, -12, -40, 5, 8, 0.3); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+  ctx.fillStyle = '#8A5A2B'; ell(ctx, -14, -47, 2, 2.5); ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = 3; ctx.strokeStyle = OUT;
+
+  // legs
+  for (const [lx, off, back] of [[-17, 0, true], [-7, Math.PI, false], [7, Math.PI, true], [17, 0, false]]) {
+    const sw = moving ? Math.sin(phase + off) * 5 : 0;
+    ctx.beginPath(); ctx.roundRect(lx + sw - 4.5, -18, 9, 18, 4.5);
+    ctx.fillStyle = back ? shade(main, -0.15) : main; ctx.fill(); ctx.stroke();
+  }
+
+  // body
+  ell(ctx, 0, -29, 26, 17); ctx.fillStyle = main; ctx.fill();
+  ctx.save(); ell(ctx, 0, -29, 26, 17); ctx.clip();
+  bodyPattern(ctx, pat, second, third);
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ell(ctx, 4, -19, 16, 7); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = OUT; ctx.lineWidth = 3; ell(ctx, 0, -29, 26, 17); ctx.stroke();
+
+  // ears
+  for (const ex of [6, 26]) {
+    ctx.beginPath(); ctx.moveTo(ex - 9, -64); ctx.lineTo(ex - 1, -83); ctx.lineTo(ex + 8, -63); ctx.closePath();
+    ctx.fillStyle = (pat === 'calico' && ex === 6) ? third : main; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex - 5, -66); ctx.lineTo(ex - 1, -77); ctx.lineTo(ex + 4, -65); ctx.closePath();
+    ctx.fillStyle = '#FFB3C7'; ctx.fill();
+  }
+
+  // head
+  ell(ctx, 16, -54, 20, 18); ctx.fillStyle = main; ctx.fill();
+  ctx.save(); ell(ctx, 16, -54, 20, 18); ctx.clip();
+  headPattern(ctx, pat, second, third);
+  ctx.fillStyle = 'rgba(255,255,255,.3)'; ell(ctx, 18, -45, 10, 6); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = OUT; ctx.lineWidth = 3; ell(ctx, 16, -54, 20, 18); ctx.stroke();
+
+  // face
+  const blink = sleeping || (t % 3.6) < 0.13;
+  eye(ctx, 9, -56, blink); eye(ctx, 24, -56, blink);
+  ctx.fillStyle = '#FF8FA3';
+  ctx.beginPath(); ctx.moveTo(14.5, -49); ctx.lineTo(21.5, -49); ctx.lineTo(18, -45.5); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(18, -45.5); ctx.quadraticCurveTo(16, -41.5, 13, -43.5);
+  ctx.moveTo(18, -45.5); ctx.quadraticCurveTo(20, -41.5, 23, -43.5);
+  ctx.stroke();
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(28, -47); ctx.lineTo(41, -50); ctx.moveTo(28, -45); ctx.lineTo(41, -44);
+  ctx.moveTo(6, -47); ctx.lineTo(-6, -50); ctx.moveTo(6, -45); ctx.lineTo(-6, -44);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,120,150,.35)';
+  ell(ctx, 4, -47, 4, 2.5); ctx.fill();
+  ell(ctx, 30, -47, 4, 2.5); ctx.fill();
+}
+
+function drawChicken(ctx, phase, moving, t, sleeping) {
+  const Y = '#FFE066', Y2 = '#FFF4C2', RED = '#FF6B6B', OR = '#F5A623';
+
+  // tail feathers like a banana bunch
+  ctx.save(); ctx.translate(-20, -40); ctx.rotate(Math.sin(t * 3) * 0.12);
+  for (const [a, len] of [[-0.5, 16], [-0.95, 14], [-0.1, 12]]) {
+    ctx.save(); ctx.rotate(a); ell(ctx, -len * 0.6, 0, len * 0.7, 5);
+    ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+
+  // legs
+  ctx.strokeStyle = '#E07A1F'; ctx.lineWidth = 4;
+  for (const [lx, off] of [[-7, 0], [8, Math.PI]]) {
+    const sw = moving ? Math.sin(phase + off) * 6 : 0;
+    ctx.beginPath();
+    ctx.moveTo(lx, -16); ctx.lineTo(lx + sw, -2);
+    ctx.moveTo(lx + sw - 6, 0); ctx.lineTo(lx + sw, -2); ctx.lineTo(lx + sw + 7, 0);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+
+  // comb
+  ctx.fillStyle = RED;
+  for (const [cx, cy, r] of [[7, -76, 5], [13, -80, 5.5], [19, -77, 5]]) { ell(ctx, cx, cy, r, r); ctx.fill(); ctx.stroke(); }
+
+  // banana-shaped body
+  const body = () => {
+    ctx.beginPath();
+    ctx.moveTo(-22, -20);
+    ctx.bezierCurveTo(-28, -44, -14, -58, 0, -66);
+    ctx.bezierCurveTo(10, -77, 27, -72, 26, -56);
+    ctx.bezierCurveTo(25, -44, 30, -32, 22, -19);
+    ctx.bezierCurveTo(12, -6, -16, -6, -22, -20);
+    ctx.closePath();
+  };
+  body(); ctx.fillStyle = Y; ctx.fill();
+  ctx.save(); body(); ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ell(ctx, 8, -30, 12, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(138,90,43,.35)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(-14, -14); ctx.quadraticCurveTo(-20, -44, 0, -62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2, -10); ctx.quadraticCurveTo(-8, -36, 8, -60); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = OUT; ctx.lineWidth = 3; body(); ctx.stroke();
+
+  // half-peeled skirt
+  for (const [px, a] of [[-15, 0.5], [0, 0], [14, -0.5]]) {
+    ctx.save(); ctx.translate(px, -14); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(-7, 0); ctx.quadraticCurveTo(-9, 10, 0, 13); ctx.quadraticCurveTo(9, 10, 7, 0); ctx.closePath();
+    ctx.fillStyle = Y2; ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+
+  // wing (a peel flap)
+  ctx.save(); ctx.translate(-4, -38);
+  ctx.rotate(-0.3 + Math.sin(t * (moving ? 16 : 2.5)) * (moving ? 0.35 : 0.08));
+  ctx.beginPath(); ctx.moveTo(0, -12); ctx.quadraticCurveTo(18, -4, 2, 14); ctx.quadraticCurveTo(-12, 2, 0, -12); ctx.closePath();
+  ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // beak + wattle
+  ctx.beginPath(); ctx.moveTo(23, -64); ctx.lineTo(35, -60); ctx.lineTo(23, -55); ctx.closePath();
+  ctx.fillStyle = OR; ctx.fill(); ctx.stroke();
+  ell(ctx, 25, -51, 3, 5); ctx.fillStyle = RED; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+
+  eye(ctx, 14, -63, sleeping || (t % 3.2) < 0.13, 4.6);
+  ctx.fillStyle = 'rgba(255,120,150,.35)'; ell(ctx, 8, -54, 4, 2.5); ctx.fill();
+}
+
+function drawAura(ctx, aura, t) {
+  if (aura === 'rainbowAura') {
+    ['#FF6B6B', '#FFB347', '#FFE066', '#7CE8A3', '#5BC0EB', '#B79CFF'].forEach((c, i) => {
+      ctx.strokeStyle = c; ctx.globalAlpha = 0.35; ctx.lineWidth = 4;
+      ell(ctx, 6, -40, 40 + i * 5 + Math.sin(t * 3) * 2, 48 + i * 5); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  } else if (aura === 'sparkleAura') {
+    for (let i = 0; i < 6; i++) {
+      const a = t * 1.4 + (i * Math.PI) / 3;
+      const s = 3 + Math.sin(t * 6 + i) * 1.5;
+      star(ctx, 6 + Math.cos(a) * 42, -40 + Math.sin(a) * 46, s + 2, '#FFF3A6', null, 4, 0.35);
+    }
+  }
+}
+
+function drawCosmetics(ctx, type, cos, t, sleeping) {
+  const a = ANCH[type === 'chicken' ? 'chicken' : 'cat'];
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+  if (cos.face === 'facePaint') {
+    for (const [cx, cy] of a.cheeks) {
+      ['#FF6B6B', '#FFD84D', '#5BC0EB'].forEach((c, i) => {
+        ctx.strokeStyle = c; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(cx - 4, cy - 3 + i * 2.6); ctx.lineTo(cx + 4, cy - 3 + i * 2.6); ctx.stroke();
+      });
+    }
+  } else if (cos.face === 'heartStarStamps') {
+    heart(ctx, a.cheeks[0][0], a.cheeks[0][1], 3.6, '#FF4D7A');
+    star(ctx, a.cheeks[1][0], a.cheeks[1][1], 4.6, '#FFC233', null);
+  }
+
+  if (cos.eyes === 'sunglasses') {
+    ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 2;
+    for (const [ex, ey] of a.eyes) {
+      ctx.beginPath(); ctx.roundRect(ex - 6.5, ey - 5, 13, 9.5, 3.5);
+      ctx.fillStyle = '#2A1E14'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(ex - 4, ey - 3, 3, 2);
+    }
+    ctx.beginPath();
+    if (a.eyes.length === 2) { ctx.moveTo(a.eyes[0][0] + 6, a.eyes[0][1] - 1); ctx.lineTo(a.eyes[1][0] - 6, a.eyes[1][1] - 1); }
+    else { ctx.moveTo(a.eyes[0][0] - 6, a.eyes[0][1] - 1); ctx.lineTo(a.eyes[0][0] - 16, a.eyes[0][1] - 3); }
+    ctx.stroke();
+  }
+
+  if (cos.hat) {
+    const [hx, hy] = a.hat;
+    ctx.save(); ctx.translate(hx, hy); ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+    switch (cos.hat) {
+      case 'partyHat':
+        ctx.beginPath(); ctx.moveTo(-10, 3); ctx.lineTo(0, -24); ctx.lineTo(10, 3); ctx.closePath();
+        ctx.fillStyle = '#B79CFF'; ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(5, -2); ctx.moveTo(-3, -15); ctx.lineTo(4, -12); ctx.stroke();
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+        ell(ctx, 0, -25, 4.5, 4.5); ctx.fillStyle = '#FF8FB1'; ctx.fill(); ctx.stroke();
+        break;
+      case 'topHat':
+        ctx.beginPath(); ctx.roundRect(-10, -20, 20, 20, 3); ctx.fillStyle = '#3B2F4A'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FF8FB1'; ctx.fillRect(-9, -6, 18, 4);
+        ell(ctx, 0, 1, 16, 4); ctx.fillStyle = '#3B2F4A'; ctx.fill(); ctx.stroke();
+        break;
+      case 'explorerHat':
+        ell(ctx, 0, 1, 19, 5); ctx.fillStyle = '#C8A165'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, 12, 13, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#D9B47A'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#7A5230'; ctx.fillRect(-12, -5, 24, 4);
+        break;
+      case 'flowerCrown':
+        ctx.strokeStyle = '#5DBB63'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 10, 16, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        [['#FF8FB1', -14], ['#FFE066', -7], ['#B79CFF', 0], ['#FFE066', 7], ['#FF8FB1', 14]].forEach(([c, dx]) => {
+          const dy = 10 - Math.sqrt(Math.max(0, 256 - dx * dx));
+          for (let p = 0; p < 5; p++) {
+            const ang = (p / 5) * Math.PI * 2 + t * 0.5;
+            ctx.fillStyle = c; ell(ctx, dx + Math.cos(ang) * 2.6, dy + Math.sin(ang) * 2.6, 2.4, 2.4); ctx.fill();
+          }
+          ctx.fillStyle = '#fff'; ell(ctx, dx, dy, 1.4, 1.4); ctx.fill();
+        });
+        break;
+      case 'goldenCrown':
+        ctx.beginPath();
+        ctx.moveTo(-12, 2); ctx.lineTo(-12, -12); ctx.lineTo(-6, -5); ctx.lineTo(0, -16); ctx.lineTo(6, -5); ctx.lineTo(12, -12); ctx.lineTo(12, 2); ctx.closePath();
+        ctx.fillStyle = '#FFC233'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FF6B6B'; ell(ctx, 0, -4, 2.5, 2.5); ctx.fill();
+        if (Math.sin(t * 3) > 0.7) star(ctx, 9, -14, 3, '#fff', null, 4, 0.3);
+        break;
+    }
+    ctx.restore();
+  }
+}
