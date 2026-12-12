@@ -22,7 +22,7 @@ const WORLD = {
 
 export class BuildScene extends LevelScene {
   async enter() {
-    this.data = { levelData: structuredClone(WORLD) };
+    this.data = { ...this.data, levelData: structuredClone(WORLD) };
     await super.enter();
     if (this.exited || !this.world) return;
     const g = this.world.blocks;

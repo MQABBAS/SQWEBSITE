@@ -97,11 +97,11 @@ It unlocks after Chapter 2 (there's a **🧱 Chapter 3** button on the Chapter 2
 
 The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hid a Builder's Note in every level (📖 Journal), and the Journal also shows your 💖 shards. New outfits: a miner's lamp hat, a sky pilot cap, the Builder's Heart necklace, and a hard hat (in the shop).
 
-**🧱 My Build World** (after Level 9, on the Chapter 3 map): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
+**🧱 My Build World** (on the main menu's 🎮 More games row, or the Chapter 3 map after Level 9): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
 
 ## 🏁 Banana Hill Rally
 
-After you finish Level 1, a **🏁 Hill Rally** button appears on the map. Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
+Open it from the **🎮 More games** row on the main menu, or the **🏁 Hill Rally** button on the map. It's open from the start (a brand-new player makes their hero first). Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
 
 - **Gas:** → / D / the big right pedal. **Brake / reverse:** ← / A / the left pedal. In the air, gas tips you back and brake tips you forward.
 - **Rocket Kart boost:** ↑ / Space / the 🚀 pedal (uses extra juice).

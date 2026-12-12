@@ -5,6 +5,7 @@ import { drawMenuBackground, banana } from '../core/Renderer.js';
 import { drawCharacter, DEFAULT_CAT, DEFAULT_CHICKEN } from '../entities/Character.js';
 import { UI, el, confirmPanel } from '../ui/UIManager.js';
 import { openSettings } from '../ui/Settings.js';
+import { toast } from '../ui/Toast.js';
 
 export class TitleScene extends Scene {
   async enter() {
@@ -17,6 +18,10 @@ export class TitleScene extends Scene {
         ${has ? '<button class="btn big green pulse" data-a="continue">▶ Continue</button><button class="btn ghost" data-a="new">New game</button>'
               : '<button class="btn big green pulse" data-a="play">▶ Tap to Play</button>'}
         <button class="btn icon" data-a="settings" aria-label="Settings">⚙️</button>
+      </div>
+      <div class="games-row"><span class="games-chip">🎮 More games</span>
+        <button class="btn blue" data-a="rally">🏁 Hill Rally</button>
+        <button class="btn green" data-a="build">🧱 My Build World</button>
       </div></div></div>`);
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
@@ -26,6 +31,13 @@ export class TitleScene extends Scene {
       if (a === 'continue') this.game.go('map');
       if (a === 'new') confirmPanel('Start a brand new game? Your old progress will be erased.', () => { Save.reset(); this.game.go('select'); });
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
+      if (a === 'rally' || a === 'build') {
+        if (Save.data.hero?.type) { this.game.go(a, { from: 'title' }); return; }
+        // no hero yet: make one first, then go straight to the game they picked
+        Save.data.afterHero = a; Save.write();
+        toast('First, make your hero! 🐱🐔', 'gold');
+        this.game.go('select');
+      }
     });
     UI.show(node);
     this.bananas = Array.from({ length: 14 }, () => this.newBanana(true));
