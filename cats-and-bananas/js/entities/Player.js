@@ -3,6 +3,7 @@ import { stepBody } from '../core/Physics.js';
 import { Audio } from '../core/Audio.js';
 import { Save } from '../core/Save.js';
 import { drawCharacter } from './Character.js';
+import { drawBlaster } from './Alien.js';
 
 // The hero the player controls.
 // Species skills: 🐱 cats CLIMB rocky walls (hold ▲ against them),
@@ -27,6 +28,16 @@ export class Player {
     this.gliding = false;
     this.swimming = false;
     this.still = 0;        // seconds without moving (for hiding)
+    this.weapon = false;   // 🍌 Banana Blaster out (alien battle)
+    this.aim = 0; this.recoil = 0; this.muzzle = 0;
+    this.knockT = 0; this.knockVx = 0; this.blinkT = 0;
+  }
+
+  // hit by the alien: a little knock-back and a blink (never any real harm)
+  hurt(dir = 1) {
+    this.knockT = 0.25; this.knockVx = dir * 380;
+    this.vy = -360; this.onGround = false; this.climbing = false;
+    this.blinkT = 1.3;
   }
 
   get isCat() { return this.hero.type !== 'chicken'; }
@@ -59,7 +70,11 @@ export class Player {
     let speed = CONFIG.WALK_SPEED * (sprinting ? CONFIG.SPRINT_MULT : 1) * (this.boost > 0 ? CONFIG.ONION.speed : 1);
     if (this.swimming) speed *= 0.7;
     this.vx = dir * speed;
-    if (dir) this.facing = dir;
+    if (dir && !this.weapon) this.facing = dir;
+    if (this.knockT > 0) { this.knockT -= dt; this.vx = this.knockVx; }
+    this.recoil = Math.max(0, this.recoil - dt * 6);
+    this.muzzle = Math.max(0, this.muzzle - dt * 8);
+    this.blinkT = Math.max(0, this.blinkT - dt);
     const up = canMove && input.dir.up;
     const jumpTap = input.consume('jump');
 
@@ -162,6 +177,7 @@ export class Player {
   }
 
   draw(ctx) {
+    if (this.blinkT > 0 && Math.floor(this.blinkT * 16) % 2) return;
     const anim = { climb: 'walk', swim: 'walk', glide: 'jump' }[this.state] || this.state;
     if (this.gliding) {
       // little banana-leaf wings
@@ -183,6 +199,14 @@ export class Player {
       cos: Save.data.cosmetics.equipped, sleeping: this.napping, glow: this.boost > 0 ? 1 : 0, shadow: this.onGround && !this.swimming,
     });
     ctx.restore();
+    if (this.weapon && !this.napping) {
+      const ox = this.x + this.facing * 22, oy = this.y - 52;
+      let a = this.aim;
+      // keep the blaster pointing to the side the hero faces
+      if (this.facing > 0) a = Math.max(-1.4, Math.min(1.2, Math.atan2(Math.sin(a), Math.max(0.05, Math.cos(a)))));
+      else a = Math.PI - Math.max(-1.4, Math.min(1.2, Math.atan2(Math.sin(a), Math.max(0.05, -Math.cos(a)))));
+      drawBlaster(ctx, ox, oy, a, { recoil: this.recoil, flash: this.muzzle, t: this.t });
+    }
     // little emoji for actions
     const icon = { eat: '🍌', drink: '💧', cast: '✨' }[this.state];
     if (icon) {

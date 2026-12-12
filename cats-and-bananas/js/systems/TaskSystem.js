@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js';
+import { CONFIG, FAST } from '../config.js';
 import { Events } from '../core/EventBus.js';
 import { Audio } from '../core/Audio.js';
 import { Save } from '../core/Save.js';
@@ -44,6 +44,13 @@ export class TaskSystem {
   }
 
   async next() {
+    // never start a new task in the middle of an alien attack
+    if (this.scene.event) {
+      this.busy = true;
+      while (this.scene.event && !this.scene.exited) await new Promise(r => setTimeout(r, 250));
+      if (this.scene.exited) return;
+      this.busy = false;
+    }
     this.i++;
     this.progress = 0;
     this.elapsed = 0;
@@ -62,6 +69,7 @@ export class TaskSystem {
     const t = this.current;
     if (!t || this.busy) return;
     this.busy = true;
+    this.scene.hud.showExplore(false);
     Economy.add(CONFIG.COINS_PER_TASK);
     Audio.sfx('chime');
     toast(`✅ Task done! +${CONFIG.COINS_PER_TASK} 🪙`, 'gold');
@@ -98,13 +106,32 @@ export class TaskSystem {
     for (const f of [].concat(g.friend || [])) if (!s.friends.includes(f)) s.friends.push(f);
   }
 
+  // how much of the level the hero has walked through (1 = enough to finish exploring)
+  exploredFrac() {
+    const sc = this.scene, e = sc.explored, t = this.current;
+    if (!e || !sc.worldW) return 0;
+    return (e.max - e.min) / (sc.worldW * (t?.exploreFrac || 0.7));
+  }
+
+  // the "Done exploring ▶" button
+  skipTimer() {
+    const t = this.current;
+    if (!t || t.type !== 'timer' || this.busy) return;
+    this.complete();
+  }
+
   update(dt) {
     const t = this.current;
     if (!t || this.busy) return;
     if (t.type === 'timer') {
       this.elapsed += dt;
       this.scene.hud.setTask(this.text());
-      if (this.elapsed >= t.seconds * CONFIG.TIMER_SCALE) this.complete();
+      // no need to wait for 0: explore most of the level, or tap "Done exploring"
+      this.scene.hud.showExplore(this.elapsed >= (FAST ? 1 : 15));
+      if (this.exploredFrac() >= 1) {
+        toast('🗺️ You explored everything! Great job!', 'good');
+        this.complete();
+      } else if (this.elapsed >= t.seconds * CONFIG.TIMER_SCALE) this.complete();
     } else if (t.type === 'reach') {
       const o = this.scene.world.find(t.target);
       const p = this.scene.player;
@@ -118,7 +145,8 @@ export class TaskSystem {
     const label = this.scene.fill ? this.scene.fill(t.text) : t.text;
     if (t.type === 'timer') {
       const left = Math.max(0, Math.ceil(t.seconds * CONFIG.TIMER_SCALE - this.elapsed));
-      return `${label} — ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      const pct = Math.min(99, Math.round(this.exploredFrac() * 100));
+      return `${label} — ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · 🗺️ ${pct}%`;
     }
     if (t.type === 'collect' || t.count > 1) return `${label} (${this.progress}/${t.count})`;
     return label;

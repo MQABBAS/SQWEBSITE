@@ -4,5 +4,6 @@
   { "id": "crab", "name": "Pinchy the Crab", "icon": "🦀", "how": "Living in a sandcastle on Sunny Shore (Level 3)", "move": "walk", "perk": "dig", "perkText": "Finds buried treasure ✨ spots in every level" },
   { "id": "owl", "name": "Hootie the Owlet", "icon": "🦉", "how": "A gift from Professor Hoot (Level 4)", "move": "fly", "perk": "light", "perkText": "Glows softly to light up dark places" },
   { "id": "puppy", "name": "Bean the Puppy", "icon": "🐶", "how": "Rescued from a capsule (Level 5)", "move": "hop", "perk": "warn", "perkText": "Barks to warn you before Dr. Peel looks" },
-  { "id": "butterfly", "name": "Flutter the Butterfly", "icon": "🦋", "how": "A reward box after Level 3, or the 🛒 Shop", "price": 600, "move": "fly", "perk": "nectar", "perkText": "Shares nectar, so you get hungry more slowly" }
+  { "id": "butterfly", "name": "Flutter the Butterfly", "icon": "🦋", "how": "A reward box after Level 3, or the 🛒 Shop", "price": 600, "move": "fly", "perk": "nectar", "perkText": "Shares nectar, so you get hungry more slowly" },
+  { "id": "blip", "name": "Blip the Baby Alien", "icon": "👾", "how": "Beat ZORGAX the alien (Level 2 or 3)", "move": "fly", "perk": "zap", "perkText": "Zaps nearby coins with a little ⚡ and brings them to you" }
 ]

@@ -27,6 +27,7 @@ Add `?fast` to the address (`http://localhost:8000/?fast`) to make the timers sh
 | Sprint (on/off) | 🏃 SPRINT | hold Shift |
 | Eat / Drink | 🍌 EAT / 💧 DRINK | E / Q |
 | Powers | ✨ POWER | F |
+| Blast the alien | tap / click on it | F |
 | Pause | ⏸ | Esc |
 
 ## The five levels
@@ -40,6 +41,20 @@ Each level adds a new way to play.
 | 3 · 🏖️ Sunny Shore | Swimming and a rising, falling tide | Lead 5 baby turtles to the sea (shoo the seagulls!) and get 🌊 **Water**. Water the flower beds, find 🦀 Pinchy in a sandcastle, then have a surf contest with Gully |
 | 4 · 🌌 Starlight Mountain | Night lighting, climbing and gliding | Light the lanterns, catch falling stars for 🌌 **Space** power, lift a boulder, and join the dots of the constellations. Professor Hoot gives you 🦉 Hootie |
 | 5 · 🏡 Home Sweet Lab | Stealth walking | Hide behind cover while Dr. Peel looks around, rescue 3 friends from capsules (🐶 Bean becomes your pet), brew the cure with all 4 powers in order, wake up Pip, and party! |
+
+## 👽 Surprise: the alien invasion!
+
+Somewhere in **Level 2 or Level 3** (the game secretly picks one), the sky turns dark, sirens wail and a UFO swoops down to **kidnap your pet** (or your buddy). Then **ZORGAX** lands: a scary alien with glowing red eyes, sharp teeth and tentacle legs, and the music gets LOUD and spooky.
+
+- **Fight back:** you get the 🍌 **Banana Blaster**. **Tap or click on the alien** to blast it (F also fires). Its glowing eyes take **double damage**.
+- **Dodge:** jump over its slime balls and its eye-laser. Pop the drones it sends for +5 🪙 each. Shots bounce off its purple shield, so wait for it to drop.
+- **Three phases:** Zorgax gets angrier, teleports and finally gets **enraged** (the music speeds up).
+- **Nothing scary happens to you:** if you lose your ❤️ shields, you get back up and keep fighting.
+- **Rescue:** pop the bubble to free your pet. You win +300 🪙, the 👾 **Alien Antenna** hat, a trophy in the Journal, and a new pet: 👾 **Blip the baby alien**, who zaps coins to you.
+- **Rematches:** after you've won, Zorgax sometimes comes back for a rematch when you replay Level 2 or 3.
+- **Settings:** parents can switch alien invasions off in ⚙️ Settings. **Calm mode** makes the fight gentler: quieter music, no flashing and 5 shields. Add `?alien` to the address to make him appear straight away for testing.
+
+**Explore countdowns** no longer make you wait. They finish as soon as you've walked through most of the level (watch the 🗺️ %), or you can tap **Done exploring ▶** after 15 seconds.
 
 **Species skills:** 🐱 cats **climb** rocky walls (hold ▲ against them). 🐔 Chicken Bananas **glide** (hold ▲ while falling) and ride warm updrafts. Everyone can **swim** (▲ paddles up, ▼ dives).
 

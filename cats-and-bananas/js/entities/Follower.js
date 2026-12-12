@@ -23,6 +23,7 @@ export class Follower {
 
   update(dt, trail, player) {
     this.t += dt;
+    if (this.captured) return;     // kidnapped by the alien: drawn by the battle instead
     if (this.love > 0) this.love = Math.max(0, this.love - dt * 0.8);
     if (this.bubble && (this.bubble.t -= dt) <= 0) this.bubble = null;
     const n = trail.length;
@@ -52,6 +53,7 @@ export class Follower {
   }
 
   draw(ctx) {
+    if (this.captured) return;
     const hop = this.move === 'hop' && this.anim !== 'idle' ? -Math.abs(Math.sin(this.hopT * 9)) * 12 : 0;
     this.drawFn?.(ctx, this.x, this.y + hop, this.t, { facing: this.facing, anim: this.anim, love: this.love });
     if (this.bubble) speech(ctx, this.x, this.y - (this.move === 'fly' ? 50 : 122), this.bubble.text);
