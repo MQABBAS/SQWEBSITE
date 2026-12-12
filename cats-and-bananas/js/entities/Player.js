@@ -31,6 +31,7 @@ export class Player {
     this.weapon = false;   // 🍌 Banana Blaster out (alien battle)
     this.aim = 0; this.recoil = 0; this.muzzle = 0;
     this.knockT = 0; this.knockVx = 0; this.blinkT = 0;
+    this.mount = null;     // 🦄 the unicorn you are riding
   }
 
   // hit by the alien: a little knock-back and a blink (never any real harm)
@@ -48,6 +49,7 @@ export class Player {
     const L = scene.level;
     let h = L.jumpHeight ?? (L.bouncyJump ? CONFIG.JUMP_HEIGHT * CONFIG.BOUNCY_MULT : CONFIG.JUMP_HEIGHT);
     if (this.boost > 0) h *= CONFIG.ONION.jump;
+    if (this.mount) h = Math.max(h * 1.3, 120);     // 🦄 unicorns jump high!
     return Math.min(h, CONFIG.MAX_JUMP);
   }
 
@@ -69,6 +71,7 @@ export class Player {
     this.swimming = !!water && this.y > water.surface + 18;
     let speed = CONFIG.WALK_SPEED * (sprinting ? CONFIG.SPRINT_MULT : 1) * (this.boost > 0 ? CONFIG.ONION.speed : 1);
     if (this.swimming) speed *= 0.7;
+    if (this.mount) speed *= 1.6;
     this.vx = dir * speed;
     if (dir && !this.weapon) this.facing = dir;
     if (this.knockT > 0) { this.knockT -= dt; this.vx = this.knockVx; }
@@ -79,7 +82,7 @@ export class Player {
     const jumpTap = input.consume('jump');
 
     // --- climbing (cats only) ---
-    const wall = this.isCat && canMove ? this.touchingClimbWall(world) : null;
+    const wall = this.isCat && canMove && !this.mount ? this.touchingClimbWall(world) : null;
     if (wall && up) {
       if (!this.climbing) Audio.sfx('pop');
       this.climbing = true;
@@ -116,9 +119,9 @@ export class Player {
         scene.particles.burst(this.x, this.y, 6, { color: '#E8D2B0', speed: 90, life: 0.4, size: 5, g: 200 });
       }
       // gliding (Chicken Bananas)
-      this.gliding = !this.isCat && canMove && up && !this.onGround && this.vy > 0;
+      this.gliding = !this.isCat && !this.mount && canMove && up && !this.onGround && this.vy > 0;
       const draft = world?.updraftAt?.(this.x);
-      if (!this.isCat && canMove && up && !this.onGround && draft && this.y > draft.top) {
+      if (!this.isCat && !this.mount && canMove && up && !this.onGround && draft && this.y > draft.top) {
         this.gliding = true;
         this.vy = Math.max(this.vy - 2600 * dt, -260);
       } else if (this.gliding) {
@@ -194,9 +197,13 @@ export class Player {
     if (this.swimming) {
       ctx.translate(this.x, this.y); ctx.rotate(this.facing * 0.12 + Math.sin(this.t * 6) * 0.04); ctx.translate(-this.x, -this.y);
     }
+    // 🦄 riding: the unicorn underneath, the hero sitting on its back
+    const ride = this.mount ? 56 : 0;
+    if (this.mount) this.mount.drawMount(ctx);
     drawCharacter(ctx, this.hero, {
-      x: this.x, y: this.y, facing: this.facing, anim, t: this.t * (this.climbing ? 0.7 : 1),
-      cos: Save.data.cosmetics.equipped, sleeping: this.napping, glow: this.boost > 0 ? 1 : 0, shadow: this.onGround && !this.swimming,
+      x: this.x - (this.mount ? this.facing * 14 : 0), y: this.y - ride + (this.mount && this.mount.anim !== 'idle' ? -Math.abs(Math.sin(this.t * 9)) * 3 : 0),
+      facing: this.facing, anim: this.mount ? (this.onGround ? 'idle' : 'jump') : anim, t: this.t * (this.climbing ? 0.7 : 1),
+      cos: Save.data.cosmetics.equipped, sleeping: this.napping, glow: this.boost > 0 ? 1 : 0, shadow: this.onGround && !this.swimming && !this.mount,
     });
     ctx.restore();
     if (this.weapon && !this.napping) {

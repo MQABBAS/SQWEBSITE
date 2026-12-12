@@ -294,3 +294,26 @@ p { margin: 6px 0; }
   .complete-panel .muted { margin: 0 0 4px; }
   .complete-panel .spacer { height: 4px; }
 }
+
+/* ---------- 🦄 Unicorn friends menu ---------- */
+.unimenu { width: min(860px, 96vw); }
+.unimenu .stage { background: linear-gradient(#F3E8FF, #FFE8F3); }
+.unimenu .stage canvas { height: clamp(110px, 26vmin, 180px); }
+.unimenu .uni-side { order: -1; }
+@media (min-width: 700px) { .unimenu .uni-side { order: 0; } }
+.uni-side { flex: 2 1 300px; display: flex; flex-direction: column; gap: 10px; }
+.uni-acts { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.uni-acts .btn { font-size: clamp(16px, 3.6vmin, 21px); padding: .45em .8em; }
+.uni-acts .btn.big { font-size: clamp(19px, 4.4vmin, 26px); }
+.btn.off { filter: grayscale(.7); opacity: .65; }
+.uni-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.uni-powers { width: 100%; }
+.uni-powers h3 { margin: 6px 0 6px; text-align: center; font-size: 17px; }
+.uni-plist { display: grid; grid-template-columns: 1fr; gap: 5px; }
+.uni-power { display: flex; gap: 8px; align-items: center; background: #fff; border: 2px solid var(--brown); border-radius: 14px; padding: 4px 10px; text-align: left; }
+.uni-power > span { font-size: 22px; }
+.uni-power b { display: block; }
+.uni-power small { font-size: 12px; opacity: .8; font-weight: 700; }
+.uni-power.fav { background: linear-gradient(#FFF6C8, #FFE680); }
+.uni-welcome { margin: -4px 0 8px; text-align: center; font-weight: 900; background: linear-gradient(#FFF6C8, #FFE680); border: 2px solid var(--brown); border-radius: 14px; padding: 6px 10px; }
+.uni-welcome.hidden { display: none; }

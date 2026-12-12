@@ -134,6 +134,11 @@ export const Audio = {
       case 'boing': T(220, 0.3, { type: 'triangle', vol: 0.3, slide: 3 }); break;
       case 'bark': T(520, 0.08, { type: 'square', vol: 0.1, slide: 0.7 }); T(480, 0.1, { type: 'square', vol: 0.1, delay: 0.14, slide: 0.7 }); break;
       case 'squawk': T(1000, 0.14, { type: 'sawtooth', vol: 0.06, slide: 0.7 }); T(900, 0.16, { type: 'sawtooth', vol: 0.06, delay: 0.16, slide: 0.6 }); break;
+      // ---- 🦄 unicorns ----
+      case 'neigh': for (let i = 0; i < 6; i++) T(880 - i * 60 + (i % 2) * 120, 0.09, { type: 'triangle', vol: 0.16, delay: i * 0.07, slide: 0.9 }); T(520, 0.3, { type: 'triangle', vol: 0.12, delay: 0.42, slide: 0.7 }); break;
+      case 'harp': [523, 659, 784, 988, 1175, 1319, 1568, 2093].forEach((f, i) => T(f, 0.5, { vol: 0.13, delay: i * 0.055 })); break;
+      case 'gallop': for (let i = 0; i < 8; i++) T(i % 2 ? 260 : 200, 0.06, { type: 'triangle', vol: 0.2, delay: i * 0.11 - (i % 2) * 0.04, slide: 0.6 }); break;
+      case 'wish': [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => T(f, 0.6, { vol: 0.14, delay: i * 0.09 })); T(392, 1.2, { type: 'triangle', vol: 0.12, slide: 2 }); break;
       // ---- 👽 alien invasion ----
       case 'siren': for (let i = 0; i < 3; i++) { T(520, 0.45, { type: 'sawtooth', vol: 0.12, slide: 1.7, delay: i * 0.9 }); T(880, 0.45, { type: 'sawtooth', vol: 0.12, slide: 0.6, delay: i * 0.9 + 0.45 }); } break;
       case 'ufo': for (let i = 0; i < 8; i++) T(300 + (i % 2) * 140, 0.16, { type: 'sine', vol: 0.18, delay: i * 0.12, slide: i % 2 ? 0.8 : 1.25 }); break;

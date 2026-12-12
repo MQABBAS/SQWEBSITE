@@ -27,6 +27,7 @@ export const Input = {
       if (k === 'e') this.pressed.add('eat');
       if (k === 'q') this.pressed.add('drink');
       if (k === 'f') this.pressed.add('power');
+      if (k === 'u') this.pressed.add('unicorn');
       if (e.key === 'Escape') this.pressed.add('pause');
     });
     addEventListener('keyup', e => {

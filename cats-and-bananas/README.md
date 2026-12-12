@@ -28,6 +28,7 @@ Add `?fast` to the address (`http://localhost:8000/?fast`) to make the timers sh
 | Eat / Drink | 🍌 EAT / 💧 DRINK | E / Q |
 | Powers | ✨ POWER | F |
 | Blast the alien | tap / click on it | F |
+| Unicorn friends | tap the unicorn or 🦄 | U |
 | Pause | ⏸ | Esc |
 
 ## The five levels
@@ -65,6 +66,26 @@ Somewhere in **Level 2 or Level 3** (the game secretly picks one), the sky turns
 **After the ending:** decorate your 🏠 **house** with furniture from the shop. You can replay any level to earn more stars.
 
 There's no scary dying. If hunger 🍌 or thirst 💧 runs out, your hero takes a nap and wakes up at the last checkpoint.
+
+## 🦄 Unicorn friends
+
+Three shy unicorns live in the magical places: 🌈 **Sparkle** in the Whispering Forest (Level 2), 🐚 **Coral** at the Sunny Shore (Level 3) and 🌙 **Moonbeam** on Starlight Mountain (Level 4). Walk up and **tap the unicorn** (or press **U**) to say hello, and it becomes your friend forever.
+
+Tap the 🦄 button (or the unicorn) to choose what it does:
+
+- 🚶 **Walk with me** – it follows you everywhere, even into the next level.
+- 🏇 **Let me ride you** – gallop super fast and jump high.
+- 🌳 **Wait here** or 🏠 **Go home**.
+- 🌟 **Make a wish** – once per level: +50 🪙 and full energy.
+
+While your unicorn walks with you (or carries you), its magic saves you:
+
+- 🌈 **Rainbow Shield** blocks the alien's slime, drones and lasers.
+- ✨ **Horn Beam** zaps Zorgax and his drones with a rainbow.
+- 💖 **Healing Glow** fills your 🍌 and 💧 before you get sleepy.
+- 🫧 **Magic Rescue** lifts you out of the deep river, and gets you straight back up if the alien knocks you down.
+
+Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu).
 
 ## Project layout
 

@@ -16,6 +16,7 @@ export class HUD {
     this.powerBtn = document.getElementById('btn-power');
     this.tip = document.getElementById('sprint-tip');
     this.exploreBtn = document.getElementById('btn-explore');
+    this.uniBtn = document.getElementById('unicorn-tab');
     this.cache = {};
   }
 
@@ -77,6 +78,12 @@ export class HUD {
   }
 
   showExplore(v) { if (this.cache.explore !== v) { this.cache.explore = v; this.exploreBtn.classList.toggle('hidden', !v); } }
+
+  // 🦄 shown once you have a unicorn friend; glows when one is waiting to meet you
+  setUnicorn(show, glow) {
+    if (this.cache.uni !== show) { this.cache.uni = show; this.uniBtn.classList.toggle('hidden', !show); }
+    if (this.cache.uniGlow !== glow) { this.cache.uniGlow = glow; this.uniBtn.classList.toggle('glow', glow); }
+  }
 
   showSprintTip(v) { this.tip.classList.toggle('hidden', !v); }
 }

@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js';
+import { CONFIG, FAST } from '../config.js';
 import { Scene } from '../core/Scene.js';
 import { Input, NO_INPUT } from '../core/Input.js';
 import { Events } from '../core/EventBus.js';
@@ -34,6 +34,10 @@ import { Rescue } from '../minigames/Rescue.js';
 import { CureMaker } from '../minigames/CureMaker.js';
 import { AlienBattle } from '../minigames/AlienBattle.js';
 import { AlienInvasion } from '../systems/AlienInvasion.js';
+import { Unicorn } from '../entities/Unicorn.js';
+import { UNICORNS, Unicorns } from '../systems/Unicorns.js';
+import { Economy } from '../systems/EconomySystem.js';
+import { openUnicornMenu } from '../ui/UnicornMenu.js';
 import { HUD } from '../ui/HUD.js';
 import { UI, el } from '../ui/UIManager.js';
 import { toast } from '../ui/Toast.js';
@@ -95,6 +99,7 @@ export class LevelScene extends Scene {
     this.chatT = 30;
     this.pet = null;
     this.onPetChanged();
+    this.setupUnicorns();
     this.mini = null;
     this.pendingMini = null;
     this.event = null;                                   // 👽 surprise events (the alien!)
@@ -146,6 +151,7 @@ export class LevelScene extends Scene {
       peapod: { name: 'Mrs. Peapod', face: '🐰' },
       zippy: { name: 'Zippy', face: cat ? '😼' : '🐥' },
       zorgax: { name: 'ZORGAX', face: '👽' },
+      unicorn: { name: this.talkUni?.name || 'Unicorn', face: '🦄' },
       peel: { name: 'Dr. Peel', face: '🧑‍🔬' },
       shell: { name: 'Grandma Shell', face: '🐢' },
       gully: { name: 'Gully', face: '🐦' },
@@ -237,12 +243,14 @@ export class LevelScene extends Scene {
   // ---------- 👽 surprise events ----------
   canStartEvent() {
     const t = this.tasks.current;
-    return !this.event && !this.mini && !Dialogue.active && !this.tasks.busy && !this.finished && !this.napping && !this.paused
+    return !this.event && !this.mini && !this.meeting && !Dialogue.active && !this.tasks.busy && !this.finished && !this.napping && !this.paused
       && this.fade.dir === 0 && t && t.type !== 'minigame' && !this.pendingMini && !this.player.swimming && this.player.onGround;
   }
 
   startAlien() {
     this.alienAt = null;
+    this.dismount();
+    this.uni?.say('Neigh! Something scary is coming! 😨', 3);
     this.event = new AlienBattle(this);
   }
 
@@ -275,12 +283,27 @@ export class LevelScene extends Scene {
     this.trail.length = 0;
     this.buddy.snap(x - 50, y);
     this.pet?.snap(x - 80, y);
+    if (this.uni?.mode === 'walk') this.uni.snap(x - 110, y);
     this.camera.snap(x, this.game.view.w, this.worldW);
   }
 
   onSplash(w) {
     if (!w.river || this.splashing) return;
     this.splashing = true;
+    const u = this.uni;
+    if (u?.helping) {
+      // 🫧 Magic Rescue: your unicorn lifts you straight back to the bank
+      Audio.sfx('magic');
+      toast(`🫧 ${u.def.name} lifted you out of the deep river with magic!`, 'good');
+      setTimeout(() => {
+        if (this.exited) return;
+        this.teleport(w.bankX);
+        this.particles.burst(this.player.x, this.player.y - 50, 24, { type: 'sparkle', colors: u.def.mane, speed: 200, life: 0.8, size: 7 });
+        u.say('Careful! The river is too deep! 💦', 3);
+        this.splashing = false;
+      }, 350);
+      return;
+    }
     toast('💦 SPLASH! Too deep to swim across. Paddle back to the bank!', 'bad');
     setTimeout(() => {
       if (this.exited) return;
@@ -313,6 +336,7 @@ export class LevelScene extends Scene {
     if (Input.consume('pause')) return this.openPause();
     if (Input.consume('shop')) return this.openShop();
     if (Input.consume('power')) return this.openPowers();
+    if (Input.consume('unicorn')) return this.unicornKey();
     if (Input.consume('eat')) this.eat();
     if (Input.consume('drink')) this.drink();
   }
@@ -467,6 +491,179 @@ export class LevelScene extends Scene {
     }, 1800);
   }
 
+  // ---------- 🦄 unicorn friends ----------
+  setupUnicorns() {
+    this.unicorns = [];
+    this.uni = null;            // the unicorn helping you right now (walking or carrying you)
+    this.wished = false;
+    this.meeting = false;
+    const p = this.player;
+    const local = Unicorns.forLevel(this.levelNum);
+    const comp = Unicorns.companion, mode = Unicorns.mode;
+    if (comp && (mode === 'walk' || mode === 'ride')) {
+      const u = new Unicorn(comp, 'walk', p.x - 110, p.y);
+      this.unicorns.push(u); this.uni = u;
+      if (mode === 'ride') this.mount(u);
+    }
+    if (local && local.id !== this.uni?.id) {
+      const friend = Unicorns.isFriend(local.id);
+      this.unicorns.push(new Unicorn(local.id, friend ? 'home' : 'wild', local.x, this.world.groundY(local.x)));
+      if (!friend) setTimeout(() => {
+        if (!this.exited && !this.finished) toast('✨ Psst… a shy unicorn lives somewhere in this level. Can you find it? 🦄', 'gold');
+      }, FAST ? 2500 : 9000);
+    }
+  }
+
+  // what the unicorn menu can offer right now
+  unicornState(id) {
+    const u = this.unicorns.find(x => x.id === id && x.mode !== 'leave');
+    const mode = !u ? 'home' : u.mode === 'arrive' ? 'walk' : u.mode === 'wild' ? 'home' : u.mode;
+    const p = this.player;
+    const busy = !!(this.mini || this.event);
+    const canRide = !busy && !p.swimming && !p.climbing;
+    const name = UNICORNS[id].name;
+    return {
+      mode, present: !!u, withYou: mode === 'walk' || mode === 'ride', wished: this.wished, canRide,
+      rideWhy: busy ? 'Not right now! Finish this first 🙂' : 'Get out of the water first! 💦',
+      label: { walk: `🚶 ${name} is walking with you. Its magic keeps you safe!`, ride: '🏇 You are riding! Super fast and big jumps!', wait: `🌳 ${name} is waiting for you here.`, home: u ? `🏡 ${name} is relaxing nearby.` : `🏡 ${name} is at home. Ask them to come!` }[mode],
+      short: { walk: '🚶 With you', ride: '🏇 Carrying you', wait: '🌳 Waiting', home: '🏡 At home' }[mode],
+    };
+  }
+
+  unicornKey() {
+    const wild = this.unicorns.find(u => u.mode === 'wild' && u.near);
+    if (wild) return this.meetUnicorn(wild);
+    this.openUnicorns();
+  }
+
+  tapUnicorn(u) {
+    if (u.mode === 'wild') {
+      if (Math.abs(u.x - this.player.x) > 260) { u.say('Come closer! ✨', 2); Audio.sfx('neigh'); return; }
+      return this.meetUnicorn(u);
+    }
+    u.love = 1; Audio.sfx('neigh');
+    this.openUnicorns(u.id);
+  }
+
+  meetUnicorn(u) {
+    if (this.meeting || this.event || this.mini?.fullscreen) return;
+    this.meeting = true;
+    Audio.sfx('neigh'); Audio.sfx('harp');
+    u.love = 1; u.glow = 1;
+    this.talkUni = u.def;
+    this.say([
+      { who: 'unicorn', text: u.def.hello },
+      { who: 'hero', text: 'Wow… a REAL unicorn! Will you be my friend?' },
+      { who: 'unicorn', text: 'Yes! Friends forever! 💖 My magic can keep you safe. Ask me to walk with you, or hop on my back for a ride!' },
+    ]).then(() => {
+      this.meeting = false;
+      if (this.exited) return;
+      Unicorns.befriend(u.id);
+      u.mode = 'home'; u.love = 1;
+      Audio.sfx('fanfare');
+      this.particles.confetti(u.x, u.y - 120, 60);
+      this.openUnicorns(u.id, { welcome: true });
+    });
+  }
+
+  openUnicorns(sel, opts) {
+    if (!Unicorns.any) { toast('🦄 You have no unicorn friends yet. Look for one in a magical place: the forest, the beach or the mountain!'); return; }
+    if (this.paused || this.finished) return;
+    this.paused = true; Input.releaseAll();
+    openUnicornMenu(this, sel, (a, id) => { this.paused = false; if (a) this.unicornDo(a, id); }, opts);
+  }
+
+  unicornDo(a, id) {
+    const def = UNICORNS[id], p = this.player;
+    let u = this.unicorns.find(x => x.id === id && x.mode !== 'leave');
+    if (a === 'wish') return this.makeWish(u, def);
+    if (a === 'walk' || a === 'ride') {
+      if (this.uni && this.uni !== u) this.sendHome(this.uni);
+      if (a === 'ride') {
+        if (!u) { u = new Unicorn(id, 'walk', p.x, p.y); this.unicorns.push(u); }
+        this.uni = u;
+        Audio.sfx('portal');
+        this.mount(u);
+        u.say('Hold on tight! 🏇', 2.5);
+      } else {
+        if (!u) {
+          // gallops in from the edge of the screen
+          const side = p.facing > 0 ? -1 : 1;
+          u = new Unicorn(id, 'arrive', p.x + side * (this.game.view.w * 0.6 + 120), this.world.groundY(p.x));
+          this.unicorns.push(u);
+          toast(`🦄 ${def.name} is on the way!`);
+          u.say('Coming! ✨', 2);
+        } else if (u.mode === 'ride') this.dismount();
+        else if (!u.withYou) u.mode = 'arrive';
+        Audio.sfx('gallop');
+        this.uni = u;
+        u.say("Let's go together! 💖", 2.5);
+      }
+      Unicorns.setCompanion(id, a);
+      return;
+    }
+    if (!u) return;
+    if (a === 'wait') {
+      if (u.mode === 'ride') this.dismount();
+      u.mode = 'wait'; u.waitX = u.x;
+      if (this.uni === u) this.uni = null;
+      Unicorns.setCompanion(id, 'home');
+      u.say("I'll wait right here! 🌳", 3);
+      Audio.sfx('neigh');
+    }
+    if (a === 'home') {
+      this.sendHome(u);
+      Unicorns.setCompanion(id, 'home');
+    }
+  }
+
+  sendHome(u) {
+    if (u.mode === 'ride') this.dismount();
+    const local = Unicorns.forLevel(this.levelNum);
+    u.stayHome = local?.id === u.id;
+    u.leaveX = u.stayHome ? u.homeX : this.player.x + (this.player.facing > 0 ? -1 : 1) * (this.game.view.w + 300);
+    u.leaveX = Math.max(-200, Math.min(this.worldW + 200, u.leaveX));
+    u.mode = 'leave';
+    u.say('Bye bye! See you soon! 👋', 2.5);
+    Audio.sfx('gallop');
+    if (this.uni === u) this.uni = null;
+  }
+
+  mount(u) {
+    const p = this.player;
+    u.mode = 'ride';
+    u.x = p.x; u.y = p.y; u.facing = p.facing;
+    p.mount = u;
+    p.climbing = false; p.gliding = false;
+    Audio.sfx('neigh');
+    this.particles.burst(p.x, p.y - 60, 24, { type: 'sparkle', colors: u.def.mane, speed: 200, life: 0.8, size: 7 });
+  }
+
+  dismount(why = null) {
+    const p = this.player, u = p.mount;
+    if (!u) return;
+    p.mount = null;
+    u.mode = 'walk';
+    u.snap(p.x - p.facing * 100, this.world.groundY(p.x - p.facing * 100));
+    Unicorns.setCompanion(u.id, 'walk');
+    if (why === 'splash') u.say('Splash! Swim, little one, I will wait on the bank! 💦', 3);
+  }
+
+  // 🌟 one wish per level
+  makeWish(u, def) {
+    if (this.wished) return;
+    this.wished = true;
+    const p = this.player;
+    Audio.sfx('wish');
+    Economy.add(50);
+    this.needs.refill();
+    for (let i = 0; i < 24; i++) this.particles.add({ type: 'text', text: i % 3 ? '🪙' : '🌟', x: p.x + (Math.random() - 0.5) * 300, y: p.y - 260 - Math.random() * 80, vy: 160 + Math.random() * 80, life: 1.6, size: 20 });
+    this.particles.burst(p.x, p.y - 60, 30, { type: 'sparkle', colors: def.mane, speed: 240, life: 1, size: 8 });
+    this.particles.floatText(p.x, p.y - 140, '+50 🪙', '#FFE066');
+    toast(`🌟 ${def.name} granted your wish! +50 🪙 and full 🍌💧 energy!`, 'gold');
+    if (u) { u.glow = 1; u.love = 1; u.say('Wish granted! 🌟', 2.5); }
+  }
+
   // ---------- loop ----------
   syncHud() {
     const want = !this.mini?.fullscreen || !!this.mini.hud;
@@ -503,6 +700,7 @@ export class LevelScene extends Scene {
       if (Pets.perk === 'zap' && this.pet && !ev) this.blipZap(dt);
       if (ev) ev.update(dt);
       else if (!this.napping) {
+        this.uni?.care(this);
         this.needs.update(dt * calm);
         if (Pets.perk === 'nectar') this.needs.eat(dt * 0.1);
       }
@@ -529,6 +727,11 @@ export class LevelScene extends Scene {
       this.buddy.update(dt, this.trail, p);
     }
     this.pet?.update(dt, this.trail, p);
+    for (const u of this.unicorns) u.update(dt, this.trail, p, this);
+    if (this.unicorns.some(u => u.gone)) this.unicorns = this.unicorns.filter(u => !u.gone);
+    if (p.mount && (p.swimming || p.climbing || this.event || (this.mini && !this.mini.fullscreen))) this.dismount(p.swimming ? 'splash' : null);
+    const wildNear = this.unicorns.some(u => u.mode === 'wild' && u.near);
+    this.hud.setUnicorn(Unicorns.any || wildNear, wildNear);
 
     this.camera.follow(p.x, dt, this.game.view.w, this.worldW);
     const inv = Save.data.inventory;
@@ -542,6 +745,8 @@ export class LevelScene extends Scene {
   handleTaps() {
     for (const tp of Input.taps) {
       const wx = tp.x + this.camera.x, wy = tp.y;
+      const u = this.unicorns.find(u => u.mode !== 'leave' && u.hit(wx, wy));
+      if (u) { this.tapUnicorn(u); continue; }
       if (this.pet && Math.hypot(wx - this.pet.x, wy - (this.pet.y - 20)) < 45) {
         this.pet.love = 1; Pets.pat(this.pet.petId);
         for (let i = 0; i < 4; i++) this.particles.add({ type: 'text', text: '💕', x: this.pet.x + (Math.random() - 0.5) * 30, y: this.pet.y - 40, vy: -60, life: 1, size: 18 });
@@ -602,9 +807,11 @@ export class LevelScene extends Scene {
       this.mini?.drawWorld?.(ctx);
       this.event?.drawWorld(ctx);
       this.zippy.draw(ctx);
+      for (const u of this.unicorns) u.draw(ctx);
       if (this.buddyActive) this.buddy.draw(ctx);
       this.pet?.draw(ctx);
       this.player.draw(ctx);
+      this.uni?.drawShield(ctx, this.player);
       this.world.drawFront(ctx, camX, w);
       this.particles.draw(ctx);
       ctx.restore();

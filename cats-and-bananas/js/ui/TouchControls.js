@@ -55,6 +55,7 @@ export function bindTouchControls() {
   tap('btn-power', 'power');
   tap('btn-pause', 'pause');
   tap('shop-tab', 'shop');
+  tap('unicorn-tab', 'unicorn');
 
   const sp = document.getElementById('btn-sprint');
   sp.addEventListener('pointerdown', e => { e.preventDefault(); Input.setSprint(!Input.sprint); vibrate(); });
