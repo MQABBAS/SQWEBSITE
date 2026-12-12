@@ -39,6 +39,8 @@ const FRIENDS = [
   { id: 'grumblock', icon: '🗿', name: 'Grumblock', where: "Grumblock's Fortress · Level 13", desc: 'A rock giant who only wanted to build. Now he is the gentlest builder in Cubehaven. Still drops a few blocks. 💖' },
 ];
 
+const RALLY_WORLDS = [['meadow', '🍌', 'Banana Meadow'], ['desert', '🏜️', 'Dune Desert'], ['snow', '❄️', 'Frosty Peaks'], ['moon', '🌙', 'Moon Base'], ['jungle', '🌴', 'Jungle Vines'], ['volcano', '🌋', 'Volcano Valley']];
+
 export const NOTES = {
   1: "Lab Note #1. Pip slept ALL day again. The vet says nothing is wrong, but my little friend is so, so tired. I will find a cure. — Dr. P.",
   2: "Lab Note #2. Nature has magic! The forest moss grows when I hum to it. If I put that magic into a capsule… maybe it can help Pip wake up.",
@@ -69,7 +71,9 @@ export function openJournal(onClose) {
       const A = s.alien || {};
       const trophy = A.beaten ? `<div class="note-card" style="background:#E8FFE0"><b>🏆 Alien Defender</b><p style="font-style:normal">You beat ZORGAX ${A.wins} time${A.wins > 1 ? 's' : ''}! ${A.best === 0 ? 'Without getting knocked over once! 🌟' : ''}</p></div>` : '';
       const n = FRIENDS.filter(f => met(f.id)).length;
-      return trophy + `<p class="center muted">You have met ${n} of ${FRIENDS.length} friends!</p><div class="fgrid">` + FRIENDS.map(f => met(f.id)
+      const R = s.rally || {};
+      const rally = R.runs ? `<div class="note-card" style="background:#FFF4D6"><b>🏁 Rally records</b><p style="font-style:normal">${RALLY_WORLDS.map(([id, ico, nm]) => (R.worlds || []).includes(id) ? `${ico} ${nm}: <b>${Math.round(R.best?.[id] || 0)} m</b>` : `🔒 ${nm}`).join('<br>')}<br>🛣️ Total: ${(R.totalM / 1000 || 0).toFixed(1)} km · 🤸 Flips: ${R.flips || 0} · 🚗 Runs: ${R.runs}</p></div>` : '';
+      return trophy + rally +`<p class="center muted">You have met ${n} of ${FRIENDS.length} friends!</p><div class="fgrid">` + FRIENDS.map(f => met(f.id)
         ? `<div class="fcard"><span class="ico">${f.icon}</span><b>${esc(f.id === 'buddy' ? buddyName : f.name)}</b><small>${esc(f.where)}</small><p>${esc(f.desc2 && s.chapter2Done ? f.desc2 : f.desc)}</p></div>`
         : `<div class="fcard locked"><span class="ico">❔</span><b>???</b><small>${esc(f.where)}</small></div>`).join('') + '</div>';
     },

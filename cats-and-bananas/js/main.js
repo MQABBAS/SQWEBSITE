@@ -17,6 +17,7 @@ import { EndingScene } from './scenes/EndingScene.js';
 import { HouseScene } from './scenes/HouseScene.js';
 import { StoryScene } from './scenes/StoryScene.js';
 import { BuildScene } from './scenes/BuildScene.js';
+import { RallyScene } from './rally/RallyScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -47,6 +48,7 @@ async function start() {
     house: HouseScene,
     story: StoryScene,
     build: BuildScene,
+    rally: RallyScene,
   });
   Input.init(game);
   bindTouchControls();

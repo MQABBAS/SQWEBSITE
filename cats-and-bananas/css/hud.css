@@ -133,3 +133,34 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 #buildbar #btn-craft:not(.hidden) + #btn-sleep { margin-left: 80px; }
 #buildbar .hidden { display: none !important; }
 @media (hover: hover) and (pointer: fine) { #buildbar .hotbar { max-width: calc(100vw - 260px); } }
+
+/* ---------- 🏁 Banana Hill Rally ---------- */
+.rally-hud { position: absolute; inset: 0; pointer-events: none; z-index: 21; opacity: 0; transition: opacity .3s; --pedal: clamp(84px, 24vmin, 140px); }
+.rally-hud.in { opacity: 1; }
+.rally-hud.big { --pedal: clamp(100px, 30vmin, 170px); }
+.rally-hud .r-top { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 10px; align-items: center; }
+.rally-hud .r-top > * { background: rgba(255, 246, 229, .93); border: 3px solid var(--brown); border-radius: 999px; padding: 4px 12px; font-weight: 900; font-family: var(--font-title); box-shadow: 0 3px 0 rgba(74, 59, 42, .35); }
+.r-fuel { display: flex; align-items: center; gap: 6px; }
+.r-fuel .bar { width: clamp(90px, 22vw, 200px); height: 16px; border: 2px solid var(--brown); border-radius: 999px; background: #fff; overflow: hidden; }
+.r-fuel .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #FFB347, #FFD84D); transition: width .15s; }
+.r-fuel.low .bar i { background: #FF6B5E; animation: fuelBlink .5s ease-in-out infinite alternate; }
+@keyframes fuelBlink { from { opacity: 1; } to { opacity: .35; } }
+.r-dist { margin: 0 auto; display: flex; flex-direction: column; align-items: center; line-height: 1; font-size: clamp(18px, 4.2vmin, 28px); }
+.r-dist small { font-size: 12px; opacity: .7; }
+.r-coins { font-size: clamp(15px, 3.4vmin, 20px); }
+.r-pause { pointer-events: auto; cursor: pointer; font-size: 18px; }
+.r-msg { position: absolute; top: 22%; left: 50%; transform: translate(-50%, 0) scale(.6); opacity: 0; transition: all .25s cubic-bezier(.3, 1.6, .5, 1); font-family: var(--font-title); font-weight: 700; font-size: clamp(22px, 6vmin, 40px); color: #fff; -webkit-text-stroke: 2px var(--brown); text-shadow: 0 3px 0 var(--brown); white-space: nowrap; }
+.r-msg.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.r-msg.gold { color: var(--yellow); }
+.r-msg.good { color: #B8F5CC; }
+.r-msg.bad { color: #FFB3C7; }
+.r-end { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 54px); left: 50%; transform: translateX(-50%); pointer-events: auto; font: 900 16px var(--font-title); background: #fff; border: 3px solid var(--brown); border-radius: 999px; padding: 6px 14px; box-shadow: 0 3px 0 rgba(74, 59, 42, .35); cursor: pointer; }
+.pedal { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); width: var(--pedal); height: calc(var(--pedal) * 1.1); pointer-events: auto; touch-action: none; cursor: pointer;
+  border: 4px solid var(--brown); border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  font: 900 calc(var(--pedal) * .34) var(--font-title); color: var(--brown); box-shadow: 0 7px 0 rgba(74, 59, 42, .5); transition: transform .05s, box-shadow .05s; }
+.pedal small { font-size: calc(var(--pedal) * .14); letter-spacing: 1px; margin-top: 4px; }
+.pedal.down { transform: translateY(6px); box-shadow: 0 1px 0 rgba(74, 59, 42, .5); filter: brightness(1.08); }
+.pedal.brake { left: max(14px, env(safe-area-inset-left)); background: linear-gradient(#FFD1DE, #FF9DB8); }
+.pedal.gas { right: max(14px, env(safe-area-inset-right)); background: linear-gradient(#C8F8D7, #6FD996); }
+.pedal.boost { right: calc(max(14px, env(safe-area-inset-right)) + var(--pedal) + 14px); width: calc(var(--pedal) * .8); height: calc(var(--pedal) * .8); border-radius: 50%; background: linear-gradient(#FFE0B0, #FF9A3D); }
+@media (hover: hover) and (pointer: fine) { .pedal { opacity: .8; } }

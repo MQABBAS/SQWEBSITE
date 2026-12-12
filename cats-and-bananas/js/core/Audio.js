@@ -2,7 +2,7 @@ import { Save } from './Save.js';
 
 // All sounds are synthesised with the Web Audio API, so no audio files are needed.
 // Real recorded sounds can replace these later.
-let ctx = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, droneNodes = null;
+let ctx = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, droneNodes = null, engineNodes = null;
 
 const THEMES = {
   title:  { base: 392, tempo: 0.30, notes: [0, 4, 7, 12, 9, 7, 4, 2, 0, 4, 7, 9, 7, 4, 2, 4], bass: [0, 0, 5, 5, 7, 7, 5, 5] },
@@ -35,6 +35,10 @@ const THEMES = {
   grumblock: { base: 147, tempo: 0.21, wave: 'square', gain: 0.26, calmGain: 0.13, kick: true,
             notes: [0, 0, 7, 5, 3, 0, 3, 5, 0, 0, 7, 10, 8, 7, 5, 3], bass: [0, 0, 5, 5, 3, 3, 7, 7] },
   builders: { base: 523, tempo: 0.22, wave: 'triangle', notes: [0, 4, 7, 12, 9, 12, 16, 12, 5, 9, 12, 17, 14, 12, 11, 7], bass: [0, 0, 5, 5, 9, 9, 7, 7], kick: true },
+  // 🏁 Banana Hill Rally
+  rally:  { base: 392, tempo: 0.2, wave: 'triangle', notes: [0, 4, 7, 9, 7, 4, 7, 12, 9, 7, 4, 2, 4, 7, 9, 7], bass: [0, 0, 5, 5, 7, 7, 5, 5], kick: true },
+  rallyMoon: { base: 330, tempo: 0.3, notes: [0, 7, 12, 7, 14, 12, 9, 7, 5, 9, 12, 16, 14, 12, 9, 7], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
+  garage: { base: 440, tempo: 0.3, notes: [0, 4, 7, 4, 5, 9, 12, 9, 7, 11, 14, 11, 12, 7, 4, 7], bass: [0, 5, 7, 0] },
   ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };
 
@@ -115,6 +119,33 @@ export const Audio = {
     droneNodes = { g, oscs };
   },
 
+  // 🏁 a car engine that keeps purring; rpm 0..1 changes its pitch
+  engine(on) {
+    if (!ctx) return;
+    if (!on) {
+      if (engineNodes) { const n = engineNodes; engineNodes = null; n.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08); setTimeout(() => n.oscs.forEach(o => { try { o.stop(); } catch { /* already stopped */ } }), 600); }
+      return;
+    }
+    if (engineNodes) return;
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 3;
+    const a = ctx.createOscillator(), b = ctx.createOscillator();
+    a.type = 'sawtooth'; b.type = 'square'; a.frequency.value = 50; b.frequency.value = 25.3;
+    const bg = ctx.createGain(); bg.gain.value = 0.5;
+    a.connect(f); b.connect(bg).connect(f); f.connect(g).connect(sfxGain);
+    a.start(); b.start();
+    g.gain.setTargetAtTime(0.16, ctx.currentTime, 0.1);
+    engineNodes = { g, f, a, b, oscs: [a, b] };
+  },
+  engineRpm(r, load = 0) {
+    if (!engineNodes) return;
+    const n = engineNodes, t = ctx.currentTime, hz = 42 + r * 120;
+    n.a.frequency.setTargetAtTime(hz, t, 0.05);
+    n.b.frequency.setTargetAtTime(hz / 2 + 0.7, t, 0.05);
+    n.f.frequency.setTargetAtTime(300 + r * 900 + load * 600, t, 0.05);
+    n.g.gain.setTargetAtTime(0.09 + load * 0.1, t, 0.08);
+  },
+
   // speed the current theme up or down (1 = normal)
   setTempo(mult) {
     if (this.tempoMul === mult) return;
@@ -167,6 +198,11 @@ export const Audio = {
       case 'thunk': T(180, 0.09, { type: 'triangle', vol: 0.4, slide: 0.6 }); N(0.06, { vol: 0.15, freq: 900 }); break;
       case 'crunch': N(0.16, { vol: 0.3, freq: 1600, slide: 0.5 }); T(220, 0.08, { type: 'triangle', vol: 0.2, slide: 0.5 }); break;
       case 'chop': N(0.08, { vol: 0.3, freq: 2200 }); T(330, 0.1, { type: 'square', vol: 0.1, slide: 0.5 }); N(0.12, { vol: 0.2, freq: 700, delay: 0.06 }); break;
+      case 'fuel': [523, 784, 1046].forEach((f, i) => T(f, 0.12, { type: 'triangle', vol: 0.25, delay: i * 0.05 })); T(200, 0.25, { vol: 0.2, slide: 2.5 }); break;
+      case 'flip': [659, 880, 1175, 1568].forEach((f, i) => T(f, 0.18, { type: 'square', vol: 0.08, delay: i * 0.06 })); break;
+      case 'boost': N(0.5, { vol: 0.3, freq: 900, slide: 2.5 }); T(120, 0.4, { type: 'sawtooth', vol: 0.08, slide: 2 }); break;
+      case 'landing': T(90, 0.18, { vol: 0.5, slide: 0.6 }); N(0.12, { vol: 0.2, freq: 600 }); break;
+      case 'skid': N(0.25, { vol: 0.12, freq: 2400, q: 4, filter: 'bandpass' }); break;
       case 'tink': T(1760, 0.12, { type: 'triangle', vol: 0.22 }); T(2637, 0.1, { vol: 0.1, delay: 0.03 }); N(0.12, { vol: 0.18, freq: 3000, filter: 'highpass' }); break;
       case 'tap': N(0.03, { vol: 0.12, freq: 2500 }); break;
       case 'craft': [523, 659, 784].forEach((f, i) => T(f, 0.12, { type: 'triangle', vol: 0.2, delay: i * 0.07 })); N(0.1, { vol: 0.15, freq: 1500, delay: 0.2 }); break;

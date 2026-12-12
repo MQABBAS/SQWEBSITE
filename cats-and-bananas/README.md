@@ -99,6 +99,18 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 **🧱 My Build World** (after Level 9, on the Chapter 3 map): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
 
+## 🏁 Banana Hill Rally
+
+After you finish Level 1, a **🏁 Hill Rally** button appears on the map. Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
+
+- **Gas:** → / D / the big right pedal. **Brake / reverse:** ← / A / the left pedal. In the air, gas tips you back and brake tips you forward.
+- **Rocket Kart boost:** ↑ / Space / the 🚀 pedal (uses extra juice).
+- Grab **🧃 Banana Juice** cans before your tank runs dry, and **coins** on the way. Do **🤸 flips**, **✈️ big air** and **🦄 wheelies** for bonus coins. A 🏁 flag waits every 100 m.
+- If your hero's head bonks the ground, the run ends with dizzy stars (no crashes!). In **Calm mode** the car just flips back upright and costs a little juice.
+- **Garage:** spend coins on Engine, Tyres, Springs, Fuel Tank (and Boost), buy new cars (Banana Buggy, Pawprint Jeep, Zoom Tuk-Tuk, Chonky Truck, Moon Rover, Rocket Kart), and pick a world.
+- **6 worlds:** 🍌 Banana Meadow, 🏜️ Dune Desert (slippy sand), ❄️ Frosty Peaks (ice patches), 🌙 Moon Base (low gravity!), 🌴 Jungle Vines (rope bridges), 🌋 Volcano Valley (bouncy lava). Drive far enough to unlock the next one, or pay coins.
+- A **📅 Daily Challenge** pays bonus coins, and milestones win a 🏁 Racing Helmet, 🥽 Speedy Goggles and **🐢 Turbo the turtle** (+10% fuel). Your records are in the 📖 Journal.
+
 ## 👽 Surprise: the alien invasion!
 
 Somewhere in **Level 2 or Level 3** (the game secretly picks one), the sky turns dark, sirens wail and a UFO swoops down to **kidnap your pet** (or your buddy). Then **ZORGAX** lands: a scary alien with glowing red eyes, sharp teeth and tentacle legs, and the music gets LOUD and spooky.

@@ -25,6 +25,7 @@ const DEFAULT = {
   tools: {},            // ⛏️ { woodPick: true }
   shards: [],           // 💖 Builder's Heart shards found (level numbers)
   buildWorld: '',       // My Build World (saved blocks)
+  rally: { vehicle: 'buggy', owned: ['buggy'], upgrades: {}, worlds: ['meadow'], world: 'meadow', best: {}, daily: {}, totalM: 0, flips: 0, runs: 0, milestones: [] }, // 🏁 Hill Rally
   unicorns: { friends: [], active: null, mode: 'home' }, // 🦄 unicorn friends; mode: walk | ride | home
   settings: { music: true, sfx: true, vibration: true, bigButtons: false, calmMode: false, aliens: true },
 };
