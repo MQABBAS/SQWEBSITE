@@ -317,3 +317,17 @@ p { margin: 6px 0; }
 .uni-power.fav { background: linear-gradient(#FFF6C8, #FFE680); }
 .uni-welcome { margin: -4px 0 8px; text-align: center; font-weight: 900; background: linear-gradient(#FFF6C8, #FFE680); border: 2px solid var(--brown); border-radius: 14px; padding: 6px 10px; }
 .uni-welcome.hidden { display: none; }
+
+/* ---------- Chapter 2 ---------- */
+.chapter-tabs { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 50px); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.chapter-tabs .btn.sel { background: var(--yellow, #FFE066); box-shadow: 0 0 0 3px #fff inset; }
+.map-hint { max-width: 94vw; white-space: normal; text-align: center; }
+.story { padding: 0; justify-content: flex-end; pointer-events: auto; cursor: pointer; }
+.story-title { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-family: var(--font-title); font-weight: 700; font-size: clamp(16px, 3.6vmin, 24px); color: #fff; background: rgba(43, 31, 92, .75); border: 3px solid #fff; border-radius: 999px; padding: 4px 18px; white-space: nowrap; }
+.story-box { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; min-height: 96px; padding: 8px max(16px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.story-box .who { font-weight: 900; color: #7B4BD6; font-size: clamp(13px, 2.8vmin, 17px); }
+.story-box .txt { margin: 0; font-size: clamp(15px, 3.4vmin, 22px); font-weight: 700; line-height: 1.25; }
+.story-box .row { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.story-box .row .pg { margin-right: auto; font-weight: 900; }
+.story-box.turn .txt { animation: storyIn .45s ease-out; }
+@keyframes storyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

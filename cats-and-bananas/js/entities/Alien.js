@@ -6,7 +6,8 @@ import { OUTLINE as OUT, ell, star } from '../core/Renderer.js';
 const SKIN = '#7E9077', SKIN_D = '#55654F', SKIN_L = '#A9BC9E';
 
 export function drawAlien(ctx, x, y, t, o = {}) {
-  const { facing = -1, scale = 1, eyeGlow = 0, hurt = 0, shield = 0, phase = 1, alpha = 1, mouthOpen = 0, glitch = 0 } = o;
+  const { facing = -1, scale = 1, eyeGlow = 0, hurt = 0, shield = 0, phase = 1, alpha = 1, mouthOpen = 0, glitch = 0, nice = false, gloom = false } = o;
+  // nice: Zorgax after he is freed (kind green eyes, a smile). gloom: under the Gloom Crown's spell (purple eyes)
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x + (glitch ? (Math.random() - 0.5) * 18 * glitch : 0), y);
@@ -73,13 +74,25 @@ export function drawAlien(ctx, x, y, t, o = {}) {
 
   // eyes: huge, black, slanted, with glowing red pupils
   const glow = Math.min(1, 0.4 + eyeGlow + (phase >= 3 ? 0.3 : 0));
-  for (const s of [-1, 1]) {
+  if (nice) {
+    for (const s of [-1, 1]) {
+      ctx.save(); ctx.translate(s * 24, -222); ctx.rotate(s * 0.25);
+      ell(ctx, 0, 0, 18, 14); ctx.fillStyle = '#0B0B12'; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#8CFF78'; ell(ctx, s * -3, 2, 7, 8); ctx.fill();
+      ctx.fillStyle = '#fff'; ell(ctx, s * -6, -3, 3.5, 3.5); ctx.fill(); ell(ctx, s * 1, 5, 1.6, 1.6); ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.moveTo(-20, -194); ctx.quadraticCurveTo(0, -176 - mouthOpen * 8, 20, -194);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,140,170,.5)'; ell(ctx, -38, -200, 8, 5); ctx.fill(); ell(ctx, 38, -200, 8, 5); ctx.fill();
+  }
+  for (const s of nice ? [] : [-1, 1]) {
     ctx.save(); ctx.translate(s * 24, -222); ctx.rotate(s * 0.45);
     ell(ctx, 0, 0, 22, 12); ctx.fillStyle = '#0B0B12'; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
     const g = ctx.createRadialGradient(s * -4, 1, 0, s * -4, 1, 14);
-    g.addColorStop(0, `rgba(255,${eyeGlow > 0.5 ? 255 : 60},40,${glow})`); g.addColorStop(1, 'rgba(255,0,0,0)');
+    g.addColorStop(0, gloom ? `rgba(190,90,255,${glow})` : `rgba(255,${eyeGlow > 0.5 ? 255 : 60},40,${glow})`); g.addColorStop(1, 'rgba(255,0,0,0)');
     ctx.fillStyle = g; ell(ctx, s * -4, 1, 14, 9); ctx.fill();
-    ctx.fillStyle = '#FF3030'; ell(ctx, s * -4, 1, 3.5, 5); ctx.fill();
+    ctx.fillStyle = gloom ? '#C86BFF' : '#FF3030'; ell(ctx, s * -4, 1, 3.5, 5); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ell(ctx, s * 6, -4, 3, 2); ctx.fill();
     ctx.restore();
   }
@@ -90,6 +103,7 @@ export function drawAlien(ctx, x, y, t, o = {}) {
 
   // mouth: wide jagged grin full of teeth
   const mo = 6 + mouthOpen * 16;
+  if (!nice) {
   ctx.beginPath(); ctx.moveTo(-26, -192); ctx.quadraticCurveTo(0, -192 + mo * 1.6, 26, -192); ctx.quadraticCurveTo(0, -186, -26, -192);
   ctx.fillStyle = '#4A0A16'; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#F4F1E4';
@@ -98,8 +112,9 @@ export function drawAlien(ctx, x, y, t, o = {}) {
     ctx.beginPath(); ctx.moveTo(tx - 3, -191); ctx.lineTo(tx, -191 + 6 + mo * 0.3); ctx.lineTo(tx + 3, -191); ctx.fill();
     if (mouthOpen > 0.3) { ctx.beginPath(); ctx.moveTo(tx - 3, -192 + mo * 1.3); ctx.lineTo(tx, -192 + mo * 1.3 - 6); ctx.lineTo(tx + 3, -192 + mo * 1.3); ctx.fill(); }
   }
+  }
   // dripping slime
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < (nice ? 0 : 3); k++) {
     const ph = (t * 0.7 + k * 0.37) % 1, dx = -14 + k * 14;
     ctx.fillStyle = 'rgba(140,255,120,.85)';
     ell(ctx, dx, -188 + ph * 26, 2.5, 3 + ph * 4); ctx.fill();

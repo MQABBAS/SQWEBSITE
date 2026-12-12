@@ -1,3 +1,4 @@
+import { drawMoonBunny, drawTwinkle } from './SpaceFolk.js';
 import { OUTLINE as OUT, ell, rr, heart, star, shade } from '../core/Renderer.js';
 
 // Every animal friend and pet, drawn from soft shapes like the heroes.
@@ -381,6 +382,8 @@ export const PET_DRAW = {
   puppy: (ctx, x, y, t, o) => drawPuppy(ctx, x, y, t, o),
   butterfly: (ctx, x, y, t, o) => drawButterfly(ctx, x, y, t, o),
   blip: (ctx, x, y, t, o) => drawBlip(ctx, x, y, t, o),
+  mochi: (ctx, x, y, t, o) => drawMoonBunny(ctx, x, y, t, o),
+  twinkle: (ctx, x, y, t, o) => drawTwinkle(ctx, x, y, t, o),
 };
 
 export function drawPet(ctx, id, x, y, t, o = {}) {

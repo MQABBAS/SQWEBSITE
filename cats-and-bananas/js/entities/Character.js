@@ -365,6 +365,16 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
         }
         break;
       }
+      case 'spaceHelmet': {
+        // a round glass bubble with a little antenna
+        ctx.globalAlpha = 0.35; ell(ctx, 0, 14, 30, 30); ctx.fillStyle = '#BDE6FF'; ctx.fill(); ctx.globalAlpha = 1;
+        ell(ctx, 0, 14, 30, 30); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 14, 24, 3.6, 4.3); ctx.stroke();
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(10, -14); ctx.lineTo(16, -26); ctx.stroke();
+        ell(ctx, 16, -28, 3.5, 3.5); ctx.fillStyle = Math.sin(t * 5) > 0 ? '#FF6B8B' : '#FFE066'; ctx.fill(); ctx.stroke();
+        break;
+      }
       case 'snowHat':
         ctx.beginPath(); ctx.ellipse(0, 2, 14, 15, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FF8FB1'; ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;

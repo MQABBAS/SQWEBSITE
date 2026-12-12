@@ -25,7 +25,12 @@ export class RewardScene extends Scene {
     node.addEventListener('click', e => {
       if (e.target.closest('[data-continue]')) {
         Audio.sfx('boop');
-        this.game.go(this.level === 5 && !this.data.replay ? 'ending' : 'map');
+        const fresh = !this.data.replay;
+        if (fresh && this.level === 5) this.game.go('ending');
+        else if (fresh && this.level === 6) this.game.go('story', { id: 'bloop' });
+        else if (fresh && this.level === 7) this.game.go('story', { id: 'ship' });
+        else if (fresh && this.level === 8) this.game.go('story', { id: 'finale' });
+        else this.game.go('map', { chapter: this.level > 5 ? 2 : 1 });
         return;
       }
       const g = e.target.closest('.gift');

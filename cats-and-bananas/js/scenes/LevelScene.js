@@ -22,6 +22,9 @@ import { ForestWorld } from '../world/ForestWorld.js';
 import { BeachWorld } from '../world/BeachWorld.js';
 import { MountainWorld } from '../world/MountainWorld.js';
 import { LabWorld } from '../world/LabWorld.js';
+import { MoonWorld } from '../world/MoonWorld.js';
+import { BloopWorld } from '../world/BloopWorld.js';
+import { ShipWorld } from '../world/ShipWorld.js';
 import { CapsuleEscape } from '../minigames/CapsuleEscape.js';
 import { Race } from '../minigames/Race.js';
 import { FriendshipForm } from '../minigames/FriendshipForm.js';
@@ -33,6 +36,9 @@ import { Stargaze } from '../minigames/Stargaze.js';
 import { Rescue } from '../minigames/Rescue.js';
 import { CureMaker } from '../minigames/CureMaker.js';
 import { AlienBattle } from '../minigames/AlienBattle.js';
+import { RocketFlight } from '../minigames/RocketFlight.js';
+import { GloomSwarm } from '../minigames/GloomSwarm.js';
+import { CrownBattle } from '../minigames/CrownBattle.js';
 import { AlienInvasion } from '../systems/AlienInvasion.js';
 import { Unicorn } from '../entities/Unicorn.js';
 import { UNICORNS, Unicorns } from '../systems/Unicorns.js';
@@ -46,8 +52,8 @@ import { openSettings } from '../ui/Settings.js';
 import { openPowerWheel } from '../ui/PowerWheel.js';
 
 // Each level JSON names its world and its minigames; everything else is shared.
-const WORLDS = { street: StreetWorld, forest: ForestWorld, beach: BeachWorld, mountain: MountainWorld, lab: LabWorld };
-const MINIGAMES = { capsule: CapsuleEscape, race: Race, form: FriendshipForm, kite: KiteRun, turtles: TurtleEscort, surf: Surf, starCatch: StarCatch, stargaze: Stargaze, rescue: Rescue, cure: CureMaker };
+const WORLDS = { street: StreetWorld, forest: ForestWorld, beach: BeachWorld, mountain: MountainWorld, lab: LabWorld, moon: MoonWorld, bloop: BloopWorld, ship: ShipWorld };
+const MINIGAMES = { capsule: CapsuleEscape, race: Race, form: FriendshipForm, kite: KiteRun, turtles: TurtleEscort, surf: Surf, starCatch: StarCatch, stargaze: Stargaze, rescue: Rescue, cure: CureMaker, rocket: RocketFlight, gloomSwarm: GloomSwarm, crown: CrownBattle };
 
 // Your best friend from Level 2 on: Qaimi the cat, or Quimi the Chicken Banana.
 export const BUDDY = {
@@ -132,6 +138,8 @@ export class LevelScene extends Scene {
 
   exit() {
     super.exit();
+    this.exited = true;
+    Dialogue.cancel();
     this.unsub?.forEach(u => u());
     this.tasks?.destroy();
     this.mini?.destroy?.();
@@ -152,6 +160,17 @@ export class LevelScene extends Scene {
       zippy: { name: 'Zippy', face: cat ? '😼' : '🐥' },
       zorgax: { name: 'ZORGAX', face: '👽' },
       unicorn: { name: this.talkUni?.name || 'Unicorn', face: '🦄' },
+      glim: { name: 'Princess Glim', face: '👽' },
+      nana: { name: 'Nana Mochi', face: '🐰' },
+      moonkid: { name: 'Mochi', face: '🐇' },
+      wibble: { name: 'Chief Wibble', face: '🟢' },
+      wobble: { name: 'Wobble', face: '🟣' },
+      jiggle: { name: 'Jiggle', face: '🟠' },
+      king: { name: 'King Bloop', face: '👑' },
+      zorg: { name: 'Zorgax', face: '👽' },
+      crown: { name: 'THE GLOOM CROWN', face: '👑' },
+      twinkle: { name: 'Twinkle', face: '⭐' },
+      peelr: { name: 'Dr. Peel (radio)', face: '📻' },
       peel: { name: 'Dr. Peel', face: '🧑‍🔬' },
       shell: { name: 'Grandma Shell', face: '🐢' },
       gully: { name: 'Gully', face: '🐦' },
@@ -433,7 +452,7 @@ export class LevelScene extends Scene {
       if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; }); }
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
       if (a === 'restart') { UI.close(node); this.game.go('level', { level: this.levelNum }); }
-      if (a === 'map') { UI.close(node); this.game.go('map'); }
+      if (a === 'map') { UI.close(node); this.game.go('map', { chapter: this.levelNum > 5 ? 2 : 1 }); }
     });
     UI.overlay(node);
   }
@@ -462,7 +481,7 @@ export class LevelScene extends Scene {
     this.finished = true;
     const s = Save.data;
     if (!s.levelsDone.includes(this.levelNum)) s.levelsDone.push(this.levelNum);
-    s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(5, this.levelNum + 1));
+    s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(8, this.levelNum + 1));
     const W = this.world;
     const allCoins = W.coinsTaken >= W.coinTotal;
     const note = W.noteFound || s.notes.includes(this.levelNum);
@@ -692,6 +711,7 @@ export class LevelScene extends Scene {
       this.levelT += dt;
       if (this.alienAt != null && this.levelT >= this.alienAt && this.canStartEvent()) this.startAlien();
       if (ev?.wantsTaps && Input.consume('power')) ev.fireAuto();
+      else if (!ev && this.mini?.wantsTaps && Input.consume('power')) this.mini.fireAuto?.();
       this.handleActions();
       p.update(dt, this.napping ? NO_INPUT : Input, this);
       if (p.x < this.explored.min) this.explored.min = p.x;
@@ -713,7 +733,7 @@ export class LevelScene extends Scene {
       if (!this.event) this.tasks.update(dt);
       Powers.update(dt);
       if (this.sprintTipT > 0) { this.sprintTipT -= dt; if (this.sprintTipT <= 0) this.hud.showSprintTip(false); }
-      if (!ev?.wantsTaps) this.handleTaps();
+      if (!ev?.wantsTaps && !this.mini?.wantsTaps) this.handleTaps();
       if (!ev) this.chatter(dt);
     } else if (this.finished) {
       p.update(dt, NO_INPUT, this);

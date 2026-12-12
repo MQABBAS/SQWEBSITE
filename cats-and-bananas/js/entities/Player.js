@@ -4,6 +4,7 @@ import { Audio } from '../core/Audio.js';
 import { Save } from '../core/Save.js';
 import { drawCharacter } from './Character.js';
 import { drawBlaster } from './Alien.js';
+import { Pets } from '../systems/PetSystem.js';
 
 // The hero the player controls.
 // Species skills: 🐱 cats CLIMB rocky walls (hold ▲ against them),
@@ -50,6 +51,7 @@ export class Player {
     let h = L.jumpHeight ?? (L.bouncyJump ? CONFIG.JUMP_HEIGHT * CONFIG.BOUNCY_MULT : CONFIG.JUMP_HEIGHT);
     if (this.boost > 0) h *= CONFIG.ONION.jump;
     if (this.mount) h = Math.max(h * 1.3, 120);     // 🦄 unicorns jump high!
+    if (Pets.perk === 'moonjump') h *= 1.3;          // 🐰 Mochi's moon magic
     return Math.min(h, CONFIG.MAX_JUMP);
   }
 
@@ -88,7 +90,7 @@ export class Player {
       this.climbing = true;
     } else if (this.climbing && (!wall || !up)) this.climbing = false;
 
-    let gravity = CONFIG.GRAVITY;
+    let gravity = CONFIG.GRAVITY * (scene.level?.gravity || 1);   // the Moon is floaty!
     if (this.climbing) {
       gravity = 0;
       this.vy = -170;

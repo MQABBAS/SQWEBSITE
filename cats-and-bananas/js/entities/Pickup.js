@@ -1,7 +1,7 @@
 import { OUTLINE as OUT, ell, banana, star } from '../core/Renderer.js';
 
 // Things the hero can collect: bananas, apples, coins, berries, shells, lab notes, dig spots.
-export const PICKUP_TYPES = new Set(['banana', 'apple', 'coin', 'berry', 'shell', 'note', 'dig']);
+export const PICKUP_TYPES = new Set(['banana', 'apple', 'coin', 'berry', 'shell', 'note', 'dig', 'fuel', 'orb']);
 
 export function drawPickup(ctx, o, t) {
   const bob = Math.sin(t * 3 + o.x * 0.01) * 4;
@@ -45,6 +45,21 @@ export function drawPickup(ctx, o, t) {
     ell(ctx, 6, 9, 4, 4); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.strokeStyle = OUT; ctx.stroke();
     ctx.restore();
     ctx.strokeStyle = `rgba(255,243,166,${0.5 + Math.sin(t * 5) * 0.35})`; ctx.lineWidth = 3; ell(ctx, x, y, 22, 22); ctx.stroke();
+  } else if (o.type === 'fuel') {
+    // ⛽ a glowing star-fuel crystal (Level 6)
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, 'rgba(120,255,230,.6)'); g.addColorStop(1, 'rgba(120,255,230,0)');
+    ctx.fillStyle = g; ell(ctx, x, y, 30, 30); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x + 10, y - 4); ctx.lineTo(x + 6, y + 12); ctx.lineTo(x - 6, y + 12); ctx.lineTo(x - 10, y - 4); ctx.closePath();
+    ctx.fillStyle = '#7CF0D8'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(x - 2, y - 12); ctx.lineTo(x + 3, y - 4); ctx.lineTo(x - 3, y + 4); ctx.closePath(); ctx.fill();
+    if (Math.sin(t * 5 + x) > 0.6) star(ctx, x + 9, y - 14, 4, '#fff', null, 4, 0.3);
+  } else if (o.type === 'orb') {
+    // 🌈 a stolen colour orb (Level 8)
+    const hue = (t * 80 + x) % 360;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 30); g.addColorStop(0, `hsla(${hue},100%,75%,.7)`); g.addColorStop(1, `hsla(${hue},100%,75%,0)`);
+    ctx.fillStyle = g; ell(ctx, x, y, 30, 30); ctx.fill();
+    ell(ctx, x, y, 12, 12); ctx.fillStyle = `hsl(${hue},90%,70%)`; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ell(ctx, x - 4, y - 4, 3.5, 2.5); ctx.fill();
   } else if (o.type === 'dig') {
     ctx.fillStyle = 'rgba(160,120,70,.5)'; ell(ctx, x, o.y - 2, 16, 4); ctx.fill();
     for (let i = 0; i < 3; i++) if (Math.sin(t * 6 + i * 2) > 0) star(ctx, x - 10 + i * 10, o.y - 10 - i % 2 * 6, 4, '#FFF3A6', null, 4, 0.35);

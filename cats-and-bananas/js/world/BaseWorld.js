@@ -7,6 +7,8 @@ import { drawPickup, PICKUP_TYPES } from '../entities/Pickup.js';
 import { drawPeapod } from '../entities/NPC.js';
 import { drawCharacter } from '../entities/Character.js';
 import { drawTurtle, drawSeagull, drawOwl, drawPeel, drawHamster, drawBunny, drawFishBowl, drawPuppy, drawFox, drawCrab } from '../entities/Critters.js';
+import { drawGlim, drawWobbler, drawMoonBunny, drawTwinkle } from '../entities/SpaceFolk.js';
+import { drawAlien } from '../entities/Alien.js';
 import { Economy } from '../systems/EconomySystem.js';
 import { Pets } from '../systems/PetSystem.js';
 import { toast } from '../ui/Toast.js';
@@ -125,7 +127,7 @@ export class BaseWorld {
         if (!s.notes.includes(this.scene.levelNum)) s.notes.push(this.scene.levelNum);
         Save.write();
         Audio.sfx('chime');
-        toast('📜 You found a secret lab note! Read it in the 📖 Journal.', 'gold');
+        toast(this.scene.levelNum > 5 ? "💗 You found a page of Glim's diary! Read it in the 📖 Journal." : '📜 You found a secret lab note! Read it in the 📖 Journal.', 'gold');
         break;
       default: Events.emit('item:collected', { item: o.type });
     }
@@ -280,6 +282,13 @@ export class BaseWorld {
       case 'fish': drawFishBowl(ctx, o.x, o.y, t, { scale: 1.2 }); labelH = 64; break;
       case 'kit': drawFox(ctx, o.x, o.y, t, { facing, scale: 1.2, sleeping: o.sleeping }); labelH = 58; break;
       case 'pinchy': drawCrab(ctx, o.x, o.y, t, { facing, scale: 1.3 }); labelH = 50; break;
+      // 🚀 chapter 2 friends
+      case 'glim': drawGlim(ctx, o.x, o.y, t, { facing, scale: 1.25, happy: happy || o.cheer, sad: o.sad }); labelH = 112; break;
+      case 'nana': drawMoonBunny(ctx, o.x, o.y, t, { facing, scale: 1.5, grandma: true, happy }); labelH = 80; break;
+      case 'moonkid': drawMoonBunny(ctx, o.x, o.y, t, { facing, scale: 1.1, happy: true }); labelH = 60; break;
+      case 'wobbler': drawWobbler(ctx, o.x, o.y, t, { facing, scale: 1.3, color: o.color, grey: o.grey && (this.colour ?? 1) < 0.3, happy: happy || o.cheer, chief: o.chief, king: o.king }); labelH = o.king || o.chief ? 96 : 80; break;
+      case 'zorgax': drawAlien(ctx, o.x, o.y, t, { facing: -facing, scale: 0.5, nice: o.nice, gloom: !o.nice }); labelH = 160; break;
+      case 'twinkle': drawTwinkle(ctx, o.x, o.y - 40 + Math.sin(t * 2) * 6, t, { scale: 1.4 }); labelH = 110; break;
     }
     const name = o.name || sc.speakers[o.id]?.name;
     if (name) text(ctx, name, o.x, o.y - labelH, { size: 15, width: 4 });

@@ -15,6 +15,7 @@ import { LevelScene } from './scenes/LevelScene.js';
 import { RewardScene } from './scenes/RewardScene.js';
 import { EndingScene } from './scenes/EndingScene.js';
 import { HouseScene } from './scenes/HouseScene.js';
+import { StoryScene } from './scenes/StoryScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -43,6 +44,7 @@ async function start() {
     reward: RewardScene,
     ending: EndingScene,
     house: HouseScene,
+    story: StoryScene,
   });
   Input.init(game);
   bindTouchControls();

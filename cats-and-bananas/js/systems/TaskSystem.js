@@ -148,7 +148,7 @@ export class TaskSystem {
       const pct = Math.min(99, Math.round(this.exploredFrac() * 100));
       return `${label} — ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · 🗺️ ${pct}%`;
     }
-    if (t.type === 'collect' || t.count > 1) return `${label} (${this.progress}/${t.count})`;
+    if (t.type === 'collect' || (t.count > 1 && t.type !== 'minigame')) return `${label} (${this.progress}/${t.count})`;
     return label;
   }
 

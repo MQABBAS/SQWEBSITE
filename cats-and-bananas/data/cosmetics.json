@@ -5,6 +5,7 @@
   { "id": "flowerCrown", "name": "Flower Crown", "slot": "hat", "icon": "🌸", "price": 250 },
   { "id": "explorerHat", "name": "Explorer Hat", "slot": "hat", "icon": "🤠", "price": 300 },
   { "id": "alienAntenna", "name": "Alien Antenna", "slot": "hat", "icon": "👾", "price": null },
+  { "id": "spaceHelmet", "name": "Space Helmet", "slot": "hat", "icon": "🧑‍🚀", "price": null },
   { "id": "leafCrown", "name": "Autumn Leaf Crown", "slot": "hat", "icon": "🍂", "price": 300 },
   { "id": "snowHat", "name": "Cosy Bobble Hat", "slot": "hat", "icon": "🧶", "price": 350 },
   { "id": "topHat", "name": "Tiny Top Hat", "slot": "hat", "icon": "🎩", "price": 400 },
