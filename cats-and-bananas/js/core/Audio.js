@@ -2,7 +2,7 @@ import { Save } from './Save.js';
 
 // All sounds are synthesised with the Web Audio API, so no audio files are needed.
 // Real recorded sounds can replace these later.
-let ctx = null, master = null, musicGain = null, sfxGain = null;
+let ctx = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, droneNodes = null;
 
 const THEMES = {
   title:  { base: 392, tempo: 0.30, notes: [0, 4, 7, 12, 9, 7, 4, 2, 0, 4, 7, 9, 7, 4, 2, 4], bass: [0, 0, 5, 5, 7, 7, 5, 5] },
@@ -13,6 +13,9 @@ const THEMES = {
   beach:  { base: 466, tempo: 0.26, notes: [0, 4, 7, 4, 9, 7, 4, 7, 0, 4, 7, 12, 11, 9, 7, 4], bass: [0, 5, 7, 5, 0, 5, 7, 0] },
   mountain: { base: 349, tempo: 0.48, notes: [0, 7, 12, 7, 14, 12, 7, 5, 0, 7, 12, 16, 14, 12, 7, 9], bass: [0, 0, 5, 5, -2, -2, 3, 3] },
   haven:  { base: 523, tempo: 0.3, notes: [0, 4, 7, 12, 11, 7, 9, 7, 5, 4, 2, 4, 7, 9, 12, 7], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
+  // 👽 the alien battle: loud, fast, minor key with tritones, a heartbeat kick and screeches
+  alien:  { base: 110, tempo: 0.17, wave: 'square', gain: 0.4, calmGain: 0.18, kick: true, screech: true, drone: true,
+            notes: [0, 6, 1, 6, 0, 6, 3, -1, 0, 6, 1, 7, 6, 3, 1, -2], bass: [0, 0, 6, 6, 1, 1, -1, -1] },
   ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };
 
@@ -34,7 +37,9 @@ export const Audio = {
   apply() {
     if (!ctx) return;
     const s = Save.data.settings;
-    musicGain.gain.value = s.music ? 0.12 : 0;
+    const th = THEMES[this.current];
+    const g = th?.gain ? (s.calmMode ? th.calmGain : th.gain) : 0.12;
+    musicGain.gain.value = s.music ? g : 0;
     sfxGain.gain.value = s.sfx ? 0.55 : 0;
   },
 
@@ -53,9 +58,55 @@ export const Audio = {
     o.stop(t0 + dur + 0.05);
   },
 
+  // a burst of filtered white noise (explosions, slime, static, hiss)
+  noise(dur, { vol = 0.3, freq = 1200, q = 0.8, filter = 'lowpass', slide = 1, delay = 0, music = false } = {}) {
+    if (!ctx) return;
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const t0 = ctx.currentTime + delay;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuf;
+    f.type = filter; f.Q.value = q;
+    f.frequency.setValueAtTime(freq, t0);
+    if (slide !== 1) f.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f).connect(g).connect(music ? musicGain : sfxGain);
+    src.start(t0, Math.random()); src.stop(t0 + dur + 0.05);
+  },
+
+  // a deep, wobbling rumble that keeps going until switched off
+  drone(on) {
+    if (!ctx) return;
+    if (!on) {
+      if (droneNodes) { const n = droneNodes; droneNodes = null; n.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); setTimeout(() => n.oscs.forEach(o => { try { o.stop(); } catch { /* already stopped */ } }), 1500); }
+      return;
+    }
+    if (droneNodes) return;
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
+    const oscs = [55, 55.7, 82.4].map((fr, i) => { const o = ctx.createOscillator(); o.type = i === 2 ? 'triangle' : 'sawtooth'; o.frequency.value = fr; o.connect(f); o.start(); return o; });
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.35; lg.gain.value = 140; lfo.connect(lg).connect(f.frequency); lfo.start(); oscs.push(lfo);
+    f.connect(g).connect(musicGain);
+    g.gain.setTargetAtTime(0.5, ctx.currentTime, 0.6);
+    droneNodes = { g, oscs };
+  },
+
+  // speed the current theme up or down (1 = normal)
+  setTempo(mult) {
+    if (this.tempoMul === mult) return;
+    this.tempoMul = mult;
+    const name = this.current; this.current = null; this.music(name);
+  },
+
   sfx(name) {
     if (!ctx) return;
     const T = (f, d, o) => this.tone(f, d, o);
+    const N = (d, o) => this.noise(d, o);
     switch (name) {
       case 'boop': T(660, 0.08, { type: 'triangle', vol: 0.3 }); break;
       case 'pop': T(480, 0.1, { vol: 0.4, slide: 2 }); break;
@@ -83,27 +134,52 @@ export const Audio = {
       case 'boing': T(220, 0.3, { type: 'triangle', vol: 0.3, slide: 3 }); break;
       case 'bark': T(520, 0.08, { type: 'square', vol: 0.1, slide: 0.7 }); T(480, 0.1, { type: 'square', vol: 0.1, delay: 0.14, slide: 0.7 }); break;
       case 'squawk': T(1000, 0.14, { type: 'sawtooth', vol: 0.06, slide: 0.7 }); T(900, 0.16, { type: 'sawtooth', vol: 0.06, delay: 0.16, slide: 0.6 }); break;
+      // ---- 👽 alien invasion ----
+      case 'siren': for (let i = 0; i < 3; i++) { T(520, 0.45, { type: 'sawtooth', vol: 0.12, slide: 1.7, delay: i * 0.9 }); T(880, 0.45, { type: 'sawtooth', vol: 0.12, slide: 0.6, delay: i * 0.9 + 0.45 }); } break;
+      case 'ufo': for (let i = 0; i < 8; i++) T(300 + (i % 2) * 140, 0.16, { type: 'sine', vol: 0.18, delay: i * 0.12, slide: i % 2 ? 0.8 : 1.25 }); break;
+      case 'beam': T(140, 1.6, { type: 'sawtooth', vol: 0.08, slide: 6 }); T(1600, 1.6, { type: 'sine', vol: 0.06, slide: 0.4 }); N(1.4, { vol: 0.08, freq: 3000, filter: 'bandpass', q: 6, slide: 0.3 }); break;
+      case 'roar': T(160, 1.2, { type: 'sawtooth', vol: 0.32, slide: 0.35 }); T(110, 1.3, { type: 'square', vol: 0.18, slide: 0.4, delay: 0.05 }); N(1.2, { vol: 0.35, freq: 900, slide: 0.3 }); break;
+      case 'screech': T(2200, 0.5, { type: 'sawtooth', vol: 0.1, slide: 0.6 }); T(2350, 0.5, { type: 'sawtooth', vol: 0.08, slide: 0.55 }); N(0.4, { vol: 0.12, freq: 4000, filter: 'highpass' }); break;
+      case 'blaster': T(1400, 0.14, { type: 'square', vol: 0.12, slide: 0.25 }); T(700, 0.1, { type: 'triangle', vol: 0.15, slide: 0.4 }); break;
+      case 'hitAlien': N(0.22, { vol: 0.35, freq: 700, slide: 0.4 }); T(180, 0.18, { type: 'square', vol: 0.15, slide: 0.5 }); break;
+      case 'crit': N(0.3, { vol: 0.4, freq: 1200, slide: 0.3 }); [880, 1320, 1760].forEach((f, i) => T(f, 0.12, { type: 'square', vol: 0.08, delay: i * 0.04 })); break;
+      case 'slime': N(0.35, { vol: 0.3, freq: 500, filter: 'bandpass', q: 3, slide: 0.4 }); T(240, 0.3, { vol: 0.2, slide: 0.4 }); break;
+      case 'laser': T(1800, 0.7, { type: 'sawtooth', vol: 0.1, slide: 0.3 }); N(0.7, { vol: 0.1, freq: 2500, filter: 'bandpass', q: 5, slide: 0.5 }); break;
+      case 'shieldBlock': T(1046, 0.18, { type: 'triangle', vol: 0.2 }); T(1568, 0.25, { type: 'sine', vol: 0.12, delay: 0.04 }); break;
+      case 'teleport': T(200, 0.35, { type: 'square', vol: 0.1, slide: 8 }); N(0.3, { vol: 0.15, freq: 5000, filter: 'highpass' }); break;
+      case 'heroHurt': T(500, 0.25, { type: 'square', vol: 0.14, slide: 0.45 }); N(0.18, { vol: 0.25, freq: 900 }); break;
+      case 'explode': N(1.6, { vol: 0.6, freq: 1500, slide: 0.08 }); T(90, 1.2, { type: 'sine', vol: 0.5, slide: 0.4 }); T(60, 1.4, { type: 'triangle', vol: 0.3, slide: 0.5, delay: 0.1 }); break;
+      case 'bubblePop': T(600, 0.1, { vol: 0.3, slide: 2.5 }); T(1200, 0.15, { type: 'triangle', vol: 0.15, delay: 0.06 }); break;
+      case 'heartbeat': T(62, 0.16, { vol: 0.6, slide: 0.7 }); T(58, 0.16, { vol: 0.5, slide: 0.7, delay: 0.22 }); break;
       case 'hoot': T(420, 0.25, { vol: 0.25, slide: 0.9 }); T(380, 0.35, { vol: 0.25, delay: 0.3, slide: 0.9 }); break;
     }
   },
 
   music(name) {
     if (this.current === name) return;
+    const prev = THEMES[this.current];
     this.current = name;
     clearInterval(this.timer);
+    if (prev?.drone && !THEMES[name]?.drone) this.drone(false);
+    if (!THEMES[name]?.gain) this.tempoMul = 1;
+    this.apply();
     if (!name || !THEMES[name]) return;
     const th = THEMES[name];
+    if (th.drone && Save.data.settings.music) this.drone(true);
+    const tempo = th.tempo / (this.tempoMul || 1);
     let i = 0;
     this.timer = setInterval(() => {
       if (ctx && Save.data.settings.music && ctx.state === 'running') {
         const n = th.notes[i % th.notes.length];
-        this.tone(th.base * 2 ** (n / 12), th.tempo * 1.5, { type: 'triangle', vol: 0.16, music: true });
+        this.tone(th.base * 2 ** (n / 12), tempo * 1.5, { type: th.wave || 'triangle', vol: th.wave ? 0.1 : 0.16, music: true });
         if (i % 2 === 0) {
           const b = th.bass[(i / 2) % th.bass.length];
-          this.tone(th.base / 2 * 2 ** (b / 12), th.tempo * 2, { vol: 0.22, music: true });
+          this.tone(th.base / 2 * 2 ** (b / 12), tempo * 2, { type: th.wave ? 'sawtooth' : 'sine', vol: th.wave ? 0.14 : 0.22, music: true });
         }
+        if (th.kick && i % 2 === 0) { this.tone(70, 0.18, { vol: 0.7, slide: 0.5, music: true }); if (i % 8 === 2) this.tone(64, 0.16, { vol: 0.55, slide: 0.5, music: true }); }
+        if (th.screech && i % 16 === 12) { this.tone(1975, 0.4, { type: 'sawtooth', vol: 0.05, slide: 0.94, music: true }); this.tone(2093, 0.4, { type: 'sawtooth', vol: 0.05, slide: 0.94, music: true }); }
       }
       i++;
-    }, th.tempo * 1000);
+    }, tempo * 1000);
   },
 };

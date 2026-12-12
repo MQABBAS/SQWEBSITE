@@ -32,6 +32,8 @@ import { StarCatch } from '../minigames/StarCatch.js';
 import { Stargaze } from '../minigames/Stargaze.js';
 import { Rescue } from '../minigames/Rescue.js';
 import { CureMaker } from '../minigames/CureMaker.js';
+import { AlienBattle } from '../minigames/AlienBattle.js';
+import { AlienInvasion } from '../systems/AlienInvasion.js';
 import { HUD } from '../ui/HUD.js';
 import { UI, el } from '../ui/UIManager.js';
 import { toast } from '../ui/Toast.js';
@@ -95,6 +97,10 @@ export class LevelScene extends Scene {
     this.onPetChanged();
     this.mini = null;
     this.pendingMini = null;
+    this.event = null;                                   // 👽 surprise events (the alien!)
+    this.levelT = 0;
+    this.alienAt = AlienInvasion.plan(this.levelNum);     // seconds until Zorgax attacks, or null
+    this.explored = { min: L.playerStart, max: L.playerStart };
     this.paused = false;
     this.napping = false;
     this.finished = false;
@@ -110,6 +116,8 @@ export class LevelScene extends Scene {
       Events.on('pet:changed', () => this.onPetChanged()),
     ];
 
+    this.hud.showExplore(false);
+    document.getElementById('btn-explore').onclick = e => { e.stopPropagation(); Audio.sfx('boop'); this.tasks.skipTimer(); };
     UI.clear();
     this.hud.show(false);
     Input.setSprint(false);
@@ -122,8 +130,12 @@ export class LevelScene extends Scene {
     this.unsub?.forEach(u => u());
     this.tasks?.destroy();
     this.mini?.destroy?.();
+    this.event?.destroy?.();
+    this.event = null;
+    Audio.drone(false); Audio.setTempo(1);
     this.hud?.show(false);
     this.hud?.showSprintTip(false);
+    this.hud?.showExplore(false);
   }
 
   get speakers() {
@@ -133,6 +145,7 @@ export class LevelScene extends Scene {
       buddy: { name: this.buddyInfo.name, face: this.buddyInfo.face },
       peapod: { name: 'Mrs. Peapod', face: '🐰' },
       zippy: { name: 'Zippy', face: cat ? '😼' : '🐥' },
+      zorgax: { name: 'ZORGAX', face: '👽' },
       peel: { name: 'Dr. Peel', face: '🧑‍🔬' },
       shell: { name: 'Grandma Shell', face: '🐢' },
       gully: { name: 'Gully', face: '🐦' },
@@ -174,6 +187,8 @@ export class LevelScene extends Scene {
 
   // ---------- tasks & minigames ----------
   onTaskStart(t) {
+    // Zorgax never misses his chance: if we reach the last task, he comes now
+    if (this.alienAt != null && !this.event && this.tasks.i >= this.tasks.tasks.length - 1) this.alienAt = Math.min(this.alienAt, this.levelT);
     if (t.type === 'minigame') {
       if (t.at) this.pendingMini = t;
       else this.startMini(t);
@@ -202,6 +217,40 @@ export class LevelScene extends Scene {
     };
     if (fade) this.fadeTo(() => { done(); this.camera.snap(this.player.x, this.game.view.w, this.worldW); });
     else done();
+  }
+
+  // 👾 Blip zaps a nearby coin every few seconds and it flies into your pocket
+  blipZap(dt) {
+    this.zapT = (this.zapT ?? 6) - dt;
+    if (this.zapT > 0) return;
+    this.zapT = 7;
+    const W = this.world, f = this.pet;
+    const c = W.objects.filter(o => o.type === 'coin' && !o.taken && W.visible(o) && Math.abs(o.x - f.x) < 360)
+      .sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
+    if (!c) return;
+    Audio.sfx('blaster');
+    for (let k = 0; k <= 8; k++) this.particles.add({ type: 'sparkle', x: f.x + (c.x - f.x) * k / 8 + (Math.random() - 0.5) * 10, y: f.y - 20 + (c.y - 14 - f.y + 20) * k / 8, life: 0.4, size: 6, color: '#8CFF78' });
+    W.collect(c, Save.data);
+    f.say('Bleep! ⚡', 1.2);
+  }
+
+  // ---------- 👽 surprise events ----------
+  canStartEvent() {
+    const t = this.tasks.current;
+    return !this.event && !this.mini && !Dialogue.active && !this.tasks.busy && !this.finished && !this.napping && !this.paused
+      && this.fade.dir === 0 && t && t.type !== 'minigame' && !this.pendingMini && !this.player.swimming && this.player.onGround;
+  }
+
+  startAlien() {
+    this.alienAt = null;
+    this.event = new AlienBattle(this);
+  }
+
+  endEvent() {
+    this.event?.destroy?.();
+    this.event = null;
+    Audio.music(this.level.music || 'street');
+    this.hud.setTask(this.tasks.text(), { pop: true });
   }
 
   finishCapsule() {
@@ -441,25 +490,33 @@ export class LevelScene extends Scene {
     this.zippy.update(dt);
     const blocked = this.paused || Dialogue.active || this.fade.dir === 1 || this.finished;
     const p = this.player;
+    const ev = this.event;
     if (!blocked) {
+      this.levelT += dt;
+      if (this.alienAt != null && this.levelT >= this.alienAt && this.canStartEvent()) this.startAlien();
+      if (ev?.wantsTaps && Input.consume('power')) ev.fireAuto();
       this.handleActions();
       p.update(dt, this.napping ? NO_INPUT : Input, this);
+      if (p.x < this.explored.min) this.explored.min = p.x;
+      if (p.x > this.explored.max) this.explored.max = p.x;
       const calm = Save.data.settings.calmMode ? 1 / CONFIG.CALM_MULT : 1;
-      if (!this.napping) {
+      if (Pets.perk === 'zap' && this.pet && !ev) this.blipZap(dt);
+      if (ev) ev.update(dt);
+      else if (!this.napping) {
         this.needs.update(dt * calm);
         if (Pets.perk === 'nectar') this.needs.eat(dt * 0.1);
       }
       this.world.interact(p);
-      this.mini?.update(dt);
-      if (this.pendingMini && !this.tasks.busy) {
+      if (!this.event) this.mini?.update(dt);
+      if (this.pendingMini && !this.tasks.busy && !this.event) {
         const at = this.world.find(this.pendingMini.at);
         if (at && Math.abs(p.x - at.x) < (this.pendingMini.radius || 80) && Math.abs(p.y - at.y) < 90) this.startMini(this.pendingMini);
       }
-      this.tasks.update(dt);
+      if (!this.event) this.tasks.update(dt);
       Powers.update(dt);
       if (this.sprintTipT > 0) { this.sprintTipT -= dt; if (this.sprintTipT <= 0) this.hud.showSprintTip(false); }
-      this.handleTaps();
-      this.chatter(dt);
+      if (!ev?.wantsTaps) this.handleTaps();
+      if (!ev) this.chatter(dt);
     } else if (this.finished) {
       p.update(dt, NO_INPUT, this);
     }
@@ -507,7 +564,7 @@ export class LevelScene extends Scene {
 
   targetObj() {
     const t = this.tasks.current;
-    if (!t || this.tasks.busy) return null;
+    if (!t || this.tasks.busy || this.event) return null;
     const W = this.world, px = this.player.x;
     const nearest = test => {
       const items = W.objects.filter(o => test(o) && W.visible(o));
@@ -535,11 +592,15 @@ export class LevelScene extends Scene {
       this.particles.draw(ctx);
     } else {
       const camX = this.camera.x;
+      const shake = this.event?.shake > 0 && !Save.data.settings.calmMode ? this.event.shake * 10 : 0;
+      ctx.save();
+      if (shake) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       this.world.drawBackground(ctx, camX, w, h);
       ctx.save();
       this.camera.apply(ctx);
       this.world.drawWorld(ctx, camX, w);
       this.mini?.drawWorld?.(ctx);
+      this.event?.drawWorld(ctx);
       this.zippy.draw(ctx);
       if (this.buddyActive) this.buddy.draw(ctx);
       this.pet?.draw(ctx);
@@ -566,6 +627,8 @@ export class LevelScene extends Scene {
         text(ctx, `${dist} m`, ax, ay + 34, { size: 16, width: 4 });
       }
       this.mini?.drawScreen?.(ctx, w, h);
+      ctx.restore();
+      this.event?.drawScreen(ctx, w, h);
       if (this.player.boost > 0) text(ctx, `🧅 ${Math.ceil(this.player.boost)}s`, w / 2, 96, { size: 20, color: '#C8F8A0', width: 5 });
     }
     if (this.fade.a > 0) { ctx.fillStyle = `rgba(30,20,40,${this.fade.a})`; ctx.fillRect(0, 0, w, h); }

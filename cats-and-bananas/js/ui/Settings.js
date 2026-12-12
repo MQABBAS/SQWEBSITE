@@ -7,7 +7,8 @@ const OPTIONS = [
   ['sfx', '🔊 Sound effects'],
   ['vibration', '📳 Vibration'],
   ['bigButtons', '🔘 Big buttons'],
-  ['calmMode', '🌙 Calm mode (slower hunger & thirst)'],
+  ['calmMode', '🌙 Calm mode (slower hunger & thirst, gentler alien)'],
+  ['aliens', '👽 Alien invasions (Levels 2–3)'],
 ];
 
 export function applySettings() {

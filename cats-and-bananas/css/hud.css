@@ -95,3 +95,8 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
   .needs { padding: 3px 8px; }
   #task-banner { min-height: 34px; padding: 4px 10px; }
 }
+
+/* "Done exploring ▶" — finish an explore countdown early */
+#task-banner .text { flex: 1; }
+#btn-explore { flex: none; margin-left: auto; font: 800 clamp(11px, 2.6vmin, 14px) var(--font-title, sans-serif); background: linear-gradient(#B8F5CC, #7CE8A3); color: var(--brown); border: 2px solid var(--brown); border-radius: 999px; padding: 3px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 rgba(74, 59, 42, .3); animation: bannerPop .5s; }
+#btn-explore:active { transform: translateY(2px); box-shadow: none; }

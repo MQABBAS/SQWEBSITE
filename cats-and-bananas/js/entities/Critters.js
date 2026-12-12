@@ -347,6 +347,31 @@ export function drawKite(ctx, x, y, t, { scale = 1 } = {}) {
   ctx.restore();
 }
 
+// 👾 Blip, the friendly baby alien (Zorgax's runaway nephew)
+export function drawBlip(ctx, x, y, t, { facing = 1, scale = 1, happy = false } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale * facing, scale);
+  const bob = Math.sin(t * 4) * 2;
+  ctx.fillStyle = 'rgba(0,0,0,.15)'; ell(ctx, 0, 2, 14, 4); ctx.fill();
+  ctx.translate(0, bob);
+  ctx.lineWidth = 2.5; ctx.strokeStyle = OUT;
+  // little feet
+  ctx.fillStyle = '#5FD45A';
+  ell(ctx, -6, -2, 5, 3); ctx.fill(); ctx.stroke(); ell(ctx, 6, -2, 5, 3); ctx.fill(); ctx.stroke();
+  // round body/head
+  ctx.fillStyle = '#8CFF78'; ell(ctx, 0, -18, 15, 16); ctx.fill(); ctx.stroke();
+  // antenna
+  ctx.beginPath(); ctx.moveTo(0, -33); ctx.quadraticCurveTo(4, -42, 2 + Math.sin(t * 6) * 3, -46); ctx.stroke();
+  ctx.fillStyle = '#FFE066'; ell(ctx, 2 + Math.sin(t * 6) * 3, -48, 4, 4); ctx.fill(); ctx.stroke();
+  // one big cute eye
+  ctx.fillStyle = '#fff'; ell(ctx, 3, -21, 8, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2B2140'; ell(ctx, 5, -21, 4.5, 5); ctx.fill();
+  ctx.fillStyle = '#fff'; ell(ctx, 6.5, -23, 1.5, 1.5); ctx.fill();
+  // smile + blush
+  ctx.beginPath(); ctx.arc(3, -11, happy ? 5 : 3.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,143,177,.6)'; ell(ctx, -8, -13, 3, 2); ctx.fill();
+  ctx.restore();
+}
+
 // One place that draws any pet by id (used in levels, the Pet Den and the house).
 export const PET_DRAW = {
   bug: (ctx, x, y, t, o) => drawBug(ctx, x, y, t, o),
@@ -355,6 +380,7 @@ export const PET_DRAW = {
   owl: (ctx, x, y, t, o) => drawOwl(ctx, x, y, t, { ...o, flap: o.flying }),
   puppy: (ctx, x, y, t, o) => drawPuppy(ctx, x, y, t, o),
   butterfly: (ctx, x, y, t, o) => drawButterfly(ctx, x, y, t, o),
+  blip: (ctx, x, y, t, o) => drawBlip(ctx, x, y, t, o),
 };
 
 export function drawPet(ctx, id, x, y, t, o = {}) {

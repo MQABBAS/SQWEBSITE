@@ -15,6 +15,7 @@ export class HUD {
     this.drinkBtn = document.getElementById('btn-drink');
     this.powerBtn = document.getElementById('btn-power');
     this.tip = document.getElementById('sprint-tip');
+    this.exploreBtn = document.getElementById('btn-explore');
     this.cache = {};
   }
 
@@ -74,6 +75,8 @@ export class HUD {
     const p = Powers.anyUnlocked();
     if (this.cache.power !== p) { this.cache.power = p; this.powerBtn.classList.toggle('hidden', !p); }
   }
+
+  showExplore(v) { if (this.cache.explore !== v) { this.cache.explore = v; this.exploreBtn.classList.toggle('hidden', !v); } }
 
   showSprintTip(v) { this.tip.classList.toggle('hidden', !v); }
 }

@@ -17,6 +17,8 @@ const FRIENDS = [
   { id: 'pip', icon: '🐹', name: 'Pip', where: 'Home Sweet Lab · Level 5', desc: "Dr. Peel's hamster. Wide awake now, thanks to you!" },
   { id: 'bunny', icon: '🐰', name: 'Clover', where: 'Home Sweet Lab · Level 5', desc: 'A shy little bunny you freed from a capsule.' },
   { id: 'bean', icon: '🐶', name: 'Bean', where: 'Home Sweet Lab · Level 5', desc: 'A wiggly puppy who barks to warn you of danger.' },
+  { id: 'zorgax', icon: '👽', name: 'ZORGAX', where: 'Out of nowhere · Level 2 or 3', desc: 'A scary space alien who kidnaps pets. You blasted him back to space with your Banana Blaster!' },
+  { id: 'blip', icon: '👾', name: 'Blip', where: "Zorgax's UFO", desc: 'A tiny baby alien who escaped the UFO. Says "bleep!" and loves coins.' },
   { id: 'fish', icon: '🐠', name: 'Bubbles', where: 'Home Sweet Lab · Level 5', desc: 'A goldfish who says "blub" a lot.' },
 ];
 
@@ -39,8 +41,10 @@ export function openJournal(onClose) {
 
   const tabs = {
     friends: () => {
+      const A = s.alien || {};
+      const trophy = A.beaten ? `<div class="note-card" style="background:#E8FFE0"><b>🏆 Alien Defender</b><p style="font-style:normal">You beat ZORGAX ${A.wins} time${A.wins > 1 ? 's' : ''}! ${A.best === 0 ? 'Without getting knocked over once! 🌟' : ''}</p></div>` : '';
       const n = FRIENDS.filter(f => met(f.id)).length;
-      return `<p class="center muted">You have met ${n} of ${FRIENDS.length} friends!</p><div class="fgrid">` + FRIENDS.map(f => met(f.id)
+      return trophy + `<p class="center muted">You have met ${n} of ${FRIENDS.length} friends!</p><div class="fgrid">` + FRIENDS.map(f => met(f.id)
         ? `<div class="fcard"><span class="ico">${f.icon}</span><b>${esc(f.id === 'buddy' ? buddyName : f.name)}</b><small>${esc(f.where)}</small><p>${esc(f.desc)}</p></div>`
         : `<div class="fcard locked"><span class="ico">❔</span><b>???</b><small>${esc(f.where)}</small></div>`).join('') + '</div>';
     },

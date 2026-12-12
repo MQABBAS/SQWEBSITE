@@ -354,6 +354,17 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
           ell(ctx, dx, dy - 4, 3.5, 7, r); ctx.fillStyle = c; ctx.fill(); ctx.stroke();
         });
         break;
+      case 'alienAntenna': {
+        // a green headband with two wobbly glowing antennae
+        ctx.beginPath(); ctx.roundRect(-15, -2, 30, 7, 3.5); ctx.fillStyle = '#7CE8A3'; ctx.fill(); ctx.stroke();
+        for (const s of [-1, 1]) {
+          const wob = Math.sin(t * 6 + s) * 3;
+          ctx.beginPath(); ctx.moveTo(s * 7, -1); ctx.quadraticCurveTo(s * 10, -14, s * 13 + wob, -24); ctx.stroke();
+          ell(ctx, s * 13 + wob, -26, 5, 5); ctx.fillStyle = '#8CFF78'; ctx.fill(); ctx.stroke();
+          ell(ctx, s * 13 + wob - 1.5, -27.5, 1.6, 1.6); ctx.fillStyle = '#fff'; ctx.fill();
+        }
+        break;
+      }
       case 'snowHat':
         ctx.beginPath(); ctx.ellipse(0, 2, 14, 15, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FF8FB1'; ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;

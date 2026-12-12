@@ -19,7 +19,8 @@ const DEFAULT = {
   stars: {},            // best stars per level { 1: 3 }
   house: { owned: [], slots: [null, null, null, null, null, null] },
   endingSeen: false,
-  settings: { music: true, sfx: true, vibration: true, bigButtons: false, calmMode: false },
+  alien: { level: null, beaten: false, wins: 0, best: null }, // 👽 which level Zorgax attacks
+  settings: { music: true, sfx: true, vibration: true, bigButtons: false, calmMode: false, aliens: true },
 };
 
 function merge(def, obj) {
