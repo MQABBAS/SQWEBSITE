@@ -30,6 +30,8 @@ export class NameScene extends Scene {
       this.hero.name = name;
       Save.write();
       Audio.sfx('chime');
+      const dest = Save.data.afterHero;
+      if (dest === 'rally' || dest === 'build') { delete Save.data.afterHero; Save.write(); this.game.go(dest, { from: 'title' }); return; }
       this.game.go('level', { level: 1 });
     };
     node.querySelector('[data-go]').onclick = go;

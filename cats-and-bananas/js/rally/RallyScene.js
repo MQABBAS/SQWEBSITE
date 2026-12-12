@@ -67,6 +67,8 @@ export class RallyScene {
     this.cam = { x: this.car.x - 240, y: this.car.y - 260, z: 1.2 };
   }
 
+  back() { this.game.go(this.data.from === 'title' ? 'title' : 'map'); }
+
   openGarage() {
     this.state = 'garage';
     Audio.engine(false);
@@ -75,7 +77,7 @@ export class RallyScene {
     this.setup(R().world, R().vehicle);
     this.garage = openGarage({
       onDrive: o => { this.garage = null; this.start(o); },
-      onExit: () => { this.garage = null; this.game.go('map'); },
+      onExit: () => { this.garage = null; this.back(); },
     });
   }
 
@@ -289,7 +291,7 @@ export class RallyScene {
       <p class="r-stats">🪙 +${this.coins} &nbsp; 🤸 ${this.flips} flip${this.flips === 1 ? '' : 's'}</p>
       ${res.unlocked.map(w => `<p class="r-reward">🎉 New world open: ${w.icon} ${esc(w.name)}!</p>`).join('')}
       ${res.rewards.map(r => `<p class="r-reward">${esc(r)}</p>`).join('')}
-      <div class="row"><button class="btn green" data-a="again">🔁 Drive again</button><button class="btn" data-a="garage">🔧 Garage</button><button class="btn ghost" data-a="map">🗺️ Map</button></div>
+      <div class="row"><button class="btn green" data-a="again">🔁 Drive again</button><button class="btn" data-a="garage">🔧 Garage</button><button class="btn ghost" data-a="map">${this.data.from === 'title' ? '🏠 Menu' : '🗺️ Map'}</button></div>
     </div></div>`);
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
@@ -298,7 +300,7 @@ export class RallyScene {
       this.hud?.destroy(); this.hud = null;
       if (a === 'again') this.start(this.run);
       if (a === 'garage') this.openGarage();
-      if (a === 'map') this.game.go('map');
+      if (a === 'map') this.back();
     });
     setTimeout(() => !this.exited && UI.overlay(node), FAST ? 50 : 500);
   }

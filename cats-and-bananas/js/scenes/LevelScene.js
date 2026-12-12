@@ -462,7 +462,7 @@ export class LevelScene extends Scene {
         <button class="btn" data-a="shop">🛒 Shop</button>
         <button class="btn blue" data-a="settings">⚙️ Settings</button>
         ${this.level.sandbox ? '<button class="btn purple" data-a="clear">🧹 Clear my world</button>' : '<button class="btn purple" data-a="restart">🔄 Restart level</button>'}
-        <button class="btn ghost" data-a="map">🗺️ Back to map</button>
+        <button class="btn ghost" data-a="map">${this.level.sandbox && this.data.from === 'title' ? '🏠 Back to menu' : '🗺️ Back to map'}</button>
       </div></div></div>`);
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
@@ -472,7 +472,7 @@ export class LevelScene extends Scene {
       if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; }); }
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
       if (a === 'restart') { UI.close(node); if (this.level.sandbox) this.game.go('build'); else this.game.go('level', { level: this.levelNum }); }
-      if (a === 'map') { UI.close(node); this.game.go('map', { chapter: this.level.sandbox || this.levelNum > 8 ? 3 : this.levelNum > 5 ? 2 : 1 }); }
+      if (a === 'map') { UI.close(node); if (this.level.sandbox && this.data.from === 'title') { this.game.go('title'); return; } this.game.go('map', { chapter: this.level.sandbox || this.levelNum > 8 ? 3 : this.levelNum > 5 ? 2 : 1 }); }
       if (a === 'clear' && confirm('Clear your whole Build World? This cannot be undone!')) { UI.close(node); this.clearWorld?.(); this.paused = false; }
     });
     UI.overlay(node);
