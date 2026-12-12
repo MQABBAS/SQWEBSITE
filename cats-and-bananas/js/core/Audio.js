@@ -16,6 +16,15 @@ const THEMES = {
   // 👽 the alien battle: loud, fast, minor key with tritones, a heartbeat kick and screeches
   alien:  { base: 110, tempo: 0.17, wave: 'square', gain: 0.4, calmGain: 0.18, kick: true, screech: true, drone: true,
             notes: [0, 6, 1, 6, 0, 6, 3, -1, 0, 6, 1, 7, 6, 3, 1, -2], bass: [0, 0, 6, 6, 1, 1, -1, -1] },
+  // 🚀 Chapter 2
+  space:  { base: 330, tempo: 0.44, notes: [0, 7, 12, 14, 12, 7, 4, 7, 0, 7, 11, 14, 16, 14, 11, 7], bass: [0, 0, 4, 4, 5, 5, 7, 7] },
+  moon:   { base: 392, tempo: 0.5, notes: [0, 4, 9, 12, 16, 12, 9, 4, 2, 5, 9, 14, 12, 9, 5, 2], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
+  bloop:  { base: 494, tempo: 0.22, notes: [0, 4, 7, 9, 7, 4, 0, 12, 11, 7, 4, 7, 9, 11, 12, 7], bass: [0, 7, 5, 7, 0, 7, 5, 4] },
+  rocket: { base: 440, tempo: 0.18, notes: [0, 0, 7, 0, 12, 0, 7, 4, 0, 0, 7, 0, 14, 12, 11, 7], bass: [0, 0, 0, 0, 5, 5, 7, 7], kick: true },
+  gloom:  { base: 262, tempo: 0.4, notes: [0, 3, 7, 3, 8, 7, 3, 2, 0, 3, 7, 10, 8, 7, 5, 3], bass: [0, 0, 8, 8, 5, 5, 7, 7] },
+  crown:  { base: 196, tempo: 0.19, wave: 'square', gain: 0.28, calmGain: 0.14, kick: true,
+            notes: [0, 3, 7, 12, 10, 7, 3, 7, 0, 3, 8, 12, 15, 12, 8, 7], bass: [0, 0, 8, 8, 3, 3, 7, 7] },
+  friends: { base: 523, tempo: 0.24, notes: [0, 4, 7, 12, 16, 12, 7, 4, 5, 9, 12, 17, 16, 12, 7, 12], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
   ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };
 
@@ -134,6 +143,15 @@ export const Audio = {
       case 'boing': T(220, 0.3, { type: 'triangle', vol: 0.3, slide: 3 }); break;
       case 'bark': T(520, 0.08, { type: 'square', vol: 0.1, slide: 0.7 }); T(480, 0.1, { type: 'square', vol: 0.1, delay: 0.14, slide: 0.7 }); break;
       case 'squawk': T(1000, 0.14, { type: 'sawtooth', vol: 0.06, slide: 0.7 }); T(900, 0.16, { type: 'sawtooth', vol: 0.06, delay: 0.16, slide: 0.6 }); break;
+      // ---- 🚀 chapter 2 ----
+      case 'rocket': N(1.8, { vol: 0.35, freq: 600, slide: 0.4 }); T(80, 1.8, { type: 'sawtooth', vol: 0.15, slide: 2.5 }); break;
+      case 'bonk': T(180, 0.2, { type: 'square', vol: 0.15, slide: 0.5 }); N(0.2, { vol: 0.3, freq: 400 }); break;
+      case 'batPop': T(900, 0.08, { type: 'triangle', vol: 0.2, slide: 2 }); T(1400, 0.1, { vol: 0.12, delay: 0.05 }); N(0.1, { vol: 0.15, freq: 3000, filter: 'highpass' }); break;
+      case 'colour': [523, 659, 784, 1046, 1319].forEach((f, i) => T(f, 0.3, { type: 'triangle', vol: 0.15, delay: i * 0.05, slide: 1.05 })); break;
+      case 'crownLaugh': for (let i = 0; i < 4; i++) T(300 - i * 30, 0.14, { type: 'square', vol: 0.1, delay: i * 0.16, slide: 0.8 }); break;
+      case 'crack': N(0.4, { vol: 0.4, freq: 2500, filter: 'highpass' }); T(1200, 0.3, { type: 'triangle', vol: 0.15, slide: 0.3 }); break;
+      case 'twinkle': [1568, 2093, 2637, 3136].forEach((f, i) => T(f, 0.4, { vol: 0.1, delay: i * 0.08 })); break;
+      case 'searchlight': T(700, 0.5, { type: 'square', vol: 0.08, slide: 0.7 }); T(700, 0.5, { type: 'square', vol: 0.08, slide: 0.7, delay: 0.55 }); break;
       // ---- 🦄 unicorns ----
       case 'neigh': for (let i = 0; i < 6; i++) T(880 - i * 60 + (i % 2) * 120, 0.09, { type: 'triangle', vol: 0.16, delay: i * 0.07, slide: 0.9 }); T(520, 0.3, { type: 'triangle', vol: 0.12, delay: 0.42, slide: 0.7 }); break;
       case 'harp': [523, 659, 784, 988, 1175, 1319, 1568, 2093].forEach((f, i) => T(f, 0.5, { vol: 0.13, delay: i * 0.055 })); break;

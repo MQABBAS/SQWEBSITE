@@ -2,7 +2,7 @@
 
 A cosy, peaceful 2D adventure for phones, tablets and computers, built with plain **HTML + CSS + JavaScript**. You don't need a game engine or a build step.
 
-**Playable now:** the whole adventure. Make your hero, play all **5 levels**, collect **pets** that follow you, and reach the happy ending in **Banana Haven**, where you get your own house to decorate.
+**Playable now:** the whole adventure. Make your hero, play all **5 levels**, collect **pets** that follow you, and reach the happy ending in **Banana Haven**, where you get your own house to decorate. Then blast off into **🚀 Chapter 2: The Gloom Crown**, a space story with 3 more levels, storybook cutscenes and a final boss.
 
 ## Run it
 
@@ -42,6 +42,27 @@ Each level adds a new way to play.
 | 3 · 🏖️ Sunny Shore | Swimming and a rising, falling tide | Lead 5 baby turtles to the sea (shoo the seagulls!) and get 🌊 **Water**. Water the flower beds, find 🦀 Pinchy in a sandcastle, then have a surf contest with Gully |
 | 4 · 🌌 Starlight Mountain | Night lighting, climbing and gliding | Light the lanterns, catch falling stars for 🌌 **Space** power, lift a boulder, and join the dots of the constellations. Professor Hoot gives you 🦉 Hootie |
 | 5 · 🏡 Home Sweet Lab | Stealth walking | Hide behind cover while Dr. Peel looks around, rescue 3 friends from capsules (🐶 Bean becomes your pet), brew the cure with all 4 powers in order, wake up Pip, and party! |
+
+## 🚀 Chapter 2: The Gloom Crown
+
+After the Banana Haven party, a shooting star crashes in the garden. It's **Princess Glim**, a tiny pink alien from **Planet Bloop**. A grumpy **Gloom Crown** fell from space, sat on Zorgax's head (that's why he was so mean!), and is stealing every colour, song and giggle from her planet. Dr. Peel builds the **Banana Rocket**… and off you go!
+
+Chapter 2 unlocks when you finish Level 5 (there's a **🚀 Chapter 2** button on the ending screen and a chapter tab on the map). Between levels, a **📖 storybook** tells the story with pictures. Tap to turn the page, or Skip.
+
+| Level | New idea | What you do |
+|---|---|---|
+| 6 · 🌙 The Moon | **Low gravity**: super floaty jumps | Meet Glim, find 5 bottles of ⛽ Star Fuel (some up high on bouncy moon pads), pop the gloom bats in Nana Mochi's cave to rescue 🐰 **Mochi** (your new pet, who makes you jump even higher), blow away a moon-dust storm with 🌪️ Wind, then **fly the Banana Rocket** through an asteroid field (▲▼ to steer, grab stars) |
+| 7 · 🪐 Planet Bloop | **The whole planet is grey**, and colour comes back as you help | Bloom 3 jelly-trees with 🌱 Earth, free 2 jelly Wobblers from gloom cages with 🌪️ Wind, pop the gloom blobs, refill the Rainbow Pond with 🌊 Water… then a surprise: **Zorgax** is sorry, and needs YOUR help |
+| 8 · 👑 The Gloom Mothership | Sneaking and the final boss | Sneak past the 🔦 searchlights, collect 6 stolen Colour Orbs, power the **Rainbow Cannon** with all 4 powers to free King Bloop, then face the **Gloom Crown** in 3 stages |
+
+**The final boss**
+1. The crown is controlling Zorgax. Don't blast Zorgax: tap the **👑 crown** on his head!
+2. The crown flies off and becomes the **Gloom King**, a huge storm cloud with rain, bats and zaps. Blast it (its eyes are weak spots). Now Zorgax is on your side!
+3. It's sad and weak: **tap tap tap** to power the **🌈 Friendship Rainbow** with all your friends.
+
+Inside the crown was **Twinkle**, a lonely little star who only wanted friends. She becomes your pet ⭐. Then there's a jelly party, and a new ending with its own credits.
+
+Your 🦄 unicorn still helps (shield and horn beam), you can never lose (you always get back up), and **Calm Mode** makes it gentler. Glim hid a page of her diary in every level, so look for them in the 📖 Journal.
 
 ## 👽 Surprise: the alien invasion!
 
@@ -95,13 +116,13 @@ css/                  base, ui (menus/panels), hud (controls), animations
 js/main.js            starts everything
 js/config.js          all the tuning numbers (speeds, timers, coins…)
 js/core/              Game loop, Scene, Input, Save, Audio, Camera, Physics, Renderer helpers
-js/entities/          Character (layered cat/chicken drawing + cosmetics), Player, NPC, Scientist, Pickup, Critters (animals), Follower (pets & buddy)
+js/entities/          Character (layered cat/chicken drawing + cosmetics), Player, NPC, Scientist, Pickup, Critters (animals), Follower (pets & buddy), Alien, Unicorn, SpaceFolk (Glim, Wobblers, Moon Bunnies, Twinkle, the Gloom Crown)
 js/systems/           Tasks, Needs, Economy, Rewards, Powers, Pets, Particles, Dialogue
-js/scenes/            Title, CharacterSelect, Customise, Name, WorldMap, Level, Reward, Ending, House
-js/minigames/         CapsuleEscape, Race, FriendshipForm, KiteRun, TurtleEscort, Surf, StarCatch, Stargaze, Rescue, CureMaker
-js/world/             BaseWorld (shared) + Street, Forest, Beach, Mountain, Lab worlds
+js/scenes/            Title, CharacterSelect, Customise, Name, WorldMap, Level, Reward, Ending, House, Story (storybook pages)
+js/minigames/         CapsuleEscape, Race, FriendshipForm, KiteRun, TurtleEscort, Surf, StarCatch, Stargaze, Rescue, CureMaker, AlienBattle, GloomSwarm, RocketFlight, CrownBattle
+js/world/             BaseWorld (shared) + Street, Forest, Beach, Mountain, Lab, Moon, Bloop, Ship worlds
 js/ui/                HUD, TouchControls, Shop, Wardrobe, Settings, PowerWheel, PetDen, Journal, Toast
-data/                 levels/level1–5.json, cosmetics.json, shop.json, powers.json, pets.json
+data/                 levels/level1–8.json, cosmetics.json, shop.json, powers.json, pets.json
 ```
 
 All the art is drawn in code, so there are no image files yet. Characters are built from layers (tail → legs → body → pattern → head → face → cosmetics), which is why any fur colour and any mix of cosmetics works. All the sounds are synthesised with the Web Audio API.

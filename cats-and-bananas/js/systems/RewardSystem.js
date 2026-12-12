@@ -26,6 +26,9 @@ export const RewardSystem = {
     if (level === 3) return shuffle([Pets.owned('butterfly') ? coinBox(400) : petBox('butterfly'), s.cosmetics.owned.includes('shellNecklace') ? coinBox(350) : cosBox('shellNecklace')]);
     if (level === 4) return shuffle([s.cosmetics.owned.includes('starCape') ? coinBox(450) : cosBox('starCape'), coinBox(600)]);
     if (level === 5) return [cosBox('goldenCrown'), cosBox('rainbowAura')];
+    if (level === 6) return shuffle([s.cosmetics.owned.includes('spaceHelmet') ? coinBox(500) : cosBox('spaceHelmet'), coinBox(700)]);
+    if (level === 7) return shuffle([coinBox(800), Pets.owned('butterfly') ? coinBox(600) : petBox('butterfly')]);
+    if (level === 8) return shuffle([coinBox(1000), coinBox(1200)]);
     const pool = Data.cosmetics.filter(c => c.price && !s.cosmetics.owned.includes(c.id));
     const pick = pool[Math.floor(Math.random() * pool.length)];
     return shuffle([pick ? cosBox(pick.id) : coinBox(400), coinBox(300 + level * 100)]);

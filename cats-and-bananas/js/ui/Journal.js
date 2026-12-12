@@ -17,12 +17,20 @@ const FRIENDS = [
   { id: 'pip', icon: '🐹', name: 'Pip', where: 'Home Sweet Lab · Level 5', desc: "Dr. Peel's hamster. Wide awake now, thanks to you!" },
   { id: 'bunny', icon: '🐰', name: 'Clover', where: 'Home Sweet Lab · Level 5', desc: 'A shy little bunny you freed from a capsule.' },
   { id: 'bean', icon: '🐶', name: 'Bean', where: 'Home Sweet Lab · Level 5', desc: 'A wiggly puppy who barks to warn you of danger.' },
-  { id: 'zorgax', icon: '👽', name: 'ZORGAX', where: 'Out of nowhere · Level 2 or 3', desc: 'A scary space alien who kidnaps pets. You blasted him back to space with your Banana Blaster!' },
+  { id: 'zorgax', icon: '👽', name: 'ZORGAX', where: 'Out of nowhere · Level 2 or 3', desc: 'A scary space alien who kidnaps pets. You blasted him back to space with your Banana Blaster!', desc2: 'Not scary at all! The Gloom Crown was controlling him. Now he is your friend, and he gives the BEST hugs. 💚' },
   { id: 'blip', icon: '👾', name: 'Blip', where: "Zorgax's UFO", desc: 'A tiny baby alien who escaped the UFO. Says "bleep!" and loves coins.' },
   { id: 'sparkle', icon: '🦄', name: 'Sparkle', where: 'Whispering Forest · Level 2', desc: 'A rainbow unicorn from a secret glade. Her Horn Beam hits super hard!' },
   { id: 'coral', icon: '🦄', name: 'Coral', where: 'Sunny Shore · Level 3', desc: 'A sea-unicorn with a seashell horn. Her Rainbow Shield recharges super fast!' },
   { id: 'moonbeam', icon: '🦄', name: 'Moonbeam', where: 'Starlight Mountain · Level 4', desc: 'A starry unicorn who glows at night. Her Healing Glow is the strongest!' },
   { id: 'fish', icon: '🐠', name: 'Bubbles', where: 'Home Sweet Lab · Level 5', desc: 'A goldfish who says "blub" a lot.' },
+  { id: 'glim', icon: '👽', name: 'Princess Glim', where: 'The Moon · Level 6', desc: 'A tiny pink princess from Planet Bloop. Brave, bouncy, and loves the word "sparkly".' },
+  { id: 'nana', icon: '🐰', name: 'Nana Mochi', where: 'The Moon · Level 6', desc: 'The oldest Moon Bunny. Bakes moon-cheese cookies.' },
+  { id: 'moonkid', icon: '🐇', name: 'Mochi', where: 'The Moon · Level 6', desc: 'A little Moon Bunny who does super-moon-jumps. Boing!' },
+  { id: 'wibble', icon: '🟢', name: 'Chief Wibble', where: 'Planet Bloop · Level 7', desc: 'The chief of the jelly Wobblers. Says "bloop" when happy.' },
+  { id: 'wobble', icon: '🟣', name: 'Wobble', where: 'Planet Bloop · Level 7', desc: 'A purple Wobbler you freed from a gloom cage. Can wobble for hours.' },
+  { id: 'jiggle', icon: '🟠', name: 'Jiggle', where: 'Planet Bloop · Level 7', desc: 'An orange Wobbler who loves strawberry pond-water.' },
+  { id: 'king', icon: '👑', name: 'King Bloop', where: 'Gloom Mothership · Level 8', desc: "Glim's dad, the jolly jelly king. Was locked in a cell until you freed him." },
+  { id: 'twinkle', icon: '⭐', name: 'Twinkle', where: 'Gloom Mothership · Level 8', desc: 'A lonely little star the crown kept in a jar. Now she lights your way!' },
 ];
 
 export const NOTES = {
@@ -31,6 +39,9 @@ export const NOTES = {
   3: "Lab Note #3. The capsules give animals POWERS: Earth, Wind, Water, Space. But the cure needs all four, mixed in the right order. Nobody can hold all four… yet.",
   4: "Lab Note #4. I'm sorry, little ones in the capsules. I was too sad to think straight, and I keep falling asleep at my desk. Pip, I miss our walks.",
   5: "Lab Note #5. Note to self: if anyone ever has all four powers, ASK FOR HELP. Don't keep friends in capsules. Friends work better than bolts. 💛",
+  6: "Glim's Diary #1. I flew all the way to Earth in a tiny pod to find help. The banana hero said YES straight away! I think I have a new best friend. 💗",
+  7: "Glim's Diary #2. When I was little, Twinkle the star sang me to sleep every night. Then the crown took her away. I hope she is okay up there…",
+  8: "Glim's Diary #3. Daddy says the Gloom Crown was once just a lonely space rock that nobody played with. Maybe being grumpy is just being lonely? 🤔",
 };
 
 export function openJournal(onClose) {
@@ -48,12 +59,13 @@ export function openJournal(onClose) {
       const trophy = A.beaten ? `<div class="note-card" style="background:#E8FFE0"><b>🏆 Alien Defender</b><p style="font-style:normal">You beat ZORGAX ${A.wins} time${A.wins > 1 ? 's' : ''}! ${A.best === 0 ? 'Without getting knocked over once! 🌟' : ''}</p></div>` : '';
       const n = FRIENDS.filter(f => met(f.id)).length;
       return trophy + `<p class="center muted">You have met ${n} of ${FRIENDS.length} friends!</p><div class="fgrid">` + FRIENDS.map(f => met(f.id)
-        ? `<div class="fcard"><span class="ico">${f.icon}</span><b>${esc(f.id === 'buddy' ? buddyName : f.name)}</b><small>${esc(f.where)}</small><p>${esc(f.desc)}</p></div>`
+        ? `<div class="fcard"><span class="ico">${f.icon}</span><b>${esc(f.id === 'buddy' ? buddyName : f.name)}</b><small>${esc(f.where)}</small><p>${esc(f.desc2 && s.chapter2Done ? f.desc2 : f.desc)}</p></div>`
         : `<div class="fcard locked"><span class="ico">❔</span><b>???</b><small>${esc(f.where)}</small></div>`).join('') + '</div>';
     },
     notes: () => {
-      return `<p class="center muted">Dr. Peel hid one secret note in every level. Found: ${s.notes.length} / 5</p>` + [1, 2, 3, 4, 5].map(n => s.notes.includes(n)
-        ? `<div class="note-card"><b>📜 Level ${n}</b><p>${esc(NOTES[n])}</p></div>`
+      const total = s.levelUnlocked >= 6 ? 8 : 5;
+      return `<p class="center muted">One secret note is hidden in every level. Found: ${s.notes.length} / ${total}</p>` + Array.from({ length: total }, (_, i) => i + 1).map(n => s.notes.includes(n)
+        ? `<div class="note-card"><b>${n > 5 ? '💗' : '📜'} Level ${n}</b><p>${esc(NOTES[n])}</p></div>`
         : `<div class="note-card locked"><b>🔒 Level ${n}</b><p>Still hidden somewhere in Level ${n}… look up high, or even underwater!</p></div>`).join('');
     },
     form: () => {

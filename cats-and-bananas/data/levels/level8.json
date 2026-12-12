@@ -1,0 +1,82 @@
+{
+  "id": 8,
+  "name": "Gloom Mothership",
+  "world": "ship",
+  "music": "gloom",
+  "worldWidth": 4600,
+  "playerStart": 180,
+  "jumpHeight": 60,
+  "startNeeds": {"hunger": 80, "thirst": 80},
+  "companion": true,
+  "noWaterHint": "Look for a water cooler 💧",
+  "objects": [
+    {"type": "door", "x": 120, "label": "AIRLOCK"},
+    {"type": "npc", "id": "glim", "look": "glim", "x": 330, "until": "sneak"},
+    {"type": "crate", "x": 560, "w": 70, "h": 70},
+    {"type": "coin", "x": 595, "y": 340},
+    {"type": "searchlight", "x": 900, "speed": 0.9, "phase": 0, "swing": 0.55, "backX": 600},
+    {"type": "crate", "x": 1080, "w": 70, "h": 70},
+    {"type": "searchlight", "x": 1320, "speed": 1.1, "phase": 2, "swing": 0.6, "backX": 1040},
+    {"type": "crate", "x": 1500, "w": 80, "h": 90},
+    {"type": "searchlight", "x": 1760, "speed": 1.3, "phase": 4, "swing": 0.6, "backX": 1460},
+    {"type": "marker", "id": "hall", "x": 2040, "arrowH": 160},
+    {"type": "cooler", "x": 2120, "drink": true},
+    {"type": "orb", "x": 2260, "y": 410},
+    {"type": "ledge", "x": 2340, "y": 330, "w": 110},
+    {"type": "orb", "x": 2395, "y": 300},
+    {"type": "ledge", "x": 2500, "y": 240, "w": 110},
+    {"type": "orb", "x": 2555, "y": 210},
+    {"type": "note", "x": 2620, "y": 410},
+    {"type": "crate", "x": 2700, "w": 80, "h": 80},
+    {"type": "orb", "x": 2740, "y": 340},
+    {"type": "ledge", "x": 2860, "y": 300, "w": 100},
+    {"type": "orb", "x": 2910, "y": 270},
+    {"type": "banana", "x": 3000, "y": 430},
+    {"type": "orb", "x": 3080, "y": 410},
+    {"type": "door", "x": 3200, "label": "CANNON ROOM"},
+    {"type": "socket", "id": "s1", "x": 3330, "power": "earth", "range": 70},
+    {"type": "socket", "id": "s2", "x": 3440, "power": "wind", "range": 70},
+    {"type": "cannon", "id": "cannon", "x": 3560},
+    {"type": "socket", "id": "s3", "x": 3680, "power": "water", "range": 70},
+    {"type": "socket", "id": "s4", "x": 3790, "power": "space", "range": 70},
+    {"type": "npc", "id": "king", "look": "wobbler", "name": "King Bloop", "x": 3960, "color": "#FF8FC8", "king": true, "grey": true},
+    {"type": "cell", "x": 3960},
+    {"type": "coin", "x": 4080, "y": 330},
+    {"type": "throne", "id": "throne", "x": 4380},
+    {"type": "npc", "id": "zorgax", "look": "zorgax", "name": "Zorgax", "x": 4300, "nice": true, "from": "friends"},
+    {"type": "npc", "id": "twinkle", "look": "twinkle", "name": "Twinkle", "x": 4470, "from": "friends"}
+  ],
+  "tasks": [
+    {"id": "sneak", "type": "reach", "target": "hall", "radius": 70, "yRadius": 200, "text": "Sneak past the searchlights 🔦 (wait, then run!)",
+      "startDialogue": [
+        {"who": "glim", "text": "Shhh! We're inside the Gloom Mothership. See those searchlights? 🔦"},
+        {"who": "glim", "text": "If a light touches you, a gloom bat bumps you back. Wait for it to swing away… then RUN!"},
+        {"who": "hero", "text": "Sneaky-sneaky. Like a cat. Or a very quiet banana. 🤫"}
+      ] },
+    {"id": "orbs", "type": "collect", "item": "orb", "count": 6, "text": "Collect 6 stolen Colour Orbs 🔮",
+      "startDialogue": [
+        {"who": "glim", "text": "We made it! Look, glowing orbs everywhere. That's Bloop's stolen COLOUR!"},
+        {"who": "peelr", "text": "*crackle* Dr. Peel here! Grab those orbs. They can power the ship's Rainbow Cannon!"}
+      ] },
+    {"id": "socket1", "type": "usePower", "power": "earth", "target": "s1", "text": "Power the Rainbow Cannon: 🌱 Earth socket",
+      "startDialogue": [
+        {"who": "peelr", "text": "The cannon has four sockets, one for each of your powers. Stand by each socket and use the matching power!"}
+      ] },
+    {"id": "socket2", "type": "usePower", "power": "wind", "target": "s2", "text": "Power the Rainbow Cannon: 🌪️ Wind socket" },
+    {"id": "socket3", "type": "usePower", "power": "water", "target": "s3", "text": "Power the Rainbow Cannon: 🌊 Water socket" },
+    {"id": "socket4", "type": "usePower", "power": "space", "target": "s4", "text": "Power the Rainbow Cannon: 🌌 Space socket" },
+    {"id": "king", "type": "talk", "npc": "king", "text": "Talk to the king you just freed 👑", "grant": {"friend": "king", "hearts": 1},
+      "endDialogue": [
+        {"who": "king", "text": "Free! FREE! I am King Bloop. Thank you, brave little hero!"},
+        {"who": "king", "text": "The Gloom Crown sits on its throne, just past here. It feeds on sadness, and gets weaker when friends stick together."},
+        {"who": "glim", "text": "Daddy! 💗 …I mean, Your Majesty. We'll beat it together!"}
+      ] },
+    {"id": "boss", "type": "minigame", "minigame": "crown", "at": "throne", "radius": 260, "text": "Face the Gloom Crown in the throne room 👑" },
+    {"id": "friends", "type": "talk", "npc": "zorgax", "text": "Say hello to the REAL Zorgax 💚", "grant": {"friend": ["zorgax", "twinkle"], "pet": "twinkle", "hearts": 2},
+      "endDialogue": [
+        {"who": "zorg", "text": "My head feels so light! The crown is gone… and I am ME again. Thank you, friend. 💚"},
+        {"who": "twinkle", "text": "And thank YOU for not being scared of me. I'm Twinkle. I'll follow you anywhere and light your way! ⭐"},
+        {"who": "hero", "text": "Let's take all the colours home to Planet Bloop!"}
+      ] }
+  ]
+}

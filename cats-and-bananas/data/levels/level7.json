@@ -1,0 +1,89 @@
+{
+  "id": 7,
+  "name": "Planet Bloop",
+  "world": "bloop",
+  "music": "bloop",
+  "worldWidth": 4400,
+  "playerStart": 180,
+  "jumpHeight": 60,
+  "startNeeds": {"hunger": 75, "thirst": 75},
+  "companion": true,
+  "noWaterHint": "Fill the Rainbow Pond with 🌊 Water, then drink!",
+  "objects": [
+    {"type": "sign", "x": 110, "text": "🪐 Planet Bloop"},
+    {"type": "pod", "x": 300},
+    {"type": "npc", "id": "glim", "look": "glim", "x": 380, "sad": true, "until": "trees"},
+    {"type": "npc", "id": "wibble", "look": "wobbler", "x": 620, "color": "#7CE8A3", "chief": true, "grey": true},
+    {"type": "coin", "x": 720, "y": 330},
+    {"type": "jellyTree", "id": "tree1", "x": 860, "power": "earth", "color": "#FF6B8B"},
+    {"type": "mushroom", "x": 1020, "h": 56, "bounce": 420, "color": "#FFB347"},
+    {"type": "ledge", "x": 1080, "y": 260, "w": 120, "color": "#5BC0EB"},
+    {"type": "coin", "x": 1140, "y": 210},
+    {"type": "jellyTree", "id": "tree2", "x": 1300, "power": "earth", "color": "#FFE066"},
+    {"type": "banana", "x": 1420, "y": 430},
+    {"type": "coin", "x": 1500, "y": 330},
+    {"type": "jellyTree", "id": "tree3", "x": 1680, "power": "earth", "color": "#B79CFF"},
+    {"type": "shrine", "x": 1860},
+    {"type": "mushroom", "x": 1980, "h": 56, "bounce": 450, "color": "#7CE8A3"},
+    {"type": "ledge", "x": 2040, "y": 230, "w": 110, "color": "#FF8FC8"},
+    {"type": "note", "x": 2095, "y": 230},
+    {"type": "npc", "id": "wobble", "look": "wobbler", "x": 2300, "color": "#B79CFF", "grey": true},
+    {"type": "cage", "id": "cage1", "x": 2300, "power": "wind", "frees": "wobble", "range": 220},
+    {"type": "coin", "x": 2420, "y": 330},
+    {"type": "npc", "id": "jiggle", "look": "wobbler", "x": 2620, "color": "#FFB347", "grey": true},
+    {"type": "cage", "id": "cage2", "x": 2620, "power": "wind", "frees": "jiggle", "range": 220},
+    {"type": "banana", "x": 2780, "y": 430},
+    {"type": "pond", "id": "pond", "x": 3080, "w": 200, "power": "water", "range": 260},
+    {"type": "coin", "x": 3250, "y": 300},
+    {"type": "mushroom", "x": 3380, "h": 56, "bounce": 420, "color": "#5BC0EB"},
+    {"type": "ledge", "x": 3440, "y": 250, "w": 110, "color": "#FFE066"},
+    {"type": "coin", "x": 3495, "y": 200},
+    {"type": "npc", "id": "zorgax", "look": "zorgax", "name": "Zorgax", "x": 3700, "from": "zorg", "until": "beam"},
+    {"type": "npc", "id": "glim2", "look": "glim", "name": "Princess Glim", "x": 3560, "from": "trees"},
+    {"type": "beam", "id": "beam", "x": 4150},
+    {"type": "coin", "x": 4000, "y": 330}
+  ],
+  "tasks": [
+    {"id": "wibble", "type": "talk", "npc": "wibble", "text": "Talk to the grey jelly Wobbler", "grant": {"friend": "wibble"},
+      "startDialogue": [
+        {"who": "glim", "text": "Home… This is Planet Bloop. It used to sparkle like a jelly-bean jar."},
+        {"who": "buddy", "text": "Everything is grey. Even the jelly! And it's so… quiet."}
+      ],
+      "endDialogue": [
+        {"who": "wibble", "text": "Bloop… I am Chief Wibble. The Gloom Crown sucked up our colours with its big grey beam."},
+        {"who": "wibble", "text": "Without colour, the jelly-trees can't grow, and nobody wants to wobble or sing."},
+        {"who": "hero", "text": "My EARTH power makes things grow! Let's try it on the jelly-trees! 🌱"}
+      ] },
+    {"id": "trees", "type": "usePower", "power": "earth", "targetType": "jellyTree", "count": 3, "text": "Make 3 jelly-trees bloom with 🌱 Earth",
+      "endDialogue": [
+        {"who": "glim", "text": "LOOK! Pink, yellow, purple! The colours are coming back! 🌈"},
+        {"who": "wibble", "text": "Bloop bloop! But the gloom bats locked two of my Wobblers in gloom cages, further along…"}
+      ] },
+    {"id": "cages", "type": "usePower", "power": "wind", "targetType": "cage", "count": 2, "text": "Free 2 Wobblers: blow the gloom cages away with 🌪️ Wind", "grant": {"friend": ["wobble", "jiggle"]},
+      "endDialogue": [
+        {"who": "wobble", "text": "Wheeee! I can wobble again! Thank you, thank you! 💜"},
+        {"who": "jiggle", "text": "Jiggle-jiggle! Uh-oh… look! Gloom blobs are slurping up the Rainbow Pond!"}
+      ] },
+    {"id": "blobs", "type": "minigame", "minigame": "gloomSwarm", "kind": "blobs", "at": "pond", "radius": 170, "count": 10, "text": "Go to the Rainbow Pond and pop the gloom blobs 🫧" },
+    {"id": "pond", "type": "usePower", "power": "water", "target": "pond", "text": "Fill the Rainbow Pond with 🌊 Water", "grant": {"hearts": 1},
+      "endDialogue": [
+        {"who": "jiggle", "text": "The pond is full of rainbow water again! Have a drink, it tastes like strawberries!"}
+      ] },
+    {"id": "zorg", "type": "talk", "npc": "zorgax", "text": "Somebody is waiting up ahead… 👽",
+      "startDialogue": [
+        {"who": "buddy", "text": "Wait… is that… ZORGAX?! Get behind me!"}
+      ],
+      "endDialogue": [
+        {"who": "zorg", "text": "P-please… don't blast me. I'm not here to fight. I ran away when the crown wasn't looking."},
+        {"who": "zorg", "text": "I'm sorry I took your pet. The GLOOM CROWN on my head made me do bad things. I can't take it off!"},
+        {"who": "crown", "text": "ZORGAX! THERE you are! Come back to the ship… NOW!"},
+        {"who": "zorg", "text": "Nooo! It's pulling me up! Please… come and help me… 😢"},
+        {"who": "glim", "text": "He was telling the truth! We HAVE to save him, and get all of Bloop's colours back!"}
+      ] },
+    {"id": "beam", "type": "reach", "target": "beam", "radius": 80, "yRadius": 200, "text": "Step into the tractor beam to reach the Mothership 👑",
+      "startDialogue": [
+        {"who": "wibble", "text": "The Mothership's beam is still shining down! Step into it, and it will pull you up!"},
+        {"who": "hero", "text": "Here we go… to the Gloom Mothership!"}
+      ] }
+  ]
+}

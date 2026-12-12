@@ -5,5 +5,7 @@
   { "id": "owl", "name": "Hootie the Owlet", "icon": "🦉", "how": "A gift from Professor Hoot (Level 4)", "move": "fly", "perk": "light", "perkText": "Glows softly to light up dark places" },
   { "id": "puppy", "name": "Bean the Puppy", "icon": "🐶", "how": "Rescued from a capsule (Level 5)", "move": "hop", "perk": "warn", "perkText": "Barks to warn you before Dr. Peel looks" },
   { "id": "butterfly", "name": "Flutter the Butterfly", "icon": "🦋", "how": "A reward box after Level 3, or the 🛒 Shop", "price": 600, "move": "fly", "perk": "nectar", "perkText": "Shares nectar, so you get hungry more slowly" },
-  { "id": "blip", "name": "Blip the Baby Alien", "icon": "👾", "how": "Beat ZORGAX the alien (Level 2 or 3)", "move": "fly", "perk": "zap", "perkText": "Zaps nearby coins with a little ⚡ and brings them to you" }
+  { "id": "blip", "name": "Blip the Baby Alien", "icon": "👾", "how": "Beat ZORGAX the alien (Level 2 or 3)", "move": "fly", "perk": "zap", "perkText": "Zaps nearby coins with a little ⚡ and brings them to you" },
+  { "id": "mochi", "name": "Mochi the Moon Bunny", "icon": "🐰", "how": "A gift from Nana Mochi on the Moon (Level 6)", "move": "hop", "perk": "moonjump", "perkText": "Moon magic: you jump higher everywhere!" },
+  { "id": "twinkle", "name": "Twinkle the Star", "icon": "⭐", "how": "The lonely star in the Gloom Crown (Level 8)", "move": "fly", "perk": "light", "perkText": "Shines brightly to light up dark places" }
 ]

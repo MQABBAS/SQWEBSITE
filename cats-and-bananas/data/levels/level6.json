@@ -1,0 +1,93 @@
+{
+  "id": 6,
+  "name": "The Moon",
+  "world": "moon",
+  "music": "moon",
+  "gravity": 0.5,
+  "worldWidth": 4300,
+  "playerStart": 180,
+  "jumpHeight": 80,
+  "startNeeds": {"hunger": 80, "thirst": 80},
+  "companion": true,
+  "noWaterHint": "Look for a sparkly Moon Well 💧",
+  "objects": [
+    {"type": "sign", "x": 110, "text": "🌙 The Moon · floaty jumps!"},
+    {"type": "crater", "x": 300, "r": 70},
+    {"type": "npc", "id": "glim", "look": "glim", "x": 470, "until": "fuel"},
+    {"type": "coin", "x": 560, "y": 300},
+    {"type": "moonRock", "x": 640, "s": 1},
+    {"type": "fuel", "x": 760, "y": 410},
+    {"type": "mushroom", "x": 900, "h": 50, "bounce": 300},
+    {"type": "ledge", "x": 960, "y": 250, "w": 110},
+    {"type": "fuel", "x": 1015, "y": 220},
+    {"type": "coin", "x": 1100, "y": 200},
+    {"type": "spring", "id": "well1", "x": 1220, "drink": true},
+    {"type": "banana", "x": 1320, "y": 430},
+    {"type": "crater", "x": 1420, "r": 90},
+    {"type": "ledge", "x": 1500, "y": 330, "w": 100},
+    {"type": "ledge", "x": 1640, "y": 230, "w": 100},
+    {"type": "fuel", "x": 1690, "y": 200},
+    {"type": "coin", "x": 1550, "y": 290},
+    {"type": "moonRock", "x": 1800, "s": 1.4},
+    {"type": "fuel", "x": 1900, "y": 410},
+    {"type": "mushroom", "x": 2020, "h": 50, "bounce": 330},
+    {"type": "ledge", "x": 2070, "y": 200, "w": 120},
+    {"type": "note", "x": 2130, "y": 200},
+    {"type": "coin", "x": 2130, "y": 140},
+    {"type": "fuel", "x": 2280, "y": 410},
+    {"type": "burrow", "id": "burrow", "x": 2480, "sign": "Moonbun Burrow"},
+    {"type": "npc", "id": "nana", "look": "nana", "x": 2560, "until": "dust"},
+    {"type": "banana", "x": 2650, "y": 430},
+    {"type": "cave", "id": "cave", "x": 2900},
+    {"type": "coin", "x": 3000, "y": 330},
+    {"type": "spring", "id": "well2", "x": 3120, "drink": true},
+    {"type": "npc", "id": "glim2", "look": "glim", "name": "Princess Glim", "x": 3200, "from": "dust"},
+    {"type": "wall", "id": "dust", "x": 3300, "w": 170, "y": 40, "power": "wind", "range": 300},
+    {"type": "coin", "x": 3560, "y": 330},
+    {"type": "crater", "x": 3650, "r": 60},
+    {"type": "coin", "x": 3720, "y": 300},
+    {"type": "flag", "x": 3800},
+    {"type": "rocket", "id": "rocket", "x": 4000},
+    {"type": "coin", "x": 4180, "y": 330}
+  ],
+  "tasks": [
+    {"id": "glim", "type": "talk", "npc": "glim", "text": "Talk to Princess Glim 👽", "grant": {"friend": "glim"},
+      "startDialogue": [
+        {"who": "hero", "text": "BUMP! We landed! Whoa… I feel so light! Look how high I can jump! 🌙"},
+        {"who": "buddy", "text": "Where's the rocket? It bounced away when we landed!"}
+      ],
+      "endDialogue": [
+        {"who": "glim", "text": "Welcome to the Moon! The jumps are extra floaty here. Wheee!"},
+        {"who": "glim", "text": "Our rocket rolled all the way to the Big Crater, and its fuel spilled out everywhere."},
+        {"who": "glim", "text": "Please find 5 bottles of glowing STAR FUEL ⛽. Some are up high: try the bouncy moon pads!"}
+      ] },
+    {"id": "fuel", "type": "collect", "item": "fuel", "count": 5, "text": "Find 5 bottles of Star Fuel ⛽" },
+    {"id": "nana", "type": "talk", "npc": "nana", "text": "Who lives in the burrow? Say hello 🐰",
+      "startDialogue": [
+        {"who": "hero", "text": "That's all 5! Hmm… I can hear someone crying over there."}
+      ],
+      "endDialogue": [
+        {"who": "nana", "text": "Oh, hello dearie! I'm Nana Mochi, the oldest Moon Bunny on the Moon."},
+        {"who": "nana", "text": "Grumpy GLOOM BATS flew down from that big crown-ship and moved into our cave."},
+        {"who": "nana", "text": "My little grandbunny Mochi is hiding in there, too scared to come out! Could you shoo them away?"},
+        {"who": "glim", "text": "Gloom bats hate sparkles! Tap them, or press ✨, to pop them into stardust!"}
+      ] },
+    {"id": "bats", "type": "minigame", "minigame": "gloomSwarm", "kind": "bats", "at": "cave", "radius": 140, "yRadius": 200, "count": 10, "text": "Go to the cave and pop the gloom bats 🦇", "grant": {"pet": "mochi", "friend": ["nana", "moonkid"], "hearts": 1},
+      "endDialogue": [
+        {"who": "moonkid", "text": "*peek* …Are they gone? YAY! You're SO brave!"},
+        {"who": "nana", "text": "Thank you, dearie. Mochi wants to go on your adventure. Look after each other!"},
+        {"who": "moonkid", "text": "I can do super-moon-jumps! Boing! Boing! 🐇"}
+      ] },
+    {"id": "dust", "type": "usePower", "power": "wind", "target": "dust", "text": "Blow away the moon-dust storm with 🌪️ Wind",
+      "startDialogue": [
+        {"who": "glim", "text": "Oh no, a moon-dust storm is blocking the way to the rocket!"},
+        {"who": "hero", "text": "I know just the power for this. Stand back!"}
+      ] },
+    {"id": "launch", "type": "reach", "target": "rocket", "radius": 90, "yRadius": 200, "text": "Run to the Banana Rocket 🚀" },
+    {"id": "fly", "type": "minigame", "minigame": "rocket", "seconds": 45, "text": "Fly to Planet Bloop! ▲▼ to steer 🚀",
+      "startDialogue": [
+        {"who": "glim", "text": "Fuel is in! Everybody hop aboard!"},
+        {"who": "peelr", "text": "*crackle* Dr. Peel here! Steer with ▲ and ▼. Dodge the space rocks and grab the stars. Good luck!"}
+      ] }
+  ]
+}

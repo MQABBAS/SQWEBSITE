@@ -36,6 +36,8 @@ export const Dialogue = {
       };
 
       const finish = () => {
+        clearInterval(timer); timer = null;
+        this._finish = null;
         root.classList.remove('open');
         root.innerHTML = '';
         removeEventListener('keydown', key);
@@ -56,9 +58,13 @@ export const Dialogue = {
       };
 
       const key = e => { if (e.key === 'Enter' || e.key === ' ') advance(e); };
+      this._finish = finish;
       box.addEventListener('pointerdown', advance);
       addEventListener('keydown', key);
       render();
     });
   },
+
+  // close any open speech box (e.g. when leaving a level mid-conversation)
+  cancel() { this._finish?.(); },
 };
