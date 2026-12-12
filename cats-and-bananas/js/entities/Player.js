@@ -90,8 +90,18 @@ export class Player {
       this.climbing = true;
     } else if (this.climbing && (!wall || !up)) this.climbing = false;
 
+    // 🪜 ladders (block worlds): anyone can climb them
+    const onLadder = canMove && !this.mount && world?.blocks?.ladderAt(this.x, this.y - 10);
+    if (onLadder && (up || input.dir.down)) this.laddering = true;
+    else if (!onLadder) this.laddering = false;
+
     let gravity = CONFIG.GRAVITY * (scene.level?.gravity || 1);   // the Moon is floaty!
-    if (this.climbing) {
+    if (this.laddering) {
+      gravity = 0;
+      this.vy = up ? -170 : input.dir.down ? 170 : 0;
+      this.vx *= 0.6;
+      if (jumpTap && !up) { this.laddering = false; this.vy = -Math.sqrt(2 * CONFIG.GRAVITY * this.jumpHeight(scene)); }
+    } else if (this.climbing) {
       gravity = 0;
       this.vy = -170;
       this.vx = 0;
@@ -155,7 +165,7 @@ export class Player {
 
     if (this.napping) this.state = 'sleep';
     else if (this.actionT > 0) this.state = this.action;
-    else if (this.climbing) this.state = 'climb';
+    else if (this.climbing || this.laddering) this.state = 'climb';
     else if (this.swimming) this.state = 'swim';
     else if (!this.onGround) this.state = this.gliding ? 'glide' : this.vy < 0 ? 'jump' : 'fall';
     else if (dir) this.state = (sprinting || this.boost > 0) ? 'run' : 'walk';
@@ -171,6 +181,17 @@ export class Player {
     scene.particles.burst(this.x, water.surface + 4, 14, { type: 'drop', color: '#9ED8FF', speed: 220, up: 160, g: 700, life: 0.8, size: 5 });
   }
 
+  // ⛏️ swinging a pickaxe (or paw) at a block
+  drawTool(ctx) {
+    const sw = Math.sin(this.t * 22) * 0.8;
+    ctx.save(); ctx.translate(this.x + this.facing * 18, this.y - 44); ctx.scale(this.facing, 1); ctx.rotate(-0.6 + sw);
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#4A3B2A';
+    ctx.fillStyle = '#B07A4F'; ctx.beginPath(); ctx.roundRect(-3, -26, 6, 30, 3); ctx.fill(); ctx.stroke();
+    const tier = Save.data.tools?.stonePick ? '#B8B4C8' : Save.data.tools?.woodPick ? '#E7B57A' : null;
+    if (tier) { ctx.fillStyle = tier; ctx.beginPath(); ctx.moveTo(-16, -22); ctx.quadraticCurveTo(0, -34, 16, -22); ctx.lineTo(12, -19); ctx.quadraticCurveTo(0, -27, -12, -19); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+
   touchingClimbWall(world) {
     if (!world?.walls) return null;
     for (const w of world.walls) {
@@ -183,7 +204,7 @@ export class Player {
 
   draw(ctx) {
     if (this.blinkT > 0 && Math.floor(this.blinkT * 16) % 2) return;
-    const anim = { climb: 'walk', swim: 'walk', glide: 'jump' }[this.state] || this.state;
+    const anim = { climb: 'walk', swim: 'walk', glide: 'jump', mine: 'cast', build: 'cast' }[this.state] || this.state;
     if (this.gliding) {
       // little banana-leaf wings
       ctx.save(); ctx.translate(this.x, this.y - 44);
@@ -217,7 +238,8 @@ export class Player {
       drawBlaster(ctx, ox, oy, a, { recoil: this.recoil, flash: this.muzzle, t: this.t });
     }
     // little emoji for actions
-    const icon = { eat: '🍌', drink: '💧', cast: '✨' }[this.state];
+    if (this.state === 'mine') this.drawTool(ctx);
+    const icon = { eat: '🍌', drink: '💧', cast: '✨', build: '🧱' }[this.state];
     if (icon) {
       ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(icon, this.x + this.facing * 30, this.y - 62 - (0.7 - this.actionT) * 20);

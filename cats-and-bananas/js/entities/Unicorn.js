@@ -171,7 +171,7 @@ export class Unicorn extends Follower {
         this.facing = d >= 0 ? 1 : -1;
         this.anim = 'run';
         this.x += Math.sign(d) * Math.min(Math.abs(d), sp * dt);
-        this.y += ((scene.world.groundY?.(this.x) ?? player.y) - this.y) * Math.min(1, dt * 8);
+        this.y += ((scene.world.groundY?.(this.x, this.y) ?? player.y) - this.y) * Math.min(1, dt * 8);
         this.sparkleTrail(dt, ps, 3);
         if (Math.abs(d) < 8) {
           if (this.mode === 'arrive') this.mode = 'walk';
@@ -191,7 +191,7 @@ export class Unicorn extends Follower {
         const tx = base + this.wander, d = tx - this.x;
         if (Math.abs(d) > 4) { this.x += Math.sign(d) * Math.min(Math.abs(d), 45 * dt); this.facing = Math.sign(d); this.anim = 'walk'; }
         else { this.anim = near ? 'idle' : 'graze'; if (near) this.facing = player.x > this.x ? 1 : -1; }
-        this.y = scene.world.groundY?.(this.x) ?? this.y;
+        this.y = scene.world.groundY?.(this.x, this.y) ?? this.y;
         if (Math.random() < dt * (this.mode === 'wild' ? 5 : 2)) ps.add({ type: 'sparkle', x: this.x + (Math.random() - 0.5) * 90, y: this.y - 20 - Math.random() * 130, vy: -30, life: 0.9, size: 5, color: this.def.mane[Math.floor(Math.random() * this.def.mane.length)] });
         this.near = near;
       }

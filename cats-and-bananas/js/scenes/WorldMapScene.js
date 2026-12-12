@@ -11,6 +11,27 @@ import { openSettings } from '../ui/Settings.js';
 import { openPetDen } from '../ui/PetDen.js';
 import { openJournal } from '../ui/Journal.js';
 import { drawGlim } from '../entities/SpaceFolk.js';
+import { blockSprite } from '../systems/Blocks.js';
+import { drawMortar, drawGrumblock } from '../entities/BlockFolk.js';
+
+// 🧱 Chapter 3 map: floating blocky islands over the sea
+function drawBlockMap(ctx, w, h, t, done) {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8FD3FF'); g.addColorStop(1, '#E8F7FF');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.translate(w * 0.88, 70); ctx.rotate(t * 0.1); ctx.fillStyle = '#FFE680'; ctx.fillRect(-26, -26, 52, 52); ctx.restore();
+  for (let i = 0; i < 6; i++) { const cx = ((i * 260 + t * 12) % (w + 300)) - 150, cy = 50 + (i % 3) * 36; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx, cy, 110, 22); ctx.fillRect(cx + 24, cy - 16, 56, 18); }
+  ctx.fillStyle = '#7FC8FF'; ctx.fillRect(0, h * 0.84, w, h * 0.16);
+  const T = 26;
+  for (const L of LEVELS.filter(L => L.ch === 3)) {
+    const x = L.pos[0] * w, y = L.pos[1] * h + 34;
+    const top = { 9: 'grass', 10: 'stone', 11: 'cloud', 12: 'sand', 13: 'brick' }[L.n], fill = { 9: 'dirt', 10: 'stone', 11: 'dirt', 12: 'sandstone', 13: 'cobble' }[L.n];
+    for (let k = -3; k < 3; k++) ctx.drawImage(blockSprite(top), x + k * T, y, T, T);
+    for (let k = -2; k < 2; k++) ctx.drawImage(blockSprite(fill), x + k * T, y + T, T, T);
+    ctx.drawImage(blockSprite(fill), x - T / 2, y + T * 2, T, T);
+  }
+  drawMortar(ctx, w * 0.05, h * 0.9, t, { scale: 0.8, happy: true });
+  drawGrumblock(ctx, w * 0.95, h * 0.95, t, { scale: 0.32, facing: -1, mood: done ? 'happy' : 'grumpy', shards: 0 });
+}
 
 let SKY;
 function drawSpaceMap(ctx, w, h, t) {
@@ -37,8 +58,13 @@ export const LEVELS = [
   { n: 6, name: 'The Moon', icon: '🌙', pos: [0.18, 0.62], playable: true, ch: 2 },
   { n: 7, name: 'Planet Bloop', icon: '🪐', pos: [0.5, 0.42], playable: true, ch: 2 },
   { n: 8, name: 'Gloom Mothership', icon: '👑', pos: [0.82, 0.64], playable: true, ch: 2 },
+  { n: 9, name: 'Cubehaven Meadow', icon: '🌳', pos: [0.12, 0.62], playable: true, ch: 3 },
+  { n: 10, name: 'Glimmer Caves', icon: '💎', pos: [0.31, 0.4], playable: true, ch: 3 },
+  { n: 11, name: 'Sky Islands', icon: '☁️', pos: [0.5, 0.62], playable: true, ch: 3 },
+  { n: 12, name: 'Sunstone Ruins', icon: '🏜️', pos: [0.69, 0.4], playable: true, ch: 3 },
+  { n: 13, name: "Grumblock's Fortress", icon: '🗿', pos: [0.86, 0.6], playable: true, ch: 3 },
 ];
-const chap = n => (n > 5 ? 2 : 1);
+const chap = n => (n > 8 ? 3 : n > 5 ? 2 : 1);
 
 export class WorldMapScene extends Scene {
   async enter() {
@@ -47,11 +73,15 @@ export class WorldMapScene extends Scene {
     const s = Save.data;
     if (!s.hero) { this.game.go('title'); return; }
     if (s.levelsDone.includes(5) && s.levelUnlocked < 6) { s.levelUnlocked = 6; Save.write(); }
-    const ch2 = s.levelUnlocked >= 6;
-    this.ch = ch2 ? (this.data.chapter || (s.mapChapter ?? 2)) : 1;
+    if (s.levelsDone.includes(8) && s.levelUnlocked < 9) { s.levelUnlocked = 9; Save.write(); }
+    const ch2 = s.levelUnlocked >= 6, ch3 = s.levelUnlocked >= 9;
+    const maxCh = ch3 ? 3 : ch2 ? 2 : 1;
+    this.ch = Math.min(maxCh, this.data.chapter || (s.mapChapter ?? maxCh));
     s.mapChapter = this.ch;
     this.levels = LEVELS.filter(L => chap(L.n) === this.ch);
     if (this.ch === 2) Audio.music('space');
+    if (this.ch === 3) Audio.music('cubehaven');
+    const storyId = { 2: 'intro', 3: 'ch3intro' }[this.ch];
     const nodes = this.levels.map(L => {
       const done = s.levelsDone.includes(L.n);
       const open = L.playable && L.n <= s.levelUnlocked;
@@ -61,9 +91,9 @@ export class WorldMapScene extends Scene {
     const node = el(`<div class="screen" style="padding:0">
       <div class="map-top"><span class="hero-name"></span><span class="pill">🪙 ${s.coins}</span><span class="pill">❤️ ${s.hearts}</span><span class="grow"></span>
         <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button>${s.endingSeen || s.house.owned.length ? '<button class="btn small green" data-a="house">🏠 House</button>' : ''}<button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button></div>
-      ${ch2 ? `<div class="chapter-tabs"><button class="btn small ${this.ch === 1 ? 'sel' : 'ghost'}" data-a="ch1">🍌 Chapter 1</button><button class="btn small ${this.ch === 2 ? 'sel' : 'ghost'}" data-a="ch2">🚀 Chapter 2</button>${this.ch === 2 && s.story?.intro ? '<button class="btn small ghost" data-a="story">📖 Story</button>' : ''}</div>` : ''}
+      ${ch2 ? `<div class="chapter-tabs"><button class="btn small ${this.ch === 1 ? 'sel' : 'ghost'}" data-a="ch1">🍌 Chapter 1</button><button class="btn small ${this.ch === 2 ? 'sel' : 'ghost'}" data-a="ch2">🚀 Chapter 2</button>${ch3 ? `<button class="btn small ${this.ch === 3 ? 'sel' : 'ghost'}" data-a="ch3">🧱 Chapter 3</button>` : ''}${storyId && s.story?.[storyId] ? '<button class="btn small ghost" data-a="story">📖 Story</button>' : ''}${this.ch === 3 && s.levelsDone.includes(9) ? '<button class="btn small green" data-a="build">🧱 My Build World</button>' : ''}</div>` : ''}
       ${nodes}
-      <div class="map-hint">${this.ch === 2 ? (s.chapter2Done ? 'The colours are home! Replay any level to earn all the ⭐' : '🚀 Chapter 2: The Gloom Crown · help Princess Glim save Planet Bloop!') : s.endingSeen ? (ch2 ? 'A new adventure is waiting in 🚀 Chapter 2!' : 'You saved everyone! Replay any level to earn all the ⭐') : 'Tap a level to play! ⭐ = finish · find every coin · find the lab note'}</div></div>`);
+      <div class="map-hint">${this.ch === 3 ? (s.chapter3Done ? 'Cubehaven is rebuilt! Build anything you like in 🧱 My Build World' : s.levelsDone.includes(9) ? '🧱 Chapter 3: The Builder\'s Heart · find all 4 shards! Try 🧱 My Build World too' : "🧱 Chapter 3: The Builder's Heart · build, mine and craft to save Cubehaven!") : this.ch === 2 ? (s.chapter2Done ? 'The colours are home! Replay any level to earn all the ⭐' : '🚀 Chapter 2: The Gloom Crown · help Princess Glim save Planet Bloop!') : s.endingSeen ? (ch2 ? 'A new adventure is waiting in 🚀 Chapter 2!' : 'You saved everyone! Replay any level to earn all the ⭐') : 'Tap a level to play! ⭐ = finish · find every coin · find the lab note'}</div></div>`);
     node.querySelector('.hero-name').textContent = `${s.hero.type === 'chicken' ? '🐔' : '🐱'} ${s.hero.name}`;
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
@@ -75,8 +105,9 @@ export class WorldMapScene extends Scene {
         if (a === 'journal') openJournal();
         if (a === 'house') this.game.go('house');
         if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
-        if (a === 'ch1' || a === 'ch2') this.game.go('map', { chapter: a === 'ch1' ? 1 : 2 });
-        if (a === 'story') this.game.go('story', { id: 'intro' });
+        if (a === 'ch1' || a === 'ch2' || a === 'ch3') this.game.go('map', { chapter: +a[2] });
+        if (a === 'story') this.game.go('story', { id: storyId });
+        if (a === 'build') this.game.go('build');
         return;
       }
       const n = +e.target.closest('[data-n]')?.dataset.n;
@@ -85,6 +116,7 @@ export class WorldMapScene extends Scene {
       if (!L.playable) { Audio.sfx('oops'); toast(`${L.icon} ${L.name} is coming soon!`); return; }
       Audio.sfx('chime');
       if (n === 6 && !s.story?.intro) { this.game.go('story', { id: 'intro' }); return; }
+      if (n === 9 && !s.story?.ch3intro) { this.game.go('story', { id: 'ch3intro' }); return; }
       this.game.go('level', { level: n });
     });
     UI.show(node);
@@ -93,10 +125,11 @@ export class WorldMapScene extends Scene {
   draw(ctx) {
     const { w, h } = this.game.view;
     const LV = this.levels || LEVELS.slice(0, 5);
-    if (this.ch === 2) drawSpaceMap(ctx, w, h, this.t);
+    if (this.ch === 3) drawBlockMap(ctx, w, h, this.t, Save.data.chapter3Done);
+    else if (this.ch === 2) drawSpaceMap(ctx, w, h, this.t);
     else drawMenuBackground(ctx, w, h, this.t, { sky: ['#9ED8FF', '#E8F6FF'], hills: ['#BDE8B5', '#9EDB95', '#7FD17A'] });
     // regions
-    const regionCols = this.ch === 2 ? ['rgba(216,213,234,.35)', 'rgba(255,143,200,.35)', 'rgba(155,89,230,.4)'] : ['rgba(124,232,163,.35)', 'rgba(93,187,99,.35)', 'rgba(255,227,163,.6)', 'rgba(183,156,255,.35)', 'rgba(255,179,199,.4)'];
+    const regionCols = this.ch === 3 ? ['rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)'] : this.ch === 2 ? ['rgba(216,213,234,.35)', 'rgba(255,143,200,.35)', 'rgba(155,89,230,.4)'] : ['rgba(124,232,163,.35)', 'rgba(93,187,99,.35)', 'rgba(255,227,163,.6)', 'rgba(183,156,255,.35)', 'rgba(255,179,199,.4)'];
     LV.forEach((L, i) => { ctx.fillStyle = regionCols[i]; ell(ctx, L.pos[0] * w, L.pos[1] * h + 20, 110, 60); ctx.fill(); });
     // dotted path
     ctx.strokeStyle = '#FFF6E5'; ctx.lineWidth = 14; ctx.lineCap = 'round';

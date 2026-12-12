@@ -28,6 +28,9 @@ export const Input = {
       if (k === 'q') this.pressed.add('drink');
       if (k === 'f') this.pressed.add('power');
       if (k === 'u') this.pressed.add('unicorn');
+      if (k === 'b') this.pressed.add('build');
+      if (k === 'x') this.pressed.add('slot0');
+      if (/^[1-9]$/.test(e.key)) this.pressed.add('slot' + e.key);
       if (e.key === 'Escape') this.pressed.add('pause');
     });
     addEventListener('keyup', e => {
@@ -38,7 +41,8 @@ export const Input = {
     addEventListener('blur', () => this.releaseAll());
 
     const c = game.canvas;
-    c.addEventListener('pointerdown', e => { this._down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+    c.addEventListener('pointerdown', e => { this._down = { x: e.clientX, y: e.clientY, id: e.pointerId, alt: e.button === 2 }; });
+    c.addEventListener('contextmenu', e => e.preventDefault());   // right-click breaks blocks
     c.addEventListener('pointerup', e => {
       const s = this._down;
       if (!s || s.id !== e.pointerId) return;
@@ -46,7 +50,7 @@ export const Input = {
       const dx = e.clientX - s.x, dy = e.clientY - s.y;
       const start = game.toVirtual(s.x, s.y);
       if (Math.hypot(dx, dy) > 40) this.swipes.push({ x: start.x, y: start.y, dx, dy });
-      else this.taps.push(start);
+      else this.taps.push({ ...start, alt: s.alt });
     });
     c.addEventListener('pointercancel', () => { this._down = null; });
   },

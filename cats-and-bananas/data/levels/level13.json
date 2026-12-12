@@ -1,0 +1,512 @@
+{
+ "id": 13,
+ "name": "Grumblock's Fortress",
+ "world": "block",
+ "theme": "fortress",
+ "music": "grumblock",
+ "worldWidth": 6000,
+ "playerStart": 120,
+ "jumpHeight": 60,
+ "companion": true,
+ "startNeeds": {
+  "hunger": 85,
+  "thirst": 85
+ },
+ "noWaterHint": "Drink at a well 💧",
+ "terrain": [
+  {
+   "from": 104,
+   "to": 109,
+   "h": 6,
+   "top": "rootstone",
+   "fill": "rootstone"
+  }
+ ],
+ "art": [
+  {
+   "col": 22,
+   "row": 6,
+   "lines": [
+    "b.b.b.",
+    "bbbbbb",
+    "bbbbbb",
+    "bbbbbb",
+    "bbbbbb",
+    "bbbbbb",
+    "bbbbbb"
+   ]
+  },
+  {
+   "col": 36,
+   "row": 2,
+   "lines": [
+    "xx",
+    "cc",
+    "cc"
+   ]
+  },
+  {
+   "col": 46,
+   "row": 4,
+   "lines": [
+    "c",
+    "c",
+    "c",
+    "c",
+    "c"
+   ]
+  },
+  {
+   "col": 47,
+   "row": 4,
+   "lines": [
+    "c",
+    "c",
+    "c",
+    "c",
+    "c"
+   ]
+  },
+  {
+   "col": 58,
+   "row": 1,
+   "lines": [
+    "xxx",
+    "ccc"
+   ]
+  },
+  {
+   "col": 68,
+   "row": 3,
+   "lines": [
+    "b..b",
+    "b..b",
+    "b..b",
+    "bbbb"
+   ]
+  },
+  {
+   "col": 111,
+   "row": 0,
+   "lines": [
+    "x.x...x..x....x...x....x..x.x"
+   ]
+  }
+ ],
+ "blueprints": [
+  {
+   "id": "climb",
+   "name": "Climbing Steps",
+   "icon": "🪜",
+   "col": 16,
+   "row": 5,
+   "lines": [
+    ".....p",
+    "....p.",
+    "...p..",
+    "..p...",
+    ".p....",
+    "p....."
+   ]
+  },
+  {
+   "id": "friendBridge",
+   "name": "Friendship Bridge",
+   "icon": "🌈",
+   "col": 98,
+   "row": 5,
+   "lines": [
+    ".....A",
+    "....A.",
+    "...A..",
+    "..A...",
+    ".A....",
+    "A....."
+   ]
+  },
+  {
+   "id": "square",
+   "name": "Cubehaven Town Square",
+   "icon": "🏘️",
+   "col": 114,
+   "row": 4,
+   "lines": [
+    ".rrr..........TTTTT...rrr.",
+    "rrrrr.........T...T..rrrrr",
+    "bbbbb.........T...T..AAAAA",
+    "D...W..c.k.c..T...T..W...D",
+    "D...b.occccc..T...T..b...D"
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "type": "workbench",
+   "x": 100
+  },
+  {
+   "type": "npc",
+   "id": "mortar",
+   "look": "mortar",
+   "x": 220,
+   "until": "square"
+  },
+  {
+   "type": "npc",
+   "id": "pixel",
+   "look": "pixel",
+   "x": 300,
+   "until": "square"
+  },
+  {
+   "type": "npc",
+   "id": "ruby",
+   "look": "ruby",
+   "x": 380,
+   "until": "square"
+  },
+  {
+   "type": "npc",
+   "id": "gust",
+   "look": "gust",
+   "x": 460,
+   "until": "square"
+  },
+  {
+   "type": "npc",
+   "id": "sandy",
+   "look": "sandy",
+   "x": 540,
+   "until": "square"
+  },
+  {
+   "type": "well",
+   "x": 610,
+   "drink": true
+  },
+  {
+   "type": "sign",
+   "x": 1220,
+   "text": "⚠️ GRUMBLOCK'S\nFORTRESS"
+  },
+  {
+   "type": "shard",
+   "x": 1000
+  },
+  {
+   "type": "banana",
+   "x": 1620
+  },
+  {
+   "type": "banana",
+   "x": 2500
+  },
+  {
+   "type": "banana",
+   "x": 3420
+  },
+  {
+   "type": "well",
+   "x": 3060,
+   "drink": true
+  },
+  {
+   "type": "coin",
+   "x": 740
+  },
+  {
+   "type": "coin",
+   "x": 1300
+  },
+  {
+   "type": "coin",
+   "x": 1540,
+   "row": 3
+  },
+  {
+   "type": "coin",
+   "x": 1780
+  },
+  {
+   "type": "coin",
+   "x": 2100
+  },
+  {
+   "type": "coin",
+   "x": 2260
+  },
+  {
+   "type": "coin",
+   "x": 2580
+  },
+  {
+   "type": "coin",
+   "x": 2780,
+   "row": 1
+  },
+  {
+   "type": "coin",
+   "x": 2820,
+   "row": 1
+  },
+  {
+   "type": "coin",
+   "x": 3220
+  },
+  {
+   "type": "coin",
+   "x": 3620
+  },
+  {
+   "type": "coin",
+   "x": 4660
+  },
+  {
+   "type": "coin",
+   "x": 5620
+  },
+  {
+   "type": "coin",
+   "x": 5860
+  },
+  {
+   "type": "marker",
+   "id": "grumSpot",
+   "x": 3900
+  },
+  {
+   "type": "marker",
+   "id": "rock",
+   "x": 4260
+  },
+  {
+   "type": "sign",
+   "id": "squareSign",
+   "x": 4460,
+   "text": "Cubehaven\nTown Square"
+  },
+  {
+   "type": "npc",
+   "id": "mortar2",
+   "look": "mortar",
+   "name": "Master Mortar",
+   "x": 4500,
+   "from": "teamBuild"
+  },
+  {
+   "type": "npc",
+   "id": "pixel2",
+   "look": "pixel",
+   "name": "Pixel",
+   "x": 4740,
+   "from": "teamBuild"
+  },
+  {
+   "type": "npc",
+   "id": "ruby2",
+   "look": "ruby",
+   "name": "Ruby",
+   "x": 5020,
+   "from": "teamBuild"
+  },
+  {
+   "type": "npc",
+   "id": "gust2",
+   "look": "gust",
+   "name": "Captain Gust",
+   "x": 5260,
+   "from": "teamBuild"
+  },
+  {
+   "type": "npc",
+   "id": "sandy2",
+   "look": "sandy",
+   "name": "Sandy",
+   "x": 5500,
+   "from": "teamBuild"
+  },
+  {
+   "type": "npc",
+   "id": "grumblockNpc",
+   "look": "grumblock",
+   "name": "Grumblock",
+   "x": 5740,
+   "scale": 0.55,
+   "mood": "happy",
+   "from": "teamBuild"
+  },
+  {
+   "type": "note",
+   "x": 2800,
+   "row": 1
+  }
+ ],
+ "tasks": [
+  {
+   "id": "gather",
+   "type": "talk",
+   "npc": "mortar",
+   "text": "Talk to Master Mortar 🦫",
+   "startDialogue": [
+    {
+     "who": "narrator",
+     "text": "The whole Order of the Trowel stands together at the gates of Grumblock's Fortress…"
+    },
+    {
+     "who": "ruby",
+     "text": "It's so big and gloomy…"
+    },
+    {
+     "who": "sandy",
+     "text": "And SO crumbly. Who builds a fortress out of crumbles?"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "The last shard is on top of that great wall. We'll build our way up, like true builders!"
+    },
+    {
+     "who": "gust",
+     "text": "And then… Grumblock himself. Steady as she goes, crew!"
+    },
+    {
+     "who": "ruby",
+     "text": "Here, I polished up a stone pickaxe for you. Some of these walls need digging through!"
+    }
+   ],
+   "grant": {
+    "tools": [
+     "stonePick"
+    ],
+    "blocks": {
+     "planks": 6
+    }
+   }
+  },
+  {
+   "id": "climb",
+   "type": "build",
+   "blueprint": "climb",
+   "text": "Build steps up the fortress wall 🪜",
+   "startDialogue": [
+    {
+     "who": "pixel",
+     "text": "Wall height: 6 blocks. Jump height: 1 block. Solution: STEPS! Beep."
+    }
+   ]
+  },
+  {
+   "id": "shard",
+   "type": "collect",
+   "item": "shard",
+   "text": "Grab the fourth shard on top of the wall 💖",
+   "endDialogue": [
+    {
+     "who": "hero",
+     "text": "ALL FOUR SHARDS! Now we can fix the Builder's Heart!"
+    },
+    {
+     "who": "mortar",
+     "text": "Not yet, little one. Can you hear it? Stomp… stomp… STOMP…"
+    },
+    {
+     "who": "ruby",
+     "text": "He's coming! Grumblock is in the big hall at the end of the fortress!"
+    }
+   ]
+  },
+  {
+   "id": "boss",
+   "type": "minigame",
+   "minigame": "grumblock",
+   "at": "grumSpot",
+   "radius": 440,
+   "ledge": "rock",
+   "blueprint": "friendBridge",
+   "text": "Face GRUMBLOCK 🗿",
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "Now, everyone! Hold up the four shards, together!"
+    },
+    {
+     "who": "narrator",
+     "text": "The four shards float up… they glow pink and gold… and click back together. The Builder's Heart is whole again! 💖"
+    },
+    {
+     "who": "grumblock",
+     "text": "Ooh… it feels warm. And my hands… they don't feel so crumbly any more!"
+    },
+    {
+     "who": "mortar",
+     "text": "Then come with us, Grumblock. Cubehaven's town square needs rebuilding, and we need the BIGGEST builder there is!"
+    }
+   ]
+  },
+  {
+   "id": "square",
+   "type": "reach",
+   "target": "squareSign",
+   "radius": 80,
+   "yRadius": 200,
+   "text": "Go to the ruined town square 🏘️"
+  },
+  {
+   "id": "teamBuild",
+   "type": "minigame",
+   "minigame": "teamBuild",
+   "blueprint": "square",
+   "helpers": [
+    "mortar2",
+    "pixel2",
+    "ruby2",
+    "gust2",
+    "sandy2",
+    "grumblockNpc"
+   ],
+   "text": "The Great Team Build! 🏗️",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Builders of Cubehaven! Everybody, grab a block! We rebuild TOGETHER!"
+    },
+    {
+     "who": "grumblock",
+     "text": "Me too? Even if I drop some?"
+    },
+    {
+     "who": "hero",
+     "text": "ESPECIALLY you! Mistakes can be fixed. We rebuild together!"
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "type": "talk",
+   "npc": "grumblockNpc",
+   "text": "Say goodbye to Grumblock 🗿💖",
+   "endDialogue": [
+    {
+     "who": "grumblock",
+     "text": "I built a WHOLE wall! With my own hands! And only dropped… eleven blocks!"
+    },
+    {
+     "who": "grumblock",
+     "text": "Thank you for not giving up on me. This is Grum Jr., my little pebble. He wants to be YOUR builder buddy."
+    },
+    {
+     "who": "mortar",
+     "text": "And this is for you: a necklace made with a tiny chip of the Builder's Heart. You'll always be part of the Order of the Trowel."
+    }
+   ],
+   "grant": {
+    "pet": "grumjr",
+    "friend": "grumblock",
+    "cosmetic": "heartNecklace",
+    "coins": 150,
+    "hearts": 2
+   }
+  }
+ ]
+}

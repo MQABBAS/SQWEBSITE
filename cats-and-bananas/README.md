@@ -30,6 +30,10 @@ Add `?fast` to the address (`http://localhost:8000/?fast`) to make the timers sh
 | Blast the alien | tap / click on it | F |
 | Unicorn friends | tap the unicorn or 🦄 | U |
 | Pause | ⏸ | Esc |
+| 🧱 Build mode on/off (Chapter 3) | 🧱 BUILD | B |
+| Pick a block / the pickaxe | tap a slot in the hotbar | 1–9 / X |
+| Place a block | tap an empty spot | left click |
+| Break a block (hold) | tap a block (⛏️ selected, or out of build mode) | right click |
 
 ## The five levels
 
@@ -63,6 +67,37 @@ Chapter 2 unlocks when you finish Level 5 (there's a **🚀 Chapter 2** button o
 Inside the crown was **Twinkle**, a lonely little star who only wanted friends. She becomes your pet ⭐. Then there's a jelly party, and a new ending with its own credits.
 
 Your 🦄 unicorn still helps (shield and horn beam), you can never lose (you always get back up), and **Calm Mode** makes it gentler. Glim hid a page of her diary in every level, so look for them in the 📖 Journal.
+
+## 🧱 Chapter 3: The Builder's Heart
+
+Twinkle finds a new land on her star-map: **Cubehaven**, where *everything* is made of chunky blocks. Its magic **Builder's Heart** crystal shattered into four shards, and the pieces formed **Grumblock**, a huge grumpy rock giant. Little dust-blob **Crumblers** are knocking the town down. Join the **Order of the Trowel** (Master Mortar the beaver, Pixel the robot, Ruby the mole, Captain Gust the puffin and Sandy the camel) and build your way to the four shards.
+
+It unlocks after Chapter 2 (there's a **🧱 Chapter 3** button on the Chapter 2 ending and a tab on the map). It's an original block-building adventure: you **chop, mine, craft and build**.
+
+**How building works**
+- Tap a tree trunk or a rock to **break** it (hold!). The blocks go into your hotbar.
+- Press **🧱 BUILD**, pick a block, and tap an empty spot to **place** it. You can reach about 5 blocks.
+- Stand by a **🔨 Workbench** and press **Craft**: logs → planks, planks → door, ladder and fence, and wood + stone → **pickaxes**. Sand makes glass and Sunstone, crystal + planks make **glow-lamps**, wool + planks make a bed.
+- A **wooden pickaxe** breaks stone. A **stone pickaxe** digs faster and breaks crystal rock.
+- **Glowing blueprints** show what to build. The blueprint helper picks the right block for you, and if you run out, a friend always shares some. You can never get stuck.
+- 1-block steps are walked up automatically. Taller cliffs need **stairs**, and anyone can climb a **🪜 ladder**.
+
+| Level | New idea | What you do |
+|---|---|---|
+| 9 · 🌳 Cubehaven Meadow | Chopping, crafting, building, **day and night** | Meet Master Mortar, chop 6 logs, craft planks, build **your first house** (with a door, a window and a bed!), shoo the Crumblers at night (they can't get through walls or doors), sleep till morning, dig **Pixel** out of the rubble, and build stairs up to the lookout |
+| 10 · 💎 Glimmer Caves | Mining in the **dark** | Craft a wooden then a stone pickaxe, mine through the tunnels, dig up crystals, craft glow-lamps to light 3 dark tunnels, dig out 3 trapped baby moles, then ride the **🛤️ Mine-Cart Dash** (jump gaps, duck beams, grab gems). **Shard 1**, and 🪨 **Pebble** the rock-pup (digs faster) |
+| 11 · ☁️ Sky Islands | Bridges over the clouds | Build bridges between floating islands (fall off and a cloud catches you), shear colourful 🐑 **Puffsheep** for wool, build your own bridge any way you like, a rainbow bridge, then a **hot-air balloon** from wool, and fly it to the Cloud Temple. **Shard 2**, and 🐑 **Puff** (extra wool) |
+| 12 · 🏜️ Sunstone Ruins | Push-stone puzzles | Dig sand, craft Sunstone, **push the heavy stones onto 3 pressure plates** (jump over a stone to push it the other way; the 🔄 lever puts them back), rebuild the Sun Statue, meet **Sandy**, then RUN from the giant rolling sand-ball! **Shard 3** |
+| 13 · 🗿 Grumblock's Fortress | The final boss and a giant team build | Build steps up the fortress wall for **Shard 4**, then face **Grumblock** (below). Then the whole team rebuilds Cubehaven's town square together, and Grumblock gives you 🗿 **Grum Jr.** (some blocks are free!) |
+
+**Grumblock (the boss)**
+1. He throws boulders. **Build a wall**: every block stops one boulder (then put it back!).
+2. He sits down, puffed out. **Build a tower** up his back and tap the 4 purple **Grumble Crystals**.
+3. He's sad, not bad: he only wanted to build, but everything he touched crumbled. **Build the Friendship Bridge** up to his rock and go and say hello.
+
+The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hid a Builder's Note in every level (📖 Journal), and the Journal also shows your 💖 shards. New outfits: a miner's lamp hat, a sky pilot cap, the Builder's Heart necklace, and a hard hat (in the shop).
+
+**🧱 My Build World** (after Level 9, on the Chapter 3 map): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
 
 ## 👽 Surprise: the alien invasion!
 
@@ -116,20 +151,20 @@ css/                  base, ui (menus/panels), hud (controls), animations
 js/main.js            starts everything
 js/config.js          all the tuning numbers (speeds, timers, coins…)
 js/core/              Game loop, Scene, Input, Save, Audio, Camera, Physics, Renderer helpers
-js/entities/          Character (layered cat/chicken drawing + cosmetics), Player, NPC, Scientist, Pickup, Critters (animals), Follower (pets & buddy), Alien, Unicorn, SpaceFolk (Glim, Wobblers, Moon Bunnies, Twinkle, the Gloom Crown)
-js/systems/           Tasks, Needs, Economy, Rewards, Powers, Pets, Particles, Dialogue
-js/scenes/            Title, CharacterSelect, Customise, Name, WorldMap, Level, Reward, Ending, House, Story (storybook pages)
-js/minigames/         CapsuleEscape, Race, FriendshipForm, KiteRun, TurtleEscort, Surf, StarCatch, Stargaze, Rescue, CureMaker, AlienBattle, GloomSwarm, RocketFlight, CrownBattle
-js/world/             BaseWorld (shared) + Street, Forest, Beach, Mountain, Lab, Moon, Bloop, Ship worlds
-js/ui/                HUD, TouchControls, Shop, Wardrobe, Settings, PowerWheel, PetDen, Journal, Toast
-data/                 levels/level1–8.json, cosmetics.json, shop.json, powers.json, pets.json
+js/entities/          Character (layered cat/chicken drawing + cosmetics), Player, NPC, Scientist, Pickup, Critters (animals), Follower (pets & buddy), Alien, Unicorn, SpaceFolk (Glim, Wobblers, Moon Bunnies, Twinkle, the Gloom Crown), BlockFolk (Chapter 3 friends, Grumblock, Crumblers, Puffsheep)
+js/systems/           Tasks, Needs, Economy, Rewards, Powers, Pets, Particles, Dialogue, Blocks (block types, recipes, the grid), Builder (build mode + hotbar)
+js/scenes/            Title, CharacterSelect, Customise, Name, WorldMap, Level, Reward, Ending, House, Story (storybook pages), Build (My Build World)
+js/minigames/         CapsuleEscape, Race, FriendshipForm, KiteRun, TurtleEscort, Surf, StarCatch, Stargaze, Rescue, CureMaker, AlienBattle, GloomSwarm, RocketFlight, CrownBattle, MineCart, BalloonFlight, SandChase, GrumblockBattle, TeamBuild
+js/world/             BaseWorld (shared) + Street, Forest, Beach, Mountain, Lab, Moon, Bloop, Ship worlds, and BlockWorld (all of Chapter 3)
+js/ui/                HUD, TouchControls, Shop, Wardrobe, Settings, PowerWheel, PetDen, Journal, Workbench, Toast
+data/                 levels/level1–13.json, cosmetics.json, shop.json, powers.json, pets.json
 ```
 
 All the art is drawn in code, so there are no image files yet. Characters are built from layers (tail → legs → body → pattern → head → face → cosmetics), which is why any fur colour and any mix of cosmetics works. All the sounds are synthesised with the Web Audio API.
 
 ## Making a new level
 
-1. Add `data/levels/levelN.json`. It sets `world`, `music`, `width`, its `objects` and its `tasks`. The task types are `timer`, `collect`, `talk`, `useItem`, `reach`, `action`, `usePower` and `minigame`. A task can `grant` items, coins, hearts, a power, a pet or a friend.
+1. Add `data/levels/levelN.json`. It sets `world`, `music`, `width`, its `objects` and its `tasks`. The task types are `timer`, `collect`, `talk`, `useItem`, `reach`, `action`, `usePower` and `minigame`, plus the block tasks `gather`, `craft`, `place` and `build` (a blueprint). A task can `grant` items, coins, hearts, a power, a pet, a friend, an outfit, blocks or tools. Block levels use `"world": "block"` with `terrain`, `trees`, `art` and `blueprints` written as little text pictures.
 2. Add a world class that extends `BaseWorld` for the art, and register it in `WORLDS` in `js/scenes/LevelScene.js`. New minigames go in `MINIGAMES`.
 3. Add the level to `LEVELS` in `js/scenes/WorldMapScene.js`.
 

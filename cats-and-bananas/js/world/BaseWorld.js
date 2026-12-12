@@ -9,6 +9,7 @@ import { drawCharacter } from '../entities/Character.js';
 import { drawTurtle, drawSeagull, drawOwl, drawPeel, drawHamster, drawBunny, drawFishBowl, drawPuppy, drawFox, drawCrab } from '../entities/Critters.js';
 import { drawGlim, drawWobbler, drawMoonBunny, drawTwinkle } from '../entities/SpaceFolk.js';
 import { drawAlien } from '../entities/Alien.js';
+import { drawMortar, drawPixel, drawRuby, drawGust, drawSandy, drawGrumblock } from '../entities/BlockFolk.js';
 import { Economy } from '../systems/EconomySystem.js';
 import { Pets } from '../systems/PetSystem.js';
 import { toast } from '../ui/Toast.js';
@@ -127,7 +128,7 @@ export class BaseWorld {
         if (!s.notes.includes(this.scene.levelNum)) s.notes.push(this.scene.levelNum);
         Save.write();
         Audio.sfx('chime');
-        toast(this.scene.levelNum > 5 ? "💗 You found a page of Glim's diary! Read it in the 📖 Journal." : '📜 You found a secret lab note! Read it in the 📖 Journal.', 'gold');
+        toast(this.scene.levelNum > 8 ? "📐 You found one of Master Mortar's Builder Notes! Read it in the 📖 Journal." : this.scene.levelNum > 5 ? "💗 You found a page of Glim's diary! Read it in the 📖 Journal." : '📜 You found a secret lab note! Read it in the 📖 Journal.', 'gold');
         break;
       default: Events.emit('item:collected', { item: o.type });
     }
@@ -289,6 +290,14 @@ export class BaseWorld {
       case 'wobbler': drawWobbler(ctx, o.x, o.y, t, { facing, scale: 1.3, color: o.color, grey: o.grey && (this.colour ?? 1) < 0.3, happy: happy || o.cheer, chief: o.chief, king: o.king }); labelH = o.king || o.chief ? 96 : 80; break;
       case 'zorgax': drawAlien(ctx, o.x, o.y, t, { facing: -facing, scale: 0.5, nice: o.nice, gloom: !o.nice }); labelH = 160; break;
       case 'twinkle': drawTwinkle(ctx, o.x, o.y - 40 + Math.sin(t * 2) * 6, t, { scale: 1.4 }); labelH = 110; break;
+      // 🧱 chapter 3 builders
+      case 'mortar': drawMortar(ctx, o.x, o.y, t, { facing, scale: 1.1, happy: happy || o.cheer }); labelH = 112; break;
+      case 'pixel': drawPixel(ctx, o.x, o.y, t, { facing, scale: 1.1, happy: happy || o.cheer, off: o.off }); labelH = 92; break;
+      case 'ruby': drawRuby(ctx, o.x, o.y, t, { facing, scale: 1.1, happy }); labelH = 96; break;
+      case 'molekid': drawRuby(ctx, o.x, o.y, t, { facing, baby: true, happy: true }); labelH = 56; break;
+      case 'gust': drawGust(ctx, o.x, o.y, t, { facing, scale: 1.1, happy }); labelH = 112; break;
+      case 'sandy': drawSandy(ctx, o.x, o.y, t, { facing, scale: 1.1, happy }); labelH = 140; break;
+      case 'grumblock': drawGrumblock(ctx, o.x, o.y, t, { facing: -facing, scale: o.scale || 0.6, mood: o.mood || 'happy', shards: 4 }); labelH = 340 * (o.scale || 0.6) + 20; break;
     }
     const name = o.name || sc.speakers[o.id]?.name;
     if (name) text(ctx, name, o.x, o.y - labelH, { size: 15, width: 4 });
@@ -317,12 +326,13 @@ export class BaseWorld {
       }
       case 'sign': {
         ctx.lineWidth = 3; ctx.strokeStyle = OUT;
-        rr(ctx, o.x - 4, G - 90, 8, 90, 3); ctx.fillStyle = '#A9744A'; ctx.fill(); ctx.stroke();
+        const sy = o.y ?? G;
+        rr(ctx, o.x - 4, sy - 90, 8, 90, 3); ctx.fillStyle = '#A9744A'; ctx.fill(); ctx.stroke();
         const lines = o.text.split('\n');
         ctx.font = "700 15px Fredoka, sans-serif";
         const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 24;
-        rr(ctx, o.x - w / 2, G - 126, w, 22 + lines.length * 18, 8); ctx.fillStyle = '#E0B27A'; ctx.fill(); ctx.stroke();
-        lines.forEach((l, i) => text(ctx, l, o.x, G - 106 + i * 18, { size: 15, color: OUT, stroke: null }));
+        rr(ctx, o.x - w / 2, sy - 126, w, 22 + lines.length * 18, 8); ctx.fillStyle = '#E0B27A'; ctx.fill(); ctx.stroke();
+        lines.forEach((l, i) => text(ctx, l, o.x, sy - 106 + i * 18, { size: 15, color: OUT, stroke: null }));
         break;
       }
       case 'lantern': {
