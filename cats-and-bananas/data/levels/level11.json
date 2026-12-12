@@ -1,0 +1,477 @@
+{
+ "id": 11,
+ "name": "Sky Islands",
+ "world": "block",
+ "theme": "sky",
+ "music": "sky",
+ "worldWidth": 5200,
+ "playerStart": 140,
+ "jumpHeight": 60,
+ "companion": true,
+ "startNeeds": {
+  "hunger": 80,
+  "thirst": 80
+ },
+ "noWaterHint": "Drink at the cloud well 💧",
+ "terrain": [
+  {
+   "from": 0,
+   "to": 14,
+   "h": 3,
+   "top": "grass",
+   "fill": "dirt"
+  },
+  {
+   "from": 18,
+   "to": 36,
+   "h": 3,
+   "top": "grass",
+   "fill": "dirt"
+  },
+  {
+   "from": 41,
+   "to": 58,
+   "h": 3,
+   "top": "grass",
+   "fill": "dirt"
+  },
+  {
+   "from": 62,
+   "to": 86,
+   "h": 3,
+   "top": "grass",
+   "fill": "dirt"
+  },
+  {
+   "from": 100,
+   "to": 130,
+   "h": 3,
+   "top": "grass",
+   "fill": "dirt"
+  }
+ ],
+ "trees": [
+  {
+   "col": 4,
+   "h": 3
+  },
+  {
+   "col": 30,
+   "h": 3
+  },
+  {
+   "col": 52,
+   "h": 4
+  },
+  {
+   "col": 82,
+   "h": 3
+  },
+  {
+   "col": 124,
+   "h": 4
+  }
+ ],
+ "art": [
+  {
+   "col": 24,
+   "row": 6,
+   "lines": [
+    "uuu"
+   ]
+  },
+  {
+   "col": 46,
+   "row": 6,
+   "lines": [
+    "uu..uu"
+   ]
+  },
+  {
+   "col": 66,
+   "row": 7,
+   "lines": [
+    "uuuu"
+   ]
+  },
+  {
+   "col": 112,
+   "row": 7,
+   "lines": [
+    "TTTTTTTTT",
+    "TT.....TT",
+    ".........",
+    ".........",
+    "TTTTTTTTT"
+   ]
+  }
+ ],
+ "blueprints": [
+  {
+   "id": "bridge1",
+   "name": "Bridge",
+   "icon": "🌉",
+   "col": 14,
+   "row": 2,
+   "lines": [
+    "pppp"
+   ]
+  },
+  {
+   "id": "bridge3",
+   "name": "Rainbow Bridge",
+   "icon": "🌈",
+   "col": 58,
+   "row": 2,
+   "lines": [
+    "2345"
+   ]
+  },
+  {
+   "id": "balloon",
+   "name": "Hot-Air Balloon",
+   "icon": "🎈",
+   "col": 70,
+   "row": 8,
+   "lines": [
+    ".AAA.",
+    "AAAAA",
+    "AAAAA",
+    ".AAA.",
+    ".F.F.",
+    ".ppp."
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "type": "npc",
+   "id": "gust",
+   "look": "gust",
+   "x": 380
+  },
+  {
+   "type": "well",
+   "x": 100,
+   "drink": true
+  },
+  {
+   "type": "sheep",
+   "x": 900,
+   "wool": "woolWhite"
+  },
+  {
+   "type": "sheep",
+   "x": 1100,
+   "wool": "woolPink"
+  },
+  {
+   "type": "sheep",
+   "x": 1340,
+   "wool": "woolBlue"
+  },
+  {
+   "type": "sheep",
+   "x": 1780,
+   "wool": "woolYellow"
+  },
+  {
+   "type": "sheep",
+   "x": 1980,
+   "wool": "woolGreen"
+  },
+  {
+   "type": "sheep",
+   "x": 2220,
+   "wool": "woolPurple"
+  },
+  {
+   "type": "sheep",
+   "x": 2580,
+   "wool": "woolOrange"
+  },
+  {
+   "type": "sheep",
+   "x": 3140,
+   "wool": "woolRed"
+  },
+  {
+   "type": "workbench",
+   "x": 1740
+  },
+  {
+   "type": "well",
+   "x": 2500,
+   "drink": true
+  },
+  {
+   "type": "marker",
+   "id": "isl3",
+   "x": 1740
+  },
+  {
+   "type": "banana",
+   "x": 820
+  },
+  {
+   "type": "banana",
+   "x": 2020
+  },
+  {
+   "type": "banana",
+   "x": 3220
+  },
+  {
+   "type": "coin",
+   "x": 300
+  },
+  {
+   "type": "coin",
+   "x": 660,
+   "row": 3
+  },
+  {
+   "type": "coin",
+   "x": 1020,
+   "row": 7
+  },
+  {
+   "type": "coin",
+   "x": 1060,
+   "row": 7
+  },
+  {
+   "type": "coin",
+   "x": 1260
+  },
+  {
+   "type": "coin",
+   "x": 1540,
+   "row": 4
+  },
+  {
+   "type": "coin",
+   "x": 1900,
+   "row": 7
+  },
+  {
+   "type": "coin",
+   "x": 2020,
+   "row": 7
+  },
+  {
+   "type": "coin",
+   "x": 2300
+  },
+  {
+   "type": "coin",
+   "x": 2700,
+   "row": 8
+  },
+  {
+   "type": "coin",
+   "x": 2740,
+   "row": 8
+  },
+  {
+   "type": "coin",
+   "x": 3020
+  },
+  {
+   "type": "coin",
+   "x": 4180
+  },
+  {
+   "type": "coin",
+   "x": 4340
+  },
+  {
+   "type": "coin",
+   "x": 4900
+  },
+  {
+   "type": "coin",
+   "x": 5100
+  },
+  {
+   "type": "marker",
+   "id": "templeStart",
+   "x": 4100
+  },
+  {
+   "type": "npc",
+   "id": "gust2",
+   "look": "gust",
+   "name": "Captain Gust",
+   "x": 4260,
+   "from": "fly"
+  },
+  {
+   "type": "shard",
+   "x": 4660,
+   "row": 4
+  },
+  {
+   "type": "note",
+   "x": 2740,
+   "row": 8
+  }
+ ],
+ "tasks": [
+  {
+   "id": "gust",
+   "type": "talk",
+   "npc": "gust",
+   "text": "Meet the sky pilot 🐧",
+   "startDialogue": [
+    {
+     "who": "narrator",
+     "text": "High above Cubehaven, islands float in the sky like fluffy marshmallows…"
+    },
+    {
+     "who": "buddy",
+     "text": "Don't look down! Actually… do look down. It's beautiful! Just don't FALL down."
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "gust",
+     "text": "Ahoy there, landlubbers! Captain Gust, finest sky pilot in all the clouds!"
+    },
+    {
+     "who": "gust",
+     "text": "The second shard is in the Cloud Temple, but my balloon got popped by a grumpy storm cloud. Pfffft!"
+    },
+    {
+     "who": "gust",
+     "text": "We'll need to build bridges between the islands, then build a brand-new balloon!"
+    },
+    {
+     "who": "pixel",
+     "text": "Beep! If you fall off, a friendly cloud will catch you. I calculated it. Probably."
+    }
+   ]
+  },
+  {
+   "id": "bridge1",
+   "type": "build",
+   "blueprint": "bridge1",
+   "helper": "🐧 Captain Gust",
+   "text": "Build a bridge to the next island 🌉",
+   "startDialogue": [
+    {
+     "who": "gust",
+     "text": "Bridges are easy: put blocks out over the gap, one by one. Build from the edge!"
+    }
+   ]
+  },
+  {
+   "id": "wool",
+   "type": "gather",
+   "block": "wool",
+   "count": 8,
+   "text": "Get 8 wool 🧶 from the Puffsheep (tap them!)",
+   "startDialogue": [
+    {
+     "who": "gust",
+     "text": "Those are Puffsheep! Their fluff is the best balloon fabric in the sky."
+    },
+    {
+     "who": "gust",
+     "text": "Tap a Puffsheep and it shares some wool. Don't worry, it doesn't hurt, and it grows right back!"
+    }
+   ]
+  },
+  {
+   "id": "ownBridge",
+   "type": "reach",
+   "target": "isl3",
+   "radius": 60,
+   "yRadius": 140,
+   "text": "Build your OWN bridge to the next island 🌉 (any blocks!)",
+   "startDialogue": [
+    {
+     "who": "gust",
+     "text": "No blueprint this time. Build it however you like! Here, have some cloud fluff blocks. They're SO bouncy-looking!"
+    }
+   ],
+   "grant": {
+    "blocks": {
+     "cloud": 8,
+     "planks": 4
+    }
+   }
+  },
+  {
+   "id": "bridge3",
+   "type": "build",
+   "blueprint": "bridge3",
+   "helper": "🐧 Captain Gust",
+   "text": "Build the Rainbow Bridge 🌈",
+   "startDialogue": [
+    {
+     "who": "gust",
+     "text": "Shiver me feathers, that's a fine bridge! Now a rainbow one, with your coloured wool!"
+    }
+   ]
+  },
+  {
+   "id": "balloon",
+   "type": "build",
+   "blueprint": "balloon",
+   "helper": "🐧 Captain Gust",
+   "text": "Build a hot-air balloon 🎈",
+   "startDialogue": [
+    {
+     "who": "gust",
+     "text": "Now, the balloon! Wool on top, a basket at the bottom. Use any colours you like!"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "gust",
+     "text": "She's BEAUTIFUL! The finest balloon in the sky! All aboard for the Cloud Temple!"
+    }
+   ]
+  },
+  {
+   "id": "fly",
+   "type": "minigame",
+   "minigame": "balloon",
+   "endAt": "templeStart",
+   "text": "Fly to the Cloud Temple ☁️"
+  },
+  {
+   "id": "shard",
+   "type": "collect",
+   "item": "shard",
+   "text": "Find the shard in the Cloud Temple 💖",
+   "startDialogue": [
+    {
+     "who": "gust",
+     "text": "Land ho! There's the Cloud Temple. The shard is inside!"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "Two shards! Halfway there, my brave builders!"
+    },
+    {
+     "who": "gust",
+     "text": "Ahoy! Look who followed us all the way up here: a baby Puffsheep! She wants to come with you."
+    },
+    {
+     "who": "gust",
+     "text": "Her name is Puff. And here's a spare pilot's cap. You fly like a true captain!"
+    }
+   ],
+   "grant": {
+    "pet": "puff",
+    "friend": "gust",
+    "cosmetic": "aviatorCap",
+    "coins": 40
+   }
+  }
+ ]
+}

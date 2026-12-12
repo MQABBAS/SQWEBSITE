@@ -1,11 +1,14 @@
 [
-  { "id": "bug", "name": "Banana Bug", "icon": "🐞", "how": "Buy it in the 🛒 Shop", "price": 400, "move": "fly", "perk": "magnet", "perkText": "Pulls nearby coins, bananas and berries to you" },
-  { "id": "fox", "name": "Kit the Fox Cub", "icon": "🦊", "how": "Hiding in the Whispering Forest (Level 2)", "move": "walk", "perk": "sniff", "perkText": "Sniffs out coins: follow the little 🪙 arrow!" },
-  { "id": "crab", "name": "Pinchy the Crab", "icon": "🦀", "how": "Living in a sandcastle on Sunny Shore (Level 3)", "move": "walk", "perk": "dig", "perkText": "Finds buried treasure ✨ spots in every level" },
-  { "id": "owl", "name": "Hootie the Owlet", "icon": "🦉", "how": "A gift from Professor Hoot (Level 4)", "move": "fly", "perk": "light", "perkText": "Glows softly to light up dark places" },
-  { "id": "puppy", "name": "Bean the Puppy", "icon": "🐶", "how": "Rescued from a capsule (Level 5)", "move": "hop", "perk": "warn", "perkText": "Barks to warn you before Dr. Peel looks" },
-  { "id": "butterfly", "name": "Flutter the Butterfly", "icon": "🦋", "how": "A reward box after Level 3, or the 🛒 Shop", "price": 600, "move": "fly", "perk": "nectar", "perkText": "Shares nectar, so you get hungry more slowly" },
-  { "id": "blip", "name": "Blip the Baby Alien", "icon": "👾", "how": "Beat ZORGAX the alien (Level 2 or 3)", "move": "fly", "perk": "zap", "perkText": "Zaps nearby coins with a little ⚡ and brings them to you" },
-  { "id": "mochi", "name": "Mochi the Moon Bunny", "icon": "🐰", "how": "A gift from Nana Mochi on the Moon (Level 6)", "move": "hop", "perk": "moonjump", "perkText": "Moon magic: you jump higher everywhere!" },
-  { "id": "twinkle", "name": "Twinkle the Star", "icon": "⭐", "how": "The lonely star in the Gloom Crown (Level 8)", "move": "fly", "perk": "light", "perkText": "Shines brightly to light up dark places" }
+  {"id": "bug", "name": "Banana Bug", "icon": "🐞", "how": "Buy it in the 🛒 Shop", "price": 400, "move": "fly", "perk": "magnet", "perkText": "Pulls nearby coins, bananas and berries to you"},
+  {"id": "fox", "name": "Kit the Fox Cub", "icon": "🦊", "how": "Hiding in the Whispering Forest (Level 2)", "move": "walk", "perk": "sniff", "perkText": "Sniffs out coins: follow the little 🪙 arrow!"},
+  {"id": "crab", "name": "Pinchy the Crab", "icon": "🦀", "how": "Living in a sandcastle on Sunny Shore (Level 3)", "move": "walk", "perk": "dig", "perkText": "Finds buried treasure ✨ spots in every level"},
+  {"id": "owl", "name": "Hootie the Owlet", "icon": "🦉", "how": "A gift from Professor Hoot (Level 4)", "move": "fly", "perk": "light", "perkText": "Glows softly to light up dark places"},
+  {"id": "puppy", "name": "Bean the Puppy", "icon": "🐶", "how": "Rescued from a capsule (Level 5)", "move": "hop", "perk": "warn", "perkText": "Barks to warn you before Dr. Peel looks"},
+  {"id": "butterfly", "name": "Flutter the Butterfly", "icon": "🦋", "how": "A reward box after Level 3, or the 🛒 Shop", "price": 600, "move": "fly", "perk": "nectar", "perkText": "Shares nectar, so you get hungry more slowly"},
+  {"id": "blip", "name": "Blip the Baby Alien", "icon": "👾", "how": "Beat ZORGAX the alien (Level 2 or 3)", "move": "fly", "perk": "zap", "perkText": "Zaps nearby coins with a little ⚡ and brings them to you"},
+  {"id": "mochi", "name": "Mochi the Moon Bunny", "icon": "🐰", "how": "A gift from Nana Mochi on the Moon (Level 6)", "move": "hop", "perk": "moonjump", "perkText": "Moon magic: you jump higher everywhere!"},
+  {"id": "twinkle", "name": "Twinkle the Star", "icon": "⭐", "how": "The lonely star in the Gloom Crown (Level 8)", "move": "fly", "perk": "light", "perkText": "Shines brightly to light up dark places"},
+  {"id": "pebble", "name": "Pebble the Rock-Pup", "icon": "🪨", "how": "A gift from Ruby in the Glimmer Caves (Level 10)", "move": "hop", "perk": "mine", "perkText": "Helps you dig: you break blocks much faster"},
+  {"id": "puff", "name": "Puff the Baby Puffsheep", "icon": "🐑", "how": "Follows you home from the Sky Islands (Level 11)", "move": "hop", "perk": "wool", "perkText": "Puffsheep give you extra wool"},
+  {"id": "grumjr", "name": "Grum Jr.", "icon": "🗿", "how": "A gift from Grumblock (Level 13)", "move": "hop", "perk": "builder", "perkText": "Sometimes a block you place is free!"}
 ]

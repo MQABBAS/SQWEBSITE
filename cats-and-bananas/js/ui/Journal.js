@@ -31,6 +31,12 @@ const FRIENDS = [
   { id: 'jiggle', icon: '🟠', name: 'Jiggle', where: 'Planet Bloop · Level 7', desc: 'An orange Wobbler who loves strawberry pond-water.' },
   { id: 'king', icon: '👑', name: 'King Bloop', where: 'Gloom Mothership · Level 8', desc: "Glim's dad, the jolly jelly king. Was locked in a cell until you freed him." },
   { id: 'twinkle', icon: '⭐', name: 'Twinkle', where: 'Gloom Mothership · Level 8', desc: 'A lonely little star the crown kept in a jar. Now she lights your way!' },
+  { id: 'mortar', icon: '🦫', name: 'Master Mortar', where: 'Cubehaven Meadow · Level 9', desc: 'The chief builder of Cubehaven. Has a trowel for every occasion. Says "butter my bricks!"' },
+  { id: 'pixel', icon: '🤖', name: 'Pixel', where: 'Cubehaven Meadow · Level 9', desc: 'Helper-Bot model 3000. You dug him out of the rubble. Happiness meter: always 100%.' },
+  { id: 'ruby', icon: '🐹', name: 'Ruby', where: 'Glimmer Caves · Level 10', desc: 'The best miner in Cubehaven, and the proudest mole mum. Can dig in the dark.' },
+  { id: 'gust', icon: '🐧', name: 'Captain Gust', where: 'Sky Islands · Level 11', desc: 'A puffin sky pilot. Says "ahoy" to everybody, even clouds.' },
+  { id: 'sandy', icon: '🐫', name: 'Sandy', where: 'Sunstone Ruins · Level 12', desc: 'Guardian of the Sunstone Ruins. Very good at carrying things. And at being brave.' },
+  { id: 'grumblock', icon: '🗿', name: 'Grumblock', where: "Grumblock's Fortress · Level 13", desc: 'A rock giant who only wanted to build. Now he is the gentlest builder in Cubehaven. Still drops a few blocks. 💖' },
 ];
 
 export const NOTES = {
@@ -41,6 +47,11 @@ export const NOTES = {
   5: "Lab Note #5. Note to self: if anyone ever has all four powers, ASK FOR HELP. Don't keep friends in capsules. Friends work better than bolts. 💛",
   6: "Glim's Diary #1. I flew all the way to Earth in a tiny pod to find help. The banana hero said YES straight away! I think I have a new best friend. 💗",
   7: "Glim's Diary #2. When I was little, Twinkle the star sang me to sleep every night. Then the crown took her away. I hope she is okay up there…",
+  9: "Builder's Note #1. Every great house starts with one block. Then another. Then another. That's the whole secret! — Master M.",
+  10: "Builder's Note #2. Dark places are only scary until somebody brings a lamp. Be the one who brings the lamp. 🏮",
+  11: "Builder's Note #3. A bridge is just a promise made of planks: 'I will meet you on the other side.' 🌉",
+  12: "Builder's Note #4. If your plan gets stuck, pull the lever and start again. Starting again is not losing. It's learning!",
+  13: "Builder's Note #5. Grumblock once dropped 11 blocks in a row. On the 12th try, it stayed. Mistakes can be fixed. We rebuild together. 🧱💖",
   8: "Glim's Diary #3. Daddy says the Gloom Crown was once just a lonely space rock that nobody played with. Maybe being grumpy is just being lonely? 🤔",
 };
 
@@ -63,9 +74,11 @@ export function openJournal(onClose) {
         : `<div class="fcard locked"><span class="ico">❔</span><b>???</b><small>${esc(f.where)}</small></div>`).join('') + '</div>';
     },
     notes: () => {
-      const total = s.levelUnlocked >= 6 ? 8 : 5;
-      return `<p class="center muted">One secret note is hidden in every level. Found: ${s.notes.length} / ${total}</p>` + Array.from({ length: total }, (_, i) => i + 1).map(n => s.notes.includes(n)
-        ? `<div class="note-card"><b>${n > 5 ? '💗' : '📜'} Level ${n}</b><p>${esc(NOTES[n])}</p></div>`
+      const total = s.levelUnlocked >= 9 ? 13 : s.levelUnlocked >= 6 ? 8 : 5;
+      const shards = (s.shards || []).length;
+      const heart = s.levelUnlocked >= 9 ? `<div class="note-card" style="background:#FFE8F4"><b>💖 Builder's Heart shards: ${shards} / 4</b><p style="font-style:normal">${'💖'.repeat(shards)}${'🤍'.repeat(Math.max(0, 4 - shards))}</p></div>` : '';
+      return heart + `<p class="center muted">One secret note is hidden in every level. Found: ${s.notes.length} / ${total}</p>` + Array.from({ length: total }, (_, i) => i + 1).map(n => s.notes.includes(n)
+        ? `<div class="note-card"><b>${n > 8 ? '📐' : n > 5 ? '💗' : '📜'} Level ${n}</b><p>${esc(NOTES[n])}</p></div>`
         : `<div class="note-card locked"><b>🔒 Level ${n}</b><p>Still hidden somewhere in Level ${n}… look up high, or even underwater!</p></div>`).join('');
     },
     form: () => {

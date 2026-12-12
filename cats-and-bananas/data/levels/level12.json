@@ -1,0 +1,495 @@
+{
+ "id": 12,
+ "name": "Sunstone Ruins",
+ "world": "block",
+ "theme": "ruins",
+ "music": "ruins",
+ "worldWidth": 5600,
+ "playerStart": 140,
+ "jumpHeight": 60,
+ "companion": true,
+ "startNeeds": {
+  "hunger": 75,
+  "thirst": 70
+ },
+ "noWaterHint": "It's hot! Drink at the oasis well 💧",
+ "terrain": [
+  {
+   "from": 14,
+   "to": 17,
+   "h": 1,
+   "top": "sand",
+   "fill": "sand"
+  },
+  {
+   "from": 17,
+   "to": 21,
+   "h": 2,
+   "top": "sand",
+   "fill": "sand"
+  },
+  {
+   "from": 21,
+   "to": 24,
+   "h": 1,
+   "top": "sand",
+   "fill": "sand"
+  },
+  {
+   "from": 84,
+   "to": 88,
+   "h": 1,
+   "top": "sand",
+   "fill": "sand"
+  },
+  {
+   "from": 92,
+   "to": 95,
+   "h": 1,
+   "top": "sandstone",
+   "fill": "sandstone"
+  },
+  {
+   "from": 95,
+   "to": 97,
+   "h": 2,
+   "top": "sandstone",
+   "fill": "sandstone"
+  },
+  {
+   "from": 101,
+   "to": 106,
+   "h": 1,
+   "top": "sand",
+   "fill": "sand"
+  },
+  {
+   "from": 110,
+   "to": 112,
+   "h": 1,
+   "top": "sandstone",
+   "fill": "sandstone"
+  },
+  {
+   "from": 112,
+   "to": 114,
+   "h": 2,
+   "top": "sandstone",
+   "fill": "sandstone"
+  },
+  {
+   "from": 114,
+   "to": 116,
+   "h": 1,
+   "top": "sandstone",
+   "fill": "sandstone"
+  }
+ ],
+ "art": [
+  {
+   "col": 27,
+   "row": 3,
+   "lines": [
+    "T",
+    "T",
+    "T",
+    "T"
+   ]
+  },
+  {
+   "col": 29,
+   "row": 1,
+   "lines": [
+    "T",
+    "T"
+   ]
+  },
+  {
+   "col": 33,
+   "row": 0,
+   "lines": [
+    "P"
+   ]
+  },
+  {
+   "col": 39,
+   "row": 1,
+   "lines": [
+    ".P",
+    "ss"
+   ]
+  },
+  {
+   "col": 49,
+   "row": 0,
+   "lines": [
+    "P"
+   ]
+  },
+  {
+   "col": 51,
+   "row": 1,
+   "lines": [
+    ".T",
+    "TT"
+   ]
+  },
+  {
+   "col": 58,
+   "row": 8,
+   "lines": [
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X"
+   ]
+  },
+  {
+   "col": 59,
+   "row": 8,
+   "lines": [
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X",
+    "X"
+   ]
+  },
+  {
+   "col": 126,
+   "row": 1,
+   "lines": [
+    ".T.",
+    "TTT"
+   ]
+  }
+ ],
+ "blueprints": [
+  {
+   "id": "statue",
+   "name": "Sun Statue",
+   "icon": "☀️",
+   "col": 66,
+   "row": 5,
+   "lines": [
+    ".TTT.",
+    "TTTTT",
+    "TkTkT",
+    "TTTTT",
+    ".TTT.",
+    "..T.."
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "type": "npc",
+   "id": "pixel",
+   "look": "pixel",
+   "x": 300
+  },
+  {
+   "type": "npc",
+   "id": "mortar",
+   "look": "mortar",
+   "x": 180
+  },
+  {
+   "type": "well",
+   "x": 420,
+   "drink": true
+  },
+  {
+   "type": "workbench",
+   "x": 1060
+  },
+  {
+   "type": "sign",
+   "x": 1260,
+   "text": "Push the stones\nonto the plates!"
+  },
+  {
+   "type": "plate",
+   "x": 1420
+  },
+  {
+   "type": "plate",
+   "x": 1660
+  },
+  {
+   "type": "plate",
+   "x": 1900
+  },
+  {
+   "type": "lever",
+   "x": 1500
+  },
+  {
+   "type": "lever",
+   "x": 2140
+  },
+  {
+   "type": "well",
+   "x": 2500,
+   "drink": true
+  },
+  {
+   "type": "npc",
+   "id": "sandy",
+   "look": "sandy",
+   "x": 2940,
+   "from": "sandy"
+  },
+  {
+   "type": "marker",
+   "id": "chaseStart",
+   "x": 3220
+  },
+  {
+   "type": "flag",
+   "id": "finish",
+   "x": 4820,
+   "label": "🏁 SAFE!",
+   "color": "#7CE8A3"
+  },
+  {
+   "type": "shard",
+   "x": 5100
+  },
+  {
+   "type": "banana",
+   "x": 500
+  },
+  {
+   "type": "banana",
+   "x": 2580
+  },
+  {
+   "type": "banana",
+   "x": 4900
+  },
+  {
+   "type": "coin",
+   "x": 220
+  },
+  {
+   "type": "coin",
+   "x": 620
+  },
+  {
+   "type": "coin",
+   "x": 780,
+   "row": 2
+  },
+  {
+   "type": "coin",
+   "x": 900
+  },
+  {
+   "type": "coin",
+   "x": 1140,
+   "row": 4
+  },
+  {
+   "type": "coin",
+   "x": 1380,
+   "row": 2
+  },
+  {
+   "type": "coin",
+   "x": 1820
+  },
+  {
+   "type": "coin",
+   "x": 2180
+  },
+  {
+   "type": "coin",
+   "x": 2540
+  },
+  {
+   "type": "coin",
+   "x": 2820,
+   "row": 7
+  },
+  {
+   "type": "coin",
+   "x": 3100
+  },
+  {
+   "type": "coin",
+   "x": 4980
+  },
+  {
+   "type": "coin",
+   "x": 5220
+  },
+  {
+   "type": "coin",
+   "x": 5420
+  },
+  {
+   "type": "note",
+   "x": 1100,
+   "row": 5
+  }
+ ],
+ "tasks": [
+  {
+   "id": "start",
+   "type": "talk",
+   "npc": "pixel",
+   "text": "Talk to Pixel 🤖",
+   "startDialogue": [
+    {
+     "who": "narrator",
+     "text": "Captain Gust's balloon floats down onto the hot golden sand of the Sunstone Ruins…"
+    },
+    {
+     "who": "hero",
+     "text": "Phew, it's HOT here! Where's the next shard?"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "pixel",
+     "text": "Beep! Shard signal detected… behind the giant Sun Gate. It is locked. Very locked. Super-duper locked."
+    },
+    {
+     "who": "mortar",
+     "text": "The old Sun Gate opens when all three pressure plates are pressed. But first, let's gather some sand."
+    }
+   ],
+   "grant": {
+    "tools": [
+     "woodPick"
+    ]
+   }
+  },
+  {
+   "id": "sand",
+   "type": "gather",
+   "block": "sand",
+   "count": 6,
+   "text": "Dig 6 sand 🟨 from the dunes"
+  },
+  {
+   "id": "sandstone",
+   "type": "craft",
+   "item": "sandstone",
+   "count": 2,
+   "text": "Make Sunstone blocks 🟡 at the Workbench (2 times)",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Squish sand together at the Workbench and you get Sunstone, the strongest desert block!"
+    }
+   ]
+  },
+  {
+   "id": "plates",
+   "type": "collect",
+   "item": "plate",
+   "count": 3,
+   "openGate": true,
+   "text": "Push 3 stones onto the plates 🟤 (walk into them!)",
+   "tip": "jump",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "See those big brown push-stones? Walk into one to PUSH it. They're far too heavy to break."
+    },
+    {
+     "who": "mortar",
+     "text": "Push each stone onto a yellow plate. If one gets stuck, pull a 🔄 lever and the stones go back!"
+    },
+    {
+     "who": "pixel",
+     "text": "Hint: you can only push, never pull. To push a stone the other way, JUMP over it first! Beep."
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "pixel",
+     "text": "All three plates pressed! The Sun Gate is… OPENING! Beep beep hooray!"
+    }
+   ]
+  },
+  {
+   "id": "statue",
+   "type": "build",
+   "blueprint": "statue",
+   "text": "Rebuild the broken Sun Statue ☀️",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Oh no, the Crumblers smashed the Sun Statue! Let's rebuild it with your Sunstone. It needs two crystal eyes too."
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "hero",
+     "text": "Look! Someone's peeking out from behind the statue…"
+    }
+   ]
+  },
+  {
+   "id": "sandy",
+   "type": "talk",
+   "npc": "sandy",
+   "text": "Say hello to the camel 🐫",
+   "endDialogue": [
+    {
+     "who": "sandy",
+     "text": "Oh my sunny stars! You fixed the Sun Statue! I'm Sandy, the guardian of these ruins."
+    },
+    {
+     "who": "sandy",
+     "text": "I hid when the Crumblers came. But careful: Grumblock left a GIANT sand-ball at the top of the hill…"
+    },
+    {
+     "who": "sandy",
+     "text": "When you go for the shard, it will roll! Run like the wind, to the 🏁 flag!"
+    }
+   ]
+  },
+  {
+   "id": "chase",
+   "type": "minigame",
+   "minigame": "sandChase",
+   "at": "chaseStart",
+   "radius": 70,
+   "target": "finish",
+   "text": "RUN to the 🏁 flag!"
+  },
+  {
+   "id": "shard",
+   "type": "collect",
+   "item": "shard",
+   "text": "Grab the third shard 💖",
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "Three shards! Only one left, and it's in Grumblock's own fortress…"
+    },
+    {
+     "who": "sandy",
+     "text": "I'm coming with you! Camels are VERY good at carrying things. And at being brave. Mostly carrying things."
+    }
+   ],
+   "grant": {
+    "friend": "sandy",
+    "coins": 60
+   }
+  }
+ ]
+}

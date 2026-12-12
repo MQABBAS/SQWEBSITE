@@ -1,0 +1,477 @@
+{
+ "id": 9,
+ "name": "Cubehaven Meadow",
+ "world": "block",
+ "theme": "meadow",
+ "music": "cubehaven",
+ "worldWidth": 4400,
+ "playerStart": 140,
+ "jumpHeight": 60,
+ "companion": true,
+ "startNeeds": {
+  "hunger": 85,
+  "thirst": 85
+ },
+ "noWaterHint": "Drink at the well 💧",
+ "terrain": [
+  {
+   "from": 46,
+   "to": 51,
+   "h": 1,
+   "top": "grass",
+   "fill": "dirt"
+  },
+  {
+   "from": 65,
+   "to": 110,
+   "h": 4,
+   "top": "grass",
+   "fill": "stone"
+  },
+  {
+   "from": 84,
+   "to": 110,
+   "h": 5,
+   "top": "grass",
+   "fill": "stone"
+  }
+ ],
+ "trees": [
+  {
+   "col": 11,
+   "h": 3
+  },
+  {
+   "col": 15,
+   "h": 4
+  },
+  {
+   "col": 20,
+   "h": 3
+  },
+  {
+   "col": 24,
+   "h": 4
+  },
+  {
+   "col": 52,
+   "h": 3
+  },
+  {
+   "col": 76,
+   "h": 3
+  },
+  {
+   "col": 95,
+   "h": 4
+  }
+ ],
+ "art": [
+  {
+   "col": 54,
+   "row": 2,
+   "lines": [
+    "c..",
+    "cp.",
+    "cpx"
+   ]
+  },
+  {
+   "col": 57,
+   "row": 1,
+   "lines": [
+    "xxxx",
+    "xxxx"
+   ]
+  },
+  {
+   "col": 5,
+   "row": 0,
+   "lines": [
+    "o"
+   ]
+  },
+  {
+   "col": 33,
+   "row": 0,
+   "lines": [
+    "o"
+   ]
+  },
+  {
+   "col": 101,
+   "row": 5,
+   "lines": [
+    "k"
+   ]
+  }
+ ],
+ "blueprints": [
+  {
+   "id": "house",
+   "name": "Your First House",
+   "icon": "🏠",
+   "col": 36,
+   "row": 4,
+   "lines": [
+    ".rrrrr.",
+    "rrrrrrr",
+    "ppppppp",
+    "D.....W",
+    "D..B..p"
+   ]
+  },
+  {
+   "id": "stairs",
+   "name": "Stairs",
+   "icon": "🪜",
+   "col": 62,
+   "row": 2,
+   "lines": [
+    "..p",
+    ".pp",
+    "ppp"
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "type": "sign",
+   "x": 120,
+   "text": "Welcome to\nCUBEHAVEN 🧱"
+  },
+  {
+   "type": "npc",
+   "id": "mortar",
+   "look": "mortar",
+   "x": 340
+  },
+  {
+   "type": "well",
+   "x": 1140,
+   "drink": true
+  },
+  {
+   "type": "workbench",
+   "x": 1260
+  },
+  {
+   "type": "banana",
+   "x": 540,
+   "row": 0
+  },
+  {
+   "type": "banana",
+   "x": 1740
+  },
+  {
+   "type": "banana",
+   "x": 3620
+  },
+  {
+   "type": "coin",
+   "x": 140
+  },
+  {
+   "type": "coin",
+   "x": 380
+  },
+  {
+   "type": "coin",
+   "x": 700
+  },
+  {
+   "type": "coin",
+   "x": 900
+  },
+  {
+   "type": "coin",
+   "x": 1220
+  },
+  {
+   "type": "coin",
+   "x": 1820
+  },
+  {
+   "type": "coin",
+   "x": 1940
+  },
+  {
+   "type": "coin",
+   "x": 2460
+  },
+  {
+   "type": "coin",
+   "x": 2820
+  },
+  {
+   "type": "coin",
+   "x": 3220
+  },
+  {
+   "type": "coin",
+   "x": 3540
+  },
+  {
+   "type": "coin",
+   "x": 4020
+  },
+  {
+   "type": "coin",
+   "x": 4260
+  },
+  {
+   "type": "beep",
+   "x": 2360,
+   "until": "talkPixel"
+  },
+  {
+   "type": "npc",
+   "id": "pixel",
+   "look": "pixel",
+   "x": 2360,
+   "from": "talkPixel"
+  },
+  {
+   "type": "flag",
+   "id": "lookout",
+   "x": 3220,
+   "label": "LOOKOUT",
+   "color": "#FFE066"
+  },
+  {
+   "type": "note",
+   "x": 980,
+   "row": 7
+  }
+ ],
+ "tasks": [
+  {
+   "id": "meet",
+   "type": "talk",
+   "npc": "mortar",
+   "text": "Say hello to the beaver builder 🦫",
+   "startDialogue": [
+    {
+     "who": "narrator",
+     "text": "Twinkle's star-map led you somewhere brand new… a land made entirely of BLOCKS. Welcome to Cubehaven! 🧱"
+    },
+    {
+     "who": "hero",
+     "text": "Whoa! The trees are blocks. The hills are blocks. Even the SUN is a block!"
+    },
+    {
+     "who": "buddy",
+     "text": "And somebody's waving at us. Is that… a beaver in a hard hat?"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "Well, butter my bricks! Visitors! I'm Master Mortar, chief builder of Cubehaven."
+    },
+    {
+     "who": "mortar",
+     "text": "Our town was built by the magic Builder's Heart crystal. But it SHATTERED into four shards…"
+    },
+    {
+     "who": "mortar",
+     "text": "The pieces made a huge grumpy rock giant called GRUMBLOCK. And now little Crumblers are knocking everything down!"
+    },
+    {
+     "who": "hero",
+     "text": "We'll help! We're really good at helping. And at bananas."
+    },
+    {
+     "who": "mortar",
+     "text": "Ho ho! Then welcome to the Order of the Trowel! Every builder starts the same way: with a log."
+    }
+   ]
+  },
+  {
+   "id": "logs",
+   "type": "gather",
+   "block": "log",
+   "count": 6,
+   "text": "Chop 6 logs 🪵 (tap a tree trunk!)",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Walk up to a tree and TAP its trunk to chop. Keep your paw on it! On a computer you can right-click too."
+    }
+   ]
+  },
+  {
+   "id": "planks",
+   "type": "craft",
+   "item": "planks",
+   "count": 2,
+   "text": "Make planks at the 🔨 Workbench (2 times)",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Splendid chopping! Now take the logs to the Workbench by the well. Stand next to it and press 🔨 Craft."
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "Planks! The builder's best friend. Here: some roof tiles, a door, a window and a cosy bed from my workshop."
+    }
+   ],
+   "grant": {
+    "blocks": {
+     "roof": 12,
+     "door": 2,
+     "window": 1,
+     "bed": 1
+    }
+   }
+  },
+  {
+   "id": "house",
+   "type": "build",
+   "blueprint": "house",
+   "text": "Build your first house 🏠",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Now the fun part! See the glowing blueprint? Press 🧱 BUILD, then tap the glowing spots."
+    },
+    {
+     "who": "mortar",
+     "text": "The blueprint helper picks the right block for you. Start at the bottom and work up!"
+    },
+    {
+     "who": "mortar",
+     "text": "Hurry though: the sun sets soon, and you'll want a roof over your head at night."
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "MAGNIFICENT! A real house, with a door, a window and a bed! You're a natural."
+    },
+    {
+     "who": "hero",
+     "text": "Our very own house! Is it getting dark…?"
+    }
+   ]
+  },
+  {
+   "id": "crumblers",
+   "type": "collect",
+   "item": "crumbler",
+   "count": 3,
+   "night": true,
+   "text": "Night! Shoo 3 Crumblers 💨 (tap them)",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "Crumblers! Little grumpy dust-blobs that come out at night. They nibble blocks. Nom nom nom."
+    },
+    {
+     "who": "mortar",
+     "text": "Don't worry, they're not scary, just naughty. TAP them and they go POOF! And they can't get through walls or doors."
+    }
+   ]
+  },
+  {
+   "id": "sleep",
+   "type": "action",
+   "action": "sleep",
+   "morning": true,
+   "text": "Go to bed! 🛏️ (stand by your bed and tap 🛏️ Sleep)",
+   "startDialogue": [
+    {
+     "who": "hero",
+     "text": "*yaaawn* Shooing Crumblers is tiring work. Time for bed in our new house!"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "Good morning, sleepyhead! Did you hear that in the night? Beep… beep… from the old workshop."
+    },
+    {
+     "who": "buddy",
+     "text": "The Crumblers knocked it right over! Something's stuck under the rubble!"
+    }
+   ]
+  },
+  {
+   "id": "dig",
+   "type": "gather",
+   "block": "rubble",
+   "count": 8,
+   "text": "Dig through the rubble 🧱 (beep… beep…?)"
+  },
+  {
+   "id": "talkPixel",
+   "type": "talk",
+   "npc": "pixel",
+   "text": "Say hi to the little robot 🤖",
+   "startDialogue": [
+    {
+     "who": "pixel",
+     "text": "BEEP BOOP! System… rebooting… 87%… 99%… ONLINE!"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "pixel",
+     "text": "Greetings! I am PIXEL, Helper-Bot model 3000. Thank you for digging me out! My happiness meter is at 100%!"
+    },
+    {
+     "who": "pixel",
+     "text": "My sensors detect the first shard of the Builder's Heart. It is deep in the Glimmer Caves! Beep!"
+    },
+    {
+     "who": "mortar",
+     "text": "Then we need a good look at the land. Let's get up to the lookout on the hill."
+    }
+   ],
+   "grant": {
+    "friend": "pixel"
+   }
+  },
+  {
+   "id": "stairs",
+   "type": "build",
+   "blueprint": "stairs",
+   "text": "Build stairs 🪜 up the cliff",
+   "startDialogue": [
+    {
+     "who": "mortar",
+     "text": "That cliff is too tall to jump! Builders don't climb cliffs, we build STAIRS. One block at a time."
+    }
+   ]
+  },
+  {
+   "id": "lookout",
+   "type": "reach",
+   "target": "lookout",
+   "radius": 70,
+   "yRadius": 120,
+   "text": "Climb up to the lookout 🚩",
+   "endDialogue": [
+    {
+     "who": "hero",
+     "text": "Wow! You can see ALL of Cubehaven from up here!"
+    },
+    {
+     "who": "pixel",
+     "text": "Zooming… there! Far away. A dark fortress with a rock giant on top. That is Grumblock's Fortress."
+    },
+    {
+     "who": "mortar",
+     "text": "First, the Glimmer Caves. My old friend Ruby the mole lives down there. Let's go and find the first shard!"
+    }
+   ],
+   "grant": {
+    "friend": "mortar",
+    "coins": 40
+   }
+  }
+ ]
+}

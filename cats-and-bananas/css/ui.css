@@ -331,3 +331,22 @@ p { margin: 6px 0; }
 .story-box .row .pg { margin-right: auto; font-weight: 900; }
 .story-box.turn .txt { animation: storyIn .45s ease-out; }
 @keyframes storyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 🔨 Workbench (Chapter 3) ---------- */
+.panel.workbench { width: min(640px, 96vw); max-height: 92vh; display: flex; flex-direction: column; }
+.workbench .sub { margin: 0 0 6px; text-align: center; }
+.workbench .recipes { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 4px 6px; }
+.recipe { display: flex; align-items: center; gap: 8px; border: 3px solid var(--brown); border-radius: 14px; background: #FFF9E8; padding: 6px 10px; opacity: .78; }
+.recipe.can { opacity: 1; background: #EFFFF0; box-shadow: 0 0 0 3px #7CE8A3 inset; }
+.recipe.owned { opacity: .6; background: #F2EEF8; }
+.recipe .needs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1.2; }
+.recipe .needs i { font-style: normal; font-weight: 900; }
+.recipe .need { display: inline-flex; flex-direction: column; align-items: center; font-weight: 900; font-size: 18px; border-radius: 10px; padding: 2px 6px; background: #fff; border: 2px solid #E8C8A0; }
+.recipe .need small { font-size: 10px; font-weight: 800; color: #8a7a68; white-space: nowrap; }
+.recipe .need.ok { border-color: #7CE8A3; }
+.recipe .need.no { border-color: #FF9F9F; }
+.recipe .arrow { font-style: normal; font-size: 22px; font-weight: 900; }
+.recipe .out { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.recipe .out .big { font-size: 28px; line-height: 1; }
+.recipe .out small { font-size: 11px; color: #8a7a68; }
+@media (max-height: 420px) { .recipe { padding: 3px 8px; } .recipe .need { font-size: 15px; } .recipe .out .big { font-size: 22px; } }

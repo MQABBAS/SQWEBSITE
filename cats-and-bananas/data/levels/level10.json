@@ -1,0 +1,480 @@
+{
+ "id": 10,
+ "name": "Glimmer Caves",
+ "world": "block",
+ "theme": "caves",
+ "music": "caves",
+ "worldWidth": 4800,
+ "playerStart": 140,
+ "jumpHeight": 60,
+ "companion": true,
+ "startNeeds": {
+  "hunger": 80,
+  "thirst": 80
+ },
+ "noWaterHint": "Drink at the underground spring 💧",
+ "terrain": [
+  {
+   "from": 30,
+   "to": 34,
+   "h": 1,
+   "top": "stone",
+   "fill": "stone"
+  },
+  {
+   "from": 50,
+   "to": 54,
+   "h": 1,
+   "top": "stone",
+   "fill": "stone"
+  },
+  {
+   "from": 70,
+   "to": 76,
+   "h": 2,
+   "top": "stone",
+   "fill": "stone"
+  },
+  {
+   "from": 76,
+   "to": 80,
+   "h": 1,
+   "top": "stone",
+   "fill": "stone"
+  }
+ ],
+ "art": [
+  {
+   "col": 0,
+   "row": 8,
+   "lines": [
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+   ]
+  },
+  {
+   "col": 0,
+   "row": 7,
+   "lines": [
+    "ssssssssss.....ssssssss....sss....ssssssss.....ssss......sssss..ss..sssss....ssssss.....ssssssssssss......ssssssssssssssss"
+   ]
+  },
+  {
+   "col": 0,
+   "row": 6,
+   "lines": [
+    "ss....s........sss........N......s.....s...................ss.......s...........ss...........sss..............sss..sss"
+   ]
+  },
+  {
+   "col": 16,
+   "row": 6,
+   "lines": [
+    "ss",
+    "ss",
+    "sN",
+    "ss",
+    "ss",
+    "ss",
+    "ss"
+   ]
+  },
+  {
+   "col": 23,
+   "row": 3,
+   "lines": [
+    "sCs",
+    "sCC",
+    "ssC",
+    "sss"
+   ]
+  },
+  {
+   "col": 42,
+   "row": 2,
+   "lines": [
+    "sssss",
+    "s...s",
+    "s...s"
+   ]
+  },
+  {
+   "col": 62,
+   "row": 2,
+   "lines": [
+    "sssss",
+    "s...s",
+    "s...s"
+   ]
+  },
+  {
+   "col": 86,
+   "row": 3,
+   "lines": [
+    "sssss",
+    "sCssN",
+    "s...s",
+    "s...s"
+   ]
+  },
+  {
+   "col": 37,
+   "row": 1,
+   "lines": [
+    "N",
+    "s"
+   ]
+  },
+  {
+   "col": 57,
+   "row": 1,
+   "lines": [
+    "sN",
+    "ss"
+   ]
+  },
+  {
+   "col": 93,
+   "row": 0,
+   "lines": [
+    "N"
+   ]
+  },
+  {
+   "col": 110,
+   "row": 2,
+   "lines": [
+    "k.......k",
+    "kk.....kk",
+    "kkk...kkk"
+   ]
+  }
+ ],
+ "objects": [
+  {
+   "type": "npc",
+   "id": "ruby",
+   "look": "ruby",
+   "x": 260
+  },
+  {
+   "type": "well",
+   "x": 140,
+   "drink": true,
+   "light": 90
+  },
+  {
+   "type": "workbench",
+   "x": 420,
+   "light": 120
+  },
+  {
+   "type": "workbench",
+   "x": 1140,
+   "light": 120
+  },
+  {
+   "type": "dark",
+   "x": 1460
+  },
+  {
+   "type": "dark",
+   "x": 2260
+  },
+  {
+   "type": "dark",
+   "x": 3140
+  },
+  {
+   "type": "mole",
+   "x": 1780
+  },
+  {
+   "type": "mole",
+   "x": 2580
+  },
+  {
+   "type": "mole",
+   "x": 3540
+  },
+  {
+   "type": "banana",
+   "x": 820
+  },
+  {
+   "type": "banana",
+   "x": 2420
+  },
+  {
+   "type": "banana",
+   "x": 3940
+  },
+  {
+   "type": "well",
+   "x": 2660,
+   "drink": true,
+   "light": 90
+  },
+  {
+   "type": "coin",
+   "x": 500
+  },
+  {
+   "type": "coin",
+   "x": 860
+  },
+  {
+   "type": "coin",
+   "x": 1340
+  },
+  {
+   "type": "coin",
+   "x": 1620
+  },
+  {
+   "type": "coin",
+   "x": 1940
+  },
+  {
+   "type": "coin",
+   "x": 2140
+  },
+  {
+   "type": "coin",
+   "x": 2740
+  },
+  {
+   "type": "coin",
+   "x": 2980
+  },
+  {
+   "type": "coin",
+   "x": 3300
+  },
+  {
+   "type": "coin",
+   "x": 3820
+  },
+  {
+   "type": "coin",
+   "x": 4180
+  },
+  {
+   "type": "coin",
+   "x": 4500
+  },
+  {
+   "type": "cart",
+   "id": "cart",
+   "x": 4060,
+   "light": 140
+  },
+  {
+   "type": "marker",
+   "id": "cartEnd",
+   "x": 4340
+  },
+  {
+   "type": "shard",
+   "x": 4580
+  },
+  {
+   "type": "note",
+   "x": 2580,
+   "row": 3
+  }
+ ],
+ "tasks": [
+  {
+   "id": "ruby",
+   "type": "talk",
+   "npc": "ruby",
+   "text": "Find Ruby the mole 🐹",
+   "startDialogue": [
+    {
+     "who": "narrator",
+     "text": "Deep under Cubehaven, the Glimmer Caves sparkle in the dark…"
+    },
+    {
+     "who": "buddy",
+     "text": "It's SO dark in here. Stay close, {name}!"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "ruby",
+     "text": "Oh! Visitors! Sorry, I can't see very well. I'm Ruby, the best miner in all of Cubehaven!"
+    },
+    {
+     "who": "ruby",
+     "text": "The Crumblers sealed up our tunnels, and three of my baby moles are trapped behind the rocks! 😢"
+    },
+    {
+     "who": "hero",
+     "text": "We'll get them out! But… paws can't break stone."
+    },
+    {
+     "who": "ruby",
+     "text": "Then you need a PICKAXE. Here, take some wood from my store."
+    }
+   ],
+   "grant": {
+    "blocks": {
+     "planks": 3,
+     "log": 1
+    }
+   }
+  },
+  {
+   "id": "pick",
+   "type": "craft",
+   "helper": "🐹 Ruby",
+   "item": "woodPick",
+   "text": "Craft a wooden pickaxe ⛏️ at the Workbench",
+   "startDialogue": [
+    {
+     "who": "ruby",
+     "text": "A wooden pickaxe takes 3 planks and 1 log. Use the Workbench right here!"
+    }
+   ]
+  },
+  {
+   "id": "stone",
+   "type": "gather",
+   "block": "cobble",
+   "count": 6,
+   "text": "Mine 6 stone ⛏️ to open the tunnel",
+   "startDialogue": [
+    {
+     "who": "ruby",
+     "text": "Now mine through that stone wall! Tap a stone block and hold. Tink tink tink!"
+    }
+   ]
+  },
+  {
+   "id": "pick2",
+   "type": "craft",
+   "helper": "🐹 Ruby",
+   "item": "stonePick",
+   "text": "Craft a stone pickaxe ⛏️ (Workbench)",
+   "startDialogue": [
+    {
+     "who": "ruby",
+     "text": "Ooh, cobblestone! Make a STONE pickaxe at the next Workbench. It digs faster and can break crystal rock!"
+    }
+   ]
+  },
+  {
+   "id": "crystal",
+   "type": "gather",
+   "block": "crystal",
+   "count": 2,
+   "text": "Mine 2 glowing crystals 💎",
+   "startDialogue": [
+    {
+     "who": "ruby",
+     "text": "See the sparkly blue rocks? Crystals! Mine two of them. They glow even in the dark."
+    }
+   ]
+  },
+  {
+   "id": "lamp",
+   "type": "craft",
+   "helper": "🐹 Ruby",
+   "item": "lamp",
+   "text": "Craft glow-lamps 🏮 (crystal + planks)",
+   "endDialogue": [
+    {
+     "who": "ruby",
+     "text": "Glow-lamps! Here, have two more of mine. Put a lamp near each of the dark, scary spots."
+    }
+   ],
+   "grant": {
+    "blocks": {
+     "lamp": 2
+    }
+   }
+  },
+  {
+   "id": "dark",
+   "type": "collect",
+   "item": "darkspot",
+   "targetType": "dark",
+   "count": 3,
+   "text": "Light up 3 dark tunnels 🏮 (place a lamp near the eyes)",
+   "startDialogue": [
+    {
+     "who": "pixel",
+     "text": "Beep! I see glowing eyes in the dark. Probably nothing. Probably… place a lamp next to them!"
+    }
+   ]
+  },
+  {
+   "id": "moles",
+   "type": "collect",
+   "item": "mole",
+   "count": 3,
+   "text": "Rescue 3 baby moles 🐹 (dig them out!)",
+   "startDialogue": [
+    {
+     "who": "ruby",
+     "text": "Those eyes were just glow-worms! Phew. Now please, dig out my babies. Listen for little squeaks!"
+    }
+   ],
+   "endDialogue": [
+    {
+     "who": "ruby",
+     "text": "All three! My babies are safe! Thank you, thank you, THANK YOU!"
+    },
+    {
+     "who": "moles",
+     "text": "Squeak! Squeak squeak! (That means \"you're our hero!\")"
+    },
+    {
+     "who": "ruby",
+     "text": "The shard is at the end of the old mine track. It's too far to walk. Let's take the MINE-CART!"
+    }
+   ]
+  },
+  {
+   "id": "cart",
+   "type": "minigame",
+   "minigame": "minecart",
+   "at": "cart",
+   "radius": 90,
+   "endAt": "cartEnd",
+   "text": "Ride the mine-cart 🛤️",
+   "startDialogue": [
+    {
+     "who": "ruby",
+     "text": "All aboard! JUMP over gaps and rocks, DUCK under low beams, and grab the gems! Wheeee!"
+    }
+   ]
+  },
+  {
+   "id": "shard",
+   "type": "collect",
+   "item": "shard",
+   "text": "Grab the glowing shard 💖",
+   "endDialogue": [
+    {
+     "who": "mortar",
+     "text": "The first shard of the Builder's Heart! Feel how warm it is!"
+    },
+    {
+     "who": "ruby",
+     "text": "And I have a present for you. This little rock-pup has been following you around all day!"
+    },
+    {
+     "who": "ruby",
+     "text": "His name is Pebble. He LOVES digging. And here's my old miner's lamp hat, so you never get lost in the dark."
+    }
+   ],
+   "grant": {
+    "pet": "pebble",
+    "friend": "ruby",
+    "cosmetic": "minerLamp",
+    "coins": 40
+   }
+  }
+ ]
+}

@@ -21,6 +21,10 @@ const DEFAULT = {
   endingSeen: false,
   alien: { level: null, beaten: false, wins: 0, best: null }, // 👽 which level Zorgax attacks
   story: {},
+  blocks: {},           // 🧱 Chapter 3 block inventory { planks: 12 }
+  tools: {},            // ⛏️ { woodPick: true }
+  shards: [],           // 💖 Builder's Heart shards found (level numbers)
+  buildWorld: '',       // My Build World (saved blocks)
   unicorns: { friends: [], active: null, mode: 'home' }, // 🦄 unicorn friends; mode: walk | ride | home
   settings: { music: true, sfx: true, vibration: true, bigButtons: false, calmMode: false, aliens: true },
 };

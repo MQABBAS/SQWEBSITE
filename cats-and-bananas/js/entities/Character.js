@@ -261,7 +261,7 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
   const a = ANCH[type === 'chicken' ? 'chicken' : 'cat'];
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
-  if (cos.neck === 'shellNecklace' || cos.neck === 'starCape' || cos.neck === 'bowTie') {
+  if (cos.neck === 'shellNecklace' || cos.neck === 'starCape' || cos.neck === 'bowTie' || cos.neck === 'heartNecklace') {
     const [nx, ny] = a.neck;
     ctx.strokeStyle = OUT; ctx.lineWidth = 2;
     if (cos.neck === 'shellNecklace') {
@@ -272,6 +272,12 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
       ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx - 9, ny - 5); ctx.lineTo(nx - 9, ny + 5); ctx.closePath(); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx + 9, ny - 5); ctx.lineTo(nx + 9, ny + 5); ctx.closePath(); ctx.fill(); ctx.stroke();
       ell(ctx, nx, ny, 2.8, 2.8); ctx.fillStyle = '#8A5A2B'; ctx.fill(); ctx.stroke();
+    } else if (cos.neck === 'heartNecklace') {
+      // the Builder's Heart: a tiny pink crystal that glows
+      ctx.beginPath(); ctx.arc(nx, ny - 8, 12, 0.2 * Math.PI, 0.8 * Math.PI); ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
+      ctx.globalAlpha = 0.35 + Math.sin(t * 3) * 0.2; ell(ctx, nx, ny + 4, 8, 8); ctx.fillStyle = '#FF8FC8'; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(nx, ny - 1); ctx.lineTo(nx + 4.5, ny + 4); ctx.lineTo(nx, ny + 10); ctx.lineTo(nx - 4.5, ny + 4); ctx.closePath(); ctx.fillStyle = '#FF8FC8'; ctx.fill(); ctx.stroke();
     } else {
       ell(ctx, nx, ny, 4, 3.5); ctx.fillStyle = '#FFE066'; ctx.fill(); ctx.stroke();
     }
@@ -382,6 +388,21 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
         ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(-15, -2, 30, 7, 3.5); ctx.fillStyle = '#FFF6E5'; ctx.fill(); ctx.stroke();
         ell(ctx, 0, -14, 5.5, 5.5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+        break;
+      case 'hardHat':
+        ctx.beginPath(); ctx.ellipse(0, 2, 15, 15, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FFC233'; ctx.fill(); ctx.stroke();
+        ell(ctx, 0, 2, 19, 4.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFE680'; ctx.fillRect(-2.5, -12, 5, 13);
+        break;
+      case 'minerLamp':
+        ctx.beginPath(); ctx.ellipse(0, 2, 15, 14, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#8F8BAD'; ctx.fill(); ctx.stroke();
+        ell(ctx, 0, -6, 5.5, 5.5); ctx.fillStyle = '#FFF3A6'; ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 0.3 + Math.sin(t * 4) * 0.1; ell(ctx, 0, -6, 12, 12); ctx.fillStyle = '#FFF3A6'; ctx.fill(); ctx.globalAlpha = 1;
+        break;
+      case 'aviatorCap':
+        ctx.beginPath(); ctx.ellipse(0, 3, 15, 15, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#A9744A'; ctx.fill(); ctx.stroke();
+        for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s2 * 7, -4, 6, 5, 0, 0, Math.PI * 2); ctx.fillStyle = '#9ED8FF'; ctx.fill(); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(-1, -4); ctx.lineTo(1, -4); ctx.stroke();
         break;
       case 'goldenCrown':
         ctx.beginPath();

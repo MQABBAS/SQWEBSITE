@@ -7,6 +7,7 @@ import { Economy } from './EconomySystem.js';
 import { Powers } from './PowerSystem.js';
 import { Pets } from './PetSystem.js';
 import { toast } from '../ui/Toast.js';
+import { BLOCKS, TOOLS, RECIPES, blueprintOk, blueprintPick } from './Blocks.js';
 
 // Runs a level's tasks (from JSON) one after another.
 // Task types: timer, collect, talk, useItem, reach, action, usePower, minigame.
@@ -26,6 +27,9 @@ export class TaskSystem {
       Events.on('npc:talked', d => this.match('talk', t => t.npc === d.id)),
       Events.on('item:used', d => this.match('useItem', t => t.item === d.item && t.action === d.action)),
       Events.on('player:action', d => this.match('action', t => t.action === d.action && (!t.near || t.near === d.near))),
+      Events.on('block:gathered', d => this.match('gather', t => [].concat(t.block).some(b => b === d.id || b === d.from || (b === 'wool' && BLOCKS[d.id]?.wool)))),
+      Events.on('block:placed', d => this.match('place', t => !t.block || [].concat(t.block).includes(d.id))),
+      Events.on('item:crafted', d => this.match('craft', t => t.item === d.id)),
       Events.on('power:used', d => this.match('usePower', t => t.power === d.power && (!t.target || t.target === d.target) && (!t.targetType || t.targetType === d.type))),
     ];
   }
@@ -35,7 +39,7 @@ export class TaskSystem {
   match(type, test) {
     const t = this.current;
     if (!t || this.busy || t.type !== type || !test(t)) return;
-    if (t.count > 1 || type === 'collect') {
+    if (t.count > 1 || type === 'collect' || type === 'gather') {
       this.progress++;
       this.scene.hud.setTask(this.text(), { pop: true });
       if (this.progress < (t.count || 1)) return;
@@ -63,6 +67,44 @@ export class TaskSystem {
     if (this.scene.exited) return;
     this.busy = false;
     this.scene.onTaskStart?.(t);
+    // already have that tool (playing the level again)? then it's done
+    if (t.type === 'craft' && TOOLS[t.item] && Save.data.tools?.[t.item]) { toast(`You already have a ${TOOLS[t.item].name}! ⛏️`, 'good'); this.complete(); }
+    if (t.type === 'build') this.topUp(t, true);
+    if (t.type === 'craft' && !this.done && this.current === t) this.craftTopUp(t);
+  }
+
+  // ⛏️ never get stuck crafting: a friend shares whatever is missing for the recipe
+  craftTopUp(t) {
+    const r = RECIPES.find(r => r.id === t.item);
+    if (!r || (TOOLS[t.item] && Save.data.tools?.[t.item])) return;
+    const inv = (Save.data.blocks ||= {}), gave = [], times = Math.max(1, (t.count || 1) - this.progress);
+    for (const [id, n] of Object.entries(r.needs)) {
+      const want = n * times, have = inv[id] || 0;
+      if (have < want) { inv[id] = want; gave.push(`${want - have} ${BLOCKS[id]?.icon || ''}`); }
+    }
+    if (gave.length) {
+      toast(`${t.helper || '🦫 Master Mortar'} gave you ${gave.join(' ')} for the Workbench!`, 'good');
+      this.scene.builder?.render(true);
+      Save.write();
+    }
+  }
+
+  // 🧱 never get stuck: if you run out of a block a blueprint needs, Master Mortar shares some
+  topUp(t, first) {
+    const W = this.scene.world, b = W.bps?.[t.blueprint];
+    if (!b || this.scene.builder?.creative) return;
+    const inv = (Save.data.blocks ||= {}), need = {};
+    for (const k of b.cells) if (!blueprintOk(k.ch, W.blocks.get(k.c, k.r))) { const id = blueprintPick(k.ch, inv); need[id] = (need[id] || 0) + 1; }
+    const gave = [];
+    for (const [id, n] of Object.entries(need)) {
+      const have = inv[id] || 0;
+      if (first ? have < n : have === 0) { const add = first ? n - have : Math.min(n, 4); inv[id] = have + add; gave.push(`${add} ${BLOCKS[id]?.icon || ''}`); }
+    }
+    if (gave.length) {
+      toast(`${t.helper || '🦫 Master Mortar'} gave you ${gave.join(' ')} for the build!`, 'good');
+      this.scene.builder?.render(true);
+      Save.write();
+    }
   }
 
   async complete() {
@@ -103,6 +145,17 @@ export class TaskSystem {
       this.scene.onPowerUnlocked?.(g.power);
     }
     if (g.pet) { Pets.give(g.pet); this.scene.onPetChanged?.(); }
+    if (g.blocks) {
+      s.blocks ||= {};
+      for (const [id, n] of Object.entries(g.blocks)) s.blocks[id] = (s.blocks[id] || 0) + n;
+      toast(`🧱 You got blocks: ${Object.entries(g.blocks).map(([id, n]) => `${n} ${BLOCKS[id]?.icon || id}`).join('  ')}`, 'good');
+      this.scene.builder?.render(true);
+    }
+    for (const id of [].concat(g.tools || [])) { s.tools ||= {}; if (s.tools[id]) continue; s.tools[id] = true; toast(`${TOOLS[id].icon} You got a ${TOOLS[id].name}!`, 'gold'); this.scene.builder?.render(true); }
+    if (g.cosmetic) {
+      const c = s.cosmetics;
+      if (!c.owned.includes(g.cosmetic)) { c.owned.push(g.cosmetic); const def = (Data.cosmetics || []).find(x => x.id === g.cosmetic); toast(`🎁 New outfit: ${def ? `${def.icon} ${def.name}` : g.cosmetic}! Wear it in the 🏠 House.`, 'gold'); }
+    }
     for (const f of [].concat(g.friend || [])) if (!s.friends.includes(f)) s.friends.push(f);
   }
 
@@ -136,6 +189,15 @@ export class TaskSystem {
       const o = this.scene.world.find(t.target);
       const p = this.scene.player;
       if (o && Math.abs(p.x - o.x) < (t.radius || 60) && Math.abs(p.y - o.y) < (t.yRadius || 60)) this.complete();
+    } else if (t.type === 'build') {
+      this.elapsed += dt;
+      if (this.elapsed > 0.25) {
+        this.elapsed = 0;
+        const pr = this.scene.world.blueprintProgress(t.blueprint);
+        if (pr.done !== this.progress) { this.progress = pr.done; this.scene.hud.setTask(this.text()); }
+        if (pr.total && pr.done >= pr.total) { Audio.sfx('fanfare'); this.scene.onBlueprintDone?.(t); this.complete(); }
+        else if ((this.topT = (this.topT || 0) + 1) % 8 === 0) this.topUp(t, false);
+      }
     }
   }
 
@@ -148,7 +210,8 @@ export class TaskSystem {
       const pct = Math.min(99, Math.round(this.exploredFrac() * 100));
       return `${label} — ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · 🗺️ ${pct}%`;
     }
-    if (t.type === 'collect' || (t.count > 1 && t.type !== 'minigame')) return `${label} (${this.progress}/${t.count})`;
+    if (t.type === 'build') { const pr = this.scene.world.blueprintProgress?.(t.blueprint); return pr ? `${label} 🧱 ${pr.done}/${pr.total}` : label; }
+    if ((t.type === 'collect' || t.type === 'gather') ? (t.count || 1) > 1 : (t.count > 1 && t.type !== 'minigame')) return `${label} (${this.progress}/${t.count})`;
     return label;
   }
 

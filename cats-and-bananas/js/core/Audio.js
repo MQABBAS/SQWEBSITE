@@ -25,6 +25,16 @@ const THEMES = {
   crown:  { base: 196, tempo: 0.19, wave: 'square', gain: 0.28, calmGain: 0.14, kick: true,
             notes: [0, 3, 7, 12, 10, 7, 3, 7, 0, 3, 8, 12, 15, 12, 8, 7], bass: [0, 0, 8, 8, 3, 3, 7, 7] },
   friends: { base: 523, tempo: 0.24, notes: [0, 4, 7, 12, 16, 12, 7, 4, 5, 9, 12, 17, 16, 12, 7, 12], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
+  // 🧱 Chapter 3
+  cubehaven: { base: 440, tempo: 0.25, wave: 'triangle', notes: [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 9, 12, 9, 7], bass: [0, 0, 5, 5, 9, 9, 7, 7] },
+  night:  { base: 330, tempo: 0.55, notes: [0, 4, 7, 11, 12, 11, 7, 4, 2, 5, 9, 12, 11, 9, 5, 2], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
+  caves:  { base: 294, tempo: 0.42, wave: 'triangle', notes: [0, 7, 3, 7, 10, 7, 3, 2, 0, 7, 3, 7, 12, 10, 7, 5], bass: [0, 0, 8, 8, 5, 5, 7, 7] },
+  sky:    { base: 523, tempo: 0.32, notes: [0, 7, 12, 16, 14, 12, 7, 9, 5, 9, 12, 17, 16, 14, 12, 7], bass: [0, 0, 5, 5, 7, 7, 4, 4] },
+  ruins:  { base: 349, tempo: 0.3, wave: 'triangle', notes: [0, 1, 4, 5, 7, 5, 4, 1, 0, 1, 4, 7, 8, 7, 5, 4], bass: [0, 0, 5, 5, 1, 1, 0, 0] },
+  minecart: { base: 440, tempo: 0.15, notes: [0, 4, 7, 12, 7, 4, 0, 4, 5, 9, 12, 9, 7, 11, 14, 11], bass: [0, 0, 5, 5, 7, 7, 0, 0], kick: true },
+  grumblock: { base: 147, tempo: 0.21, wave: 'square', gain: 0.26, calmGain: 0.13, kick: true,
+            notes: [0, 0, 7, 5, 3, 0, 3, 5, 0, 0, 7, 10, 8, 7, 5, 3], bass: [0, 0, 5, 5, 3, 3, 7, 7] },
+  builders: { base: 523, tempo: 0.22, wave: 'triangle', notes: [0, 4, 7, 12, 9, 12, 16, 12, 5, 9, 12, 17, 14, 12, 11, 7], bass: [0, 0, 5, 5, 9, 9, 7, 7], kick: true },
   ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };
 
@@ -152,6 +162,20 @@ export const Audio = {
       case 'crack': N(0.4, { vol: 0.4, freq: 2500, filter: 'highpass' }); T(1200, 0.3, { type: 'triangle', vol: 0.15, slide: 0.3 }); break;
       case 'twinkle': [1568, 2093, 2637, 3136].forEach((f, i) => T(f, 0.4, { vol: 0.1, delay: i * 0.08 })); break;
       case 'searchlight': T(700, 0.5, { type: 'square', vol: 0.08, slide: 0.7 }); T(700, 0.5, { type: 'square', vol: 0.08, slide: 0.7, delay: 0.55 }); break;
+      // ---- 🧱 building ----
+      case 'click': T(1200, 0.04, { type: 'square', vol: 0.08 }); break;
+      case 'thunk': T(180, 0.09, { type: 'triangle', vol: 0.4, slide: 0.6 }); N(0.06, { vol: 0.15, freq: 900 }); break;
+      case 'crunch': N(0.16, { vol: 0.3, freq: 1600, slide: 0.5 }); T(220, 0.08, { type: 'triangle', vol: 0.2, slide: 0.5 }); break;
+      case 'chop': N(0.08, { vol: 0.3, freq: 2200 }); T(330, 0.1, { type: 'square', vol: 0.1, slide: 0.5 }); N(0.12, { vol: 0.2, freq: 700, delay: 0.06 }); break;
+      case 'tink': T(1760, 0.12, { type: 'triangle', vol: 0.22 }); T(2637, 0.1, { vol: 0.1, delay: 0.03 }); N(0.12, { vol: 0.18, freq: 3000, filter: 'highpass' }); break;
+      case 'tap': N(0.03, { vol: 0.12, freq: 2500 }); break;
+      case 'craft': [523, 659, 784].forEach((f, i) => T(f, 0.12, { type: 'triangle', vol: 0.2, delay: i * 0.07 })); N(0.1, { vol: 0.15, freq: 1500, delay: 0.2 }); break;
+      case 'crumble': N(0.5, { vol: 0.25, freq: 500, slide: 0.4 }); T(120, 0.4, { type: 'triangle', vol: 0.2, slide: 0.5 }); break;
+      case 'stomp': T(70, 0.35, { type: 'sine', vol: 0.6, slide: 0.5 }); N(0.3, { vol: 0.3, freq: 300 }); break;
+      case 'rattle': for (let i = 0; i < 4; i++) N(0.04, { vol: 0.12, freq: 1800, delay: i * 0.07 }); break;
+      case 'baa': T(440, 0.35, { type: 'sawtooth', vol: 0.06, slide: 0.95 }); T(445, 0.35, { type: 'triangle', vol: 0.1, slide: 0.95 }); break;
+      case 'beep': T(880, 0.07, { type: 'square', vol: 0.1 }); T(1320, 0.07, { type: 'square', vol: 0.1, delay: 0.09 }); break;
+      case 'snore': T(110, 0.6, { type: 'triangle', vol: 0.15, slide: 1.4 }); break;
       // ---- 🦄 unicorns ----
       case 'neigh': for (let i = 0; i < 6; i++) T(880 - i * 60 + (i % 2) * 120, 0.09, { type: 'triangle', vol: 0.16, delay: i * 0.07, slide: 0.9 }); T(520, 0.3, { type: 'triangle', vol: 0.12, delay: 0.42, slide: 0.7 }); break;
       case 'harp': [523, 659, 784, 988, 1175, 1319, 1568, 2093].forEach((f, i) => T(f, 0.5, { vol: 0.13, delay: i * 0.055 })); break;

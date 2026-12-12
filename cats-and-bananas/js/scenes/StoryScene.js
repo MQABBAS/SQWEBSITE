@@ -11,6 +11,8 @@ import { UNICORNS, Unicorns } from '../systems/Unicorns.js';
 import { Particles } from '../systems/ParticleSystem.js';
 import { BUDDY } from './LevelScene.js';
 import { UI, el } from '../ui/UIManager.js';
+import { blockSprite } from '../systems/Blocks.js';
+import { drawMortar, drawPixel, drawRuby, drawGust, drawSandy, drawCrumbler, drawGrumblock, drawShard, drawPuffsheep, drawBalloon, drawPebble } from '../entities/BlockFolk.js';
 
 const RAINBOW = ['#FF6B8B', '#FFB347', '#FFE066', '#7CE8A3', '#5BC0EB', '#B79CFF'];
 const r0 = rng(12);
@@ -36,6 +38,27 @@ function planet(ctx, x, y, r, col, grey = 0) {
 }
 function hero(ctx, x, y, t, o = {}) { const s = Save.data; drawCharacter(ctx, s.hero, { x, y, t, anim: 'idle', facing: 1, cos: s.cosmetics.equipped, scale: 1.2, ...o }); }
 function buddy(ctx, x, y, t, o = {}) { const b = BUDDY[Save.data.hero?.type === 'chicken' ? 'chicken' : 'cat']; drawCharacter(ctx, b.hero, { x, y, t: t + 1, anim: 'idle', facing: -1, cos: b.cos, scale: 1.2, ...o }); }
+// 🧱 blocky backgrounds for Chapter 3
+function blockSky(ctx, w, h, t, top = '#8FD3FF', bot = '#E8F7FF') {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bot);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.translate(w * 0.84, h * 0.18); ctx.rotate(t * 0.1); ctx.fillStyle = '#FFE680'; ctx.fillRect(-28, -28, 56, 56); ctx.restore();
+}
+function blocks(ctx, w, h, G, top = 'grass', fill = 'dirt') {
+  const T = 44;
+  for (let x = 0; x < w; x += T) { ctx.drawImage(blockSprite(top), x, G, T, T); for (let y = G + T; y < h; y += T) ctx.drawImage(blockSprite(fill), x, y, T, T); }
+}
+function blockHouse(ctx, x, G, T = 44) {
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) ctx.drawImage(blockSprite(r === 1 && c === 2 ? 'window' : r < 2 && c === 0 ? 'door' : 'planks'), x + c * T, G - (r + 1) * T, T, T);
+  for (let c = -1; c < 5; c++) ctx.drawImage(blockSprite('roof'), x + c * T, G - 4 * T, T, T);
+  for (let c = 0; c < 4; c++) ctx.drawImage(blockSprite('roof'), x + c * T, G - 5 * T, T, T);
+}
+function caveBg(ctx, w, h, t) {
+  ctx.fillStyle = '#2A2038'; ctx.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 70) for (let y = 0; y < h; y += 70) { ctx.fillStyle = (x + y) % 140 ? 'rgba(90,72,112,.6)' : 'rgba(110,90,136,.6)'; ctx.fillRect(x + 3, y + 3, 64, 64); }
+  for (let i = 0; i < 14; i++) { ctx.fillStyle = ['#8CF0FF', '#FF8FC8', '#FFE066'][i % 3]; ctx.globalAlpha = 0.5 + Math.sin(t * 3 + i) * 0.4; ell(ctx, (i * 137) % w, (i * 71) % (h * 0.6), 5, 5); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
 function firstUnicorn() { return UNICORNS[Unicorns.friends[0]] || UNICORNS.sparkle; }
 
 // ---------- the stories ----------
@@ -80,6 +103,55 @@ export const STORIES = {
       { text: 'Then the Banana Rocket flew everyone home to Banana Haven, under a sky full of friendly stars. THE END… for now! 🍌🚀', art(ctx, w, h, t) { space(ctx, w, h, t); planet(ctx, w * 0.8, h * 0.75, Math.min(w, h) * 0.18, '#4FA8E8', 0); drawRocket(ctx, w * 0.35 + Math.sin(t) * 12, h * 0.55, t, { scale: 0.7, flame: 0.8, tilt: 1.3, rider: { hero: Save.data.hero, cos: Save.data.cosmetics.equipped } }); } },
     ],
   },
+  // ======================= 🧱 CHAPTER 3: THE BUILDER'S HEART =======================
+  ch3intro: {
+    title: "Chapter 3: The Builder's Heart", music: 'cubehaven', next: { scene: 'level', data: { level: 9 } },
+    pages: [
+      { who: 'twinkle', text: 'One night, Twinkle the star came to visit. "I found a new land on my star-map. Look! It\'s made of BLOCKS!" ⭐', art(ctx, w, h, t) { const G = h * 0.78; night(ctx, w, h, t, G); drawTwinkle(ctx, w * 0.62, h * 0.35 + Math.sin(t * 2) * 8, t, { scale: 2.2 }); hero(ctx, w * 0.3, G, t); buddy(ctx, w * 0.45, G, t, { facing: 1 }); } },
+      { text: 'Far, far away was CUBEHAVEN, where the trees, the hills and even the sun are made of chunky, colourful blocks. 🧱', art(ctx, w, h, t) { const G = h * 0.72; blockSky(ctx, w, h, t); blocks(ctx, w, h, G); for (const [x, hh] of [[0.12, 3], [0.82, 4]]) { for (let i = 0; i < hh; i++) ctx.drawImage(blockSprite('log'), w * x, G - (i + 1) * 44, 44, 44); for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 2; dy++) ctx.drawImage(blockSprite('leaves'), w * x + dx * 44, G - (hh + 1 + dy) * 44, 44, 44); } blockHouse(ctx, w * 0.4, G); } },
+      { text: 'At the heart of the town glowed the magic BUILDER\'S HEART, a pink crystal that helped everyone build anything they dreamed of. 💖', art(ctx, w, h, t) { const G = h * 0.8; blockSky(ctx, w, h, t, '#FFD3E8', '#FFF6E5'); blocks(ctx, w, h, G, 'brick', 'cobble'); drawShard(ctx, w * 0.5, h * 0.42, t, { scale: 3 }); drawMortar(ctx, w * 0.25, G, t, { scale: 1.3, happy: true }); drawPixel(ctx, w * 0.75, G, t, { scale: 1.3, happy: true, facing: -1 }); } },
+      { text: 'But one stormy night… CRACK! The Heart fell and shattered into FOUR shards! ⚡', art(ctx, w, h, t) { const G = h * 0.8; blockSky(ctx, w, h, t, '#3B3570', '#6B5BA8'); blocks(ctx, w, h, G, 'brick', 'cobble'); if ((t % 2) < 0.15) { ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(0, 0, w, h); } for (let i = 0; i < 4; i++) { const a = i * 1.57 + t * 0.6; drawShard(ctx, w * 0.5 + Math.cos(a) * w * 0.25, h * 0.45 + Math.sin(a) * h * 0.15, t + i, { scale: 1.4 }); } } },
+      { text: 'The pieces made a GIANT out of rocks: GRUMBLOCK! Everything he touched went CRUMBLE. And little dust-blob Crumblers came out to nibble the town. 🗿', art(ctx, w, h, t) { const G = h * 0.86; blockSky(ctx, w, h, t, '#4B3B7A', '#B48AC8'); blocks(ctx, w, h, G, 'cobble', 'stone'); drawGrumblock(ctx, w * 0.6, G, t, { scale: Math.min(1, h / 420), mood: 'grumpy', shards: 4, facing: -1 }); for (let i = 0; i < 3; i++) drawCrumbler(ctx, w * (0.15 + i * 0.1), G, t + i, { facing: 1 }); } },
+      { who: 'hero', text: '"Cubehaven needs builders!" you said. "Come on, everyone. Let\'s go and help!" 💪', art(ctx, w, h, t) { const G = h * 0.78; night(ctx, w, h, t, G); drawTwinkle(ctx, w * 0.5, h * 0.3, t, { scale: 1.6 }); for (let i = 0; i < 6; i++) { ctx.strokeStyle = RAINBOW[i]; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(w * 0.5, G + 40, w * 0.35 - i * 10, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } hero(ctx, w * 0.36, G, t, { anim: 'jump', y: G - Math.abs(Math.sin(t * 4)) * 14 }); buddy(ctx, w * 0.64, G, t, { anim: 'jump', y: G - Math.abs(Math.sin(t * 4 + 1)) * 14 }); } },
+    ],
+  },
+  caves: {
+    title: 'Into the Deep', music: 'caves', next: { scene: 'map', data: { chapter: 3 } },
+    pages: [
+      { text: 'With a brand-new house, a robot friend and a head full of building ideas, the team set off for the Glimmer Caves. 🔦', art(ctx, w, h, t) { const G = h * 0.8; blockSky(ctx, w, h, t); blocks(ctx, w, h, G); blockHouse(ctx, w * 0.1, G); hero(ctx, w * 0.6, G, t, { anim: 'walk' }); drawPixel(ctx, w * 0.75, G, t, { scale: 1.2, happy: true }); drawMortar(ctx, w * 0.88, G, t, { scale: 1.1 }); } },
+      { who: 'pixel', text: '"Beep! Shard signal: very deep. Light level: very dark. Bravery level: 100%!"', art(ctx, w, h, t) { const G = h * 0.84; caveBg(ctx, w, h, t); blocks(ctx, w, h, G, 'stone', 'stone'); drawPixel(ctx, w * 0.5, G, t, { scale: 2, happy: true }); } },
+    ],
+  },
+  sky: {
+    title: 'Up, Up and Away', music: 'sky', next: { scene: 'map', data: { chapter: 3 } },
+    pages: [
+      { text: 'The first shard glowed warm and pink. Pixel\'s sensors pointed UP… to islands floating in the sky! ☁️', art(ctx, w, h, t) { blockSky(ctx, w, h, t, '#6EC6FF', '#D8F1FF'); for (const [x, y] of [[0.2, 0.6], [0.55, 0.4], [0.85, 0.7]]) { for (let k = -2; k < 2; k++) ctx.drawImage(blockSprite('grass'), w * x + k * 40, h * y, 40, 40); for (let k = -1; k < 1; k++) ctx.drawImage(blockSprite('dirt'), w * x + k * 40, h * y + 40, 40, 40); } drawShard(ctx, w * 0.5, h * 0.75, t, { scale: 1.5 }); } },
+      { who: 'hero', text: '"How do we get up THERE?" "We build our way up, of course!" laughed Master Mortar. 🪜', art(ctx, w, h, t) { const G = h * 0.8; blockSky(ctx, w, h, t); blocks(ctx, w, h, G); for (let i = 0; i < 5; i++) ctx.drawImage(blockSprite('planks'), w * 0.4 + i * 44, G - (i + 1) * 44, 44, 44); hero(ctx, w * 0.3, G, t); drawMortar(ctx, w * 0.15, G, t, { scale: 1.2, happy: true }); } },
+    ],
+  },
+  ruins: {
+    title: 'The Golden Desert', music: 'ruins', next: { scene: 'map', data: { chapter: 3 } },
+    pages: [
+      { text: 'Two shards! Captain Gust steered the balloon south, over the hot golden sand of the Sunstone Ruins. 🏜️', art(ctx, w, h, t) { const G = h * 0.86; blockSky(ctx, w, h, t, '#FFB36B', '#FFE3A3'); blocks(ctx, w, h, G, 'sand', 'sandstone'); drawBalloon(ctx, w * 0.5 + Math.sin(t) * 20, h * 0.75, t, { scale: Math.min(1.1, h / 420) }); } },
+    ],
+  },
+  fortress: {
+    title: "Grumblock's Fortress", music: 'grumblock', next: { scene: 'map', data: { chapter: 3 } },
+    pages: [
+      { text: 'Three shards… and one left. Far away on a dark hill stood Grumblock\'s crumbly fortress. STOMP… STOMP… 🏰', art(ctx, w, h, t) { const G = h * 0.86; blockSky(ctx, w, h, t, '#4B3B7A', '#B48AC8'); blocks(ctx, w, h, G, 'cobble', 'stone'); for (let c = 0; c < 6; c++) for (let r = 0; r < 4 + (c % 2); r++) ctx.drawImage(blockSprite('brick'), w * 0.55 + c * 40, G - (r + 1) * 40, 40, 40); drawGrumblock(ctx, w * 0.2, G, t, { scale: 0.45, facing: 1, shards: 0 }); } },
+      { who: 'hero', text: '"We\'ve built houses, bridges and a whole balloon. Together, we can do ANYTHING!" said the whole team. 💪🧱', art(ctx, w, h, t) { const G = h * 0.84; blockSky(ctx, w, h, t); blocks(ctx, w, h, G); hero(ctx, w * 0.5, G, t, { anim: 'jump', y: G - Math.abs(Math.sin(t * 4)) * 12 }); drawMortar(ctx, w * 0.15, G, t, { happy: true }); drawPixel(ctx, w * 0.3, G, t, { happy: true }); drawRuby(ctx, w * 0.68, G, t, { happy: true, facing: -1 }); drawGust(ctx, w * 0.8, G, t, { happy: true, facing: -1 }); drawSandy(ctx, w * 0.93, G, t, { happy: true, facing: -1, scale: 0.8 }); } },
+    ],
+  },
+  ch3finale: {
+    title: 'Cubehaven Rebuilt', music: 'builders', next: { scene: 'ending', data: { chapter: 3 } },
+    pages: [
+      { text: 'The Builder\'s Heart shone brighter than ever, right in the middle of the brand-new town square. 💖', art(ctx, w, h, t) { const G = h * 0.84; blockSky(ctx, w, h, t, '#FFD3E8', '#FFF6E5'); blocks(ctx, w, h, G, 'brick', 'cobble'); blockHouse(ctx, w * 0.04, G, 36); blockHouse(ctx, w * 0.78, G, 36); drawShard(ctx, w * 0.5, h * 0.4, t, { scale: 3.2 }); } },
+      { who: 'hero', text: 'Grumblock learned to build, very slowly and very carefully. He dropped a LOT of blocks. And every time, he tried again. 🗿💪', art(ctx, w, h, t) { const G = h * 0.88; blockSky(ctx, w, h, t); blocks(ctx, w, h, G); drawGrumblock(ctx, w * 0.6, G, t, { scale: Math.min(0.9, h / 460), mood: 'happy', facing: -1 }); for (let i = 0; i < 3; i++) ctx.drawImage(blockSprite('planks'), w * 0.25, G - (i + 1) * 40, 40, 40); hero(ctx, w * 0.15, G, t); } },
+      { text: 'The Crumblers? Once they stopped being grumpy, they turned out to be EXCELLENT at sweeping up dust. 🧹💨', art(ctx, w, h, t) { const G = h * 0.8; blockSky(ctx, w, h, t); blocks(ctx, w, h, G); for (let i = 0; i < 5; i++) drawCrumbler(ctx, w * (0.15 + i * 0.17), G - Math.abs(Math.sin(t * 4 + i)) * 12, t + i, { facing: i % 2 ? -1 : 1 }); } },
+      { text: 'There was a giant party with banana cake, sheep-fluff fireworks and a dance on the Friendship Bridge. 🎉🍌', art(ctx, w, h, t) { const G = h * 0.84; blockSky(ctx, w, h, t, '#7B4BD6', '#FFD3A8'); blocks(ctx, w, h, G); hero(ctx, w * 0.45, G, t, { anim: 'jump', y: G - Math.abs(Math.sin(t * 4)) * 16 }); drawMortar(ctx, w * 0.12, G - Math.abs(Math.sin(t * 4 + 1)) * 10, t, { happy: true }); drawRuby(ctx, w * 0.27, G - Math.abs(Math.sin(t * 4 + 2)) * 10, t, { happy: true }); drawPuffsheep(ctx, w * 0.6, G, t, { color: '#FF9FC4', anim: 'walk' }); drawPebble(ctx, w * 0.7, G, t, { anim: 'hop' }); drawGust(ctx, w * 0.84, G - Math.abs(Math.sin(t * 4 + 3)) * 10, t, { happy: true, facing: -1 }); for (let i = 0; i < 8; i++) { ctx.fillStyle = RAINBOW[i % 6]; ell(ctx, w * ((i * 0.13 + t * 0.05) % 1), h * 0.2 + Math.sin(t * 2 + i) * 30, 8, 8); ctx.fill(); } } },
+      { who: 'hero', text: '"Mistakes can be fixed. We rebuild TOGETHER." And they did, every single day. THE END… for now! 🧱💖', art(ctx, w, h, t) { const G = h * 0.8; night(ctx, w, h, t, G); blockHouse(ctx, w * 0.36, G, 40); hero(ctx, w * 0.2, G, t); buddy(ctx, w * 0.8, G, t); drawShard(ctx, w * 0.5, h * 0.18, t, { scale: 1.2 }); } },
+    ],
+  },
 };
 
 // 📖 A storybook between levels: tap to turn the page.
@@ -106,7 +178,7 @@ export class StoryScene extends Scene {
   render() {
     const p = this.story.pages[this.i], n = this.node;
     n.querySelector('.story-title').textContent = `📖 ${this.story.title}`;
-    const who = { glim: '👽 Princess Glim', zorg: '👽 Zorgax', twinkle: '⭐ Twinkle', peelr: '🧑‍🔬 Dr. Peel', hero: `${Save.data.hero?.type === 'chicken' ? '🐔' : '🐱'} ${Save.data.hero?.name || ''}`, unicorn: `🦄 ${firstUnicorn().name}` }[p.who] || '';
+    const who = { mortar: '🦫 Master Mortar', pixel: '🤖 Pixel', glim: '👽 Princess Glim', zorg: '👽 Zorgax', twinkle: '⭐ Twinkle', peelr: '🧑‍🔬 Dr. Peel', hero: `${Save.data.hero?.type === 'chicken' ? '🐔' : '🐱'} ${Save.data.hero?.name || ''}`, unicorn: `🦄 ${firstUnicorn().name}` }[p.who] || '';
     n.querySelector('.who').textContent = who;
     n.querySelector('.who').classList.toggle('hidden', !who);
     n.querySelector('.txt').textContent = p.text;

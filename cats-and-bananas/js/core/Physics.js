@@ -26,11 +26,21 @@ export function stepBody(body, dt, platforms, worldW, world = null, gravity = CO
     }
   }
 
+  // 🧱 block worlds (Chapter 3): bump into blocks, stand on them, hop up little steps
+  if (world?.blocks && body.blocky !== false) {
+    const r = world.blocks.resolve(body, prevX, prevY);
+    if (r.landed) {
+      const impact = body.vy, was = body.onGround;
+      body.vy = 0; body.onGround = true;
+      return { landed: !was, impact, plat: null };
+    }
+  }
+
   // soft ceiling so the hero never leaves the screen
   const ceiling = 100;
   if (body.y < ceiling) { body.y = ceiling; if (body.vy < 0) body.vy = 0; }
 
-  const ground = world?.groundY ? world.groundY(body.x) : CONFIG.GROUND_Y;
+  const ground = world?.floorY ? world.floorY(body.x) : world?.groundY ? world.groundY(body.x) : CONFIG.GROUND_Y;
   const wasOnGround = body.onGround;
   body.onGround = false;
   let landed = false, plat = null;

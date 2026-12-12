@@ -39,6 +39,14 @@ import { AlienBattle } from '../minigames/AlienBattle.js';
 import { RocketFlight } from '../minigames/RocketFlight.js';
 import { GloomSwarm } from '../minigames/GloomSwarm.js';
 import { CrownBattle } from '../minigames/CrownBattle.js';
+import { BlockWorld } from '../world/BlockWorld.js';
+import { Builder } from '../systems/Builder.js';
+import { BLOCKS } from '../systems/Blocks.js';
+import { MineCart } from '../minigames/MineCart.js';
+import { BalloonFlight } from '../minigames/BalloonFlight.js';
+import { SandChase } from '../minigames/SandChase.js';
+import { GrumblockBattle } from '../minigames/GrumblockBattle.js';
+import { TeamBuild } from '../minigames/TeamBuild.js';
 import { AlienInvasion } from '../systems/AlienInvasion.js';
 import { Unicorn } from '../entities/Unicorn.js';
 import { UNICORNS, Unicorns } from '../systems/Unicorns.js';
@@ -52,8 +60,8 @@ import { openSettings } from '../ui/Settings.js';
 import { openPowerWheel } from '../ui/PowerWheel.js';
 
 // Each level JSON names its world and its minigames; everything else is shared.
-const WORLDS = { street: StreetWorld, forest: ForestWorld, beach: BeachWorld, mountain: MountainWorld, lab: LabWorld, moon: MoonWorld, bloop: BloopWorld, ship: ShipWorld };
-const MINIGAMES = { capsule: CapsuleEscape, race: Race, form: FriendshipForm, kite: KiteRun, turtles: TurtleEscort, surf: Surf, starCatch: StarCatch, stargaze: Stargaze, rescue: Rescue, cure: CureMaker, rocket: RocketFlight, gloomSwarm: GloomSwarm, crown: CrownBattle };
+const WORLDS = { street: StreetWorld, forest: ForestWorld, beach: BeachWorld, mountain: MountainWorld, lab: LabWorld, moon: MoonWorld, bloop: BloopWorld, ship: ShipWorld, block: BlockWorld };
+const MINIGAMES = { capsule: CapsuleEscape, race: Race, form: FriendshipForm, kite: KiteRun, turtles: TurtleEscort, surf: Surf, starCatch: StarCatch, stargaze: Stargaze, rescue: Rescue, cure: CureMaker, rocket: RocketFlight, gloomSwarm: GloomSwarm, crown: CrownBattle, minecart: MineCart, balloon: BalloonFlight, sandChase: SandChase, grumblock: GrumblockBattle, teamBuild: TeamBuild };
 
 // Your best friend from Level 2 on: Qaimi the cat, or Quimi the Chicken Banana.
 export const BUDDY = {
@@ -73,8 +81,8 @@ const BUDDY_CHAT = [
 
 export class LevelScene extends Scene {
   async enter() {
-    this.levelNum = this.data.level || 1;
-    this.level = await loadLevel(this.levelNum);
+    this.levelNum = this.data.levelData ? 0 : (this.data.level || 1);
+    this.level = this.data.levelData || await loadLevel(this.levelNum);
     if (this.exited) return;
     const L = this.level;
     this.hero = Save.data.hero;
@@ -94,6 +102,7 @@ export class LevelScene extends Scene {
     this.tasks = new TaskSystem(L, this);
     this.world = new (WORLDS[L.world] || StreetWorld)(this, L);
     this.platforms = this.world.platforms;
+    this.builder = this.world.blocks ? new Builder(this, { creative: !!L.sandbox }) : null;
     if (Save.data.notes.includes(this.levelNum)) {
       const n = this.world.objects.find(o => o.type === 'note');
       if (n) n.taken = true;
@@ -142,6 +151,7 @@ export class LevelScene extends Scene {
     Dialogue.cancel();
     this.unsub?.forEach(u => u());
     this.tasks?.destroy();
+    this.builder?.destroy();
     this.mini?.destroy?.();
     this.event?.destroy?.();
     this.event = null;
@@ -183,6 +193,15 @@ export class LevelScene extends Scene {
       pinchy: { name: 'Pinchy', face: '🦀' },
       hootie: { name: 'Hootie', face: '🦉' },
       narrator: { name: '✨', face: '📖' },
+      mortar: { name: 'Master Mortar', face: '🦫' },
+      pixel: { name: 'Pixel', face: '🤖' },
+      ruby: { name: 'Ruby', face: '🐹' },
+      moles: { name: 'Baby Moles', face: '🐹' },
+      gust: { name: 'Captain Gust', face: '🐧' },
+      sandy: { name: 'Sandy', face: '🐫' },
+      grumblock: { name: 'GRUMBLOCK', face: '🗿' },
+      grumblockNice: { name: 'Grumblock', face: '🗿' },
+      crumbler: { name: 'Crumbler', face: '💨' },
     };
   }
 
@@ -296,7 +315,8 @@ export class LevelScene extends Scene {
     if (this.player.onGround && !this.player.swimming) this.checkpointX = this.player.x;
   }
 
-  teleport(x, y = CONFIG.GROUND_Y) {
+  teleport(x, y) {
+    if (y == null) y = this.world?.blocks ? this.world.groundY(x) : CONFIG.GROUND_Y;
     const p = this.player;
     p.x = x; p.y = y; p.vx = 0; p.vy = 0; p.climbing = false;
     this.trail.length = 0;
@@ -441,7 +461,7 @@ export class LevelScene extends Scene {
         <button class="btn green" data-a="resume">▶ Keep playing</button>
         <button class="btn" data-a="shop">🛒 Shop</button>
         <button class="btn blue" data-a="settings">⚙️ Settings</button>
-        <button class="btn purple" data-a="restart">🔄 Restart level</button>
+        ${this.level.sandbox ? '<button class="btn purple" data-a="clear">🧹 Clear my world</button>' : '<button class="btn purple" data-a="restart">🔄 Restart level</button>'}
         <button class="btn ghost" data-a="map">🗺️ Back to map</button>
       </div></div></div>`);
     node.addEventListener('click', e => {
@@ -451,8 +471,9 @@ export class LevelScene extends Scene {
       if (a === 'resume') { UI.close(node); this.paused = false; }
       if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; }); }
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
-      if (a === 'restart') { UI.close(node); this.game.go('level', { level: this.levelNum }); }
-      if (a === 'map') { UI.close(node); this.game.go('map', { chapter: this.levelNum > 5 ? 2 : 1 }); }
+      if (a === 'restart') { UI.close(node); if (this.level.sandbox) this.game.go('build'); else this.game.go('level', { level: this.levelNum }); }
+      if (a === 'map') { UI.close(node); this.game.go('map', { chapter: this.level.sandbox || this.levelNum > 8 ? 3 : this.levelNum > 5 ? 2 : 1 }); }
+      if (a === 'clear' && confirm('Clear your whole Build World? This cannot be undone!')) { UI.close(node); this.clearWorld?.(); this.paused = false; }
     });
     UI.overlay(node);
   }
@@ -481,7 +502,7 @@ export class LevelScene extends Scene {
     this.finished = true;
     const s = Save.data;
     if (!s.levelsDone.includes(this.levelNum)) s.levelsDone.push(this.levelNum);
-    s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(8, this.levelNum + 1));
+    s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(13, this.levelNum + 1));
     const W = this.world;
     const allCoins = W.coinsTaken >= W.coinTotal;
     const note = W.noteFound || s.notes.includes(this.levelNum);
@@ -721,11 +742,12 @@ export class LevelScene extends Scene {
       if (ev) ev.update(dt);
       else if (!this.napping) {
         this.uni?.care(this);
-        this.needs.update(dt * calm);
+        if (!this.level.sandbox) this.needs.update(dt * calm);
         if (Pets.perk === 'nectar') this.needs.eat(dt * 0.1);
       }
       this.world.interact(p);
       if (!this.event) this.mini?.update(dt);
+      if (this.builder && !this.event) this.builder.update(dt);
       if (this.pendingMini && !this.tasks.busy && !this.event) {
         const at = this.world.find(this.pendingMini.at);
         if (at && Math.abs(p.x - at.x) < (this.pendingMini.radius || 80) && Math.abs(p.y - at.y) < 90) this.startMini(this.pendingMini);
@@ -734,6 +756,7 @@ export class LevelScene extends Scene {
       Powers.update(dt);
       if (this.sprintTipT > 0) { this.sprintTipT -= dt; if (this.sprintTipT <= 0) this.hud.showSprintTip(false); }
       if (!ev?.wantsTaps && !this.mini?.wantsTaps) this.handleTaps();
+      else if (this.mini?.onTap && !ev) this.blockTaps();
       if (!ev) this.chatter(dt);
     } else if (this.finished) {
       p.update(dt, NO_INPUT, this);
@@ -762,9 +785,42 @@ export class LevelScene extends Scene {
   }
 
   // Tap a pet to pat it; tap your buddy for a chat.
+  // 🧱 taps in a block world: minigame first, then world things (sheep, levers), then building
+  blockTaps() {
+    for (const tp of Input.taps) {
+      const wx = tp.x + this.camera.x, wy = tp.y;
+      if (this.mini?.onTap?.(wx, wy, tp.alt)) continue;
+      if (this.world.onTap?.(wx, wy)) continue;
+      if (this.builder && !this.event) {
+        const g = this.world.blocks, id = g.get(g.col(wx), g.row(wy));
+        if (this.builder.on || tp.alt) { this.builder.tap(wx, wy, tp.alt); continue; }
+        // not in build mode: tapping a block next to you still mines it
+        if (id && Math.hypot((g.col(wx) + 0.5) * 40 - this.player.x, wy - (this.player.y - 40)) < 220) { this.builder.tap(wx, wy, true); continue; }
+      }
+    }
+  }
+
+  // things that walk around and can't be built inside
+  blockBodies() {
+    const out = [];
+    if (this.buddyActive) out.push(this.buddy);
+    for (const o of this.world.objects) if (o.type === 'npc' && this.world.visible(o) && !o.hiddenNow) out.push({ x: o.x, y: o.y });
+    return out;
+  }
+
   handleTaps() {
     for (const tp of Input.taps) {
       const wx = tp.x + this.camera.x, wy = tp.y;
+      if (this.world.blocks) {
+        const u = this.unicorns.find(u => u.mode !== 'leave' && u.hit(wx, wy));
+        if (u) { this.tapUnicorn(u); continue; }
+        if (this.pet && Math.hypot(wx - this.pet.x, wy - (this.pet.y - 20)) < 30 && !this.builder?.on) { this.pet.love = 1; Pets.pat(this.pet.petId); continue; }
+        if (this.mini?.onTap?.(wx, wy, tp.alt)) continue;
+        if (this.world.onTap?.(wx, wy)) continue;
+        const g = this.world.blocks, id = g.get(g.col(wx), g.row(wy));
+        if (this.builder.on || tp.alt) { this.builder.tap(wx, wy, tp.alt); continue; }
+        if (id && Math.hypot((g.col(wx) + 0.5) * 40 - this.player.x, wy - (this.player.y - 40)) < 220) { this.builder.tap(wx, wy, true); continue; }
+      }
       const u = this.unicorns.find(u => u.mode !== 'leave' && u.hit(wx, wy));
       if (u) { this.tapUnicorn(u); continue; }
       if (this.pet && Math.hypot(wx - this.pet.x, wy - (this.pet.y - 20)) < 45) {
@@ -801,7 +857,29 @@ export class LevelScene extends Scene {
       case 'usePower': return t.target ? W.find(t.target) : nearest(o => o.type === t.targetType && !o.powered);
       case 'action': return t.near ? W.find(t.near) : null;
       case 'talk': return W.find(t.npc);
-      case 'collect': return nearest(o => o.type === t.item && !o.taken && !o.lit);
+      case 'collect': return nearest(o => o.type === (t.targetType || t.item) && !o.taken && !o.lit && !o.pressed);
+      case 'craft': return nearest(o => o.type === 'workbench');
+      case 'place': return t.near ? W.find(t.near) : null;
+      case 'build': {
+        const b = W.bps?.[t.blueprint];
+        if (!b) return null;
+        const k = W.nextBlueprintCell(b, px);
+        return k ? { x: (k.c + 0.5) * 40, y: CONFIG.GROUND_Y - k.r * 40, arrowH: 60 } : null;
+      }
+      case 'gather': {
+        if (t.near) return W.find(t.near);
+        const want = [].concat(t.block);
+        if (want.includes('wool') || want.some(b => b.startsWith('wool'))) return nearest(o => o.type === 'sheep' && !o.sheared && (want.includes('wool') || want.includes(o.wool)));
+        const g = W.blocks;
+        let best = null, bd = Infinity;
+        for (let c = 0; c < g.cols; c++) for (let r = 0; r < g.rows; r++) {
+          const id = g.get(c, r);
+          if (!id || !(want.includes(id) || want.includes(BLOCKS[id].drop))) continue;
+          const d = Math.abs((c + 0.5) * 40 - px) + r * 4 + (r > 3 ? 600 : 0); // blocks you can reach first
+          if (d < bd) { bd = d; best = { x: (c + 0.5) * 40, y: CONFIG.GROUND_Y - r * 40, arrowH: 60 }; }
+        }
+        return best;
+      }
       case 'minigame':
         if (this.pendingMini) return W.find(this.pendingMini.at);
         return this.mini?.target?.() || null;
@@ -825,6 +903,7 @@ export class LevelScene extends Scene {
       this.camera.apply(ctx);
       this.world.drawWorld(ctx, camX, w);
       this.mini?.drawWorld?.(ctx);
+      this.builder?.drawWorld(ctx);
       this.event?.drawWorld(ctx);
       this.zippy.draw(ctx);
       for (const u of this.unicorns) u.draw(ctx);
