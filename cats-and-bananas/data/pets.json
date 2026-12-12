@@ -10,5 +10,6 @@
   {"id": "twinkle", "name": "Twinkle the Star", "icon": "⭐", "how": "The lonely star in the Gloom Crown (Level 8)", "move": "fly", "perk": "light", "perkText": "Shines brightly to light up dark places"},
   {"id": "pebble", "name": "Pebble the Rock-Pup", "icon": "🪨", "how": "A gift from Ruby in the Glimmer Caves (Level 10)", "move": "hop", "perk": "mine", "perkText": "Helps you dig: you break blocks much faster"},
   {"id": "puff", "name": "Puff the Baby Puffsheep", "icon": "🐑", "how": "Follows you home from the Sky Islands (Level 11)", "move": "hop", "perk": "wool", "perkText": "Puffsheep give you extra wool"},
-  {"id": "grumjr", "name": "Grum Jr.", "icon": "🗿", "how": "A gift from Grumblock (Level 13)", "move": "hop", "perk": "builder", "perkText": "Sometimes a block you place is free!"}
+  {"id": "grumjr", "name": "Grum Jr.", "icon": "🗿", "how": "A gift from Grumblock (Level 13)", "move": "hop", "perk": "builder", "perkText": "Sometimes a block you place is free!"},
+  {"id": "turbo", "name": "Turbo the Racing Turtle", "icon": "🐢", "how": "Do 30 flips in 🏁 Banana Hill Rally", "move": "walk", "perk": "fuel", "perkText": "Rally: your Banana Juice tank holds 10% more"}
 ]

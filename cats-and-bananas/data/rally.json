@@ -1,0 +1,522 @@
+{
+ "vehicles": [
+  {
+   "id": "buggy",
+   "name": "Banana Buggy",
+   "icon": "🍌",
+   "price": 0,
+   "text": "Your first car! Nice and balanced.",
+   "color": "#FFD84D",
+   "trim": "#F49B2C",
+   "w": 112,
+   "h": 30,
+   "mass": 1,
+   "wheelMass": 0.15,
+   "wheels": [
+    {
+     "lx": -38,
+     "ly": 12,
+     "r": 21,
+     "drive": true
+    },
+    {
+     "lx": 40,
+     "ly": 12,
+     "r": 21,
+     "drive": true
+    }
+   ],
+   "rest": 12,
+   "travel": 13,
+   "k": 62,
+   "damp": 6,
+   "torque": 24000,
+   "maxW": 28.5,
+   "mu": 1.0,
+   "air": 7,
+   "kick": 0.55,
+   "tank": 26,
+   "burn": 1,
+   "costMul": 1
+  },
+  {
+   "id": "jeep",
+   "name": "Pawprint Jeep",
+   "icon": "🐾",
+   "price": 2500,
+   "text": "Grippy tyres. Great on ice and steep hills.",
+   "color": "#7FC97F",
+   "trim": "#3E8E5A",
+   "w": 124,
+   "h": 36,
+   "mass": 1.3,
+   "wheelMass": 0.2,
+   "wheels": [
+    {
+     "lx": -42,
+     "ly": 14,
+     "r": 23,
+     "drive": true
+    },
+    {
+     "lx": 44,
+     "ly": 14,
+     "r": 23,
+     "drive": true
+    }
+   ],
+   "rest": 12,
+   "travel": 13,
+   "k": 80,
+   "damp": 7.5,
+   "torque": 38000,
+   "maxW": 25.5,
+   "mu": 1.3,
+   "air": 6,
+   "kick": 0.5,
+   "tank": 29,
+   "burn": 1.1,
+   "costMul": 1.3
+  },
+  {
+   "id": "tuktuk",
+   "name": "Zoom Tuk-Tuk",
+   "icon": "🛺",
+   "price": 4000,
+   "text": "Light and super fast. Flips easily: hold on!",
+   "color": "#FF8FB1",
+   "trim": "#C9507A",
+   "w": 100,
+   "h": 28,
+   "mass": 0.8,
+   "wheelMass": 0.12,
+   "wheels": [
+    {
+     "lx": -34,
+     "ly": 12,
+     "r": 18,
+     "drive": true
+    },
+    {
+     "lx": 36,
+     "ly": 12,
+     "r": 18,
+     "drive": false
+    }
+   ],
+   "rest": 11,
+   "travel": 12,
+   "k": 52,
+   "damp": 5,
+   "torque": 20000,
+   "maxW": 39.0,
+   "mu": 1.0,
+   "air": 9,
+   "kick": 0.6,
+   "tank": 24,
+   "burn": 0.9,
+   "costMul": 1.6
+  },
+  {
+   "id": "truck",
+   "name": "Chonky Truck",
+   "icon": "🚚",
+   "price": 7000,
+   "text": "Giant bouncy wheels. Slow but almost never tips over.",
+   "color": "#8EC5FF",
+   "trim": "#3D7CC9",
+   "w": 140,
+   "h": 40,
+   "mass": 1.8,
+   "wheelMass": 0.3,
+   "inertiaMul": 1.5,
+   "wheels": [
+    {
+     "lx": -48,
+     "ly": 18,
+     "r": 32,
+     "drive": true
+    },
+    {
+     "lx": 50,
+     "ly": 18,
+     "r": 32,
+     "drive": true
+    }
+   ],
+   "rest": 16,
+   "travel": 18,
+   "k": 100,
+   "damp": 10,
+   "torque": 66000,
+   "maxW": 18.0,
+   "mu": 1.2,
+   "air": 4.5,
+   "kick": 0.35,
+   "tank": 34,
+   "burn": 1.3,
+   "costMul": 2
+  },
+  {
+   "id": "rover",
+   "name": "Moon Rover",
+   "icon": "🌙",
+   "price": 10000,
+   "text": "Three wheels and super-soft springs. Floats over bumps.",
+   "color": "#D9D4F5",
+   "trim": "#8E7CC3",
+   "w": 132,
+   "h": 30,
+   "mass": 1.2,
+   "wheelMass": 0.15,
+   "wheels": [
+    {
+     "lx": -48,
+     "ly": 14,
+     "r": 20,
+     "drive": true
+    },
+    {
+     "lx": 0,
+     "ly": 14,
+     "r": 20,
+     "drive": true
+    },
+    {
+     "lx": 48,
+     "ly": 14,
+     "r": 20,
+     "drive": true
+    }
+   ],
+   "rest": 14,
+   "travel": 18,
+   "k": 50,
+   "damp": 6,
+   "torque": 34000,
+   "maxW": 27.0,
+   "mu": 1.15,
+   "air": 6,
+   "kick": 0.45,
+   "tank": 31,
+   "burn": 1,
+   "costMul": 2.3
+  },
+  {
+   "id": "rocket",
+   "name": "Rocket Kart",
+   "icon": "🚀",
+   "price": 15000,
+   "text": "Has a BOOST button! Boosting uses extra juice.",
+   "color": "#FF6B5E",
+   "trim": "#B83A3A",
+   "w": 116,
+   "h": 26,
+   "mass": 1,
+   "wheelMass": 0.15,
+   "wheels": [
+    {
+     "lx": -40,
+     "ly": 12,
+     "r": 19,
+     "drive": true
+    },
+    {
+     "lx": 42,
+     "ly": 12,
+     "r": 19,
+     "drive": true
+    }
+   ],
+   "rest": 10,
+   "travel": 11,
+   "k": 64,
+   "damp": 6,
+   "torque": 26000,
+   "maxW": 33.0,
+   "mu": 1.05,
+   "air": 7.5,
+   "kick": 0.5,
+   "tank": 27,
+   "burn": 1,
+   "boost": 1500,
+   "boostBurn": 4,
+   "costMul": 2.6
+  }
+ ],
+ "upgrades": [
+  {
+   "id": "engine",
+   "name": "Engine",
+   "icon": "⚙️",
+   "text": "More power for steep hills"
+  },
+  {
+   "id": "tyres",
+   "name": "Tyres",
+   "icon": "🛞",
+   "text": "More grip, less slipping"
+  },
+  {
+   "id": "springs",
+   "name": "Springs",
+   "icon": "🌀",
+   "text": "Bouncier, steadier suspension"
+  },
+  {
+   "id": "tank",
+   "name": "Juice Tank",
+   "icon": "🧃",
+   "text": "Holds more Banana Juice"
+  },
+  {
+   "id": "boost",
+   "name": "Boost",
+   "icon": "🔥",
+   "text": "Stronger rocket boost",
+   "only": "rocket"
+  }
+ ],
+ "upgradeCosts": [
+  200,
+  500,
+  1000,
+  1800,
+  3000
+ ],
+ "worlds": [
+  {
+   "id": "meadow",
+   "name": "Banana Meadow",
+   "icon": "🍌",
+   "seed": 11,
+   "g": 1500,
+   "music": "rally",
+   "hills": [
+    {
+     "len": 900,
+     "amp": 108
+    },
+    {
+     "len": 330,
+     "amp": 33
+    },
+    {
+     "len": 120,
+     "amp": 6
+    }
+   ],
+   "rise": 0.04,
+   "ramp": 1200,
+   "rampMax": 1.8,
+   "features": {},
+   "unlock": null
+  },
+  {
+   "id": "desert",
+   "name": "Dune Desert",
+   "icon": "🏜️",
+   "seed": 23,
+   "g": 1500,
+   "music": "rally",
+   "grip": 0.85,
+   "hills": [
+    {
+     "len": 1300,
+     "amp": 196
+    },
+    {
+     "len": 420,
+     "amp": 34
+    },
+    {
+     "len": 140,
+     "amp": 4
+    }
+   ],
+   "rise": 0.02,
+   "ramp": 1200,
+   "rampMax": 1.7,
+   "features": {},
+   "unlock": {
+    "from": "meadow",
+    "m": 500,
+    "coins": 1500
+   }
+  },
+  {
+   "id": "snow",
+   "name": "Frosty Peaks",
+   "icon": "❄️",
+   "seed": 37,
+   "g": 1500,
+   "music": "rally",
+   "hills": [
+    {
+     "len": 800,
+     "amp": 114
+    },
+    {
+     "len": 260,
+     "amp": 31
+    },
+    {
+     "len": 110,
+     "amp": 5
+    }
+   ],
+   "rise": 0.07,
+   "ramp": 1200,
+   "rampMax": 1.8,
+   "features": {
+    "ice": 0.55
+   },
+   "unlock": {
+    "from": "desert",
+    "m": 600,
+    "coins": 3000
+   }
+  },
+  {
+   "id": "moon",
+   "name": "Moon Base",
+   "icon": "🌙",
+   "seed": 41,
+   "g": 560,
+   "music": "rallyMoon",
+   "hills": [
+    {
+     "len": 1000,
+     "amp": 136
+    },
+    {
+     "len": 300,
+     "amp": 48
+    },
+    {
+     "len": 90,
+     "amp": 7
+    }
+   ],
+   "rise": 0.03,
+   "ramp": 1200,
+   "rampMax": 1.8,
+   "features": {},
+   "unlock": {
+    "from": "snow",
+    "m": 700,
+    "coins": 5000
+   }
+  },
+  {
+   "id": "jungle",
+   "name": "Jungle Vines",
+   "icon": "🌴",
+   "seed": 53,
+   "g": 1500,
+   "music": "rally",
+   "hills": [
+    {
+     "len": 700,
+     "amp": 105
+    },
+    {
+     "len": 240,
+     "amp": 33
+    },
+    {
+     "len": 70,
+     "amp": 6
+    }
+   ],
+   "rise": 0.05,
+   "ramp": 1200,
+   "rampMax": 1.8,
+   "features": {
+    "bridge": 0.6
+   },
+   "unlock": {
+    "from": "moon",
+    "m": 800,
+    "coins": 7000
+   }
+  },
+  {
+   "id": "volcano",
+   "name": "Volcano Valley",
+   "icon": "🌋",
+   "seed": 67,
+   "g": 1500,
+   "music": "rally",
+   "hills": [
+    {
+     "len": 650,
+     "amp": 127
+    },
+    {
+     "len": 220,
+     "amp": 33
+    },
+    {
+     "len": 100,
+     "amp": 5
+    }
+   ],
+   "rise": 0.09,
+   "ramp": 1000,
+   "rampMax": 1.9,
+   "features": {
+    "lava": 0.6
+   },
+   "unlock": {
+    "from": "jungle",
+    "m": 900,
+    "coins": 10000
+   }
+  }
+ ],
+ "milestones": [
+  {
+   "id": "first100",
+   "text": "Drive 100 m",
+   "best": 100,
+   "coins": 100
+  },
+  {
+   "id": "m500",
+   "text": "Drive 500 m in one go",
+   "best": 500,
+   "coins": 300
+  },
+  {
+   "id": "goggles",
+   "text": "Drive 2 km in total",
+   "total": 2000,
+   "cosmetic": "speedyGoggles"
+  },
+  {
+   "id": "flips10",
+   "text": "Do 10 flips",
+   "flips": 10,
+   "coins": 500
+  },
+  {
+   "id": "helmet",
+   "text": "Drive 1000 m in one go",
+   "best": 1000,
+   "cosmetic": "racingHelmet"
+  },
+  {
+   "id": "turbo",
+   "text": "Do 30 flips",
+   "flips": 30,
+   "pet": "turbo"
+  },
+  {
+   "id": "km10",
+   "text": "Drive 10 km in total",
+   "total": 10000,
+   "coins": 2000
+  }
+ ]
+}

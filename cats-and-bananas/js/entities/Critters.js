@@ -388,6 +388,7 @@ export const PET_DRAW = {
   pebble: (ctx, x, y, t, o) => drawPebble(ctx, x, y, t, o),
   puff: (ctx, x, y, t, o) => drawPuffsheep(ctx, x, y, t, { ...o, scale: (o.scale || 1) * 0.6, color: '#FFE3F0' }),
   grumjr: (ctx, x, y, t, o) => drawPebble(ctx, x, y, t, { ...o, jr: true }),
+  turbo: (ctx, x, y, t, o) => drawTurtle(ctx, x, y, t, { ...o, scale: (o.scale || 1) * 0.75, racer: true }),
 };
 
 export function drawPet(ctx, id, x, y, t, o = {}) {

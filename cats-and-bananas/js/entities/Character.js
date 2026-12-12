@@ -304,6 +304,19 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
     ctx.stroke();
   }
 
+  if (cos.eyes === 'speedyGoggles') {
+    ctx.strokeStyle = '#8A5A2B'; ctx.lineWidth = 2.5;
+    for (const [ex, ey] of a.eyes) {
+      ctx.beginPath(); ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(140,220,255,.55)'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(ex - 4, ey - 4, 3, 3);
+    }
+    ctx.beginPath();
+    if (a.eyes.length === 2) { ctx.moveTo(a.eyes[0][0] + 7, a.eyes[0][1]); ctx.lineTo(a.eyes[1][0] - 7, a.eyes[1][1]); }
+    else { ctx.moveTo(a.eyes[0][0] - 7, a.eyes[0][1]); ctx.lineTo(a.eyes[0][0] - 18, a.eyes[0][1] - 2); }
+    ctx.stroke();
+  }
+
   if (cos.eyes === 'sunglasses') {
     ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 2;
     for (const [ex, ey] of a.eyes) {
@@ -388,6 +401,11 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
         ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(-15, -2, 30, 7, 3.5); ctx.fillStyle = '#FFF6E5'; ctx.fill(); ctx.stroke();
         ell(ctx, 0, -14, 5.5, 5.5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+        break;
+      case 'racingHelmet':
+        ctx.beginPath(); ctx.ellipse(0, 3, 16, 17, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FF6B5E'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillRect(-3, -13, 6, 15);
+        ctx.beginPath(); ctx.roundRect(-17, -1, 34, 6, 3); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
         break;
       case 'hardHat':
         ctx.beginPath(); ctx.ellipse(0, 2, 15, 15, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FFC233'; ctx.fill(); ctx.stroke();
