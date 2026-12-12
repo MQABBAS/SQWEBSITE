@@ -100,3 +100,7 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 #task-banner .text { flex: 1; }
 #btn-explore { flex: none; margin-left: auto; font: 800 clamp(11px, 2.6vmin, 14px) var(--font-title, sans-serif); background: linear-gradient(#B8F5CC, #7CE8A3); color: var(--brown); border: 2px solid var(--brown); border-radius: 999px; padding: 3px 10px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 rgba(74, 59, 42, .3); animation: bannerPop .5s; }
 #btn-explore:active { transform: translateY(2px); box-shadow: none; }
+
+/* 🦄 call your unicorn friend */
+#unicorn-tab { position: absolute; right: 0; top: calc(34% + 76px); width: 50px; height: 66px; border-radius: 18px 0 0 18px; border: 3px solid var(--brown); border-right: none; background: linear-gradient(#F3E8FF, #FFB8E0); font-size: 28px; box-shadow: -3px 4px 0 rgba(74, 59, 42, .3); }
+#unicorn-tab.glow { animation: readyGlow 1.1s ease-in-out infinite; }

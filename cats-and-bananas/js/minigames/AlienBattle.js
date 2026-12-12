@@ -127,16 +127,24 @@ export class AlienBattle {
         this.updateHolding(dt);
         this.updateAlien(dt);
         this.updateProjectiles(dt);
+        if (this.state === 'fight') this.unicornHelp(dt);
         this.handleFire();
         break;
 
       case 'down':
         this.dark = Math.min(0.85, this.stateT * 1.2);
         this.updateHolding(dt);
-        if (this.stateT > 2.2) {
+        // 🦄 a unicorn friend's Magic Rescue gets you up faster, and Zorgax does not heal
+        if (this.stateT > (this.uniSaved ? 1.4 : 2.2)) {
           this.dark = 0.25; this.lives = this.maxLives; this.invuln = 2;
           const ph = A.phase;
-          A.hp = Math.max(A.hp, Math.ceil(A.maxHp * (ph === 1 ? 1 : ph === 2 ? 0.66 : 0.33)));
+          if (!this.uniSaved) A.hp = Math.max(A.hp, Math.ceil(A.maxHp * (ph === 1 ? 1 : ph === 2 ? 0.66 : 0.33)));
+          else {
+            const u = sc.uni;
+            sc.particles.burst(p.x, p.y - 50, 30, { type: 'sparkle', colors: u?.def.mane || ['#FF8FB1', '#FFF3A6'], speed: 200, life: 1, size: 8 });
+            if (u) { u.glow = 1; u.love = 1; }
+          }
+          this.uniSaved = false;
           this.slimes = []; this.drones = []; this.lasers = [];
           A.x = p.x + (p.x < sc.worldW / 2 ? 300 : -300);
           sc.player.napping = false;
@@ -412,8 +420,28 @@ export class AlienBattle {
     Economy.add(5);
   }
 
+  // 🦄 your unicorn friend fights with you: a rainbow Horn Beam every few seconds
+  unicornHelp(dt) {
+    const sc = this.scene, u = sc.uni, A = this.alien;
+    if (!u?.helping) return;
+    if (!this.uniHi) { this.uniHi = true; u.say(`I'll help you save ${this.victim.name}! 🌈`, 3); Audio.sfx('neigh'); }
+    this.uniT = (this.uniT ?? 3) - dt;
+    if (this.uniT > 0 || A.alpha < 0.5 || A.glitch > 0) return;
+    this.uniT = 5.5;
+    // pop the closest drone first, otherwise zap Zorgax
+    const p = sc.player;
+    const d = this.drones.filter(d => !d.dead).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    if (d && Math.hypot(d.x - p.x, d.y - p.y) < 300) { u.hornBeam(sc, d.x, d.y); d.dead = true; this.popDrone(d); return; }
+    const tx = A.x, ty = A.y - 170;
+    const n = u.hornBeam(sc, tx, ty);
+    if (A.shield > 0) { Audio.sfx('shieldBlock'); sc.particles.floatText(tx, ty - 20, 'BLOCKED!', '#D8C8FF'); }
+    else { this.damage(n, tx, ty, n > 1); sc.particles.floatText(tx, ty - 50, `🦄 ${u.def.name}!`, '#FFB8E0'); }
+  }
+
   hurtHero(dir, why) {
     if (this.invuln > 0 || this.state !== 'fight') return;
+    const u = this.scene.uni;
+    if (u?.shieldReady()) { u.useShield(this.scene); this.invuln = 0.8; return; }   // 🌈 Rainbow Shield!
     const p = this.scene.player;
     this.lives--; this.invuln = 1.3; this.flash = this.calm ? 0.15 : 0.5; this.shake = Math.max(this.shake, 0.5);
     Audio.sfx('heroHurt');
@@ -425,6 +453,12 @@ export class AlienBattle {
       p.napping = true;
       Audio.sfx('oops');
       const who = this.scene.buddyActive && this.victim.f !== this.scene.buddy ? 'buddy' : 'hero';
+      if (u?.helping) {
+        this.uniSaved = true;
+        u.say('Magic Rescue! Get up! 💖', 2.5);
+        toast(`🫧 ${u.def.name}'s Magic Rescue! You're back up, and Zorgax didn't get his energy back!`, 'good');
+        return;
+      }
       toast(who === 'buddy' ? `😿 ${this.scene.buddyInfo.name}: "Get up! ${this.victim.name} needs you!"` : `😿 Ouch… get up! ${this.victim.name} needs you!`, 'bad');
     }
   }

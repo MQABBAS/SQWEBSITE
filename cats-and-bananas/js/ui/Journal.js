@@ -19,6 +19,9 @@ const FRIENDS = [
   { id: 'bean', icon: '🐶', name: 'Bean', where: 'Home Sweet Lab · Level 5', desc: 'A wiggly puppy who barks to warn you of danger.' },
   { id: 'zorgax', icon: '👽', name: 'ZORGAX', where: 'Out of nowhere · Level 2 or 3', desc: 'A scary space alien who kidnaps pets. You blasted him back to space with your Banana Blaster!' },
   { id: 'blip', icon: '👾', name: 'Blip', where: "Zorgax's UFO", desc: 'A tiny baby alien who escaped the UFO. Says "bleep!" and loves coins.' },
+  { id: 'sparkle', icon: '🦄', name: 'Sparkle', where: 'Whispering Forest · Level 2', desc: 'A rainbow unicorn from a secret glade. Her Horn Beam hits super hard!' },
+  { id: 'coral', icon: '🦄', name: 'Coral', where: 'Sunny Shore · Level 3', desc: 'A sea-unicorn with a seashell horn. Her Rainbow Shield recharges super fast!' },
+  { id: 'moonbeam', icon: '🦄', name: 'Moonbeam', where: 'Starlight Mountain · Level 4', desc: 'A starry unicorn who glows at night. Her Healing Glow is the strongest!' },
   { id: 'fish', icon: '🐠', name: 'Bubbles', where: 'Home Sweet Lab · Level 5', desc: 'A goldfish who says "blub" a lot.' },
 ];
 

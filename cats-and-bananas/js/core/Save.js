@@ -20,6 +20,7 @@ const DEFAULT = {
   house: { owned: [], slots: [null, null, null, null, null, null] },
   endingSeen: false,
   alien: { level: null, beaten: false, wins: 0, best: null }, // 👽 which level Zorgax attacks
+  unicorns: { friends: [], active: null, mode: 'home' }, // 🦄 unicorn friends; mode: walk | ride | home
   settings: { music: true, sfx: true, vibration: true, bigButtons: false, calmMode: false, aliens: true },
 };
 
