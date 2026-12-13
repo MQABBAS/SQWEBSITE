@@ -32,7 +32,7 @@ export class NameScene extends Scene {
       Audio.sfx('chime');
       const dest = Save.data.afterHero;
       if (dest === 'rally' || dest === 'build') { delete Save.data.afterHero; Save.write(); this.game.go(dest, { from: 'title' }); return; }
-      this.game.go('level', { level: 1 });
+      this.game.go('hub');
     };
     node.querySelector('[data-go]').onclick = go;
     input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });

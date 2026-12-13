@@ -400,3 +400,34 @@ p { margin: 6px 0; }
 .rally-results .r-stats { font-weight: 900; font-size: 18px; }
 .rally-results .r-reward { background: #fff; border: 2px solid var(--brown); border-radius: 12px; padding: 4px 10px; font-weight: 800; }
 .rally-pause .row.col { flex-direction: column; }
+
+/* ---------- 🏝️ Banana Island hub ---------- */
+.hub .who { cursor: pointer; color: var(--brown); }
+.hub-node { position: absolute; transform: translate(-50%, -100%); width: clamp(78px, 13vw, 130px); height: clamp(90px, 22vh, 140px); background: none; border: none; padding: 0; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+.hub-node .label { font-family: var(--font-title); font-weight: 700; font-size: clamp(11px, 2.5vmin, 15px); background: rgba(255, 246, 229, .95); border: 2px solid var(--brown); border-radius: 999px; padding: 1px 10px; white-space: nowrap; margin-bottom: -16px; box-shadow: 0 3px 0 rgba(74, 59, 42, .3); transition: transform .15s; }
+.hub-node:hover .label, .hub-node:focus-visible .label { transform: scale(1.08); }
+.hub-node.soon .label { background: #EEE6D8; color: #7A6A58; }
+.hub-node.start .label { background: var(--yellow); animation: bob 1.4s ease-in-out infinite; }
+.hub-bottom { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 94%; pointer-events: none; }
+.hub-daily, .hub-next { pointer-events: auto; background: rgba(255, 246, 229, .95); border: 3px solid var(--brown); border-radius: 999px; padding: 3px 14px; font-weight: 800; font-size: clamp(12px, 2.6vmin, 15px); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; text-align: center; }
+.hub-next { border-width: 2px; font-size: clamp(11px, 2.3vmin, 13px); }
+.game-card { border-top: 10px solid var(--gc, var(--yellow)); max-width: 420px; }
+.game-card .gc-icon { font-size: clamp(44px, 10vmin, 64px); line-height: 1; }
+.game-card .tag { font-weight: 900; }
+
+/* ---------- 👫 Who's playing? ---------- */
+.players { max-width: 640px; }
+.p-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.p-card { position: relative; display: flex; }
+.p-pick, .p-add { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 3px solid var(--brown); border-radius: 16px; padding: 8px; font: inherit; color: var(--brown); cursor: pointer; box-shadow: 0 4px 0 rgba(74, 59, 42, .3); }
+.p-card.on .p-pick { background: linear-gradient(#FFF3B0, #FFE06B); }
+.p-add { border-style: dashed; background: rgba(255, 255, 255, .6); }
+.p-pick .ico, .p-add .ico { font-size: 32px; line-height: 1.1; }
+.p-pick small, .p-add small, .age small { font-size: 12px; font-weight: 700; opacity: .8; }
+.p-pick .tag { font-size: 11px; font-weight: 900; background: var(--brown); color: #fff; border-radius: 999px; padding: 0 8px; }
+.p-del { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--brown); background: #fff; font-size: 14px; cursor: pointer; }
+.ages { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.age { display: flex; flex-direction: column; align-items: center; min-width: 96px; background: #fff; border: 3px solid var(--brown); border-radius: 14px; padding: 6px 10px; font: inherit; color: var(--brown); cursor: pointer; }
+.age .ico { font-size: 26px; }
+.age.on { background: linear-gradient(#B8F5CC, #6FD996); box-shadow: 0 0 0 3px var(--yellow); }
+.p-text { margin-top: 8px; }

@@ -99,6 +99,14 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 **🧱 My Build World** (on the main menu's 🎮 More games row, or the Chapter 3 map after Level 9): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
 
+## 🏝️ Banana Island (the hub)
+**Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World. The other buildings (Banana Dash, Block Pop, Party Pack, Minigame Arcade, Doodle Lab) have scaffolding until their games are ready.
+- **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
+- **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
+- **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
+- **Age modes:** 🐣 Little (4–6: big buttons, calm, more Banana Juice in the rally), 😺 Explorer (7–11), 🔥 Pro (12+: harder).
+
 ## 🏁 Banana Hill Rally
 
 Open it from the **🎮 More games** row on the main menu, or the **🏁 Hill Rally** button on the map. It's open from the start (a brand-new player makes their hero first). Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.

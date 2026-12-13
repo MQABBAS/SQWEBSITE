@@ -28,7 +28,7 @@ export class TitleScene extends Scene {
       if (!a) return;
       Audio.unlock(); Audio.sfx('boop'); Audio.music('title');
       if (a === 'play') this.game.go('select');
-      if (a === 'continue') this.game.go('map');
+      if (a === 'continue') this.game.go('hub');
       if (a === 'new') confirmPanel('Start a brand new game? Your old progress will be erased.', () => { Save.reset(); this.game.go('select'); });
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
       if (a === 'rally' || a === 'build') {

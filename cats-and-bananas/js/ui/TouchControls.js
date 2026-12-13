@@ -1,12 +1,13 @@
 import { Input } from '../core/Input.js';
 import { Events } from '../core/EventBus.js';
 import { Save } from '../core/Save.js';
+import { Platform } from '../platform/Platform.js';
 
 // Connects the on-screen buttons to Input.
 // The D-pad tracks every finger, so you can slide your thumb between arrows,
 // and press SPRINT/EAT/DRINK with the other hand at the same time.
 export function bindTouchControls() {
-  const vibrate = () => { if (Save.data.settings.vibration) navigator.vibrate?.(10); };
+  const vibrate = () => { if (Save.data.settings.vibration) Platform.haptic('light'); };
 
   const dp = document.getElementById('dpad');
   const active = new Map();
