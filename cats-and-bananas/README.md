@@ -101,11 +101,17 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World. The other buildings (Banana Dash, Block Pop, Party Pack, Minigame Arcade, Doodle Lab) have scaffolding until their games are ready.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash. The other buildings (Block Pop, Party Pack, Minigame Arcade, Doodle Lab) have scaffolding until their games are ready.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
 - **Age modes:** 🐣 Little (4–6: big buttons, calm, more Banana Juice in the rally), 😺 Explorer (7–11), 🔥 Pro (12+: harder).
+
+## 🏃 Banana Dash
+An endless runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
+- **Controls:** swipe ↑ ↓ (or ▲ ▼, or arrow keys) to change lanes; tap, swipe →, JUMP or Space to jump. Jump the small things, dodge the big ones.
+- **Power-ups:** 🧲 coin magnet, 🫧 bubble shield (saves you once), 🚀 banana jet (fly and smash through).
+- **Age modes:** 🐣 Little is slower and never ends, 😺 Explorer has 2 hearts, 🔥 Pro is faster with 1 heart.
 
 ## 🏁 Banana Hill Rally
 

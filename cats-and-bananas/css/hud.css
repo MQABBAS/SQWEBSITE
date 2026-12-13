@@ -164,3 +164,24 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 .pedal.gas { right: max(14px, env(safe-area-inset-right)); background: linear-gradient(#C8F8D7, #6FD996); }
 .pedal.boost { right: calc(max(14px, env(safe-area-inset-right)) + var(--pedal) + 14px); width: calc(var(--pedal) * .8); height: calc(var(--pedal) * .8); border-radius: 50%; background: linear-gradient(#FFE0B0, #FF9A3D); }
 @media (hover: hover) and (pointer: fine) { .pedal { opacity: .8; } }
+
+/* 🏃 Banana Dash */
+.dash-hud { position: absolute; inset: 0; pointer-events: none; z-index: 21; opacity: 0; transition: opacity .3s; --db: clamp(62px, 17vmin, 96px); }
+.dash-hud.in { opacity: 1; }
+.dash-hud.big { --db: clamp(80px, 23vmin, 124px); }
+.dash-hud .d-top { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 10px; align-items: center; }
+.dash-hud .d-top > span:not(.grow), .dash-hud .d-pause { background: rgba(255, 246, 229, .93); border: 3px solid var(--brown); border-radius: 999px; padding: 4px 12px; font-weight: 900; font-family: var(--font-title); box-shadow: 0 3px 0 rgba(74, 59, 42, .35); }
+.dash-hud .d-m { display: flex; flex-direction: column; line-height: 1.05; align-items: center; }
+.dash-hud .d-m b { font-size: clamp(18px, 4vmin, 24px); }
+.dash-hud .d-m small { font-size: 11px; opacity: .75; }
+.dash-hud .grow { flex: 1; }
+.dash-hud .d-pause { pointer-events: auto; width: 46px; height: 46px; padding: 0; font-size: 18px; cursor: pointer; }
+.dash-hud .hidden { display: none; }
+.dash-hud .d-msg { position: absolute; top: 22%; left: 50%; transform: translate(-50%, -8px); background: var(--brown); color: #fff; font-weight: 900; padding: 6px 16px; border-radius: 999px; opacity: 0; transition: opacity .3s, transform .3s; white-space: nowrap; font-size: clamp(14px, 3.2vmin, 18px); }
+.dash-hud .d-msg.on { opacity: 1; transform: translate(-50%, 0); }
+.d-btn { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); width: var(--db); height: var(--db); border-radius: 50%; border: 3px solid var(--brown); background: rgba(255, 246, 229, .8); color: var(--brown); font-size: calc(var(--db) * .38); font-weight: 900; pointer-events: auto; touch-action: none; cursor: pointer; box-shadow: 0 4px 0 rgba(74, 59, 42, .35); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.d-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(74, 59, 42, .5); }
+.d-btn.up { left: max(14px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--db) + 10px); }
+.d-btn.down { left: max(14px, env(safe-area-inset-left)); }
+.d-btn.jump { right: max(14px, env(safe-area-inset-right)); width: calc(var(--db) * 1.3); height: calc(var(--db) * 1.3); background: linear-gradient(#FFE680, #FFC233); }
+.d-btn small { font-size: calc(var(--db) * .14); letter-spacing: 1px; margin-top: 3px; }
