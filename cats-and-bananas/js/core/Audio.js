@@ -40,6 +40,8 @@ const THEMES = {
   rallyMoon: { base: 330, tempo: 0.3, notes: [0, 7, 12, 7, 14, 12, 9, 7, 5, 9, 12, 16, 14, 12, 9, 7], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
   // 🏃 Banana Dash
   dash:   { base: 440, tempo: 0.16, wave: 'triangle', notes: [0, 7, 4, 7, 9, 7, 4, 2, 0, 4, 7, 12, 11, 9, 7, 4], bass: [0, 0, 5, 5, 9, 9, 7, 7], kick: true },
+  // 🧩 Block Pop (calm)
+  blockpop: { base: 523, tempo: 0.42, notes: [0, 4, 7, 11, 9, 7, 4, 2, 0, 2, 4, 7, 9, 7, 4, 0], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
   garage: { base: 440, tempo: 0.3, notes: [0, 4, 7, 4, 5, 9, 12, 9, 7, 11, 14, 11, 12, 7, 4, 7], bass: [0, 5, 7, 0] },
   ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };
