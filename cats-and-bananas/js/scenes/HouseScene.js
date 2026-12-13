@@ -7,7 +7,7 @@ import { furniture } from '../core/Assets.js';
 import { drawCharacter } from '../entities/Character.js';
 import { drawPet } from '../entities/Critters.js';
 import { Pets } from '../systems/PetSystem.js';
-import { BUDDY } from './LevelScene.js';
+import { BUDDY } from '../games/story/LevelScene.js';
 import { UI, el, esc } from '../ui/UIManager.js';
 import { openShop } from '../ui/Shop.js';
 

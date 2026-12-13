@@ -1,7 +1,8 @@
 import { CONFIG } from './config.js';
 import { Game } from './core/Game.js';
 import { Input } from './core/Input.js';
-import { Save } from './core/Save.js';
+import { Save, SAVE_KEYS } from './core/Save.js';
+import { Platform } from './platform/Platform.js';
 import { Audio } from './core/Audio.js';
 import { loadData } from './core/Assets.js';
 import { bindTouchControls } from './ui/TouchControls.js';
@@ -10,14 +11,15 @@ import { TitleScene } from './scenes/TitleScene.js';
 import { CharacterSelectScene } from './scenes/CharacterSelectScene.js';
 import { CustomiseScene } from './scenes/CustomiseScene.js';
 import { NameScene } from './scenes/NameScene.js';
-import { WorldMapScene } from './scenes/WorldMapScene.js';
-import { LevelScene } from './scenes/LevelScene.js';
-import { RewardScene } from './scenes/RewardScene.js';
-import { EndingScene } from './scenes/EndingScene.js';
+import { WorldMapScene } from './games/story/WorldMapScene.js';
+import { LevelScene } from './games/story/LevelScene.js';
+import { RewardScene } from './games/story/RewardScene.js';
+import { EndingScene } from './games/story/EndingScene.js';
 import { HouseScene } from './scenes/HouseScene.js';
-import { StoryScene } from './scenes/StoryScene.js';
-import { BuildScene } from './scenes/BuildScene.js';
-import { RallyScene } from './rally/RallyScene.js';
+import { StoryScene } from './games/story/StoryScene.js';
+import { BuildScene } from './games/build/BuildScene.js';
+import { RallyScene } from './games/rally/RallyScene.js';
+import { HubScene } from './hub/HubScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -33,6 +35,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 }
 
 async function start() {
+  await Platform.init(SAVE_KEYS);
   Save.load();
   await loadData();
   const game = new Game(document.getElementById('game'));
@@ -49,13 +52,14 @@ async function start() {
     story: StoryScene,
     build: BuildScene,
     rally: RallyScene,
+    hub: HubScene,
   });
   Input.init(game);
   bindTouchControls();
   applySettings();
   addEventListener('pointerdown', () => Audio.unlock());
   addEventListener('keydown', () => Audio.unlock());
-  window.CB = { game, Save, Input, CONFIG }; // handy for debugging in the console
+  window.CB = { game, Save, Input, CONFIG, Platform }; // handy for debugging in the console
   game.start();
   await document.fonts?.ready;
   await game.go('title');

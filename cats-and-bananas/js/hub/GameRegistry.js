@@ -1,0 +1,28 @@
+// 🎮 Every game in Cats & Bananas: Party World. The hub, the unlock and Game Center all read
+// from this list, so adding a game means adding one entry here (plus its scene in main.js).
+//
+// scene:     the scene name registered in main.js (null = coming soon)
+// players:   [min, max] players on one device
+// free:      true = fully free; 'part' = some free, rest in the Banana Island Pass
+// board:     Game Center leaderboard id for the Pro best score (null = none)
+export const GAMES = [
+  { id: 'story', name: 'Story Adventure', icon: '📖', scene: 'map', players: [1, 1], free: 'part', color: '#FFD84D',
+    blurb: 'Escape the lab, save the colours of Planet Bloop and rebuild Cubehaven.', freeText: 'Chapter 1 free', board: null },
+  { id: 'rally', name: 'Hill Rally', icon: '🏁', scene: 'rally', players: [1, 1], free: 'part', color: '#8EC9FF',
+    blurb: 'Drive over endless hills, do flips, upgrade your car.', freeText: '2 worlds & 2 cars free', board: 'cab.rally.best' },
+  { id: 'build', name: 'Build World', icon: '🧱', scene: 'build', players: [1, 1], free: 'part', color: '#9BE36B',
+    blurb: 'Endless blocks. Build anything you can imagine.', freeText: 'Free to build', board: null },
+  { id: 'dash', name: 'Banana Dash', icon: '🏃', scene: null, players: [1, 1], free: true, color: '#FFB35A',
+    blurb: 'Run, jump and slide through three lanes. How far can you go?', board: 'cab.dash.best' },
+  { id: 'blockpop', name: 'Block Pop', icon: '🧩', scene: null, players: [1, 1], free: true, color: '#C9A7FF',
+    blurb: 'Fit the blocks, clear the lines, beat the daily puzzle.', board: 'cab.blockpop.best' },
+  { id: 'party', name: 'Party Pack', icon: '🎉', scene: null, players: [1, 4], free: 'part', color: '#FF8FB1',
+    blurb: 'Up to 4 friends on one device. Sumo, surfing, star catching and more.', freeText: '2 games free', board: null },
+  { id: 'arcade', name: 'Minigame Arcade', icon: '🕹️', scene: null, players: [1, 1], free: true, color: '#7FE3D3',
+    blurb: 'Replay every story minigame and chase high scores.', board: null },
+  { id: 'doodle', name: 'Doodle Lab', icon: '🎨', scene: null, players: [1, 1], free: 'part', color: '#FFE08A',
+    blurb: 'Draw a car and drive it. Draw a hat and wear it.', freeText: 'Draw for free', board: null },
+];
+
+export const gameById = id => GAMES.find(g => g.id === id);
+export const playable = g => !!g.scene;
