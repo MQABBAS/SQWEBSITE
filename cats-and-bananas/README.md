@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop. The other buildings (Party Pack, Minigame Arcade, Doodle Lab) have scaffolding until their games are ready.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack. The other buildings (Minigame Arcade, Doodle Lab) have scaffolding until their games are ready.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -118,6 +118,14 @@ A calm puzzle with no timer. Drag the three pieces onto the 8×8 board; fill a r
 - **🍌 Banana blocks** are worth extra points, and each one you pop is a coin.
 - **📅 Today's puzzle:** everyone gets the same pieces each day. Can you beat your best?
 - **Age modes:** 🐣 Little gets small pieces and new ones whenever it's stuck, 😺 Explorer gets one shuffle, 🔥 Pro gets every shape and no help.
+
+## 🎉 Party Pack (1–4 players, one device)
+Friends and family play together on one phone or tablet: no internet, no strangers, no chat. Computer bots fill any empty seats, so you can play alone too.
+- **Seats:** tap a seat to switch it between Player, Bot and Empty. Each player gets their own coloured buttons in a corner of the screen (🔴 bottom-left, 🔵 bottom-right, 🟢 top-left, 🟡 top-right). Keyboard: 🔴 A D · 🔵 ← → · 🟢 J L · 🟡 4 6.
+- **A match** is 3 rounds; the higher you finish, the more points. The winner gets the 👑 and a party win (⭐ Banana Stars).
+- **🍌 Banana Bumpers** (one button): your banana boat spins by itself. Hold to aim and charge, let go to dash. Bump everyone into the sea; the tide comes in after 30 seconds.
+- **⭐ Star Catch Party** (◀ ▶): catch falling stars in your basket (🌟 = 3) and dodge the grumpy gloom-blobs.
+- **Coming soon:** Surf Off, Kite Race, Bubble Pop, Musical Mats.
 
 ## 🏁 Banana Hill Rally
 
