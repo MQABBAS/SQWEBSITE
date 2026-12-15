@@ -16,7 +16,7 @@ export const GAMES = [
     blurb: 'Run through Banana Meadow, Lahore Bazaar, the Moon and Cubehaven. Switch lanes, jump, grab coins. How far can you go?', board: 'cab.dash.best' },
   { id: 'blockpop', name: 'Block Pop', icon: '🧩', scene: 'blockpop', players: [1, 1], free: true, color: '#C9A7FF',
     blurb: 'Drag blocks onto the board and pop full lines. Pop 🍌 banana blocks for coins. A new puzzle every day.', board: 'cab.blockpop.best' },
-  { id: 'party', name: 'Party Pack', icon: '🎉', scene: null, players: [1, 4], free: 'part', color: '#FF8FB1',
+  { id: 'party', name: 'Party Pack', icon: '🎉', scene: 'party', players: [1, 4], free: 'part', color: '#FF8FB1',
     blurb: 'Up to 4 friends on one device. Sumo, surfing, star catching and more.', freeText: '2 games free', board: null },
   { id: 'arcade', name: 'Minigame Arcade', icon: '🕹️', scene: null, players: [1, 1], free: true, color: '#7FE3D3',
     blurb: 'Replay every story minigame and chase high scores.', board: null },
