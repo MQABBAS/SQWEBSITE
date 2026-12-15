@@ -18,8 +18,8 @@ export const GAMES = [
     blurb: 'Drag blocks onto the board and pop full lines. Pop 🍌 banana blocks for coins. A new puzzle every day.', board: 'cab.blockpop.best' },
   { id: 'party', name: 'Party Pack', icon: '🎉', scene: 'party', players: [1, 4], free: 'part', color: '#FF8FB1',
     blurb: 'Up to 4 friends on one device. Sumo, surfing, star catching and more.', freeText: '2 games free', board: null },
-  { id: 'arcade', name: 'Minigame Arcade', icon: '🕹️', scene: null, players: [1, 1], free: true, color: '#7FE3D3',
-    blurb: 'Replay every story minigame and chase high scores.', board: null },
+  { id: 'arcade', name: 'Minigame Arcade', icon: '🕹️', scene: 'arcade', players: [1, 1], free: true, color: '#7FE3D3',
+    blurb: 'Replay the story minigames and beat your best scores. New cabinets open as you play the story.', board: null },
   { id: 'doodle', name: 'Doodle Lab', icon: '🎨', scene: null, players: [1, 1], free: 'part', color: '#FFE08A',
     blurb: 'Draw a car and drive it. Draw a hat and wear it.', freeText: 'Draw for free', board: null },
 ];

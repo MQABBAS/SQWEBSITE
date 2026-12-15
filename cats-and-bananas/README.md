@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack. The other buildings (Minigame Arcade, Doodle Lab) have scaffolding until their games are ready.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade. 🎨 Doodle Lab has scaffolding until it's ready.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -126,6 +126,9 @@ Friends and family play together on one phone or tablet: no internet, no strange
 - **🍌 Banana Bumpers** (one button): your banana boat spins by itself. Hold to aim and charge, let go to dash. Bump everyone into the sea; the tide comes in after 30 seconds.
 - **⭐ Star Catch Party** (◀ ▶): catch falling stars in your basket (🌟 = 3) and dodge the grumpy gloom-blobs.
 - **Coming soon:** Surf Off, Kite Race, Bubble Pop, Musical Mats.
+
+## 🕹️ Minigame Arcade
+Replay your favourite story minigames and beat your best score: ⭐ Star Catch (fastest time to catch 15 stars), 🏄 Surf Contest, 🚀 Rocket Flight, 🛤️ Mine Cart and 🎈 Balloon Flight. Star Catch is free to try; the others open when you finish their level in the story. Your bests count towards ⭐ Banana Stars.
 
 ## 🏁 Banana Hill Rally
 

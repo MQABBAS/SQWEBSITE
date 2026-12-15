@@ -23,6 +23,7 @@ import { HubScene } from './hub/HubScene.js';
 import { DashScene } from './games/dash/DashScene.js';
 import { BlockPopScene } from './games/blockpop/BlockPopScene.js';
 import { PartyScene } from './games/party/PartyScene.js';
+import { ArcadeScene } from './games/arcade/ArcadeScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -59,6 +60,7 @@ async function start() {
     dash: DashScene,
     blockpop: BlockPopScene,
     party: PartyScene,
+    arcade: ArcadeScene,
   });
   Input.init(game);
   bindTouchControls();
