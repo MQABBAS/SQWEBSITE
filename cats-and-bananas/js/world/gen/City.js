@@ -63,6 +63,16 @@ export function loopPoint(loop, s, lane = 0) {
   return { x: loop[0][0], y: loop[0][1], dir: 0, total };
 }
 
+// the canal beside Canal Road, in pieces between the roads that cross it (the roads are bridges)
+export function canalPieces(T, roadBoxes) {
+  const K = T.canal; if (!K) return [];
+  const cuts = roadBoxes.filter(b => b.w > b.h && b.x <= K.x + K.w && b.x + b.w >= K.x).map(b => [b.y - 14, b.y + b.h + 14]).sort((a, b) => a[0] - b[0]);
+  const out = []; let y = K.y1;
+  for (const [a, b] of cuts) { if (b < K.y1 || a > K.y2) continue; if (a > y) out.push({ x: K.x, y, w: K.w, h: a - y }); y = Math.max(y, b); }
+  if (K.y2 > y) out.push({ x: K.x, y, w: K.w, h: K.y2 - y });
+  return out;
+}
+
 export function buildCity(T) {
   const rng = makeRng(hashString(T.seed));
   const cols = Math.ceil(T.W / T.cell), rows = Math.ceil(T.H / T.cell);
@@ -77,6 +87,11 @@ export function buildCity(T) {
   for (const b of wall.boxes) keep.push({ ...b, m: 34 });
   for (const g of wall.gates) keep.push(g.horiz ? { x: g.x - g.w / 2 - 10, y: g.y - 130, w: g.w + 20, h: 260, m: 0 } : { x: g.x - 130, y: g.y - g.w / 2 - 10, w: 260, h: g.w + 20, m: 0 });
   for (const s of Object.values(T.spots)) keep.push({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2, m: 0 });
+  // L1.5: the gardens, the zoo and the canal stay clear of filler buildings
+  const canalBoxes = canalPieces(T, roadBoxes);
+  for (const b of canalBoxes) keep.push({ ...b, m: 30 });
+  if (T.shalimar) keep.push({ ...T.shalimar, m: 20 });
+  if (T.zoo) keep.push({ ...T.zoo, m: 20 });
   const blockedArea = (box, m) => keep.some(k => hit(box, k, k.m + m)) || [box.x, box.x + box.w].some(x => inWater(T, x, box.y - 30));
 
   // 🏠 houses: havelis packed into the old city (narrow lanes between), bungalows south of Mall Road
@@ -110,6 +125,13 @@ export function buildCity(T) {
   if (V) addHouses({ x: V.x + V.t + 16, y: V.y + V.t + 16, w: V.w - V.t * 2 - 32, h: V.h - V.t * 2 - 70 }, 14, { wmin: 84, wmax: 110, hmin: 80, hmax: 100, gap: 34, kind: 'haveli', cols: HAVELI_COLS });
   addHouses({ x: 440, y: 2040, w: 3340, h: 520 }, 22, { wmin: 130, wmax: 170, hmin: 80, hmax: 100, gap: 80, kind: 'bungalow', cols: BUNGALOW_COLS });
   addHouses({ x: 2740, y: 300, w: 1120, h: 440 }, 6, { wmin: 120, wmax: 160, hmin: 90, hmax: 110, gap: 70, kind: 'haveli', cols: HAVELI_COLS });
+  // the east (L1.5) with its own random stream, so the older parts of the city stay as they were
+  const east = makeRng(hashString(T.seed + ':east'));
+  { const save = rng.int; rng.int = east.int; const sr = rng.range, sp = rng.pick; rng.range = east.range; rng.pick = east.pick;
+    addHouses({ x: 4000, y: 300, w: 1500, h: 440 }, 8, { wmin: 120, wmax: 160, hmin: 90, hmax: 110, gap: 70, kind: 'haveli', cols: HAVELI_COLS });
+    addHouses({ x: 4620, y: 2040, w: 860, h: 280 }, 4, { wmin: 130, wmax: 170, hmin: 80, hmax: 100, gap: 80, kind: 'bungalow', cols: BUNGALOW_COLS });
+    addHouses({ x: 3960, y: 2680, w: 1500, h: 330 }, 7, { wmin: 130, wmax: 170, hmin: 80, hmax: 100, gap: 80, kind: 'bungalow', cols: BUNGALOW_COLS });
+    rng.int = save; rng.range = sr; rng.pick = sp; }
   for (const h of houses) keep.push({ ...h.box, m: 24 }, { x: h.cx - 34, y: h.by, w: 68, h: 56, m: 0 });
 
   // 🛍️ bazaar stalls in rows along the lanes, and a few in the old city
@@ -135,6 +157,13 @@ export function buildCity(T) {
   for (let x = 460; x < 3800; x += 170) { addTree(x, 1890, 'palm', 1); addTree(x + 85, 2050, 'palm', 1); }
   for (let x = 380; x < 3900; x += 210) addTree(x + rng.int(-30, 30), Math.round(riverEdge(T, x) + 70 + rng.int(0, 40)), rng.pick(['neem', 'round']), rng.range(0.9, 1.2));
   for (let i = 0, n = 0; i < 900 && n < 40; i++) if (addTree(Math.round(rng.range(420, 3800)), Math.round(rng.range(2060, 2560)), rng.pick(['round', 'neem', 'palm']), rng.range(0.85, 1.15))) n++;
+  // 🌲 Shalimar: rows of tall cypress trees along the paths, fruit trees on the terraces; trees in the zoo
+  if (T.shalimar) { const G = T.shalimar;
+    for (let x = G.x + 70; x < G.x + G.w - 40; x += 120) for (const y of [G.y + 120, G.y + G.h - 60]) addTree(x, y, 'cypress', 1);
+    for (let y = G.y + 220; y < G.y + G.h - 120; y += 130) for (const x of [G.x + 60, G.x + G.w - 60]) addTree(x, y, 'cypress', 1);
+    for (let i = 0, n = 0; i < 400 && n < 16; i++) { const x = Math.round(east.range(G.x + 90, G.x + G.w - 90)), y = Math.round(east.range(G.y + 160, G.y + G.h - 100)); if (Math.abs(x - G.gate) < 140) continue; if (addTree(x, y, east.pick(['round', 'neem']), east.range(0.8, 1.05))) n++; } }
+  if (T.zoo) { const Z = T.zoo; for (let i = 0, n = 0; i < 300 && n < 9; i++) if (addTree(Math.round(east.range(Z.x + 30, Z.x + Z.w - 30)), Math.round(east.range(Z.y + 30, Z.y + 200)), east.pick(['palm', 'round']), east.range(0.9, 1.2))) n++; }
+  for (let x = 3980; x < 5420; x += 170) { addTree(x, 1890, 'palm', 1); addTree(x + 85, 2050, 'palm', 1); }
   if (V) for (let i = 0, n = 0; i < 300 && n < 6; i++) if (addTree(Math.round(rng.range(V.x + 80, V.x + V.w - 80)), Math.round(rng.range(V.y + 80, V.y + V.h - 60)), 'neem', 1.1)) n++;
 
   // 🌼 marigolds and roses in the park, little weeds elsewhere
@@ -167,6 +196,7 @@ export function buildCity(T) {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (inWater(T, (x + 0.5) * T.cell, (y + 0.5) * T.cell + 10)) blocked[y * cols + x] = 1;
   for (const b of roadBoxes) cellsOf(b, 12, i => { roadOpen[i] = 0; });
   for (const b of wall.boxes) block(b, 2);
+  for (const b of canalBoxes) block(b, 0);
   for (const p of places) if (!p.sign) block(p.box, 4);
   for (const h of houses) block(h.box, 4);
   for (const s of stalls) block(s.box, 4);
@@ -192,6 +222,23 @@ export function buildCity(T) {
   }
 
   const items = (T.items || []).map(it => ({ ...it, x: it.at.x, y: it.at.y }));
+  // 🍌 golden bananas hidden all over the city: in lanes, gardens, behind stalls, by the river
+  if (T.goldenBananas) {
+    const gr = makeRng(hashString(T.seed + ':gold')), gb = [], n = T.goldenBananas;
+    const sx = 10, sy = Math.ceil(n / sx), cw = (T.W - 400) / sx, ch = (T.H - 500) / sy;
+    for (let k = 0; k < sx * sy && gb.length < n; k++) {
+      const cx0 = 200 + (k % sx) * cw, cy0 = 360 + Math.floor(k / sx) * ch;
+      for (let tries = 0; tries < 40; tries++) {
+        const x = Math.round(gr.range(cx0 + 20, cx0 + cw - 20)), y = Math.round(gr.range(cy0 + 20, cy0 + ch - 20));
+        const c = Math.floor(x / T.cell) + Math.floor(y / T.cell) * cols;
+        if (blocked[c] || onCityRoad({ roadBoxes }, x, y) || inWater(T, x, y + 20)) continue;
+        if (places.some(p => Math.hypot(p.door.x - x, p.door.y - y) < 70) || gb.some(o => Math.hypot(o.x - x, o.y - y) < 120)) continue;
+        if (!reachable(grid, home.x, home.y, x, y)) continue;
+        gb.push({ id: 'gb' + gb.length, item: 'gbanana', icon: '🍌', x, y, gold: true }); break;
+      }
+    }
+    items.push(...gb);
+  }
 
   // 🧩 chunks (for streaming the ground drawing)
   const ccols = Math.ceil(T.W / T.chunk), crows = Math.ceil(T.H / T.chunk);
@@ -199,5 +246,5 @@ export function buildCity(T) {
   const chunks = Array.from({ length: ccols * crows }, () => ({ flowers: [] }));
   for (const f of flowers) chunks[chunkOf(f.x, f.y)].flowers.push(f);
 
-  return { T, places, houses, trees, flowers, lamps, items, stalls, walls: wall.boxes, gates: wall.gates, roadBoxes, grid, roadGrid, chunks, ccols, crows, chunkOf, placeById: Object.fromEntries(places.map(p => [p.id, p])) };
+  return { T, places, houses, trees, flowers, lamps, items, stalls, canal: canalBoxes, walls: wall.boxes, gates: wall.gates, roadBoxes, grid, roadGrid, chunks, ccols, crows, chunkOf, placeById: Object.fromEntries(places.map(p => [p.id, p])) };
 }

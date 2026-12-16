@@ -22,6 +22,11 @@ export const PHRASES = {
     { id: 'mubarak', roman: 'Mubarak ho!', urdu: 'مبارک ہو!', en: 'Congratulations!' },
     { id: 'khudahafiz', roman: 'Khuda Hafiz', urdu: 'خدا حافظ', en: 'Goodbye (God keep you)' },
     { id: 'kiddan', roman: 'Kiddan?', urdu: 'کِداں؟', en: 'How are you? (Punjabi)' },
+    { id: 'kahan', roman: 'Kahan hai?', urdu: 'کہاں ہے؟', en: 'Where is it?' },
+    { id: 'mehenga', roman: 'Bohat mehenga!', urdu: 'بہت مہنگا!', en: 'Too expensive!' },
+    { id: 'theekhai', roman: 'Theek hai', urdu: 'ٹھیک ہے', en: 'OK / Fine' },
+    { id: 'wah', roman: 'Wah!', urdu: 'واہ!', en: 'Wow! (amazing)' },
+    { id: 'agla', roman: 'Agla station', urdu: 'اگلا اسٹیشن', en: 'Next station' },
   ],
 };
 export const LANG = { ur: { name: 'Urdu', tts: 'ur-PK', flag: '🇵🇰' } };

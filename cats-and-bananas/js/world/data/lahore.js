@@ -8,7 +8,7 @@ export const LAHORE = {
   id: 'lahore',
   seed: 'lahore-1',
   shape: 'rect',
-  W: 4096, H: 3072, cell: 32, chunk: 512,
+  W: 5632, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty)
   home: 'hotel',                     // where you start when you've never been here
   river: { y: 250 },                 // the Ravi runs along the top edge
   // 🧱 the old Walled City: a wall all round with three gates you walk through
@@ -19,21 +19,30 @@ export const LAHORE = {
   ] },
   park: { x: 2820, y: 880, w: 960, h: 1020 },        // 🌳 Iqbal Park, round the Minar
   bazaar: { x: 2040, y: 900, w: 660, h: 980 },       // 🛍️ Anarkali Bazaar
+  // 🌸 Shalimar Gardens: three terraces with a long water channel, fountains and peacocks
+  shalimar: { x: 4060, y: 900, w: 1300, h: 960, gate: 4710 },
+  // 🌊 the canal beside Canal Road (cross it on the roads: they are bridges)
+  canal: { x: 3902, w: 44, y1: 870, y2: 2570 },
+  zoo: { x: 4060, y: 2050, w: 520, h: 520 },          // 🦒 Lahore Zoo
+  goldenBananas: 100,                                 // 🍌 hidden all over the city
   // 🛣️ roads: straight pieces. Rickshaws, buses and cars drive on them.
   roads: [
-    { id: 'fort', name: 'Fort Road', x1: 300, y1: 820, x2: 3900, y2: 820, w: 90 },
-    { id: 'mall', name: 'Mall Road', x1: 300, y1: 1960, x2: 3900, y2: 1960, w: 110 },
-    { id: 'south', name: 'Airport Road', x1: 300, y1: 2620, x2: 3900, y2: 2620, w: 90 },
+    { id: 'fort', name: 'Fort Road', x1: 300, y1: 820, x2: 5480, y2: 820, w: 90 },
+    { id: 'mall', name: 'Mall Road', x1: 300, y1: 1960, x2: 5480, y2: 1960, w: 110 },
+    { id: 'south', name: 'Airport Road', x1: 300, y1: 2620, x2: 5480, y2: 2620, w: 90 },
     { id: 'west', name: 'Circular Road', x1: 360, y1: 820, x2: 360, y2: 2620, w: 90 },
     { id: 'lower', name: 'Lower Mall', x1: 1980, y1: 820, x2: 1980, y2: 2620, w: 90 },
     { id: 'park', name: 'Park Road', x1: 2760, y1: 820, x2: 2760, y2: 2620, w: 90 },
     { id: 'east', name: 'Canal Road', x1: 3840, y1: 820, x2: 3840, y2: 2620, w: 90 },
+    { id: 'gt', name: 'Shalimar Road', x1: 5480, y1: 820, x2: 5480, y2: 2620, w: 90 },
   ],
   // the loops the traffic drives round (corners of the road grid)
   loops: [
     [[360, 820], [3840, 820], [3840, 1960], [360, 1960]],
     [[1980, 1960], [3840, 1960], [3840, 2620], [1980, 2620]],
     [[360, 1960], [1980, 1960], [1980, 2620], [360, 2620]],
+    [[3840, 820], [5480, 820], [5480, 1960], [3840, 1960]],
+    [[3840, 1960], [5480, 1960], [5480, 2620], [3840, 2620]],
   ],
   // every place you can walk into. cx = middle, by = the ground line in front.
   // kind: room (a side-view inside), game (a minigame), look (visit outside, quietly),
@@ -42,7 +51,19 @@ export const LAHORE = {
     { id: 'airport', kind: 'room', room: 'lhe', name: 'Lahore Airport', icon: '✈️', cx: 2048, by: 2930, w: 460, h: 150, color: '#E9F3FF' },
     { id: 'stand', kind: 'stand', name: 'Rickshaw stand', icon: '🛺', cx: 2380, by: 2760, w: 60, h: 30, color: '#3FAE5A', sign: true },
     { id: 'hotel', kind: 'room', room: 'hotel', name: 'Mall Road Hotel', icon: '🏨', cx: 2420, by: 1880, w: 250, h: 160, color: '#F6E2C0' },
-    { id: 'museum', kind: 'look', name: 'Lahore Museum', icon: '🏛️', cx: 3180, by: 2280, w: 300, h: 150, color: '#E9B6A0' },
+    { id: 'museum', kind: 'game', game: 'museum', name: 'Lahore Museum', icon: '🏛️', cx: 3180, by: 2280, w: 300, h: 150, color: '#E9B6A0' },
+    // ✨ L1.5: the east of the city
+    { id: 'shalimar', kind: 'game', game: 'fountains', name: 'Shalimar Gardens', icon: '🌸', cx: 4710, by: 1900, w: 260, h: 130, color: '#C9573E' },
+    { id: 'zoo', kind: 'game', game: 'zoo', name: 'Lahore Zoo', icon: '🦒', cx: 4320, by: 2300, w: 280, h: 130, color: '#8ED66B' },
+    { id: 'stadium', kind: 'game', game: 'cricket', name: 'Cricket Stadium', icon: '🏟️', cx: 4790, by: 2540, w: 440, h: 170, color: '#E9F3FF' },
+    { id: 'liberty', kind: 'game', game: 'bargain', name: 'Liberty Market', icon: '🛍️', cx: 5200, by: 2300, w: 300, h: 120, color: '#FFB35A' },
+    { id: 'canal', kind: 'game', game: 'boats', name: 'Paper-Boat Races', icon: '⛵', cx: 4000, by: 1560, w: 60, h: 30, color: '#5BC0FF', sign: true },
+    { id: 'tonga', kind: 'game', game: 'tonga', name: 'Tonga Rides', icon: '🐴', cx: 1790, by: 1290, w: 60, h: 30, color: '#C9A46A', sign: true },
+    // 🚇 the Orange Line: ride inside the train between stations
+    { id: 'm_anarkali', kind: 'metro', name: 'Anarkali Station', icon: '🚇', cx: 2180, by: 2180, w: 150, h: 90, color: '#FF8A3D' },
+    { id: 'm_minar', kind: 'metro', name: 'Minar Station', icon: '🚇', cx: 3560, by: 2180, w: 150, h: 90, color: '#FF8A3D' },
+    { id: 'm_shalimar', kind: 'metro', name: 'Shalimar Station', icon: '🚇', cx: 5260, by: 1720, w: 150, h: 90, color: '#FF8A3D' },
+    { id: 'm_airport', kind: 'metro', name: 'Airport Station', icon: '🚇', cx: 1560, by: 2560, w: 150, h: 90, color: '#FF8A3D' },
     { id: 'dhaba', kind: 'room', room: 'dhaba', name: "Chacha Akram's Chai Dhaba", icon: '☕', cx: 1330, by: 1290, w: 180, h: 100, color: '#FFB35A' },
     { id: 'sweets', kind: 'room', room: 'sweets', name: 'Jalebi Sweet House', icon: '🍯', cx: 900, by: 1700, w: 180, h: 100, color: '#FF8FB1' },
     { id: 'kites', kind: 'room', room: 'kites', name: "Bilal's Kite Shop", icon: '🪁', cx: 1600, by: 1640, w: 170, h: 100, color: '#7FE3D3' },
@@ -68,6 +89,9 @@ export const LAHORE = {
     gardens: { x: 3560, y: 1580, r: 120 },
     mall: { x: 2900, y: 2090, r: 110 },
     airport: { x: 2048, y: 2970, r: 120 },
+    shalimar: { x: 4710, y: 1380, r: 160 },
+    zoo: { x: 4320, y: 2390, r: 90 },
+    liberty: { x: 5200, y: 2400, r: 90 },
   },
   plaza: { x: 1180, y: 1460, r: 150, fountain: 0 },   // the Chowk (no fountain: pigeons instead!)
   cars: [
@@ -78,6 +102,10 @@ export const LAHORE = {
     { id: 'q1', loop: 1, s: 2400, speed: 85, kind: 'qingqi', color: '#5BC0FF', lane: 1 },
     { id: 'r4', loop: 2, s: 600, speed: 92, kind: 'rickshaw', color: '#FFD84D', lane: 0 },
     { id: 'c1', loop: 2, s: 2800, speed: 110, kind: 'car', color: '#F4F4F4', lane: 1 },
+    { id: 'r5', loop: 3, s: 0, speed: 95, kind: 'rickshaw', color: '#3FAE5A', lane: 0 },
+    { id: 'b2', loop: 3, s: 2400, speed: 70, kind: 'bus', color: '#5BC0FF', lane: 1 },
+    { id: 'r6', loop: 4, s: 900, speed: 92, kind: 'rickshaw', color: '#FFD84D', lane: 0 },
+    { id: 'q2', loop: 4, s: 2500, speed: 85, kind: 'qingqi', color: '#FF8FB1', lane: 1 },
   ],
   // where the rickshaw can take you (a road point near each)
   rides: [
@@ -89,6 +117,10 @@ export const LAHORE = {
     { id: 'bazaar', name: 'Anarkali Bazaar', icon: '🛍️', x: 2300, y: 1960, ox: 2300, oy: 1895 },
     { id: 'minar', name: 'Iqbal Park & the Minar', icon: '🗼', x: 3300, y: 820, ox: 3300, oy: 900 },
     { id: 'airport', name: 'Lahore Airport', icon: '✈️', x: 2048, y: 2620, ox: 2048, oy: 2700 },
+    { id: 'shalimar', name: 'Shalimar Gardens', icon: '🌸', x: 4710, y: 1960, ox: 4710, oy: 1950 },
+    { id: 'zoo', name: 'Lahore Zoo', icon: '🦒', x: 4320, y: 2620, ox: 4320, oy: 2572 },
+    { id: 'liberty', name: 'Liberty Market', icon: '🛍️', x: 5200, y: 2620, ox: 5200, oy: 2572 },
+    { id: 'stadium', name: 'Cricket Stadium', icon: '🏟️', x: 4790, y: 2620, ox: 4790, oy: 2580 },
   ],
   items: [
     { id: 'kite', item: 'kite', icon: '🪁', at: { x: 3420, y: 1080 }, quest: 'lahore' },
@@ -260,3 +292,7 @@ export const QUEST_TALKS_LHR = {
 
 // who gives which help quest (first chat starts it)
 export const GIVERS_LHR = { rukhsana: 'bangle', hafeez: 'jalebi', shazia: 'shopping', mia: 'directions', tariq: 'cricketcup' };
+
+// 📮 the 10 Lahore landmark stamps for the passport
+export const LAHORE_STAMPS = [['passport', '🛂', 'Airport'], ['badshahi', '🕌', 'Badshahi'], ['fort', '🏰', 'Fort'], ['minar', '🗼', 'Minar'], ['shalimar', '🌸', 'Shalimar'],
+  ['museum', '🏛️', 'Museum'], ['zoo', '🦒', 'Zoo'], ['stadium', '🏟️', 'Stadium'], ['liberty', '🛍️', 'Liberty'], ['metro', '🚇', 'Metro']];

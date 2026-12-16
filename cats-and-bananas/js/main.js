@@ -44,6 +44,13 @@ import { JalebiScene } from './games/lahore/JalebiScene.js';
 import { KiteScene } from './games/lahore/KiteScene.js';
 import { TruckArtScene } from './games/lahore/TruckArtScene.js';
 import { CricketScene } from './games/lahore/CricketScene.js';
+import { MuseumScene } from './games/lahore/MuseumScene.js';
+import { FountainScene } from './games/lahore/FountainScene.js';
+import { ZooScene } from './games/lahore/ZooScene.js';
+import { BargainScene } from './games/lahore/BargainScene.js';
+import { MetroScene } from './games/lahore/MetroScene.js';
+import { TongaScene } from './games/lahore/TongaScene.js';
+import { BoatScene } from './games/lahore/BoatScene.js';
 import { Nav } from './hub/nav.js';
 import './core/Music.js';
 
@@ -100,6 +107,7 @@ async function start() {
     kite: KiteScene,
     truckart: TruckArtScene,
     cricket: CricketScene,
+    museum: MuseumScene, fountains: FountainScene, zoo: ZooScene, bargain: BargainScene, metro: MetroScene, tonga: TongaScene, boats: BoatScene,
   });
   // 🚶 while you explore the town, games that go "back to the island" come back to the town
   game.redirect = (name, data) => {

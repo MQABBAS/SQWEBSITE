@@ -19,6 +19,7 @@ import { PRICE, fmt, FREE_CITIES as FREE } from '../world/Travel.js';
 import { photosHtml, deletePhoto } from '../world/PhotoMode.js';
 import { VISA, timeLeft } from '../world/Visa.js';
 import { Nav } from './nav.js';
+import { LAHORE_STAMPS } from '../world/data/lahore.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
@@ -83,6 +84,14 @@ const APPS = [
 ];
 
 // game: the running Game; opts.isle = the island you're standing on
+// 🇵🇰 the Lahore pages of the passport: 10 landmark stamps, golden bananas and sticker books
+function lahoreStamps() {
+  const g = Save.data.games?.lahore; if (!g) return '';
+  const st = g.stamps || [], got = LAHORE_STAMPS.filter(s => st.includes(s[0])).length;
+  return `<h4>🇵🇰 Lahore · ${got} of ${LAHORE_STAMPS.length} stamps</h4><div class="ph-stamps">${LAHORE_STAMPS.map(([id, icon, name]) => `<div class="ph-stamp ${st.includes(id) ? 'got' : ''}"><span>${st.includes(id) ? icon : '❔'}</span><small>${esc(name)}</small></div>`).join('')}</div>
+    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'}</p>`;
+}
+
 export function openPhone(game, { isle = 1, app = null } = {}) {
   const node = el(`<div class="screen overlay phone-wrap"><div class="cb-phone" role="dialog" aria-label="Phone">
     <div class="ph-bar"><button class="ph-back" aria-label="Back">◀</button><b class="ph-title"></b><button class="ph-x close-x" aria-label="Close phone">✕</button></div>
@@ -133,6 +142,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
         <h4>Islands</h4><div class="ph-stamps">${p.isles.map(stamp).join('')}</div>
         <h4>Places played</h4><div class="ph-stamps">${p.games.map(stamp).join('')}</div>
         <h4>World cities</h4><div class="ph-stamps">${p.cities.map(c => `<div class="ph-stamp"><span>${c.flag}</span><small>${c.name}</small></div>`).join('')}</div>
+        ${lahoreStamps()}
         <p class="ph-note">City stamps come with the World Tour. You'll learn to say hello in each language, like "${esc(CITIES[0].hello)}"</p>`;
     },
     missions() {

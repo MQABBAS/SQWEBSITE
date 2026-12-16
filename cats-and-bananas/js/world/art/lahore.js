@@ -119,6 +119,45 @@ export function paintGround(ctx, town, x0, y0, S0) {
     ctx.fillStyle = '#C9A46A'; rr(ctx, 2990, 1640, 120, 34, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(3000, 1646, 3, 22); ctx.fillRect(3097, 1646, 3, 22);
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(3050, 1660, 170, 110, 0, 0, Math.PI * 2); ctx.stroke();
   }
+  // 🌸 Shalimar Gardens: red-stone border, three green terraces, a long marble water channel with
+  // square pools, and flower beds on each side
+  if (T.shalimar) {
+    const G = T.shalimar, mx = G.x + G.w / 2;
+    ctx.fillStyle = '#C9573E'; rr(ctx, G.x - 16, G.y - 16, G.w + 32, G.h + 32, 14); ctx.fill(); S(ctx, OUT, 3); ctx.stroke();
+    const th = G.h / 3;
+    ['#8FD16A', '#9ED977', '#AEE287'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(G.x, G.y + i * th, G.w, th - (i < 2 ? 10 : 0)); if (i < 2) { ctx.fillStyle = '#E8D3B0'; ctx.fillRect(G.x, G.y + (i + 1) * th - 10, G.w, 10); ctx.fillStyle = 'rgba(120,80,40,.3)'; for (let x = G.x; x < G.x + G.w; x += 22) ctx.fillRect(x, G.y + (i + 1) * th - 10, 2, 10); } });
+    // paths along the edges and across the middle
+    ctx.fillStyle = '#EAD9B6';
+    ctx.fillRect(G.x + 30, G.y + 150, G.w - 60, 34); ctx.fillRect(G.x + 30, G.y + G.h - 110, G.w - 60, 34);
+    ctx.fillRect(mx - 120, G.y + 30, 240, G.h - 30);
+    // the water channel (white marble edge, blue water) with square pools on each terrace
+    ctx.fillStyle = '#F4EFE6'; ctx.fillRect(mx - 46, G.y + 40, 92, G.h - 40);
+    ctx.fillStyle = '#5BB8E6'; ctx.fillRect(mx - 34, G.y + 50, 68, G.h - 50);
+    for (let i = 0; i < 3; i++) { const py = G.y + th * i + th / 2; ctx.fillStyle = '#F4EFE6'; ctx.fillRect(mx - 110, py - 70, 220, 140); ctx.fillStyle = '#5BB8E6'; ctx.fillRect(mx - 96, py - 58, 192, 116); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(mx - 80 + k * 44, py - 30 + k * 12); ctx.quadraticCurveTo(mx - 60 + k * 44, py - 38 + k * 12, mx - 40 + k * 44, py - 30 + k * 12); ctx.stroke(); } }
+    // flower beds in squares
+    for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) for (let j = 0; j < 3; j++) {
+      const bx = mx + sx * (190 + j * 140) - 50, by2 = G.y + th * i + th / 2 - 50;
+      ctx.fillStyle = '#7FC35A'; rr(ctx, bx, by2, 100, 100, 8); ctx.fill(); S(ctx, '#5D9E43', 3); ctx.stroke();
+      for (let k = 0; k < 14; k++) { const r = hashN(bx + k * 7, by2 + k * 13); ctx.fillStyle = ['#FF8FB1', '#FFD84D', '#FF6B6B', '#FFFFFF'][k % 4]; ell(ctx, bx + 12 + r * 76, by2 + 12 + hashN(by2 + k, bx) * 76, 4, 4); ctx.fill(); }
+    }
+    S(ctx, OUT, 3);
+  }
+  // 🌊 the canal beside Canal Road
+  if (town.canal) for (const b of town.canal) {
+    ctx.fillStyle = '#C9B48E'; ctx.fillRect(b.x - 8, b.y, b.w + 16, b.h);
+    ctx.fillStyle = '#4FA9D6'; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2;
+    for (let y = b.y + 20; y < b.y + b.h; y += 46) { ctx.beginPath(); ctx.moveTo(b.x + 8, y); ctx.quadraticCurveTo(b.x + b.w / 2, y - 6, b.x + b.w - 8, y); ctx.stroke(); }
+  }
+  // 🦒 the zoo: a green park with sandy paddocks and a pond
+  if (T.zoo) {
+    const Z = T.zoo; ctx.fillStyle = '#9BD46F'; rr(ctx, Z.x, Z.y, Z.w, Z.h, 24); ctx.fill(); S(ctx, OUT, 3); ctx.stroke();
+    ctx.fillStyle = '#E6C98F'; rr(ctx, Z.x + 30, Z.y + 30, 200, 150, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E6C98F'; rr(ctx, Z.x + 290, Z.y + 30, 200, 150, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6FC3EA'; ell(ctx, Z.x + 400, Z.y + 420, 90, 50); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#8A6A44'; ctx.lineWidth = 3; for (const px of [Z.x + 30, Z.x + 290]) { for (let x = px; x <= px + 200; x += 20) { ctx.beginPath(); ctx.moveTo(x, Z.y + 180); ctx.lineTo(x, Z.y + 166); ctx.stroke(); } }
+    S(ctx, OUT, 3);
+  }
   // footpaths from the road to every door
   ctx.strokeStyle = '#EAD9B6'; ctx.lineCap = 'round';
   for (const p of town.places) { if (p.sign) continue; ctx.lineWidth = Math.min(60, p.w * 0.25); ctx.beginPath(); ctx.moveTo(p.door.x, p.door.y - 6); ctx.lineTo(p.door.x, p.door.y + 34); ctx.stroke(); }
@@ -274,7 +313,7 @@ const PLACES = {
       box(g, -150, -150, 300, 150, '#C0583E', 4);
       for (let i = 0; i < 6; i++) arch(g, -125 + i * 50, -20, 30, 70, '#FFF8EA');
       onion(g, 0, -150, 40, '#FFF8EA', '#FFD84D'); onion(g, -110, -150, 22, '#FFF8EA'); onion(g, 110, -150, 22, '#FFF8EA');
-      sign(g, '🏛️ MUSEUM · coming soon', 0, -170, 190, '#FFF8EA', 11);
+      sign(g, '🏛️ LAHORE MUSEUM · open!', 0, -170, 190, '#FFF8EA', 11);
       // the cannon
       g.save(); g.translate(150, -6); box(g, -10, -20, 70, 18, '#3E7D4F', 9); box(g, -16, -24, 18, 26, '#3E7D4F', 6);
       for (const wx of [0, 44]) { ell(g, wx, 0, 13, 13); g.fillStyle = '#7A4E2D'; g.fill(); g.stroke(); }
@@ -390,6 +429,76 @@ const PLACES = {
   },
 
   kitefield(ctx, p) { signpost(ctx, p, '🪁 Kite Field', '#FFE08A'); },
+  canal(ctx, p) { signpost(ctx, p, '⛵ Paper-Boat Races', '#BFE9FF'); },
+  tonga(ctx, p, t) {
+    signpost(ctx, p, '🐴 Tonga Rides', '#F4E3C3');
+    // a little horse cart waiting by the sign
+    ctx.save(); ctx.translate(p.cx + 70, p.by); S(ctx, OUT, 3);
+    ctx.fillStyle = 'rgba(40,20,0,.16)'; ell(ctx, 0, 2, 60, 8); ctx.fill();
+    ctx.fillStyle = '#FFD84D'; rr(ctx, -40, -40, 46, 26, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E25C5C'; rr(ctx, -44, -58, 54, 10, 5); ctx.fill(); ctx.stroke();
+    for (const wx of [-24]) { ctx.fillStyle = '#7A4E2D'; ell(ctx, wx, -12, 14, 14); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#A0703F'; const bob = Math.sin(t * 2) * 1.5; rr(ctx, 14, -40 + bob, 40, 20, 9); ctx.fill(); ctx.stroke();
+    rr(ctx, 44, -58 + bob, 12, 26, 5); ctx.fill(); ctx.stroke(); ell(ctx, 56, -60 + bob, 10, 7); ctx.fill(); ctx.stroke();
+    for (const lx of [20, 46]) { ctx.beginPath(); ctx.moveTo(lx, -22 + bob); ctx.lineTo(lx, 0); ctx.stroke(); }
+    ctx.restore();
+  },
+  // 🌸 the Shalimar gateway: red stone, a big arch, two little domed kiosks
+  shalimar(ctx, p) {
+    stamp(ctx, 'shalimar', p.cx, p.by, { l: -150, t: -210, w: 300, h: 230 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 140, 12); g.fill();
+      box(g, -130, -130, 260, 130, '#C9573E', 4);
+      tiles(g, -126, -126, 252, 14);
+      arch(g, 0, 0, 80, 110, '#8A3A26'); arch(g, 0, 0, 60, 92, '#FFF1D6');
+      for (const x of [-90, 90]) arch(g, x, -20, 34, 60, '#B04A33');
+      chhatri(g, -112, -130, 40); chhatri(g, 112, -130, 40);
+      sign(g, '🌸 SHALIMAR GARDENS', 0, -150, 180, '#FFF8EA', 11);
+    });
+  },
+  // 🦒 the zoo gate: an arch with a giraffe peeking over
+  zoo(ctx, p, t) {
+    stamp(ctx, 'zoo', p.cx, p.by, { l: -150, t: -200, w: 300, h: 220 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 140, 12); g.fill();
+      box(g, -140, -110, 50, 110, '#C99B5C', 4); box(g, 90, -110, 50, 110, '#C99B5C', 4);
+      box(g, -140, -130, 280, 30, '#7FC35A', 8);
+      sign(g, '🦒 LAHORE ZOO 🐘', 0, -115, 170, '#FFF8EA', 12);
+      g.fillStyle = '#7A4E2D'; for (let x = -86; x < 90; x += 16) { g.fillRect(x, -70, 4, 70); } g.fillRect(-90, -72, 180, 5);
+    });
+    // the giraffe (moves, so not cached)
+    ctx.save(); ctx.translate(p.cx + 110, p.by - 130); S(ctx, OUT, 3); const nod = Math.sin(t * 1.4) * 4;
+    ctx.fillStyle = '#F2C14E'; rr(ctx, -8, -70 + nod, 16, 80, 6); ctx.fill(); ctx.stroke();
+    ell(ctx, 6, -78 + nod, 20, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#A0662C'; ell(ctx, -2, -40 + nod, 4, 4); ctx.fill(); ell(ctx, 2, -20 + nod, 4, 3); ctx.fill(); ell(ctx, 12, -80 + nod, 2.5, 2.5); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(-4, -88 + nod); ctx.lineTo(-6, -98 + nod); ctx.moveTo(4, -88 + nod); ctx.lineTo(4, -98 + nod); ctx.stroke();
+    ctx.restore();
+  },
+  // 🏟️ the cricket stadium: a big bowl with floodlights
+  stadium(ctx, p) {
+    stamp(ctx, 'stadium', p.cx, p.by, { l: -240, t: -270, w: 480, h: 290 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 220, 16); g.fill();
+      g.fillStyle = '#E9F3FF'; g.beginPath(); g.ellipse(0, -80, 220, 90, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#7FC35A'; g.beginPath(); g.ellipse(0, -96, 160, 56, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#C9A46A'; g.fillRect(-12, -116, 24, 40);
+      for (let k = 0; k < 40; k++) { const a = Math.PI * (k / 40); g.fillStyle = ['#FF6B6B', '#FFD84D', '#5BC0FF', '#7FD17A'][k % 4]; ell(g, Math.cos(a) * 196, -80 - Math.sin(a) * 76, 4, 3); g.fill(); }
+      box(g, -220, -80, 440, 80, '#DCE7F5', 6);
+      for (let i = 0; i < 8; i++) arch(g, -180 + i * 52, 0, 30, 46, '#9FB4CE');
+      for (const x of [-210, 210]) { g.fillStyle = '#8A8F98'; g.fillRect(x - 4, -250, 8, 170); g.strokeRect(x - 4, -250, 8, 170); box(g, x - 22, -266, 44, 20, '#FFF8C4', 4); }
+      sign(g, '🏟️ CRICKET STADIUM', 0, -10, 170, '#FFD84D', 12);
+    });
+  },
+  // 🛍️ Liberty Market: a busy arcade of shops with bright signs
+  liberty(ctx, p) {
+    stamp(ctx, 'liberty', p.cx, p.by, { l: -160, t: -170, w: 320, h: 190 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 150, 12); g.fill();
+      box(g, -150, -120, 300, 120, '#FFF1D6', 6);
+      const cols = ['#FF6B6B', '#5BC0FF', '#FFD84D', '#7FD17A', '#FF8FB1'];
+      for (let i = 0; i < 5; i++) { const x = -150 + i * 60; box(g, x + 6, -64, 48, 64, '#FFF8EA', 3); g.fillStyle = cols[i]; g.beginPath(); g.moveTo(x + 2, -64); g.lineTo(x + 58, -64); g.lineTo(x + 54, -84); g.lineTo(x + 6, -84); g.closePath(); g.fill(); g.stroke(); }
+      for (let i = 0; i < 5; i++) { g.font = '18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['👗', '👟', '🧸', '📚', '💍'][i], -120 + i * 60, -36); }
+      sign(g, '🛍️ LIBERTY MARKET', 0, -130, 170, '#FFB35A', 12);
+    });
+  },
+  // 🚇 an Orange Line station: an orange kiosk with stairs up to the train
+  m_anarkali(ctx, p) { station(ctx, p); }, m_minar(ctx, p) { station(ctx, p); }, m_shalimar(ctx, p) { station(ctx, p); }, m_airport(ctx, p) { station(ctx, p); },
   cricket(ctx, p, t) {
     signpost(ctx, p, '🏏 Cricket', '#8ED66B');
     // stumps at the pitch
@@ -397,6 +506,50 @@ const PLACES = {
   },
 };
 
+function station(ctx, p) {
+  stamp(ctx, 'station:' + p.id, p.cx, p.by, { l: -90, t: -150, w: 180, h: 170 }, g => {
+    S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 80, 10); g.fill();
+    g.fillStyle = '#B9C2CC'; g.fillRect(-80, -120, 160, 14); g.strokeRect(-80, -120, 160, 14);       // the line above
+    for (const x of [-60, 60]) { g.fillStyle = '#9AA3AD'; g.fillRect(x - 6, -106, 12, 106); g.strokeRect(x - 6, -106, 12, 106); }
+    box(g, -44, -76, 88, 76, '#FF8A3D', 6);
+    g.fillStyle = '#FFF8EA'; rr(g, -26, -56, 52, 56, 4); g.fill(); g.stroke();
+    for (let i = 0; i < 5; i++) { g.fillStyle = '#D6DCE2'; g.fillRect(-22, -12 - i * 9, 44, 5); }
+    g.fillStyle = '#FFFFFF'; ell(g, 0, -92, 13, 13); g.fill(); g.stroke(); g.fillStyle = '#FF8A3D'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 0, -91);
+    sign(g, p.name.replace(' Station', ''), 0, -134, 120, '#FFE0C2', 11);
+  });
+}
+// 🦚 a peacock: walks about, and opens its tail when you stand still nearby
+export function drawPeacock(ctx, b, t) {
+  ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.f, 1); S(ctx, OUT, 2.5);
+  ctx.fillStyle = 'rgba(40,20,0,.16)'; ell(ctx, 0, 1, 20, 5); ctx.fill();
+  const open = b.open || 0;
+  if (open > 0.05) {
+    ctx.save(); ctx.translate(-6, -20);
+    for (let i = -6; i <= 6; i++) {
+      const a = -Math.PI / 2 + i * 0.22 * open, L = 34 + open * 30;
+      ctx.save(); ctx.rotate(a + Math.PI / 2 - Math.PI / 2);
+      ctx.fillStyle = '#2E9E6B'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * L * 0.5, Math.sin(a) * L * 0.5, L * 0.55, 7, a, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2B5FAF'; ell(ctx, Math.cos(a) * L * 0.92, Math.sin(a) * L * 0.92, 5, 5); ctx.fill(); ctx.fillStyle = '#FFD84D'; ell(ctx, Math.cos(a) * L * 0.92, Math.sin(a) * L * 0.92, 2, 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  } else { ctx.fillStyle = '#2E9E6B'; ctx.beginPath(); ctx.moveTo(-6, -14); ctx.quadraticCurveTo(-34, -10, -40, -2); ctx.quadraticCurveTo(-20, -4, -2, -8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  const step = Math.sin(t * 8 + b.x) * (b.walk ? 3 : 0);
+  ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(-4 + step, 0); ctx.moveTo(4, -6); ctx.lineTo(6 - step, 0); ctx.stroke();
+  ctx.fillStyle = '#2B5FAF'; ell(ctx, 0, -14, 12, 9); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(6, -18); ctx.quadraticCurveTo(12, -28, 10, -34); ctx.lineWidth = 6; ctx.strokeStyle = '#2B5FAF'; ctx.stroke(); S(ctx, OUT, 2.5);
+  ell(ctx, 11, -36, 5, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(15, -36); ctx.lineTo(20, -35); ctx.lineTo(15, -33); ctx.fill();
+  ctx.fillStyle = OUT; ell(ctx, 12, -37, 1.2, 1.2); ctx.fill();
+  ctx.strokeStyle = '#2B5FAF'; ctx.lineWidth = 1.5; for (const dx of [-3, 0, 3]) { ctx.beginPath(); ctx.moveTo(10 + dx * 0.5, -41); ctx.lineTo(10 + dx, -47); ctx.stroke(); }
+  ctx.restore();
+}
+// ⛲ a little fountain jet in the Shalimar channel
+export function drawJet(ctx, x, y, t, k) {
+  const hgt = 26 + Math.sin(t * 3 + k) * 5;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - hgt); ctx.stroke();
+  ctx.fillStyle = 'rgba(220,240,255,.8)'; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.5, r = ((t * 1.6 + i * 0.2 + k) % 1); ell(ctx, x + Math.cos(a) * 12 * r, y - hgt + 4 + r * r * hgt * 0.9, 2.2, 2.2); ctx.fill(); }
+}
 function signpost(ctx, p, txt, col) {
   ctx.save(); ctx.translate(p.cx, p.by); S(ctx, OUT, 5);
   ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(-40, -70); ctx.stroke(); S(ctx, OUT, 3);
@@ -547,7 +700,13 @@ export function drawTree(ctx, tr, t) {
   ctx.fillStyle = 'rgba(40,20,0,.16)'; ell(ctx, 4, 0, 30, 8); ctx.fill();
   const sway = Math.sin(t * 1.1 + x * 0.01) * 0.035;
   if (tr.kind === 'palm') palm(ctx, 0, 0, t + x);
-  else {
+  else if (tr.kind === 'cypress') {                 // the tall, thin Mughal-garden cypress
+    ctx.fillStyle = '#7A4E2D'; rr(ctx, -4, -16, 8, 16, 2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.rotate(sway * 0.6);
+    ctx.fillStyle = '#2F7A3F'; ctx.beginPath(); ctx.moveTo(0, -112); ctx.quadraticCurveTo(20, -60, 14, -14); ctx.quadraticCurveTo(0, -8, -14, -14); ctx.quadraticCurveTo(-20, -60, 0, -112); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3F9150'; ctx.beginPath(); ctx.moveTo(-2, -100); ctx.quadraticCurveTo(-12, -60, -8, -22); ctx.lineTo(-2, -22); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else {
     ctx.fillStyle = '#7A4E2D'; rr(ctx, -6, -34, 12, 34, 3); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.rotate(sway);
     const c = tr.kind === 'neem' ? ['#3F8F45', '#4FA352', '#64B865'] : ['#4FAE4F', '#5DBB63', '#7FD17A'];

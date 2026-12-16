@@ -12,6 +12,7 @@ import { AgeMode } from '../../hub/AgeMode.js';
 import { Nav, backLabel } from '../../hub/nav.js';
 import { Quests } from '../../world/QuestLayer.js';
 import { lahoreSave } from '../../world/FoodUI.js';
+import { OUTLINE as OUT, rr } from '../../core/Renderer.js';
 
 export class MiniScene extends Scene {
   // override: title, icon, song, hint
@@ -21,10 +22,11 @@ export class MiniScene extends Scene {
     this.little = AgeMode.id === 'little'; this.pro = AgeMode.id === 'pro';
     this.down = false; this.ptr = { x: 0, y: 0 }; this.path = [];
     const c = this.game.canvas;
-    this._pd = e => { this.down = true; this.ptr = this.game.toVirtual(e.clientX, e.clientY); this.path = [this.ptr]; this.onDown?.(this.ptr); };
+    this.btns = [];
+    this._pd = e => { const p = this.game.toVirtual(e.clientX, e.clientY); if (this.hitBtn(p)) return; this.down = true; this.ptr = p; this.path = [this.ptr]; this.onDown?.(this.ptr); };
     this._pm = e => { const p = this.game.toVirtual(e.clientX, e.clientY); this.ptr = p; if (this.down) { this.path.push(p); this.onDrag?.(p); } };
     this._pu = () => { if (!this.down) return; this.down = false; this.onUp?.(this.ptr, this.path); };
-    this._kd = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !(e.target instanceof HTMLButtonElement)) { this.down = true; this.onDown?.(null); } };
+    this._kd = e => { if (/^[1-9]$/.test(e.key) && this.btns[+e.key - 1] && !this.done) { this.btns[+e.key - 1].fn(); return; } if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !(e.target instanceof HTMLButtonElement)) { this.down = true; this.onDown?.(null); } };
     this._ku = e => { if (e.key === ' ' || e.key === 'Enter') { this.down = false; this.onUp?.(null, []); } };
     c.addEventListener('pointerdown', this._pd); addEventListener('pointermove', this._pm); addEventListener('pointerup', this._pu);
     addEventListener('keydown', this._kd); addEventListener('keyup', this._ku);
@@ -37,7 +39,12 @@ export class MiniScene extends Scene {
     removeEventListener('keydown', this._kd); removeEventListener('keyup', this._ku);
     super.exit();
   }
-  update(dt) { super.update(dt); Input.taps.length = 0; Input.swipes.length = 0; }
+  update(dt) {
+    super.update(dt); Input.taps.length = 0; Input.swipes.length = 0;
+    // the hint steps aside while big buttons are showing (they share the bottom of the screen)
+    const hb = this.hud?.querySelector('.lh-hint'), btns = this.btns?.length > 0;
+    if (hb && hb.classList.contains('under-btns') !== btns) { hb.classList.toggle('under-btns', btns); }
+  }
 
   bar(extra = '') {
     const node = el(`<div class="screen lh-hud" style="padding:0"><div class="map-top">
@@ -50,6 +57,19 @@ export class MiniScene extends Scene {
       else this.onButton?.(a, e.target.closest('[data-a]'));
     });
     this.hud = node; UI.show(node);
+  }
+  // big canvas buttons: set this.btns = [{ x, y, w, h, label, fn, col }]; keys 1–9 press them too
+  hitBtn(p) {
+    if (this.done) return false;
+    const b = this.btns.find(b => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
+    if (!b) return false; Audio.sfx('boop'); b.fn(); return true;
+  }
+  drawBtns(ctx, textFn) {
+    for (const b of this.btns) {
+      ctx.fillStyle = 'rgba(40,20,0,.2)'; rr(ctx, b.x + 3, b.y + 5, b.w, b.h, 16); ctx.fill();
+      ctx.fillStyle = b.col || '#FFF8EA'; ctx.strokeStyle = OUT; ctx.lineWidth = 3; rr(ctx, b.x, b.y, b.w, b.h, 16); ctx.fill(); ctx.stroke();
+      textFn(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 1, { size: b.size || 20, color: '#3A2A1A', stroke: null });
+    }
   }
   say(txt) { const s = this.hud?.querySelector('.lh-say'); if (s) s.textContent = txt; }
   tip(txt) { const s = this.hud?.querySelector('.lh-hint'); if (s) { s.textContent = txt; s.classList.toggle('hidden', !txt); } }
