@@ -25,6 +25,7 @@ import { BlockPopScene } from './games/blockpop/BlockPopScene.js';
 import { PartyScene } from './games/party/PartyScene.js';
 import { ArcadeScene } from './games/arcade/ArcadeScene.js';
 import { DoodleScene } from './games/doodle/DoodleScene.js';
+import { GardenScene } from './games/garden/GardenScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -63,6 +64,7 @@ async function start() {
     party: PartyScene,
     arcade: ArcadeScene,
     doodle: DoodleScene,
+    garden: GardenScene,
   });
   Input.init(game);
   bindTouchControls();

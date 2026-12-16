@@ -14,7 +14,7 @@ import { openSettings } from '../ui/Settings.js';
 import { openPetDen } from '../ui/PetDen.js';
 import { openJournal } from '../ui/Journal.js';
 import { Platform } from '../platform/Platform.js';
-import { GAMES, gameById } from './GameRegistry.js';
+import { GAMES, gameById, isleOf } from './GameRegistry.js';
 import { Stars, DECOR } from './Stars.js';
 import { AgeMode } from './AgeMode.js';
 import { openProfiles } from './Profiles.js';
@@ -25,7 +25,11 @@ const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.searc
 const SPOTS = {
   story: [0.19, 0.5], rally: [0.37, 0.4], build: [0.63, 0.4], dash: [0.81, 0.5],
   blockpop: [0.13, 0.78], arcade: [0.32, 0.7], doodle: [0.68, 0.7], party: [0.87, 0.78],
+  // 🌴 Sunny Isle
+  garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
 };
+const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' } };
+const hubSave = () => (Save.data.games.hub ||= { bonus: 0, seen: 0, daily: {} });
 const HOME = [0.5, 0.86];
 
 export class HubScene extends Scene {
@@ -36,6 +40,7 @@ export class HubScene extends Scene {
     if (!s.hero) { this.game.go('select'); return; }
     this.sync = Stars.sync();
     this.decor = Stars.decor();
+    this.isle = ISLES[this.data?.isle] ? this.data.isle : ISLES[hubSave().isle] ? hubSave().isle : 1;
     this.hx = HOME[0]; this.hy = HOME[1]; this.target = null; this.facing = 1;
     this.render();
     if (this.sync.gained > 0 && !this.sync.firstVisit) setTimeout(() => !this.exited && toast(`⭐ +${this.sync.gained} Banana Stars!`, 'gold'), 500);
@@ -44,7 +49,9 @@ export class HubScene extends Scene {
 
   render() {
     const s = Save.data, mode = AgeMode.mode, daily = Stars.daily(), next = Stars.next();
-    const nodes = GAMES.map(g => {
+    const here = GAMES.filter(g => isleOf(g) === this.isle);
+    const other = this.isle === 1 ? 2 : 1;
+    const nodes = here.map(g => {
       const [x, y] = SPOTS[g.id] || [0.5, 0.5];
       const newbie = g.id === 'story' && !s.levelsDone.length;
       return `<button class="hub-node ${g.scene ? '' : 'soon'} ${newbie ? 'start' : ''}" data-g="${g.id}" style="left:${x * 100}%;top:${y * 100}%" aria-label="${esc(g.name)}${g.scene ? '' : ' (coming soon)'}">
@@ -61,6 +68,7 @@ export class HubScene extends Scene {
         <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button><button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button>
       </div>
       ${nodes}
+      <button class="isle-go ${this.isle === 1 ? 'right' : 'left'}" data-a="isle" aria-label="Go to ${ISLES[other].name}">${this.isle === 1 ? `🌉 ${ISLES[2].icon} ${ISLES[2].name} ▶` : `◀ ${ISLES[1].icon} ${ISLES[1].name} 🌉`}</button>
       <div class="hub-bottom"><div class="hub-daily">${dailyHtml}</div>${next ? `<div class="hub-next">Next on your island: <b>${esc(next.name)}</b> at ⭐ ${next.at}</div>` : ''}</div>
     </div>`);
     node.querySelector('.who').textContent = `${s.hero.type === 'chicken' ? '🐔' : '🐱'} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
@@ -80,7 +88,17 @@ export class HubScene extends Scene {
     if (a === 'journal') openJournal();
     if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
     if (a === 'claim') { const n = Stars.claim(); if (n) { Audio.sfx('fanfare'); Platform.haptic('success'); this.game.go('hub'); } }
+    if (a === 'isle') this.goIsle(this.isle === 1 ? 2 : 1);
     if (b.dataset.g) this.walkTo(gameById(b.dataset.g));
+  }
+
+  goIsle(n) {
+    hubSave().isle = n; Save.write();
+    Audio.sfx('whoosh');
+    this.isle = n; this.target = null;
+    this.hx = n === 2 ? 0.08 : 0.92; this.hy = HOME[1] - 0.04; this.facing = n === 2 ? 1 : -1;
+    this.walkHome = true;
+    this.render();
   }
 
   walkTo(g) {
@@ -125,6 +143,11 @@ export class HubScene extends Scene {
       const dx = this.target.x - this.hx, dy = this.target.y - this.hy, d = Math.hypot(dx, dy), sp = 0.55 * dt;
       if (d <= sp) { this.hx = this.target.x; this.hy = this.target.y; this.arrive(); }
       else { this.hx += dx / d * sp; this.hy += dy / d * sp; }
+    } else if (this.walkHome) {
+      // just crossed the bridge: stroll in to the middle
+      const dx = HOME[0] - this.hx, dy = HOME[1] - this.hy, d = Math.hypot(dx, dy), sp = 0.45 * dt;
+      if (d <= sp || FAST) { this.hx = HOME[0]; this.hy = HOME[1]; this.walkHome = false; }
+      else { this.hx += dx / d * sp; this.hy += dy / d * sp; this.facing = dx > 0 ? 1 : -1; }
     }
   }
 
@@ -147,22 +170,27 @@ export class HubScene extends Scene {
       const x = ((i * 137 + t * 18) % (w + 80)) - 40, y = h * 0.3 + (i % 5) * h * 0.15;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 12, y - 6, x + 24, y); ctx.stroke();
     }
-    // the island
-    ctx.fillStyle = '#F7DE9A'; ell(ctx, w * 0.5, h * 0.63, w * 0.49, h * 0.36); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = '#8ED66B'; ell(ctx, w * 0.5, h * 0.6, w * 0.45, h * 0.3); ctx.fill();
-    ctx.fillStyle = '#7CC95A'; ell(ctx, w * 0.5, h * 0.56, w * 0.36, h * 0.2); ctx.fill();
+    // the island (Sunny Isle is sandier, with flowers)
+    const sunny = this.isle === 2;
+    // the bridge to the other side
+    bridge(ctx, sunny ? 0 : w * 0.9, h * 0.8, w * 0.1, sunny);
+    ctx.fillStyle = sunny ? '#FFE7A8' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.63, w * 0.49, h * 0.36); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = sunny ? '#A6E07A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.6, w * 0.45, h * 0.3); ctx.fill();
+    ctx.fillStyle = sunny ? '#93D66A' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.56, w * 0.36, h * 0.2); ctx.fill();
+    if (sunny) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + (i % 7) * 0.035; ctx.fillStyle = ['#FF8FB1', '#FFE06B', '#fff', '#B79CFF'][i % 4]; ell(ctx, w * (0.5 + Math.cos(a) * r * 1.9), h * (0.6 + Math.sin(a) * r * 1.05), 4, 4); ctx.fill(); }
     // paths from home to each building
     ctx.strokeStyle = '#EED7A0'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    for (const [x, y] of Object.values(SPOTS)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
+    for (const [x, y] of GAMES.filter(gm => isleOf(gm) === this.isle).map(gm => SPOTS[gm.id]).filter(Boolean)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
     ctx.lineCap = 'butt';
     // decorations (unlocked with stars)
-    if (D.has('palms')) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
-    if (D.has('lighthouse')) lighthouse(ctx, w * 0.965, h * 0.42, t);
-    if (D.has('fountain')) fountain(ctx, w * 0.5, h * 0.6, t);
-    if (D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
+    if (D.has('palms') || sunny) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
+    if (sunny) { /* Sunny Isle keeps its own decorations simple */ }
+    else if (D.has('lighthouse')) lighthouse(ctx, w * 0.965, h * 0.42, t);
+    if (!sunny && D.has('fountain')) fountain(ctx, w * 0.5, h * 0.6, t);
+    if (!sunny && D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
     if (D.has('balloon')) balloon(ctx, w * 0.2, h * 0.16 + Math.sin(t) * 6);
     // buildings, back to front
-    const list = GAMES.map(gm => ({ gm, xy: SPOTS[gm.id] })).filter(o => o.xy).sort((a, b) => a.xy[1] - b.xy[1]);
+    const list = GAMES.filter(gm => isleOf(gm) === this.isle).map(gm => ({ gm, xy: SPOTS[gm.id] })).filter(o => o.xy).sort((a, b) => a.xy[1] - b.xy[1]);
     for (const { gm, xy } of list) building(ctx, gm, w * xy[0], h * xy[1], t);
     // hero + pet
     const s = Save.data, walking = !!this.target;
@@ -201,6 +229,17 @@ function balloon(ctx, x, y) {
   ctx.fillStyle = '#FFE06B'; ctx.fillRect(x - 3, y - 26, 6, 52);
   ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 10, y + 22); ctx.lineTo(x - 7, y + 38); ctx.moveTo(x + 10, y + 22); ctx.lineTo(x + 7, y + 38); ctx.stroke();
   ctx.fillStyle = '#A0703C'; rr(ctx, x - 9, y + 36, 18, 12, 3); ctx.fill(); ctx.stroke();
+}
+
+function bridge(ctx, x, y, bw, flip) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#C98B4F'; ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.rect(0, -10, bw, 20); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(74,59,42,.5)'; ctx.lineWidth = 2;
+  for (let i = 8; i < bw; i += 12) { ctx.beginPath(); ctx.moveTo(i, -10); ctx.lineTo(i, 10); ctx.stroke(); }
+  ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+  for (const yy of [-10, 10]) { ctx.beginPath(); ctx.moveTo(0, yy - 14); ctx.lineTo(bw, yy - 14); ctx.stroke(); }
+  ctx.restore();
 }
 
 // each game gets its own little building
@@ -242,6 +281,34 @@ function building(ctx, g, x, y, t) {
       box(-36, -56, 72, 56, '#fff'); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-42, -54); ctx.quadraticCurveTo(0, -96, 42, -54); ctx.fill(); ctx.stroke();
       ['#FF6B6B', '#6BB8FF', '#7FD17A', '#FFE06B'].forEach((col, i) => { ctx.fillStyle = col; ell(ctx, -22 + i * 15, -64 + Math.sin(t * 2 + i) * 2, 6, 6); ctx.fill(); });
       door(); break;
+    case 'garden': // a little greenhouse with a veggie patch
+      ctx.fillStyle = 'rgba(200,240,255,.75)'; ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(-40, -50); ctx.quadraticCurveTo(0, -92, 40, -50); ctx.lineTo(40, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -71); ctx.lineTo(0, 0); ctx.moveTo(-40, -32); ctx.lineTo(40, -32); ctx.stroke();
+      [['#FF9F43', -26], ['#FF5E6C', -10], ['#FFD23F', 10], ['#3FA34D', 26]].forEach(([col, px], i) => {
+        ctx.fillStyle = '#5BB84A'; ell(ctx, px, -14 - Math.sin(t * 2 + i) * 1.5, 5, 8); ctx.fill();
+        ctx.fillStyle = col; ell(ctx, px, -8, 6, 6); ctx.fill(); ctx.stroke();
+      });
+      break;
+    case 'bridge': // a pencil bridge over a gap
+      box(-46, -22, 22, 22, '#C98B4F', 3); box(24, -22, 22, 22, '#C98B4F', 3);
+      ctx.save(); ctx.translate(0, -34 + Math.sin(t * 2) * 2); ctx.rotate(-0.08);
+      ctx.fillStyle = c; rr(ctx, -44, -7, 76, 14, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F4D7A8'; ctx.beginPath(); ctx.moveTo(32, -7); ctx.lineTo(48, 0); ctx.lineTo(32, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(43, -2.5); ctx.lineTo(48, 0); ctx.lineTo(43, 2.5); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#5BC0FF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-24, -11); ctx.quadraticCurveTo(0, -2, 24, -11); ctx.stroke();
+      break;
+    case 'guess': // an easel with a big question mark
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-4, -88); ctx.moveTo(26, 0); ctx.lineTo(4, -88); ctx.stroke();
+      ctx.lineWidth = 3; box(-34, -84, 68, 54, '#fff', 4);
+      ctx.fillStyle = c; ctx.font = '900 38px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, -56 + Math.sin(t * 3) * 2);
+      break;
+    case 'obby': // an obstacle tower: stairs, a lava strip and a flag
+      box(-42, -20, 30, 20, '#9BE36B', 3); box(-12, -44, 26, 44, '#8EC9FF', 3); box(14, -70, 28, 70, c, 3);
+      ctx.fillStyle = '#FF5A3C'; ctx.fillRect(-12, -48, 26, 5);
+      ctx.beginPath(); ctx.moveTo(30, -70); ctx.lineTo(30, -104); ctx.stroke();
+      ctx.fillStyle = '#7FD17A'; ctx.beginPath(); ctx.moveTo(30, -104); ctx.lineTo(48, -98 + Math.sin(t * 4) * 2); ctx.lineTo(30, -92); ctx.fill(); ctx.stroke();
+      break;
     default:
       box(-36, -60, 72, 60, c); door();
   }

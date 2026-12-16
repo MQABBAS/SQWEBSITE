@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Every building on the island is open!
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden; ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker are being built there next.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -129,6 +129,14 @@ Friends and family play together on one phone or tablet: no internet, no strange
 
 ## 🕹️ Minigame Arcade
 Replay your favourite story minigames and beat your best score: ⭐ Star Catch (fastest time to catch 15 stars), 🏄 Surf Contest, 🚀 Rocket Flight, 🛤️ Mine Cart and 🎈 Balloon Flight. Star Catch is free to try; the others open when you finish their level in the story. Your bests count towards ⭐ Banana Stars.
+
+## 🌱 Banana Garden (on 🌴 Sunny Isle)
+Plant magic seeds, water them, pick the fruit and sell it at your fruit stand.
+- **Real-time growing:** plants keep growing while the game is closed. Carrots take 1 minute, a Star Fruit tree 30. Strawberries, chillies, grapes, Glow Mushrooms and the trees give fruit again and again. Watering (tap a growing plant) speeds it up by up to a third.
+- **Weather** changes every 4 minutes: ☀️ Sunny, 🌧️ Rain (grows faster, makes **Wet** fruit ×2), ❄️ Snow (**Frozen** ×3), 🌟 Golden Sun (**Golden** ×8) and the rare 🌈 Rainbow Shower (**Rainbow** ×20!). A garden day is 12 minutes, and at 🌙 night fruit can come out **Glowing** ×4. Fruit can also grow **Big** ×2. Surprises stack!
+- **Seed shop** with new stock every 5 minutes: common seeds always, rare ones sometimes, Legendary seeds only now and then.
+- **12 plots** (6 to start, open more with coins), a basket of up to 60 fruit, and a **📒 Garden Book** of every plant and surprise you've found. Every 3 finds = ⭐ 1 Banana Star. Your pet brings a little extra luck.
+- 🐣 Little mode gardens grow twice as fast.
 
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!

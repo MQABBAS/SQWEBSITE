@@ -14,7 +14,8 @@
   transition: opacity .35s ease;
 }
 .screen.in { opacity: 1; }
-.screen.overlay { background: rgba(43, 33, 64, .45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.screen.closing { pointer-events: none !important; }
+.screen.overlay { z-index: 30; background: rgba(43, 33, 64, .45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 
 .panel {
   background: var(--cream);
@@ -409,6 +410,10 @@ p { margin: 6px 0; }
 .hub-node.soon .label { background: #EEE6D8; color: #7A6A58; }
 .hub-node.start .label { background: var(--yellow); animation: bob 1.4s ease-in-out infinite; }
 .hub-bottom { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 94%; pointer-events: none; }
+.isle-go { position: absolute; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 22%); background: linear-gradient(#FFF3B0, #FFD84D); border: 3px solid var(--brown); border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 900; font-family: var(--font-title); color: var(--brown); font-size: clamp(12px, 2.8vmin, 16px); cursor: pointer; box-shadow: 0 3px 0 rgba(74, 59, 42, .35); animation: isleBob 2s ease-in-out infinite; z-index: 2; }
+.isle-go.right { right: max(8px, env(safe-area-inset-right)); }
+.isle-go.left { left: max(8px, env(safe-area-inset-left)); }
+@keyframes isleBob { 50% { transform: translateY(-3px); } }
 .hub-daily, .hub-next { pointer-events: auto; background: rgba(255, 246, 229, .95); border: 3px solid var(--brown); border-radius: 999px; padding: 3px 14px; font-weight: 800; font-size: clamp(12px, 2.6vmin, 15px); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; text-align: center; }
 .hub-next { border-width: 2px; font-size: clamp(11px, 2.3vmin, 13px); }
 .game-card { border-top: 10px solid var(--gc, var(--yellow)); max-width: 420px; }
