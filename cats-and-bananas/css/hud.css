@@ -292,3 +292,41 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 .dl-save { max-width: 420px; }
 .dl-name { width: 100%; font: inherit; font-size: 20px; font-weight: 800; text-align: center; padding: 8px 12px; border: 3px solid var(--brown); border-radius: 12px; margin: 6px 0 8px; color: var(--brown); background: #fff; }
 .dl-save .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
+
+/* 🌱 Banana Garden */
+.gd-hud { position: absolute; inset: 0; pointer-events: none; z-index: 21; opacity: 0; transition: opacity .3s; --gb: clamp(38px, 10vmin, 52px); }
+.gd-hud.in { opacity: 1; }
+.gd-top { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; align-items: center; }
+.gd-top .grow { flex: 1; }
+.gd-pill { background: rgba(255, 246, 229, .93); border: 3px solid var(--brown); border-radius: 999px; padding: 4px 12px; font-weight: 900; font-family: var(--font-title); box-shadow: 0 3px 0 rgba(74, 59, 42, .35); white-space: nowrap; font-size: clamp(13px, 3.2vmin, 17px); }
+.gd-pill small { font-size: .75em; opacity: .7; }
+.gd-b { pointer-events: auto; height: var(--gb); min-width: var(--gb); border-radius: 999px; border: 3px solid var(--brown); background: linear-gradient(#FFF3B0, #FFD84D); color: var(--brown); font: inherit; font-weight: 900; font-family: var(--font-title); font-size: clamp(14px, 3.4vmin, 18px); padding: 0 12px; cursor: pointer; box-shadow: 0 3px 0 rgba(74, 59, 42, .35); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.gd-b.round { padding: 0; justify-content: center; width: var(--gb); background: rgba(255, 246, 229, .95); }
+.gd-b small { font-size: 11px; opacity: .75; }
+.gd-hint { position: absolute; bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--gb) + 26px); left: 50%; transform: translateX(-50%); background: rgba(74, 59, 42, .8); color: #fff; font-weight: 800; padding: 3px 14px; border-radius: 999px; font-size: clamp(12px, 2.8vmin, 15px); white-space: nowrap; }
+.gd-tray { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px 8px; background: rgba(255, 246, 229, .93); border: 3px solid var(--brown); border-radius: 18px; box-shadow: 0 3px 0 rgba(74, 59, 42, .35); pointer-events: auto; max-width: 96vw; overflow-x: auto; scrollbar-width: none; }
+.gd-tool { flex: none; width: var(--gb); height: var(--gb); border-radius: 12px; border: 3px solid var(--rc, var(--brown)); background: #fff; font-size: calc(var(--gb) * .46); line-height: 1; cursor: pointer; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; touch-action: manipulation; }
+.gd-tool small { font-size: 10px; font-weight: 900; color: var(--brown); font-family: var(--font-title); }
+.gd-tool.on { background: #FFD84D; transform: translateY(-4px); box-shadow: 0 4px 0 rgba(74, 59, 42, .4); }
+.gd-empty { align-self: center; font-weight: 800; padding: 0 8px; white-space: nowrap; }
+.gd-panel { max-width: 640px; max-height: 94vh; overflow-y: auto; }
+.gd-shop { display: flex; flex-direction: column; gap: 6px; }
+.gd-seed { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 3px solid var(--rc); border-radius: 14px; background: #fff; }
+.gd-seed.out { opacity: .5; }
+.gd-si { font-size: 30px; }
+.gd-st { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.gd-st small { font-size: 12px; opacity: .75; }
+.gd-st i { color: var(--rc); font-style: normal; font-weight: 900; filter: brightness(.8); }
+.gd-sn { font-weight: 800; font-size: 13px; white-space: nowrap; }
+.gd-basket { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; margin: 6px 0 10px; }
+.gd-fruit { display: flex; flex-direction: column; align-items: center; padding: 4px; border: 3px solid var(--brown); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: var(--brown); }
+.gd-fruit.mut { background: linear-gradient(#fff, var(--fc)); }
+.gd-fi { font-size: 26px; line-height: 1.1; }
+.gd-fm { font-size: 12px; min-height: 14px; }
+.gd-fruit small { font-weight: 900; font-size: 12px; }
+.gd-book { overflow-x: auto; }
+.gd-book table { border-collapse: collapse; margin: 0 auto; font-size: 14px; }
+.gd-book th, .gd-book td { padding: 3px 6px; text-align: center; border-bottom: 1px solid rgba(74, 59, 42, .15); }
+.gd-book tbody th { text-align: left; white-space: nowrap; }
+.gd-book tbody th span { font-size: 12px; }
+.gd-legend { font-size: 12px; }

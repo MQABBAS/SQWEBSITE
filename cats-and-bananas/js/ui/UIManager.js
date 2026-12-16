@@ -22,6 +22,7 @@ export const UI = {
   },
   close(node) {
     node.classList.remove('in');
+    node.classList.add('closing');           // fading out: taps go through to what's behind
     setTimeout(() => node.remove(), 300);
   },
   clear() { this.root.innerHTML = ''; },

@@ -5,6 +5,7 @@
 // players:   [min, max] players on one device
 // free:      true = fully free; 'part' = some free, rest in the Banana Island Pass
 // board:     Game Center leaderboard id for the Pro best score (null = none)
+// isle:      which side of the island the building is on (1 = Banana Island, 2 = Sunny Isle)
 export const GAMES = [
   { id: 'story', name: 'Story Adventure', icon: '📖', scene: 'map', players: [1, 1], free: 'part', color: '#FFD84D',
     blurb: 'Escape the lab, save the colours of Planet Bloop and rebuild Cubehaven.', freeText: 'Chapter 1 free', board: null },
@@ -22,7 +23,17 @@ export const GAMES = [
     blurb: 'Replay the story minigames and beat your best scores. New cabinets open as you play the story.', board: null },
   { id: 'doodle', name: 'Doodle Lab', icon: '🎨', scene: 'doodle', players: [1, 1], free: 'part', color: '#FFE08A',
     blurb: 'Draw a car and drive it. Draw a hat and wear it.', freeText: 'Draw for free', board: null },
+  // 🌴 Sunny Isle (across the bridge)
+  { id: 'garden', name: 'Banana Garden', icon: '🌱', scene: 'garden', players: [1, 1], free: true, color: '#9BE36B', isle: 2,
+    blurb: 'Plant magic seeds and watch them grow, even while you are away. Rain, snow and rainbows make Wet, Frozen, Golden and Rainbow fruit!', board: 'cab.garden.sale' },
+  { id: 'bridge', name: 'Doodle Bridge', icon: '✏️', scene: null, players: [1, 1], free: 'part', color: '#8EC9FF', isle: 2,
+    blurb: 'Draw bridges, ramps and trampolines to get your hero to the banana.', board: null },
+  { id: 'guess', name: 'Draw & Guess', icon: '🖍️', scene: null, players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
+    blurb: 'Pass the device: one player draws a secret word, everyone else guesses!', board: null },
+  { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: null, players: [1, 1], free: 'part', color: '#FFB35A', isle: 2,
+    blurb: 'Build your own obstacle course, then race through it. Swap courses with friends using a code.', board: null },
 ];
 
 export const gameById = id => GAMES.find(g => g.id === id);
 export const playable = g => !!g.scene;
+export const isleOf = g => g.isle || 1;
