@@ -113,6 +113,10 @@ export function stepCar(c, input, dt, env) {
   const driven = c.wheels.filter(w => w.drive);
   const grounded = onGround(c);
   const fwd = c.vx * nx + c.vy * ny;
+  // on a steep uphill the engine lifts the nose less, so hills stay climbable; on the flat it lifts a lot
+  const rear = c.wheels[0], up = Math.atan2(T.height(rear.x - 8) - T.height(rear.x + 8), 16);
+  const hill = Math.max(0.25, Math.min(1, 1 - Math.max(0, up) / 0.55));
+  const gScale = Math.max(0.35, Math.min(1, g / 1200));
   for (const w of driven) {
     let tq = 0;
     if (gas > 0) tq = S.torque * gas * Math.max(0, 1 - w.om / S.maxW);
@@ -122,8 +126,10 @@ export function stepCar(c, input, dt, env) {
     }
     tq /= driven.length;
     w.om += tq / w.I * dt;
-    c.w -= tq / c.I * dt * (S.kick ?? 1) * Math.max(0.35, Math.min(1, g / 1200));   // the engine pushes back on the car: wheelies! (gentler on the Moon)
+    c.w -= tq / c.I * dt * (S.kick ?? 1) * gScale * hill;   // the engine pushes back on the car: wheelies! (gentler on the Moon)
   }
+  // 🏁 gas tips the nose up while the drive wheels grip (hold it too long and you flip!)
+  if (gas > 0 && driven.some(w => w.touch)) c.w -= (S.tilt ?? 0) * gas * dt * gScale * hill;
   if (!grounded) {
     const air = S.air * (gas - brake);
     c.w -= air * dt;

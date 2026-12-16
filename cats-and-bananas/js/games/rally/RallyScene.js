@@ -55,7 +55,7 @@ export class RallyScene {
     this.look = LOOK[worldId] || LOOK.meadow;
     this.spec = buildSpec(this.V, upLevels(vehicleId), { fuel: Save.data.pets.active === 'turbo' });
     this.spec.tank *= AgeMode.tune('rally').fuel || 1; // Little mode gets a bigger tank, Pro a smaller one
-    { const tip = AgeMode.tune('rally').tip || 1; this.spec = { ...this.spec, kick: (this.spec.kick ?? 1) * tip, air: this.spec.air * tip }; } // calmer for Little, wilder for Pro
+    { const tip = AgeMode.tune('rally').tip || 1; this.spec = { ...this.spec, kick: (this.spec.kick ?? 1) * tip, tilt: (this.spec.tilt ?? 0) * tip, air: this.spec.air * tip }; } // calmer for Little, wilder for Pro
     this.terrain = terrainFor(this.W);
     const w0 = this.spec.wheels[0];
     this.car = makeCar(this.spec, START_X, this.terrain.height(START_X) - (w0.ly + this.spec.rest + w0.r) - 2);

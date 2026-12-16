@@ -191,7 +191,7 @@ Draw it, and it comes alive!
 
 ## 🏁 Banana Hill Rally
 
-The cars are tippy and floaty: hit the gas for wheelies, spin in the air for flips (Little mode is a bit calmer, Pro a bit wilder). Each 🏁 distance flag pays once per run.
+Hit the gas and the nose lifts up. Tap it for a wheelie, but hold it too long and you'll flip over! Ease off on steep hills. Spin in the air for flips. 🐣 Little mode never tips over; 🔥 Pro is wilder. Each 🏁 distance flag pays once per run.
 
 
 Open it from the **🎮 More games** row on the main menu, or the **🏁 Hill Rally** button on the map. It's open from the start (a brand-new player makes their hero first). Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
