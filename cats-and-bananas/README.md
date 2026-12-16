@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** for the 🛄 airport terminal and the 🛠️ Plane Hangar. 🛫 Fly! and 🗼 Control Tower are being built, then 🏃 Obby Maker.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar and 🛫 Fly!. The 🗼 Control Tower is being built, then 🏃 Obby Maker.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -269,4 +269,11 @@ Cross the bridges past Sunny Isle to reach the airport island. Planes take off f
   - 🧪 Test flight: take off, loop-the-loop and land.
   - Keep up to 3 planes and pick the one you fly. It waits outside the Terminal windows, flies you between islands and parks outside the Hangar.
   - Your first plane is worth 🪙 20, and planes and parts earn up to 6 ⭐ Banana Stars.
-- Coming next on the island: 🛫 Fly! (fly your own plane between islands) and 🗼 Control Tower (run the airport).
+- **🛫 Fly!**: fly the plane you built to 6 places.
+  - The places are 🏝️ Banana Island, 🌴 Sunny Isle, 🕌 Lahore, 🏔️ Snowy Peak, 🦜 Jungle Falls and 🌙 the Moon. The Moon needs a 🚀 rocket engine.
+  - Hold to climb and let go to glide. 🚀 Boost when you need speed.
+  - Fly through rings (a gold-ring chain builds a combo), grab 🍌 bananas and hidden ⭐ star coins, and dodge birds, kites, storms and asteroids.
+  - Land gently on the runway for a "Butter landing!".
+  - Each route gives up to 3 ⭐. Reaching a new place gives 🪙 25 and a 📮 postcard for your passport, and opens that place for flights from the Terminal.
+  - Your plane's parts change how it flies: ⚡ speed, 🪽 lift, 🔄 turning and 🚀 boost.
+- Coming next on the island: 🗼 Control Tower (run the airport).

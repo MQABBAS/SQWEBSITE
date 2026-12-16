@@ -40,8 +40,8 @@ GAMES.push(
     blurb: 'A whole airport to explore! Check in, scan bags at security, work in the café, shop, take a passport photo, find your bag, then board a real flight to another island.', freeText: 'Free', board: null },
   { id: 'hangar', name: 'Plane Hangar', icon: '🛠️', scene: 'hangar', players: [1, 1], free: true, color: '#FFB35A', isle: 3,
     blurb: 'Build your own plane from parts, paint it, add stickers and draw a picture for the tail. Then fly it from the Terminal!', freeText: 'Free', board: null },
-  { id: 'fly', name: 'Fly!', icon: '🛫', scene: null, players: [1, 1], free: 'part', color: '#8EE3FF', isle: 3,
-    blurb: 'Take off and fly your plane between islands, through rings and over mountains, all the way to the Moon.', board: null },
+  { id: 'fly', name: 'Fly!', icon: '🛫', scene: 'fly', players: [1, 1], free: true, color: '#8EE3FF', isle: 3,
+    blurb: 'Fly the plane you built to 6 places: through rings, past kites and over mountains, all the way to the Moon. Then land it gently!', freeText: 'Free', board: 'cab.fly.best' },
   { id: 'tower', name: 'Control Tower', icon: '🗼', scene: null, players: [1, 1], free: 'part', color: '#B79CFF', isle: 3,
     blurb: 'Run the whole airport: check in passengers, load bags, send planes to gates and clear them for take-off.', board: null },
 );
