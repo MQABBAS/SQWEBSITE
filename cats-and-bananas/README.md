@@ -142,6 +142,21 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 
 **Engine:** `js/sim/` is the rules of the world, written in pure JavaScript with no browser bits. It runs at 20 ticks a second, and players change the world only by sending commands through `LocalHost`. That means the same code can run on a server later for playing with friends. `js/world/gen/Town.js` builds the same town every time from one seed. The view (`js/world/*Scene.js`, `TownArt.js`) only draws.
 
+## 🇵🇰 Lahore: the first World Tour city
+Buy a 🪙 10,000 return ticket at the Sky Port check-in, fly the Lahore route, then tap **🚶 Walk into Lahore**.
+- **Arrival:** Officer Hina stamps your passport at Lahore Airport ("Assalam-o-Alaikum!") and your 🛂 visa starts. ✈️ Fly home from the airport desk or the phone (the ticket is already paid). Lahore remembers where you were.
+- **The city:** a big walkable city with the Walled City (brick lanes, havelis, Delhi, Lahori and Roshnai gates, the pigeon Chowk), the Badshahi Mosque and the Fort, Food Street, Anarkali Bazaar, Mall Road, Iqbal Park with the Minar-e-Pakistan, and the Ravi river.
+- **🛺 Rickshaws:** tap **Rickshaw**, pick where to go and pay 🪙 5–15 (free in Little mode). Say "Kitnay ka hai?" for a discount. The ride drives along the real roads; **⏩ Hurry** skips ahead.
+- **People:** 20 Lahoris with their own voices and day plans, in shalwar kameez, dupattas, topis and waistcoats. Some ask for help (a lost bangle, hot jalebi, shopping, directions, the cricket cup).
+- **Rooms:** the airport, your Mall Road hotel (nap, wardrobe, phrasebook, trophy shelf), Chacha Akram's chai dhaba, Hafeez Sweets, Bilal's kite shop, and Ayesha's family home once you've finished the welcome tour (family dinner, Nani, Ali and Badal the goat).
+- **Games:** ☕ make chai (boil, add in order, pour from high), 🍥 swirl jalebi, 🪁 fly kites in the park (cotton string, "Bo kata!"), 🎨 truck-art painting (shows on your rickshaw), and 🏏 **Banana Cricket**: 10 levels on 4 grounds, from lane cricket to the Lahore Cup final under floodlights.
+- **🍢 Food:** eat and drink at Food Street, the dhaba, the sweet shop and the family dinner. A tummy meter fills up, and the Taste of Lahore book ticks off 17 dishes.
+- **📗 Urdu:** people teach you phrases as you chat (shown in Roman letters and Urdu script, spoken by the device voice when it has Urdu). Practise in the phrasebook: right answers grow 🌱 → 🌳 and come back days later.
+- **Respect:** the mosque is a calm, outside-only visit; kites fly in the open park only; teams and shops are made up.
+- **Sound and light:** an original harmonium-and-dhol song (softer at night), traffic, horns and sizzling, coloured lights, steam and smoke, and golden mornings and sunsets.
+
+**Code:** `js/world/maps.js` lists every walkable map; `js/world/gen/City.js` builds the city; `js/world/data/lahore.js` has the layout, people, chats and quests; `js/world/art/lahore.js` draws it; minigames live in `js/games/lahore/` (`Cricket.js` is pure rules, tested in Node).
+
 ## 🏃 Banana Dash
 An endless runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
 - **Controls:** swipe ↑ ↓ (or ▲ ▼, or arrow keys) to change lanes; tap, swipe →, JUMP or Space to jump. Jump the small things, dodge the big ones.

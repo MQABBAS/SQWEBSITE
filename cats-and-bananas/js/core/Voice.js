@@ -74,5 +74,9 @@ export const Voice = {
       return true;
     } catch { return false; }
   },
+  // does this device have a voice for a language (e.g. 'ur-PK')? Many devices have no Urdu voice.
+  hasLang(lang) {
+    try { const l = lang.slice(0, 2); return typeof speechSynthesis !== 'undefined' && speechSynthesis.getVoices().some(v => v.lang.replace('_', '-').toLowerCase().startsWith(l)); } catch { return false; }
+  },
   stop() { try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch { /* not supported */ } },
 };

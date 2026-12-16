@@ -13,6 +13,9 @@ import * as F from './Fly.js';
 import * as P from './Plane.js';
 import { drawPlane } from './PlaneArt.js';
 import { airportSave } from './AirportScene.js';
+import { World } from '../../hub/World.js';
+// the arrivals hall of each walkable city
+const CITY_ROOMS = { lahore: 'lhe' };
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const THEME = {
@@ -199,6 +202,8 @@ export class FlyScene {
     this.hudNode?.classList.remove('in');
     Audio.sfx('fanfare');
     const next = F.ROUTES[F.ROUTES.indexOf(R) + 1], nextOpen = next && F.isOpen(next.id, this.fly, this.plane()).ok;
+    // 🇵🇰 you hold a ticket for this city: walk out of the plane into it
+    const walkIn = World.trip()?.dest === R.id && R.id in CITY_ROOMS;
     const node = this.panel(`<h2>🛬 Welcome to ${R.icon} ${esc(R.name)}!</h2>
       <canvas class="fl-postcard"></canvas>
       <div class="fl-stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">⭐</span>`).join('')}</div>
@@ -211,7 +216,7 @@ export class FlyScene {
       <div class="row">
         <button class="btn ghost" data-a="again">🔄 Fly again</button>
         ${this.data.from === 'airport' ? '<button class="btn ghost" data-a="sky">🛄 Back to Sky Port</button>' : '<button class="btn ghost" data-a="map">🗺️ Map</button>'}
-        ${nextOpen ? `<button class="btn green" data-a="next">${next.icon} Next: ${esc(next.name)}</button>` : ''}
+        ${walkIn ? `<button class="btn big green" data-a="walk">🚶 Walk into ${esc(R.name)}</button>` : nextOpen ? `<button class="btn green" data-a="next">${next.icon} Next: ${esc(next.name)}</button>` : ''}
       </div>`, 'center fl-done');
     node.addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return;
@@ -220,6 +225,7 @@ export class FlyScene {
       if (a === 'next') this.start(next.id);
       if (a === 'map') this.map();
       if (a === 'sky') this.game.go('airport', { from: 'hub', atGate: true });
+      if (a === 'walk') this.game.go('interior', { room: CITY_ROOMS[R.id] });
     });
     requestAnimationFrame(() => {
       const cv = node.querySelector('.fl-postcard'); if (!cv?.clientWidth) return;

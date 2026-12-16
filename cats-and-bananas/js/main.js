@@ -39,6 +39,11 @@ import { ObbyScene } from './games/obby/ObbyScene.js';
 import { WorldScene } from './world/WorldScene.js';
 import { InteriorScene } from './world/InteriorScene.js';
 import { StudioScene } from './scenes/StudioScene.js';
+import { ChaiScene } from './games/lahore/ChaiScene.js';
+import { JalebiScene } from './games/lahore/JalebiScene.js';
+import { KiteScene } from './games/lahore/KiteScene.js';
+import { TruckArtScene } from './games/lahore/TruckArtScene.js';
+import { CricketScene } from './games/lahore/CricketScene.js';
 import { Nav } from './hub/nav.js';
 import './core/Music.js';
 
@@ -90,12 +95,17 @@ async function start() {
     town: WorldScene,
     interior: InteriorScene,
     studio: StudioScene,
+    chai: ChaiScene,
+    jalebi: JalebiScene,
+    kite: KiteScene,
+    truckart: TruckArtScene,
+    cricket: CricketScene,
   });
   // 🚶 while you explore the town, games that go "back to the island" come back to the town
   game.redirect = (name, data) => {
     if (name !== 'hub' || Nav.origin !== 'town' || data?.stay) return null;
     const r = Nav.returnTo;
-    return r ? [r.scene, r.data] : ['town', { quiet: true }];
+    return r ? [r.scene, r.data] : ['town', { quiet: true, map: Nav.map || 'banana' }];
   };
   Input.init(game);
   bindTouchControls();

@@ -40,6 +40,7 @@ export function visaDecision(game, roll) {
 // fly home: the return ticket is already paid
 export function flyHome(game, deported = false) {
   const t = World.endTrip(); if (!t) return;
+  Nav.map = 'banana'; Nav.origin = 'hub'; Nav.returnTo = null;
   Audio.sfx('whoosh');
   game.go('airport', { from: 'hub', arrive: true });
   if (!deported) setTimeout(() => toast(`🛬 Home from ${t.name}! Your return ticket was already paid.`, 'good'), 600);
@@ -104,9 +105,9 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
         <button class="ph-row" data-go="studio"><span>🎨</span><div><b>Character Studio</b><small>Your crew: ${(Save.data.crew || []).length}/4. Make a dog, bunny, panda, fox, parrot or a person!</small></div></button>
         <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Decorate your rooms with things from the shop.</small></div></button>
         <h4>🏝️ My islands</h4>${ISLANDS.map(i => `<button class="ph-row ${i.id === isle ? 'here' : ''}" data-isle="${i.id}"><span>${i.icon}</span><div><b>${i.name}${i.id === isle ? ' · you are here' : ''}</b><small>${esc(i.blurb)}</small></div></button>`).join('')}
-        <h4>🌍 The World Tour</h4>${tripCard()}<p class="ph-note">A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket. Island hops cost 🪙 ${PRICE.island}.</p>
+        <h4>🌍 The World Tour</h4>${tripCard()}${World.trip()?.dest === 'lahore' ? '<button class="ph-row" data-go="lahore"><span>🛺</span><div><b>Walk around Lahore 🇵🇰</b><small>Rickshaws, chai, kites, cricket and Food Street. Your friends are waiting!</small></div></button>' : ''}<p class="ph-note">A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket. Island hops cost 🪙 ${PRICE.island}.</p>
         <div class="ph-save"><div style="width:${Math.min(100, Save.data.coins / PRICE.city * 100)}%"></div><span>You have 🪙 ${fmt(Save.data.coins)} of ${fmt(PRICE.city)}</span></div>
-        <div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.id === 'lahore' ? '✈️ Fly from Sky Port' : c.next ? '✈️ Coming next!' : '🔒 Later'} · 🪙 ${fmt(PRICE.city)}</em></div>`).join('')}</div>
+        <div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.id === 'lahore' ? (World.trip()?.dest === 'lahore' ? '📍 You are here!' : '✈️ Open now! Fly from Sky Port') : c.next ? '✈️ Coming next!' : '🔒 Later'} · 🪙 ${fmt(PRICE.city)}</em></div>`).join('')}</div>
         <p class="ph-note">Fly from ✈️ Sky Port when a city opens. ${w.isles[3] ? '' : 'Visit Sky Port to get ready!'}</p>`;
     },
     games() {
@@ -194,6 +195,8 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return;
     }
     if (d.play) { play(gameById(d.play)); return; }
+    if (d.go === 'lahore') { go('town', { map: 'lahore' }); return; }
+    if (d.go === 'town') { go('town', { map: 'banana' }); return; }
     if (d.go) { go(d.go, { from: d.go === 'studio' && Nav.origin === 'town' ? 'town' : 'hub' }); return; }
     if (d.isle) { Nav.origin = 'hub'; go('hub', { isle: +d.isle }); return; }
     if (d.claim != null) { if (Stars.claim()) { Audio.sfx('fanfare'); Platform.haptic('success'); } go('hub', { isle }); return; }

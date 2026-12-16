@@ -5,9 +5,10 @@ import { makeRng, hashString } from './Rng.js';
 import { findPath, freeAt } from './Path.js';
 import { NPC_RULES, hourOf, placeFor } from './NPCs.js';
 import { ringPoint } from '../world/gen/Town.js';
+import { loopPoint } from '../world/gen/City.js';
 
 export const TICK = 1 / 20;
-export const SPEED = { player: 175, npc: 70 };
+export const SPEED = { player: 175, npc: 70, ride: 300 };
 const R = 11;            // body radius for bumping into things
 export const NEAR = { door: 62, npc: 66, item: 90 };
 
@@ -26,15 +27,15 @@ export class SimWorld {
       const at = home ? home.door : { x: town.T.plaza.x, y: town.T.plaza.y + 120 };
       return { id: p.id, def: p, home: home?.id || null, x: at.x, y: at.y, path: null, goal: null, inside: false, facing: 1, moving: false, talkTo: null, talkT: 0, waitT: 0 };
     });
-    this.cars = (town.T.cars || []).map(c => ({ ...c, stop: 0, ...ringPoint(town.T, c.a, c.lane) }));
+    this.cars = (town.T.cars || []).map(c => ({ ...c, stop: 0, ...this.carPoint(c) }));
     this.items = town.items.map(it => ({ ...it, taken: !!this.diff.taken[it.id] }));
     this.active = {};                  // which quests' items are out (set by the quest layer)
     for (const n of this.npcs) this.thinkNpc(n, true);
   }
 
   addPlayer(id, { x, y, facing = 1 } = {}) {
-    const d = this.town.placeById.home.door;
-    this.players[id] = { id, x: x ?? d.x, y: y ?? d.y + 30, facing, intent: { dx: 0, dy: 0 }, path: null, moving: false, zone: null };
+    const d = this.town.placeById[this.town.T.home || 'home'].door;
+    this.players[id] = { id, x: x ?? d.x, y: y ?? d.y + 30, facing, intent: { dx: 0, dy: 0 }, path: null, moving: false, zone: null, ride: null };
     return this.players[id];
   }
   removePlayer(id) { delete this.players[id]; }
@@ -71,6 +72,7 @@ export class SimWorld {
   }
 
   stepPlayer(p) {
+    if (p.ride) return this.stepRide(p);
     const { dx, dy } = p.intent;
     if (dx || dy) {
       const m = Math.min(1, Math.hypot(dx, dy)), k = SPEED.player * TICK * m / (Math.hypot(dx, dy) || 1);
@@ -80,6 +82,27 @@ export class SimWorld {
     // zones: tell the quest layer when you arrive somewhere
     const z = this.zoneAt(p.x, p.y);
     if (z !== p.zone) { p.zone = z; if (z) this.emit({ type: 'zone', id: z, player: p.id }); }
+  }
+
+  // 🛺 riding a rickshaw: it follows the roads (no bumping into things), then you hop out
+  stepRide(p) {
+    const r = p.ride;
+    if (r.wait > 0) { r.wait--; p.moving = false; return; }
+    let left = SPEED.ride * TICK;
+    while (left > 0 && r.path.length) {
+      const wp = r.path[0], dx = wp.x - p.x, dy = wp.y - p.y, d = Math.hypot(dx, dy);
+      if (d <= left) { p.x = wp.x; p.y = wp.y; r.path.shift(); left -= d; } else { p.x += dx / d * left; p.y += dy / d * left; left = 0; }
+      if (Math.abs(dx) > 0.5) p.facing = dx > 0 ? 1 : -1;
+      r.dir = Math.atan2(dy, dx);
+    }
+    p.moving = true;
+    if (!r.path.length) this.endRide(p);
+  }
+  endRide(p) {
+    const r = p.ride; if (!r) return;
+    p.x = r.to.x; p.y = r.to.y; p.ride = null; p.moving = false; p.path = null; p.intent = { dx: 0, dy: 0 };
+    p.zone = this.zoneAt(p.x, p.y);
+    this.emit({ type: 'rideEnd', id: r.id, player: p.id });
   }
 
   zoneAt(x, y) {
@@ -135,15 +158,22 @@ export class SimWorld {
     }
   }
 
-  // ---------- toy cars on the ring road: they wait politely for anyone in front ----------
+  // ---------- traffic: cars go round the ring road (Banana Island) or a loop of city roads.
+  // They wait politely for anyone in front. ----------
+  carPoint(c, ahead = 0) {
+    const T = this.town.T;
+    if (c.loop != null) return loopPoint(T.loops[c.loop], c.s + ahead, c.lane);
+    return ringPoint(T, c.a + ahead, c.lane);
+  }
   stepCar(c) {
-    const T = this.town.T, ahead = ringPoint(T, c.a + Math.sign(c.speed) * 0.07, c.lane);
-    const blockers = [...Object.values(this.players), ...this.npcs.filter(n => !n.inside)];
+    const ahead = this.carPoint(c, c.loop != null ? Math.sign(c.speed) * 60 : Math.sign(c.speed) * 0.07);
+    const blockers = [...Object.values(this.players).filter(p => !p.ride), ...this.npcs.filter(n => !n.inside)];
     const wait = blockers.some(b => Math.hypot(b.x - ahead.x, b.y - ahead.y) < 58);
     if (wait) { c.stop++; return; }
     c.stop = 0;
-    c.a = (c.a + c.speed * TICK + Math.PI * 2) % (Math.PI * 2);
-    const pt = ringPoint(T, c.a, c.lane);
+    if (c.loop != null) c.s = (c.s + c.speed * TICK) % 1e7;
+    else c.a = (c.a + c.speed * TICK + Math.PI * 2) % (Math.PI * 2);
+    const pt = this.carPoint(c);
     c.dir = Math.atan2(pt.y - c.y, pt.x - c.x);
     c.x = pt.x; c.y = pt.y;
   }
@@ -154,6 +184,7 @@ export class SimWorld {
     if (!p) return null;
     let best = null;
     const consider = (kind, id, x, y, r, extra) => { const d = Math.hypot(p.x - x, p.y - y); if (d < r && (!best || d < best.d)) best = { kind, id, d, x, y, ...extra }; };
+    if (p.ride) return null;
     for (const n of this.npcs) if (!n.inside) consider('npc', n.id, n.x, n.y, NEAR.npc);
     for (const it of this.items) if (!it.taken && this.itemOut(it)) consider('item', it.id, it.x, it.y, NEAR.item);
     for (const pl of this.town.places) consider('door', pl.id, pl.door.x, pl.door.y, NEAR.door);
@@ -170,7 +201,7 @@ export class SimWorld {
     const parts = [this.tick, r(this.clock)];
     for (const p of Object.values(this.players).sort((a, b) => a.id < b.id ? -1 : 1)) parts.push(p.id, r(p.x), r(p.y));
     for (const n of this.npcs) parts.push(n.id, r(n.x), r(n.y), n.inside ? 1 : 0);
-    for (const c of this.cars) parts.push(r(c.a * 100));
+    for (const c of this.cars) parts.push(c.loop != null ? r(c.s) : r(c.a * 100));
     for (const it of this.items) parts.push(it.taken ? 1 : 0);
     return hashString(parts.join(','));
   }

@@ -20,7 +20,7 @@ const DEFAULT = {
   activeCrew: 0,
   mine: { phrases: {}, helperStars: 0, items: {} },
   // v3 "my world": your own world's changes from the seed (only loaded when you host)
-  myWorld: { town: { pos: null, clock: 540 }, diff: {}, quests: { active: {}, done: [], track: null }, onboard: { started: false, done: false }, passport: false },
+  myWorld: { town: { pos: null, clock: 540 }, diff: {}, quests: { active: {}, done: [], track: null }, onboard: { started: false, done: false }, passport: false, maps: {} },   // maps: other cities { lahore: { pos, clock, diff } }
   form: {},
   coins: 0,
   hearts: 0,

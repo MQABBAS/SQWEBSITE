@@ -4,7 +4,7 @@ import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
 import { toast } from '../ui/Toast.js';
 import { Economy } from '../systems/EconomySystem.js';
-import { QUESTS, QUEST_TALKS } from './data/banana.js';
+import { ALL_QUESTS as QUESTS, ALL_QUEST_TALKS as QUEST_TALKS, questMap } from './maps.js';
 import { startQuest, handleEvent, currentStep, atStep } from '../sim/Quests.js';
 
 const listeners = new Set();
@@ -24,7 +24,13 @@ export const Quests = {
   active(id) { return id in this.state.active; },
   done(id) { return this.state.done.includes(id); },
   step(id) { return currentStep(this.state, id, QUESTS); },
-  tracked() { const id = this.state.track; return id ? { id, quest: QUESTS[id], step: this.step(id), n: this.state.active[id] } : null; },
+  tracked(map) {
+    let id = this.state.track;
+    // on a map, show a quest from that map if there is one
+    if (map && id && questMap(id) !== map) id = Object.keys(this.state.active).find(q => questMap(q) === map) || null;
+    if (map && !id) return null;
+    return id ? { id, quest: QUESTS[id], step: this.step(id), n: this.state.active[id] } : null;
+  },
   at(key) { return atStep(this.state, key); },
   // the special chat a person has while a quest waits on them (or null)
   talkFor(npc) {

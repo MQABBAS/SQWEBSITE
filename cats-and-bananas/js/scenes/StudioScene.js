@@ -7,7 +7,7 @@ import { Voice, VOICE_FLAVOURS, DEFAULT_VOICE } from '../core/Voice.js';
 import { drawMenuBackground } from '../core/Renderer.js';
 import { drawCharacter, heroIcon } from '../entities/Character.js';
 import { KINDS, kindOf } from '../entities/rigs/index.js';
-import { SKINS, HAIRS, HEADWEAR } from '../entities/rigs/person.js';
+import { SKINS, HAIRS, HEADWEAR, OUTFITS } from '../entities/rigs/person.js';
 import { UI, el, esc } from '../ui/UIManager.js';
 import { toast } from '../ui/Toast.js';
 import { Nav } from '../hub/nav.js';
@@ -40,7 +40,7 @@ export class StudioScene extends Scene {
     const f = this.data.from;
     if (f === 'interior') { this.game.go('interior', { room: 'home', x: 960 }); return; }
     if (f === 'select') { this.game.go('select'); return; }
-    if (f === 'town') { this.game.go('town', { quiet: true }); return; }
+    if (f === 'town') { this.game.go('town', { quiet: true, map: Nav.map || 'banana' }); return; }
     Nav.origin = 'hub'; this.game.go('hub');
   }
 
@@ -61,8 +61,10 @@ export class StudioScene extends Scene {
         <h3>Look</h3>
         <div class="st-row"><span class="st-lab">Skin</span><div class="st-sw">${SKINS.map(c => `<button class="sw ${L.skin === c ? 'on' : ''}" style="--c:${c}" data-skin="${c}" aria-label="Skin tone"></button>`).join('')}</div></div>
         <div class="st-row"><span class="st-lab">Hair</span>${chips('hair', HAIRS, L.hair)}</div>
-        <div class="st-row"><span class="st-lab">Head</span>${chips('head', HEADWEAR, L.headwear || 'none', v => ({ none: 'none', hijab: '🧕 hijab', turban: '👳 turban', cap: '🧢 cap' }[v]))}</div>
+        <div class="st-row"><span class="st-lab">Head</span>${chips('head', HEADWEAR, L.headwear || 'none', v => ({ none: 'none', hijab: '🧕 hijab', turban: '👳 turban', cap: '🧢 cap', topi: '🧢 topi' }[v]))}</div>
         ${L.headwear && L.headwear !== 'none' ? `<div class="st-row"><span class="st-lab">${L.headwear} colour</span><div class="st-sw">${PALETTE.map(c => `<button class="sw ${L.hijabColor === c ? 'on' : ''}" style="--c:${c}" data-hcol="${c}" aria-label="Headwear colour"></button>`).join('')}</div></div>` : ''}
+        <div class="st-row"><span class="st-lab">Outfit</span>${chips('outfit', OUTFITS, L.outfit || 'tee', v => ({ tee: '👕 top', kameez: '👘 shalwar kameez' }[v]))}</div>
+        <div class="st-row"><span class="st-lab">Scarf</span><div class="st-sw"><button class="sw ${!L.dupatta ? 'on' : ''}" style="--c:#fff" data-dup="" aria-label="No scarf">✕</button>${PALETTE.slice(9).map(c => `<button class="sw ${L.dupatta === c ? 'on' : ''}" style="--c:${c}" data-dup="${c}" aria-label="Dupatta scarf colour"></button>`).join('')}</div></div>
         <div class="st-row"><span class="st-lab">Size</span>${chips('size', ['kid', 'teen', 'grown'], L.size || 'kid')}</div>
         <div class="st-row"><span class="st-lab">Extras</span><div class="st-chips"><button class="chip ${L.glasses ? 'on' : ''}" data-tog="glasses">👓 glasses</button><button class="chip ${L.wheelchair ? 'on' : ''}" data-tog="wheelchair">🦽 wheelchair</button></div></div>`
         : h.type !== 'chicken' && h.type !== 'parrot' ? `<div class="st-row"><span class="st-lab">Pattern</span>${chips('pat', ['plain', 'tabby', 'calico'], h.pattern || 'plain')}</div>` : ''}
@@ -111,6 +113,8 @@ export class StudioScene extends Scene {
     else if (d.hcol) { h.look.hijabColor = d.hcol; Audio.sfx('pop'); }
     else if (d.hair) { h.look.hair = d.hair; Audio.sfx('pop'); }
     else if (d.head) { h.look.headwear = d.head; Audio.sfx('pop'); }
+    else if (d.outfit) { h.look.outfit = d.outfit; Audio.sfx('pop'); }
+    else if (d.dup != null) { h.look.dupatta = d.dup || null; Audio.sfx('pop'); }
     else if (d.size) { h.look.size = d.size; Audio.sfx('pop'); }
     else if (d.tog) { h.look[d.tog] = !h.look[d.tog]; Audio.sfx('pop'); }
     else if (d.pat) { h.pattern = d.pat; Audio.sfx('pop'); }
