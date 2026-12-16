@@ -20,6 +20,8 @@ import { StoryScene } from './games/story/StoryScene.js';
 import { BuildScene } from './games/build/BuildScene.js';
 import { RallyScene } from './games/rally/RallyScene.js';
 import { HubScene } from './hub/HubScene.js';
+import { World } from './hub/World.js';
+import { toast } from './ui/Toast.js';
 import { DashScene } from './games/dash/DashScene.js';
 import { BlockPopScene } from './games/blockpop/BlockPopScene.js';
 import { PartyScene } from './games/party/PartyScene.js';
@@ -87,6 +89,11 @@ async function start() {
   addEventListener('keydown', () => Audio.unlock());
   window.CB = { game, Save, Input, CONFIG, Platform }; // handy for debugging in the console
   game.start();
+  // ⏱️ play-time minutes for the parents' gentle break reminder
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (World.tick()) toast(`🐾 ${Save.data.pets?.active ? 'Your pet is' : 'Everyone is'} getting sleepy… time for a little break?`, 'gold');
+  }, 60000);
   await document.fonts?.ready;
   await game.go('title');
 }

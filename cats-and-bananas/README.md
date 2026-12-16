@@ -107,6 +107,21 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
 - **Age modes:** 🐣 Little (4–6: big buttons, calm, more Banana Juice in the rally), 😺 Explorer (7–11), 🔥 Pro (12+: harder).
 
+## 📱 The Phone: one menu for all of Banana World
+
+Tap **📱 Phone** on any island. Everything lives in one place:
+
+- 🗺️ **Map**: your home, the three islands, and the coming 🌍 World Tour (Paris first, then Lahore, London, Madrid, Rome and Moscow)
+- 🎮 **Games**: every game, grouped by where it lives, one tap to play
+- 🗞️ **Banana News**: headlines about the things *you* did (records, gardens, flights, obbies)
+- 📒 **Passport**: stamps for every island and place you've played
+- 📋 **Missions**: today's postcard, plus the 4 careers coming with the cities (👮 Police 30 missions, 🕵️ Detective, 🌟 Celebrity, 🏛️ Mayor 25 each)
+- 👫 **Friends**: play together on one device (Party Pack 1–4, Draw & Guess 2–8), switch players. Online play with up to 4 friends is planned for later and is OFF
+- 👗 Wardrobe, 🐾 Pets, 🛒 Shop, 📖 Journal, ⚙️ Settings
+- 👪 **Parents** (behind a grown-up question): today's play time and a gentle break reminder (off, 30, 45 or 60 min)
+
+The phone also remembers your last game: **▶ Keep playing** jumps straight back in.
+
 ## 🏃 Banana Dash
 An endless runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
 - **Controls:** swipe ↑ ↓ (or ▲ ▼, or arrow keys) to change lanes; tap, swipe →, JUMP or Space to jump. Jump the small things, dodge the big ones.
