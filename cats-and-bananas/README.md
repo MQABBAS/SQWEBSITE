@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar and 🛫 Fly!. The 🗼 Control Tower is being built, then 🏃 Obby Maker.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Coming next: 🏃 Obby Maker.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -276,4 +276,11 @@ Cross the bridges past Sunny Isle to reach the airport island. Planes take off f
   - Land gently on the runway for a "Butter landing!".
   - Each route gives up to 3 ⭐. Reaching a new place gives 🪙 25 and a 📮 postcard for your passport, and opens that place for flights from the Terminal.
   - Your plane's parts change how it flies: ⚡ speed, 🪽 lift, 🔄 turning and 🚀 boost.
-- Coming next on the island: 🗼 Control Tower (run the airport).
+- **🗼 Control Tower**: run the whole airport from above.
+  - Tap a plane in the sky to clear it to land. Only one plane can use a runway at a time ("🛑 Runway busy!"), and planes never crash.
+  - Tap a glowing gate to park it, then tap 🧳 for bags and ⛽ for fuel. Passengers 👥 get on by themselves.
+  - Tap the ready plane to push it back, then tap it at the runway to take off (🪙 3 each, 🪙 6 for a ✨ VIP).
+  - Planes in the sky can only wait so long: if their patience ring runs out, they fly to another airport. Keep everyone 😀 happy.
+  - 8 shifts, from 🐣 First day (2 gates) to 🏆 The Big Day (2 runways, 4 gates, ⛈️ storms and a ✨ VIP rush). Your own Hangar plane arrives as a VIP from shift 3.
+  - Each shift gives up to 3 ⭐ (up to 24 in all). Your first finished shift earns the 🏅 Controller badge in your passport.
+  - 🐣 Little mode: planes wait forever, the trucks come by themselves and a 👆 hand shows what to tap. 🔥 Pro mode is faster, with a Game Center leaderboard.

@@ -42,8 +42,8 @@ GAMES.push(
     blurb: 'Build your own plane from parts, paint it, add stickers and draw a picture for the tail. Then fly it from the Terminal!', freeText: 'Free', board: null },
   { id: 'fly', name: 'Fly!', icon: '🛫', scene: 'fly', players: [1, 1], free: true, color: '#8EE3FF', isle: 3,
     blurb: 'Fly the plane you built to 6 places: through rings, past kites and over mountains, all the way to the Moon. Then land it gently!', freeText: 'Free', board: 'cab.fly.best' },
-  { id: 'tower', name: 'Control Tower', icon: '🗼', scene: null, players: [1, 1], free: 'part', color: '#B79CFF', isle: 3,
-    blurb: 'Run the whole airport: check in passengers, load bags, send planes to gates and clear them for take-off.', board: null },
+  { id: 'tower', name: 'Control Tower', icon: '🗼', scene: 'tower', players: [1, 1], free: true, color: '#B79CFF', isle: 3,
+    blurb: 'Be the controller! Land planes, send them to gates, load bags and fuel, then clear them for take-off. 8 shifts, from a calm first day to The Big Day.', freeText: 'Free', board: 'cab.tower.best' },
 );
 
 export const gameById = id => GAMES.find(g => g.id === id);
