@@ -19,6 +19,7 @@ const SOURCES = {
   bridge: s => Math.min(36, Math.floor(Object.values(s.games.bridge?.stars || {}).reduce((a, b) => a + (b || 0), 0) / 2)),
   airport: s => Object.keys(s.games.airport?.stamps || {}).length,
   hangar: s => { const h = s.games.airport?.hangar; return Math.min(6, Math.min(3, h?.made || 0) + (h?.owned?.length || 0)); },
+  tower: s => Math.min(24, Object.values(s.games.airport?.tower?.stars || {}).reduce((a, b) => a + (b || 0), 0)),
   fly: s => Math.min(18, Object.values(s.games.airport?.fly?.stars || {}).reduce((a, b) => a + (b || 0), 0)),
   guess: s => Math.min(10, s.games.guess?.played || 0),
   doodle: s => Math.min(6, (s.games.doodle?.cars?.length || 0) + (s.games.doodle?.hats?.length || 0)),

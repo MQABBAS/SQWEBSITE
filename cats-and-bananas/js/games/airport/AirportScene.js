@@ -67,6 +67,7 @@ export class AirportScene {
       { x: 1500, y: 150, vx: -170, state: 'land', color: LIVERY[2], wait: 0, vy: 40 },
     ];
     this.buildHud();
+    if (this.data.atTower) this.hero.x = A.stationById('tower').x - 120;
     if (this.data.atGate) { this.hero.x = A.stationById('gate').x - 140; setTimeout(() => !this.exited && toast(myPlane() ? `✈️ Look out of the window: ${myPlane().name} is waiting for you!` : '✈️ Welcome to Sky Port!', 'good'), 300); }
     else if (this.data.arrive) { this.hero.x = A.stationById('gate').x - 40; this.hero.facing = -1; setTimeout(() => !this.exited && toast('🛬 Welcome to Sky Port!', 'good'), 300); }
     else if (!A.stampCount(a)) setTimeout(() => !this.exited && toast('✈️ Welcome to Sky Port! Tap where you want to walk. Collect 📘 passport stamps!'), 400);
@@ -183,7 +184,7 @@ export class AirportScene {
       case 'photo': return this.openPhoto();
       case 'carousel': return this.openCarousel();
       case 'gate': return this.openGate();
-      case 'tower': Audio.sfx('boing'); return toast('🗼 The Control Tower opens soon: you\'ll get to run the whole airport!');
+      case 'tower': Audio.sfx('whoosh'); return this.game.go('tower', { from: 'airport' });
     }
   }
 
@@ -449,6 +450,7 @@ export class AirportScene {
       <div class="ap-stamps">${A.STAMPS.map((st, i) => `<div class="ap-stamp ${a.stamps[st.id] ? 'got' : ''}" style="--r:${(i * 23) % 24 - 12}deg"><span>${a.stamps[st.id] ? st.icon : '?'}</span><small>${esc(st.name)}</small></div>`).join('')}</div>
       <p class="center muted">${A.stampCount(a)} of ${A.STAMPS.length} stamps · each new stamp 🪙 ${A.STAMP_COINS} · a full passport 🪙 ${A.ALL_STAMPS_COINS} more</p>
       <h3>📮 Postcards</h3><div class="ap-shelf ap-cards">${a.fly.postcards.length ? a.fly.postcards.map(id => { const d = A.destById(id); return d ? `<span class="ap-pc" style="--dc:${d.color}" title="${esc(d.name)}">${d.icon}<small>${esc(d.name)}</small></span>` : ''; }).join('') : '<i>None yet! Fly somewhere in 🛫 Fly!</i>'}</div>
+      <p class="ap-badge">${a.tower?.badge ? `🏅 <b>Controller badge</b> · 🗼 ${Object.values(a.tower.stars).reduce((x, y) => x + y, 0)}/24 tower stars` : '🗼 <i>Run a shift in the Control Tower to earn the Controller badge!</i>'}</p>
       <h3>🧸 Souvenir shelf</h3><div class="ap-shelf">${a.souvenirs.length ? a.souvenirs.map(id => { const v = A.SOUVENIRS.find(x => x.id === id); return v ? `<span title="${esc(v.name)}">${v.e}</span>` : ''; }).join('') : '<i>Empty! Visit 🛍️ Duty Free.</i>'}</div></div>`, 'ap-wide');
     const pv = previewCanvas(node.querySelector('.ap-pp-photo'));
     requestAnimationFrame(() => pv.draw((ctx, w, h) => { if (a.photo) { photoBg(ctx, w, h, a.photoBg, 0); if (s.hero) drawCharacter(ctx, s.hero, { x: w / 2, y: h * 0.95, scale: h / 150, t: 0, cos: s.cosmetics.equipped }); } else { ctx.fillStyle = '#E8E1D4'; ctx.fillRect(0, 0, w, h); ctx.font = `${w * 0.35}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('📸', w / 2, h / 2); } }));

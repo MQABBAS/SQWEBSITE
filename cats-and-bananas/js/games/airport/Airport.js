@@ -2,6 +2,7 @@
 
 import { newHangar, fixHangar } from './Plane.js';
 import { newFly, fixFly } from './Fly.js';
+import { newTower, fixTower } from './Tower.js';
 
 export const WORLD = 3400, FLOOR = 468;        // the terminal is a long room; the hero walks along the floor
 
@@ -53,9 +54,9 @@ export const STAMPS = [
 ];
 export const STAMP_COINS = 10, ALL_STAMPS_COINS = 50;
 
-export function newAirport() { return { stamps: {}, pass: null, souvenirs: [], chats: [], photoBg: 'clouds', flights: 0, hangar: newHangar(), fly: newFly() }; }
+export function newAirport() { return { stamps: {}, pass: null, souvenirs: [], chats: [], photoBg: 'clouds', flights: 0, hangar: newHangar(), fly: newFly(), tower: newTower() }; }
 export function fix(a) {
-  a.stamps ||= {}; a.souvenirs ||= []; a.chats ||= []; a.photoBg ||= 'clouds'; a.flights ||= 0; a.hangar = fixHangar(a.hangar); a.fly = fixFly(a.fly);
+  a.stamps ||= {}; a.souvenirs ||= []; a.chats ||= []; a.photoBg ||= 'clouds'; a.flights ||= 0; a.hangar = fixHangar(a.hangar); a.fly = fixFly(a.fly); a.tower = fixTower(a.tower);
   if (a.pass && !destById(a.pass.dest)) a.pass = null;
   return a;
 }
