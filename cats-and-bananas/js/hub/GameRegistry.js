@@ -30,8 +30,8 @@ export const GAMES = [
     blurb: 'Draw bridges, ramps and bouncy lines, press GO, and your hero walks on whatever you drew. 24 levels from the Meadow to the Moon!', freeText: 'First world free', board: 'cab.bridge.stars' },
   { id: 'guess', name: 'Draw & Guess', icon: '🖍️', scene: 'guess', players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
     blurb: 'A party for 2–8 on one device: the artist draws a secret word, everyone else shouts out guesses. Over 340 kid-friendly words!', freeText: 'Free', board: null },
-  { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: null, players: [1, 1], free: 'part', color: '#FFB35A', isle: 2,
-    blurb: 'Build your own obstacle course, then race through it. Swap courses with friends using a code.', board: null },
+  { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: 'obby', players: [1, 1], free: true, color: '#FFB35A', isle: 2,
+    blurb: 'Build your own obstacle course with bouncy blocks, ice, lava and lifts. Beat it, then swap it with friends using a code. Or race 6 starter courses!', freeText: 'Free', board: 'cab.obby.best' },
 ];
 
 // ✈️ Sky Port (the airport island)
