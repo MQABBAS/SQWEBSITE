@@ -12,6 +12,7 @@
   {"id": "sunglasses", "name": "Banana Sunglasses", "slot": "eyes", "icon": "😎", "price": 300},
   {"id": "heartGlasses", "name": "Heart Glasses", "slot": "eyes", "icon": "😍", "price": 350},
   {"id": "shellNecklace", "name": "Seashell Necklace", "slot": "neck", "icon": "🐚", "price": null},
+  {"id": "tailorKurta", "name": "Lahore Kurta (your design)", "slot": "neck", "icon": "👘", "price": null},
   {"id": "bowTie", "name": "Banana Bow Tie", "slot": "neck", "icon": "🎀", "price": 200},
   {"id": "starCape", "name": "Starry Cape", "slot": "neck", "icon": "🌟", "price": null},
   {"id": "sparkleAura", "name": "Sparkle Aura", "slot": "aura", "icon": "✨", "price": 600},

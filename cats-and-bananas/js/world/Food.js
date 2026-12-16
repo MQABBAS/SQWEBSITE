@@ -20,14 +20,28 @@ export const FOODS = {
   barfi: { name: 'Barfi', icon: '🟨', price: 3, full: 8, where: ['sweets'], say: 'Milky fudge!' },
   ladoo: { name: 'Ladoo', icon: '🟠', price: 3, full: 8, where: ['sweets'], say: 'Round and golden!' },
   kheer: { name: 'Kheer (Nani’s rice pudding)', icon: '🍮', price: 0, full: 15, where: ['ayesha'], say: 'Nani makes the best kheer!' },
+  // only sometimes: Sunday breakfast, and mango season
+  nihari: { name: 'Nihari (Sunday breakfast)', icon: '🥘', price: 8, full: 30, where: ['dhaba', 'food'], when: 'sunday', say: 'Slow-cooked all night. So warm!' },
+  halwapuri: { name: 'Halwa puri (Sunday breakfast)', icon: '🫓', price: 6, full: 25, where: ['dhaba', 'food'], when: 'sunday', say: 'Puffy puri and sweet halwa!' },
+  mango: { name: 'Chaunsa mango', icon: '🥭', price: 4, full: 10, where: ['food', 'ayesha'], when: 'mango', say: 'The sweetest mango in the world!' },
+  paan: null,
 };
+delete FOODS.paan;   // never for kids
+// 🎮 dishes you can make yourself (CookScene modes)
+export const COOK = { golgappay: 'food', lassi: 'food', kulfi: 'food', chaat: 'food', paratha: 'dhaba' };
+// is a dish on today? Sunday breakfast is Sunday before noon; mango season is May to August
+export function onToday(f, d = new Date()) {
+  if (f.when === 'sunday') return d.getDay() === 0 && d.getHours() < 12;
+  if (f.when === 'mango') return d.getMonth() >= 4 && d.getMonth() <= 7;
+  return true;
+}
 export const MENU_NAMES = { food: '🍢 Food Street', dhaba: '☕ Chacha Akram’s Dhaba', sweets: '🍥 Hafeez Sweets', ayesha: '🍽️ Family dinner', bangles: '💍 Bangle Stall' };
 export const BANGLES = [
   { id: 'red', name: 'Red glass bangles', color: '#E25C5C', price: 6 }, { id: 'green', name: 'Green glass bangles', color: '#3FAE5A', price: 6 },
   { id: 'gold', name: 'Golden bangles', color: '#F2C14E', price: 10 }, { id: 'blue', name: 'Blue glass bangles', color: '#5BC0FF', price: 6 },
   { id: 'rainbow', name: 'Rainbow set', color: '#FF8FB1', price: 12 },
 ];
-export const menu = place => Object.entries(FOODS).filter(([, f]) => f.where.includes(place)).map(([id, f]) => ({ id, ...f }));
+export const menu = (place, d = new Date()) => Object.entries(FOODS).filter(([, f]) => f.where.includes(place) && onToday(f, d)).map(([id, f]) => ({ id, ...f }));
 
 // fullness goes 0..100 and comes down again, about 3 a minute (real minutes)
 export function eat(state, id, now = 0) {

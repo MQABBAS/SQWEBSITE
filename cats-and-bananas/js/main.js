@@ -5,6 +5,7 @@ import { Save, SAVE_KEYS } from './core/Save.js';
 import { Platform } from './platform/Platform.js';
 import { Audio } from './core/Audio.js';
 import { loadData } from './core/Assets.js';
+import { setKurtaSource } from './entities/Character.js';
 import { bindTouchControls } from './ui/TouchControls.js';
 import { applySettings } from './ui/Settings.js';
 import { TitleScene } from './scenes/TitleScene.js';
@@ -51,6 +52,10 @@ import { BargainScene } from './games/lahore/BargainScene.js';
 import { MetroScene } from './games/lahore/MetroScene.js';
 import { TongaScene } from './games/lahore/TongaScene.js';
 import { BoatScene } from './games/lahore/BoatScene.js';
+import { CookScene } from './games/lahore/CookScene.js';
+import { TailorScene } from './games/lahore/TailorScene.js';
+import { PaintScene } from './games/lahore/PaintScene.js';
+import { KheerScene, MarblesScene, RickshawScene } from './games/lahore/FamilyScenes.js';
 import { Nav } from './hub/nav.js';
 import './core/Music.js';
 
@@ -71,6 +76,7 @@ async function start() {
   await Platform.init(SAVE_KEYS);
   Save.load();
   await loadData();
+  setKurtaSource(() => Save.data?.games?.lahore?.outfit);
   const game = new Game(document.getElementById('game'));
   game.register({
     title: TitleScene,
@@ -108,6 +114,7 @@ async function start() {
     truckart: TruckArtScene,
     cricket: CricketScene,
     museum: MuseumScene, fountains: FountainScene, zoo: ZooScene, bargain: BargainScene, metro: MetroScene, tonga: TongaScene, boats: BoatScene,
+    cook: CookScene, tailor: TailorScene, paint: PaintScene, kheer: KheerScene, marbles: MarblesScene, fixride: RickshawScene,
   });
   // 🚶 while you explore the town, games that go "back to the island" come back to the town
   game.redirect = (name, data) => {

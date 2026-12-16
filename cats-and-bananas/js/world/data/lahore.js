@@ -76,6 +76,11 @@ export const LAHORE = {
     { id: 'minar', kind: 'look', name: 'Minar-e-Pakistan', icon: '🗼', cx: 3300, by: 1300, w: 220, h: 90, color: '#F4F4F4', tall: 380 },
     { id: 'kitefield', kind: 'game', game: 'kite', name: 'Kite Field', icon: '🪁', cx: 3560, by: 1640, w: 60, h: 30, color: '#FFE08A', sign: true },
     { id: 'cricket', kind: 'game', game: 'cricket', name: 'Park Cricket Ground', icon: '🏏', cx: 3050, by: 1760, w: 60, h: 30, color: '#8ED66B', sign: true },
+    // ✨ L1.5 part 2: make your own, and animals
+    { id: 'tailor', kind: 'room', room: 'tailor', name: 'Master Saleem, Tailor', icon: '🧵', cx: 2470, by: 1700, w: 170, h: 100, color: '#B79CFF' },
+    { id: 'seeds', kind: 'pigeons', name: 'Feed the pigeons', icon: '🕊️', cx: 1380, by: 1520, w: 60, h: 30, color: '#E8D3B0', sign: true },
+    { id: 'parrot', kind: 'parrot', name: 'Mithu the fortune parrot', icon: '🦜', cx: 1960, by: 1720, w: 60, h: 30, color: '#3FAE5A', sign: true },
+    { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
   // spots people walk to (no door). r = how big the spot is.
   spots: {
@@ -125,6 +130,7 @@ export const LAHORE = {
   items: [
     { id: 'kite', item: 'kite', icon: '🪁', at: { x: 3420, y: 1080 }, quest: 'lahore' },
     { id: 'bangle', item: 'bangle', icon: '💍', at: { x: 2520, y: 1700 }, quest: 'bangle' },
+    { id: 'awning', item: 'bazaarkitten', icon: '🐱', at: { x: 2330, y: 1760 } },
   ],
 };
 

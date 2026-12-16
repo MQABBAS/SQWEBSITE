@@ -53,7 +53,7 @@ const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.searc
 const ART = { banana: BananaArt, lahore: LahoreArt };
 // minigames that live in a city (their scene names)
 const CITY_GAMES = { kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi',
-  museum: 'museum', fountains: 'fountains', zoo: 'zoo', bargain: 'bargain', boats: 'boats', tonga: 'tonga', metro: 'metro' };
+  museum: 'museum', fountains: 'fountains', zoo: 'zoo', bargain: 'bargain', boats: 'boats', tonga: 'tonga', metro: 'metro', cook: 'cook' };
 
 const UMBRELLAS = ['#E84A5F', '#4FB6EC', '#7BC86C', '#B57BFF', '#FF9F43'];
 
@@ -222,6 +222,7 @@ export class WorldScene extends Scene {
     Audio.sfx('chime'); Platform.haptic('medium');
     if (ev.item === 'kitten') toast('🐱 You rescued Pudding! Nana Plum is so happy!', 'gold');
     else if (ev.item === 'kite') toast('🪁 You caught Bilal’s runaway kite!', 'gold');
+    else if (ev.item === 'bazaarkitten') { Audio.sfx('meow'); const st = lahoreSave(); st.kitten = true; Economy.add(10); Save.write(); this.refreshCoins(); toast('🐱 You lifted the kitten down from the awning! The stall uncle gives you 🪙 10. “Shabash!”', 'gold'); }
     else toast(`${this.world.items.find(i => i.id === ev.id)?.icon || '✨'} You found it!`, 'good');
     this.saveState();
     const res = Quests.event({ type: 'take', item: ev.item });
@@ -309,7 +310,10 @@ export class WorldScene extends Scene {
       case 'game': this.saveState(door); this.playGame(p.game); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
       case 'shop': if (p.shop) openFood(p.shop, () => this.refreshCoins()); else openShop(() => this.refreshCoins()); break;
-      case 'food': openFood('food', () => this.refreshCoins()); break;
+      case 'food': openFood('food', () => this.refreshCoins(), { onCook: dish => { this.saveState(door); this.playGame('cook', { dish }); } }); break;
+      case 'pigeons': this.feedPigeons(); break;
+      case 'parrot': this.parrotFortune(); break;
+      case 'goat': this.goatFriend(); break;
       case 'pets': openPetDen(() => {}); break;
       case 'stand': this.openRide(); break;
       case 'look': this.lookAt(p); break;
@@ -320,6 +324,41 @@ export class WorldScene extends Scene {
         this.game.go('airport', { from: 'hub' });
         break;
     }
+  }
+  // 🕊️ scatter seeds: every pigeon in the square swoops down around you
+  feedPigeons() {
+    Audio.sfx('whoosh'); Platform.haptic('light');
+    const near = this.pigeons.filter(b => Math.hypot(b.hx - this.me.x, b.hy - this.me.y) < 700);
+    near.forEach((b, i) => { const a = i * 2.4, r = 40 + (i % 5) * 14; b.hx = this.me.x + Math.cos(a) * r; b.hy = this.me.y + Math.sin(a) * r * 0.6; b.vz = 120; b.vx = (b.hx - b.x) * 0.8; b.vy = (b.hy - b.y) * 0.8; b.z = Math.max(b.z, 1); b.wait = 6; });
+    for (let i = 0; i < 16; i++) this.fx.add({ x: this.me.x + (Math.random() - 0.5) * 80, y: this.me.y - 10, vx: (Math.random() - 0.5) * 60, vy: -40, life: 0.6, size: 2, grow: 0, color: '230,200,120', a: 1 });
+    const st = lahoreSave(); st.pigeons = (st.pigeons || 0) + 1; Save.write();
+    toast(st.pigeons === 1 ? `🕊️ You scatter seeds… ${near.length} pigeons swoop down! “Gutar-goo!”` : `🕊️ ${near.length} hungry pigeons! Gutar-goo!`, 'good');
+  }
+  // 🦜 Mithu the parrot picks a card: a riddle that hints at a secret
+  parrotFortune() {
+    if (!Economy.spend(2)) { Audio.sfx('oops'); toast('🪙 Mithu’s fortune costs 2 coins.'); return; }
+    Audio.sfx('squawk'); this.refreshCoins();
+    const cards = [
+      '“Where water sings in three long rows, a blue bird’s tail in silence shows.” (Stand still in Shalimar!)',
+      '“A hundred bananas, golden and bright, hide by the canal, the zoo, and the fort’s old height.”',
+      '“Tap the fountains as the gardener plays, and the old garden sings for days.”',
+      '“Help the family three times or two, and a starry rooftop waits for you.”',
+      '“A kitten cries on a bazaar roof… listen near the bangles, here’s the proof!”',
+      '“Feed the goat in the park a leaf, and he’ll follow you, good grief!”',
+      '“Say Kitnay ka hai? and Bohat mehenga! too, and Liberty Market prices drop for you.”',
+    ];
+    const c = cards[Math.floor(Math.random() * cards.length)];
+    const node = el(`<div class="screen overlay"><div class="panel look-panel"><h2>🦜 Mithu picks a card…</h2><p class="fortune">${esc(c)}</p><div class="row"><button class="btn green" data-ok>🦜 Shukriya, Mithu!</button></div></div></div>`);
+    node.querySelector('[data-ok]').onclick = () => UI.close(node);
+    UI.overlay(node);
+  }
+  // 🐐 give the goat in the park a leaf and he follows you around
+  goatFriend() {
+    Audio.sfx('baa');
+    if (this.goat) { this.goat = null; toast('🐐 The goat trots back to his patch of grass. “Meh-eh!”'); return; }
+    const p = this.town.placeById.goat; this.goat = { x: p.door.x, y: p.door.y + 10, f: 1 };
+    const st = lahoreSave(); st.goatFriend = (st.goatFriend || 0) + 1; Save.write();
+    toast('🐐 You give the goat a leaf… now he follows you everywhere! (Bring him back here to say goodbye.)', 'good');
   }
   stampFor(id) {
     if (this.mapId !== 'lahore' || !LAHORE_STAMPS.some(s => s[0] === id)) return;
@@ -354,7 +393,7 @@ export class WorldScene extends Scene {
     const T = this.town.T, little = AgeMode.id === 'little';
     const st = lahoreSave();
     const knows = !!Save.data.mine.phrases?.ur?.kitnay;
-    const fare = r => little ? 0 : Math.max(5, Math.min(15, 5 + Math.round(Math.hypot(r.x - this.me.x, r.y - this.me.y) / 500))) - (this.haggled ? 3 : 0);
+    const fare = r => little || st.freeRides ? 0 : Math.max(5, Math.min(15, 5 + Math.round(Math.hypot(r.x - this.me.x, r.y - this.me.y) / 500))) - (this.haggled ? 3 : 0);
     const rides = T.rides.filter(r => r.id !== 'ayesha' || Quests.done('lahore'));
     const draw = () => `<div class="panel has-close ride-panel"><button class="close-x" aria-label="Close">✕</button>
       <h2>🛺 Where to?</h2><p class="muted">The driver smiles: “Kahan jana hai?” (Where to?)</p>
@@ -494,6 +533,7 @@ export class WorldScene extends Scene {
     }
     fx.update(dt);
     if (this.peacocks.length) this.updatePeacocks(dt);
+    if (this.goat) { const tp = this.trail[Math.max(0, this.trail.length - 14)] || this.me, g = this.goat, dx = tp.x - 44 - g.x, dy = tp.y + 6 - g.y, d = Math.hypot(dx, dy); if (d > 20) { const k = Math.min(1, dt * 4); g.x += dx * k; g.y += dy * k; g.f = dx > 0 ? 1 : -1; g.walk = true; } else g.walk = false; }
     for (const b of this.pigeons) {
       const d = Math.hypot(b.x - this.me.x, b.y - this.me.y);
       if (b.z <= 0 && d < 90 && b.wait <= 0) { b.vz = 160 + Math.random() * 80; b.vx = (b.x - this.me.x) / (d || 1) * 120 + (Math.random() - 0.5) * 60; b.vy = (Math.random() - 0.5) * 60; b.wait = 3 + Math.random() * 3; if (b.lead) Audio.sfx('whoosh'); }
@@ -581,6 +621,8 @@ export class WorldScene extends Scene {
     for (const c of this.world.cars) if (inView(c.x, c.y)) list.push([c.y, () => A.drawCar(ctx, c, t)]);
     for (const b of this.pigeons) if (inView(b.x, b.y)) list.push([b.y, () => LahoreArt.drawPigeon(ctx, b, t)]);
     for (const b of this.peacocks) if (inView(b.x, b.y)) list.push([b.y, () => LahoreArt.drawPeacock(ctx, b, t)]);
+    const goat = this.goat || (this.town.placeById.goat && { x: this.town.placeById.goat.door.x + 50, y: this.town.placeById.goat.door.y - 10, f: -1 });
+    if (goat && inView(goat.x, goat.y)) list.push([goat.y, () => LahoreArt.drawGoat(ctx, goat, t)]);
     if (T.shalimar && inView(T.shalimar.x + T.shalimar.w / 2, T.shalimar.y + T.shalimar.h / 2, 900)) { const G = T.shalimar, mx = G.x + G.w / 2, th = G.h / 3;
       for (let i = 0; i < 3; i++) for (const dx of [-60, -20, 20, 60]) { const jy = G.y + th * i + th / 2 + 10; list.push([jy, () => LahoreArt.drawJet(ctx, mx + dx, jy, t, i * 4 + dx)]); } }
     for (const n of this.world.npcs) {

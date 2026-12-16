@@ -158,7 +158,12 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
   - **🏟️ Cricket stadium** (Banana Cricket), **⛵ paper-boat races** on the canal beside Canal Road, and **🐴 tonga rides** past five old city gates, with a story at each one.
   - **🚇 Orange Line metro:** ride inside the train from four stations, hear "Agla station…", chat with the passenger beside you, and come out at your stop.
   - **🍌 100 golden bananas** are hidden all over Lahore: just walk over one. **📮 10 landmark stamps** fill the Lahore pages of your 📒 Passport.
-- **🍢 Food:** eat and drink at Food Street, the dhaba, the sweet shop and the family dinner. A tummy meter fills up, and the Taste of Lahore book ticks off 17 dishes.
+- **🍢 Food:** eat and drink at Food Street, the dhaba, the sweet shop and the family dinner. A tummy meter fills up, and the Taste of Lahore book ticks off 20 dishes.
+  - **🎮 Make it yourself:** fill golgappay without spilling, flip a paratha on the dhaba tawa, shake lassi to the beat, stack kulfi flavours in order, and mix chaat the way the customer asks.
+  - **Come back for more:** nihari and halwa puri are served on Sunday mornings only, and 🥭 mangoes from May to August.
+- **🎨 Make your own:** design a kurta at the tailor (colour, pattern, embroidery, get measured) and wear it in every game; draw mirror-image 🖐️ mehndi on a hand; paint your own kite and fly it in the park.
+- **🐦 Animals:** scatter seeds and the pigeons swoop in, Mithu the parrot picks you a riddle card, give the park goat a leaf and he follows you around, and rescue the kitten stuck on a bazaar awning.
+- **👨‍👩‍👧 Ayesha's family:** Nani's stories and kheer cooking, marbles with little Ali, and fixing Abbu's rickshaw (then his rides are free). Help the family twice and you're invited up to the roof for a sleepover under the stars, with a friendly owl "ghost" story and breakfast in the morning.
 - **📗 Urdu:** people teach you phrases as you chat (shown in Roman letters and Urdu script, spoken by the device voice when it has Urdu). Practise in the phrasebook: right answers grow 🌱 → 🌳 and come back days later.
 - **Respect:** the mosque is a calm, outside-only visit; kites fly in the open park only; teams and shops are made up.
 - **Sound and light:** an original harmonium-and-dhol song (softer at night), traffic, horns and sizzling, coloured lights, steam and smoke, and golden mornings and sunsets.

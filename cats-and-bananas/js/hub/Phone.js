@@ -89,7 +89,8 @@ function lahoreStamps() {
   const g = Save.data.games?.lahore; if (!g) return '';
   const st = g.stamps || [], got = LAHORE_STAMPS.filter(s => st.includes(s[0])).length;
   return `<h4>🇵🇰 Lahore · ${got} of ${LAHORE_STAMPS.length} stamps</h4><div class="ph-stamps">${LAHORE_STAMPS.map(([id, icon, name]) => `<div class="ph-stamp ${st.includes(id) ? 'got' : ''}"><span>${st.includes(id) ? icon : '❔'}</span><small>${esc(name)}</small></div>`).join('')}</div>
-    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'}</p>`;
+    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'} · 👩‍🍳 Made: <b>${(g.made || []).length} of 5</b> · ❤️ Family helps: <b>${(g.family || []).length}</b>${g.sleepover ? ' · 🌙 Rooftop sleepover ⭐' : ''}</p>
+    ${(g.mehndi || []).length ? `<h4>✋ Your mehndi designs</h4><div class="ph-stamps">${g.mehndi.map(u => `<div class="ph-stamp got"><img src="${u}" alt="Mehndi design" width="56" height="56"></div>`).join('')}</div>` : ''}`;
 }
 
 export function openPhone(game, { isle = 1, app = null } = {}) {
