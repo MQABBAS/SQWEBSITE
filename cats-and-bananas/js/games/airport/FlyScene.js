@@ -129,11 +129,13 @@ export class FlyScene {
       </div>
       <div class="gd-hint fl-tip" hidden></div>
       <button class="fl-boost" data-a="boost" aria-label="Boost">🚀<i></i></button>
+      ${this.cityWalk() ? `<button class="btn small fl-skip" data-a="skip">🚶 Skip to ${esc(R.name)}</button>` : ''}
     </div>`);
     document.getElementById('screens').appendChild(this.hudNode);
     const $ = s => this.hudNode.querySelector(s);
     this.$ = { hearts: $('.fl-hearts'), ban: $('.fl-ban'), ring: $('.fl-ring'), prog: $('.fl-prog i'), tip: $('.fl-tip'), boost: $('.fl-boost'), meter: $('.fl-boost i') };
     this.hudNode.querySelector('[data-a=pause]').addEventListener('click', () => this.pause());
+    this.hudNode.querySelector('[data-a=skip]')?.addEventListener('click', () => this.walkIn());
     const bst = this.$.boost;
     bst.addEventListener('pointerdown', e => { e.preventDefault(); this.input.boost = true; bst.setPointerCapture?.(e.pointerId); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bst.addEventListener(ev, () => { this.input.boost = false; });
@@ -153,6 +155,9 @@ export class FlyScene {
     this.$.tip.textContent = msg; this.$.tip.hidden = false;
     clearTimeout(this.tipT); this.tipT = setTimeout(() => { if (this.$) this.$.tip.hidden = true; }, FAST ? 500 : secs * 1000);
   }
+  // 🇵🇰 you hold a ticket for this city: you can always land and walk in (even after a crash)
+  cityWalk() { return World.trip()?.dest === this.routeId && this.routeId in CITY_ROOMS; }
+  walkIn() { Audio.sfx('click'); this.state = 'done'; this.game.go('interior', { room: CITY_ROOMS[this.routeId] }); }
   pause() {
     if (this.state !== 'fly') return;
     this.state = 'paused'; this.input.up = false; Audio.sfx('boop');
@@ -239,10 +244,11 @@ export class FlyScene {
       if (this.exited) return;
       Audio.sfx('oops');
       const node = this.panel(`<h2>😵 Out of hearts!</h2><p class="center">Your plane needs a rest. Dodge the ${this.route.R.obs.map(o => ({ gull: '🐦', pigeon: '🕊️', parrot: '🦜', balloon: '🎈', kite: '🪁', storm: '⛈️', asteroid: '☄️', minaret: '🕌' }[o])).join(' ')} and try again!</p>
-        <div class="row"><button class="btn green big" data-a="again">🔄 Try again</button><button class="btn ghost" data-a="map">🗺️ Map</button></div>`, 'center');
+        <div class="row"><button class="btn green big" data-a="again">🔄 Try again</button><button class="btn ghost" data-a="map">🗺️ Map</button></div>
+        ${this.cityWalk() ? `<div class="row"><button class="btn big gold" data-a="walk">🚶 Land and walk into ${esc(this.route.R.name)}</button></div>` : ''}`, 'center');
       node.addEventListener('click', e => {
         const a = e.target.closest('button')?.dataset.a; if (!a) return;
-        UI.close(node); if (a === 'again') this.start(this.routeId); else this.map();
+        UI.close(node); if (a === 'walk') return this.walkIn(); if (a === 'again') this.start(this.routeId); else this.map();
       });
     }, FAST ? 50 : 800);
   }
