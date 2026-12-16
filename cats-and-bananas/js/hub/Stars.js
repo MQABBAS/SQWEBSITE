@@ -16,6 +16,7 @@ const SOURCES = {
   party: s => Math.min(15, s.games.party?.wins || 0),
   arcade: s => Object.keys(s.games.arcade?.best || {}).length,
   garden: s => Math.min(28, Math.floor(Object.values(s.games.garden?.book || {}).reduce((a, b) => a + b.length, 0) / 3)),
+  bridge: s => Math.min(36, Math.floor(Object.values(s.games.bridge?.stars || {}).reduce((a, b) => a + (b || 0), 0) / 2)),
   doodle: s => Math.min(6, (s.games.doodle?.cars?.length || 0) + (s.games.doodle?.hats?.length || 0)),
 };
 

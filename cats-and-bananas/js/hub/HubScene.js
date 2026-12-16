@@ -41,6 +41,7 @@ export class HubScene extends Scene {
     this.sync = Stars.sync();
     this.decor = Stars.decor();
     this.isle = ISLES[this.data?.isle] ? this.data.isle : ISLES[hubSave().isle] ? hubSave().isle : 1;
+    if (hubSave().isle !== this.isle) { hubSave().isle = this.isle; Save.write(); }
     this.hx = HOME[0]; this.hy = HOME[1]; this.target = null; this.facing = 1;
     this.render();
     if (this.sync.gained > 0 && !this.sync.firstVisit) setTimeout(() => !this.exited && toast(`⭐ +${this.sync.gained} Banana Stars!`, 'gold'), 500);

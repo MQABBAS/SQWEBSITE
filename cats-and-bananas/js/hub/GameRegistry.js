@@ -26,8 +26,8 @@ export const GAMES = [
   // 🌴 Sunny Isle (across the bridge)
   { id: 'garden', name: 'Banana Garden', icon: '🌱', scene: 'garden', players: [1, 1], free: true, color: '#9BE36B', isle: 2,
     blurb: 'Plant magic seeds and watch them grow, even while you are away. Rain, snow and rainbows make Wet, Frozen, Golden and Rainbow fruit!', board: 'cab.garden.sale' },
-  { id: 'bridge', name: 'Doodle Bridge', icon: '✏️', scene: null, players: [1, 1], free: 'part', color: '#8EC9FF', isle: 2,
-    blurb: 'Draw bridges, ramps and trampolines to get your hero to the banana.', board: null },
+  { id: 'bridge', name: 'Doodle Bridge', icon: '✏️', scene: 'bridge', players: [1, 1], free: 'part', color: '#8EC9FF', isle: 2,
+    blurb: 'Draw bridges, ramps and bouncy lines, press GO, and your hero walks on whatever you drew. 24 levels from the Meadow to the Moon!', freeText: 'First world free', board: 'cab.bridge.stars' },
   { id: 'guess', name: 'Draw & Guess', icon: '🖍️', scene: null, players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
     blurb: 'Pass the device: one player draws a secret word, everyone else guesses!', board: null },
   { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: null, players: [1, 1], free: 'part', color: '#FFB35A', isle: 2,

@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden; ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker are being built there next.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden and ✏️ Doodle Bridge; 🖍️ Draw & Guess and 🏃 Obby Maker are being built there next.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -137,6 +137,13 @@ Plant magic seeds, water them, pick the fruit and sell it at your fruit stand.
 - **Seed shop** with new stock every 5 minutes: common seeds always, rare ones sometimes, Legendary seeds only now and then.
 - **12 plots** (6 to start, open more with coins), a basket of up to 60 fruit, and a **📒 Garden Book** of every plant and surprise you've found. Every 3 finds = ⭐ 1 Banana Star. Your pet brings a little extra luck.
 - 🐣 Little mode gardens grow twice as fast.
+
+## ✏️ Doodle Bridge (on 🌴 Sunny Isle)
+Draw lines with your finger, press **▶ GO**, and your hero walks along whatever you drew.
+- **Pencil lines** are bridges, ramps, slides and walls (bump into a wall and you turn around). **🩷 Bouncy lines** spring you up high.
+- **24 levels in 4 worlds:** 🌼 Banana Meadow, 🕌 Lahore Rooftops, 🌙 The Moon (low gravity!) and 🧱 Cubehaven (bouncy lines and spikes).
+- **3 stars a level:** reach the 🍌, grab the ⭐, and use no more ink than the orange mark on the ink bar. Coins for new stars, and every 2 stars = ⭐ 1 Banana Star.
+- 💡 Hint shows a ghost line. ⏹ Stop keeps your drawing so you can fix it. 🐣 Little mode gets 1½× ink and every level open.
 
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
