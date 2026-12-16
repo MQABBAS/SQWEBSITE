@@ -21,6 +21,7 @@ import { BuildScene } from './games/build/BuildScene.js';
 import { RallyScene } from './games/rally/RallyScene.js';
 import { HubScene } from './hub/HubScene.js';
 import { World } from './hub/World.js';
+import { onVisaEvents } from './hub/Phone.js';
 import { toast } from './ui/Toast.js';
 import { DashScene } from './games/dash/DashScene.js';
 import { BlockPopScene } from './games/blockpop/BlockPopScene.js';
@@ -92,6 +93,7 @@ async function start() {
   // ⏱️ play-time minutes for the parents' gentle break reminder
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
+    onVisaEvents(game, World.tickTrip(1));
     if (World.tick()) toast(`🐾 ${Save.data.pets?.active ? 'Your pet is' : 'Everyone is'} getting sleepy… time for a little break?`, 'gold');
   }, 60000);
   await document.fonts?.ready;

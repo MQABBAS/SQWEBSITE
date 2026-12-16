@@ -14,6 +14,62 @@ import { Stars } from './Stars.js';
 import { AgeMode } from './AgeMode.js';
 import { openProfiles } from './Profiles.js';
 import { World, worldSave, ISLANDS, CITIES, CAREERS, BREAK_CHOICES } from './World.js';
+import { toast } from '../ui/Toast.js';
+import { PRICE, fmt } from '../world/Travel.js';
+import { VISA, timeLeft } from '../world/Visa.js';
+
+// 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
+function tripCard() {
+  const t = World.trip(); if (!t) return '';
+  const v = t.visa, low = v.left <= VISA.warnAt[0];
+  return `<div class="ph-trip ${low ? 'low' : ''}"><b>📍 In ${esc(t.name)} ${t.flag || ''}</b>
+    <small>🛂 Visa: ${timeLeft(v)} left${v.wait > 0 ? ` · try again in ${Math.ceil(v.wait)} min` : ''}</small>
+    <div class="ph-trip-b"><button class="btn small ${low ? 'gold' : ''}" data-visa ${v.wait > 0 ? 'disabled' : ''}>🛂 Renew visa</button><button class="btn small ghost" data-home>✈️ Fly home (paid)</button></div></div>`;
+}
+
+// a visa decision, with a stamp
+export function visaDecision(game, roll) {
+  const r = World.renewVisa(roll); if (!r) return null;
+  if (r.ok) { Audio.sfx('chime'); Platform.haptic('success'); toast(`🛂 APPROVED ✅ Your visa now lasts ${timeLeft(World.trip().visa)}.`, 'good'); }
+  else if (r.why === 'rejected') { Audio.sfx('oops'); toast(`🛂 REJECTED ❌ Sorry! You can apply again in ${VISA.retryMin} minutes.`); }
+  else toast(`🛂 Please wait ${Math.ceil(r.wait)} min before applying again.`);
+  return r;
+}
+
+// fly home: the return ticket is already paid
+export function flyHome(game, deported = false) {
+  const t = World.endTrip(); if (!t) return;
+  Audio.sfx('whoosh');
+  game.go('airport', { from: 'hub', arrive: true });
+  if (!deported) setTimeout(() => toast(`🛬 Home from ${t.name}! Your return ticket was already paid.`, 'good'), 600);
+}
+
+// called every minute by main.js with the visa events that happened
+export function onVisaEvents(game, events) {
+  for (const ev of events) {
+    if (ev === 'warn15' || ev === 'warn5') {
+      const t = World.trip(); if (!t) continue;
+      Audio.sfx('chime');
+      const node = el(`<div class="screen overlay"><div class="panel center visa-msg"><h2>📱 New message</h2>
+        <p>🛂 <b>${esc(t.name)} Immigration:</b> your visa ends in ${ev === 'warn5' ? '5' : '15'} minutes. Renew it now, or you will be sent home!</p>
+        <div class="row"><button class="btn ghost" data-later>Later</button><button class="btn green" data-renew>🛂 Renew visa</button></div></div></div>`);
+      node.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        UI.close(node);
+        if (b.hasAttribute('data-renew')) visaDecision(game);
+      });
+      UI.overlay(node);
+    }
+    if (ev === 'deport') {
+      const t = World.trip();
+      const node = el(`<div class="screen overlay"><div class="panel center visa-msg"><h2>🛂 Visa ran out!</h2>
+        <p>Your visa for ${esc(t?.name || 'the city')} has ended, so it's time to fly home. Don't worry: your return ticket was already paid and you keep everything you earned.</p>
+        <button class="btn big green" data-ok>✈️ Fly home</button></div></div>`);
+      node.querySelector('[data-ok]').onclick = () => { UI.close(node); flyHome(game, true); };
+      UI.overlay(node);
+    }
+  }
+}
 
 const APPS = [
   ['map', '🗺️', 'Map'], ['games', '🎮', 'Games'], ['news', '🗞️', 'Banana News'], ['passport', '📒', 'Passport'],
@@ -36,6 +92,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     home() {
       const last = World.last(), s = Save.data;
       return `<div class="ph-hello">Hi ${esc(s.hero?.name || '')}! <span>🪙 ${s.coins} · ⭐ ${s.bananaStars || 0}</span></div>
+        ${tripCard()}
         ${last ? `<button class="ph-continue" data-play="${last.id}">▶ Keep playing: ${last.icon} ${esc(last.name)}</button>` : ''}
         <div class="ph-grid">${APPS.map(([id, ic, nm]) => `<button class="ph-app" data-app="${id}"><span>${ic}</span>${nm}</button>`).join('')}</div>`;
     },
@@ -44,7 +101,9 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return `<p class="ph-note">Banana World has three rings: your home, your islands, and the big world.</p>
         <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Decorate your rooms with things from the shop.</small></div></button>
         <h4>🏝️ My islands</h4>${ISLANDS.map(i => `<button class="ph-row ${i.id === isle ? 'here' : ''}" data-isle="${i.id}"><span>${i.icon}</span><div><b>${i.name}${i.id === isle ? ' · you are here' : ''}</b><small>${esc(i.blurb)}</small></div></button>`).join('')}
-        <h4>🌍 The World Tour</h4><div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.next ? '✈️ Coming next!' : '🔒 Later'}</em></div>`).join('')}</div>
+        <h4>🌍 The World Tour</h4>${tripCard()}<p class="ph-note">A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket. Island hops cost 🪙 ${PRICE.island}.</p>
+        <div class="ph-save"><div style="width:${Math.min(100, Save.data.coins / PRICE.city * 100)}%"></div><span>You have 🪙 ${fmt(Save.data.coins)} of ${fmt(PRICE.city)}</span></div>
+        <div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.id === 'lahore' ? '✈️ Fly from Sky Port' : c.next ? '✈️ Coming next!' : '🔒 Later'} · 🪙 ${fmt(PRICE.city)}</em></div>`).join('')}</div>
         <p class="ph-note">Fly from ✈️ Sky Port when a city opens. ${w.isles[3] ? '' : 'Visit Sky Port to get ready!'}</p>`;
     },
     games() {
@@ -138,6 +197,8 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     if (d.who != null) { close(); openProfiles({ onSwitch: () => game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => game.go('select') }); return; }
     if (d.gate) { if (+d.gate === gateAns) { gateAns = true; Audio.sfx('chime'); } else { gateAns = null; Audio.sfx('oops'); } show('parents'); return; }
     if (d.break) { World.setBreak(+d.break); show('parents'); }
+    if (d.visa != null) { visaDecision(game); show(cur); return; }
+    if (d.home != null) { close(); flyHome(game); return; }
   });
   show(app);
   UI.overlay(node);

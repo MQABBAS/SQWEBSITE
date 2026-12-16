@@ -10,7 +10,7 @@ export const MODES = {
 
 // per-game tuning; games read only the keys they care about
 const TUNE = {
-  rally: { little: { fuel: 1.35 }, explorer: { fuel: 1 }, pro: { fuel: 0.85 } },
+  rally: { little: { fuel: 1.35, tip: 0.7 }, explorer: { fuel: 1, tip: 1 }, pro: { fuel: 0.85, tip: 1.1 } }, // tip: how easily the car wheelies and spins
   dash: { little: { speed: 0.75, lives: 99 }, explorer: { speed: 1, lives: 2 }, pro: { speed: 1.25, lives: 1 } },
   party: { little: { speed: 0.8 }, explorer: { speed: 1 }, pro: { speed: 1.2 } },
 };

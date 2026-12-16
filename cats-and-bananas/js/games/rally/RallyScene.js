@@ -55,6 +55,7 @@ export class RallyScene {
     this.look = LOOK[worldId] || LOOK.meadow;
     this.spec = buildSpec(this.V, upLevels(vehicleId), { fuel: Save.data.pets.active === 'turbo' });
     this.spec.tank *= AgeMode.tune('rally').fuel || 1; // Little mode gets a bigger tank, Pro a smaller one
+    { const tip = AgeMode.tune('rally').tip || 1; this.spec = { ...this.spec, kick: (this.spec.kick ?? 1) * tip, air: this.spec.air * tip }; } // calmer for Little, wilder for Pro
     this.terrain = terrainFor(this.W);
     const w0 = this.spec.wheels[0];
     this.car = makeCar(this.spec, START_X, this.terrain.height(START_X) - (w0.ly + this.spec.rest + w0.r) - 2);
@@ -231,7 +232,7 @@ export class RallyScene {
     const pts = [[c.x, c.y, 50], ...c.wheels.map(w => [w.x, w.y, w.r + 14]), [c.x + Math.cos(c.a) * this.spec.head.lx - Math.sin(c.a) * this.spec.head.ly, c.y + Math.sin(c.a) * this.spec.head.lx + Math.cos(c.a) * this.spec.head.ly, 24]];
     for (const p of this.pick.visible(c.x - 160, c.x + 160)) {
       if (p.kind === 'flag') {
-        if (c.x < p.x) continue;
+        if (c.x < p.x || this.pick.taken.has(p.id)) continue; // each flag pays once, even if you reverse past it
         this.pick.taken.add(p.id);
         this.coins += 10;
         Audio.sfx('chime');

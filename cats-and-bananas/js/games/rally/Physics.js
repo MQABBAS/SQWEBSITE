@@ -122,7 +122,7 @@ export function stepCar(c, input, dt, env) {
     }
     tq /= driven.length;
     w.om += tq / w.I * dt;
-    c.w -= tq / c.I * dt * (S.kick ?? 1) * Math.max(0.35, Math.min(1, g / 1500));   // the engine pushes back on the car: wheelies! (gentler on the Moon)
+    c.w -= tq / c.I * dt * (S.kick ?? 1) * Math.max(0.35, Math.min(1, g / 1200));   // the engine pushes back on the car: wheelies! (gentler on the Moon)
   }
   if (!grounded) {
     const air = S.air * (gas - brake);

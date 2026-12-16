@@ -15,6 +15,7 @@ import { openPetDen } from '../ui/PetDen.js';
 import { openJournal } from '../ui/Journal.js';
 import { openPhone } from './Phone.js';
 import { World } from './World.js';
+import { timeLeft } from '../world/Visa.js';
 import { Platform } from '../platform/Platform.js';
 import { GAMES, gameById, isleOf } from './GameRegistry.js';
 import { Stars, DECOR } from './Stars.js';
@@ -72,7 +73,7 @@ export class HubScene extends Scene {
     const node = el(`<div class="screen hub" style="padding:0">
       <div class="map-top">
         <button class="hero-name who" data-a="players" aria-label="Change player"></button>
-        <span class="pill">🪙 ${s.coins}</span><span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span><span class="grow"></span>
+        <span class="pill">🪙 ${s.coins}</span><span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span>${World.trip() ? `<button class="pill trip-pill" data-a="phone">📍 ${esc(World.trip().name)} ${World.trip().flag || ''} · 🛂 ${timeLeft(World.trip().visa)}</button>` : ''}<span class="grow"></span>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       ${nodes}
