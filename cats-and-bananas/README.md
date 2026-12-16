@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** to explore the 🛄 airport terminal. 🛠️ Hangar, 🛫 Fly! and 🗼 Control Tower are being built, then 🏃 Obby Maker.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** for the 🛄 airport terminal and the 🛠️ Plane Hangar. 🛫 Fly! and 🗼 Control Tower are being built, then 🏃 Obby Maker.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -262,4 +262,11 @@ Cross the bridges past Sunny Isle to reach the airport island. Planes take off f
   - chat with travellers, and wave at the planes outside;
   - 🚪 board at the gate and fly to Banana Island or Sunny Isle.
 - Collect all 10 📘 passport stamps (🪙 10 each, plus 🪙 50 for a full passport). Each stamp is a ⭐ Banana Star.
-- Coming next on the island: 🛠️ Hangar (build and paint a plane), 🛫 Fly! (fly between islands) and 🗼 Control Tower (run the airport).
+- **🛠️ Plane Hangar**: build your own plane.
+  - Pick a body, wings, tail, engine and nose. Each part changes ⚡ speed, 🪽 lift, 🔄 turning and 🚀 boost.
+  - Fancy parts cost coins. Rocket parts unlock with a full 📘 passport.
+  - Paint it (12 colours and 7 patterns), give it a tail number, stick on up to 8 stickers, and draw a picture for the tail fin.
+  - 🧪 Test flight: take off, loop-the-loop and land.
+  - Keep up to 3 planes and pick the one you fly. It waits outside the Terminal windows, flies you between islands and parks outside the Hangar.
+  - Your first plane is worth 🪙 20, and planes and parts earn up to 6 ⭐ Banana Stars.
+- Coming next on the island: 🛫 Fly! (fly your own plane between islands) and 🗼 Control Tower (run the airport).

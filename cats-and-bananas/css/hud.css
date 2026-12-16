@@ -500,3 +500,52 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 .ap-shelf { background: #C98B4F; border-radius: 10px; padding: 6px 10px; font-size: 30px; min-height: 44px; border-bottom: 8px solid #8A5A2B; }
 .ap-shelf i { font-size: 14px; }
 @media (max-width: 560px) { .ap-dests, .ap-shop { grid-template-columns: repeat(2, 1fr); } .ap-stamps { grid-template-columns: repeat(5, 1fr); } }
+
+/* ---------- 🛠️ Plane Hangar ---------- */
+.hg-home { width: min(720px, 96vw); max-height: 94vh; overflow-y: auto; }
+.hg-shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+.hg-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 3px solid var(--brown); border-radius: 14px; background: #fff; box-shadow: 0 4px 0 rgba(74, 59, 42, .3); min-width: 0; font: inherit; color: var(--brown); }
+.hg-card.on { background: #FFF3B0; border-color: #E0A100; }
+.hg-card canvas { width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; background: linear-gradient(#BFE6FF, #EAF7FF); }
+.hg-card b { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hg-new { cursor: pointer; justify-content: center; border-style: dashed; background: rgba(255, 255, 255, .6); min-height: 120px; }
+.hg-new span { font-size: 34px; }
+.hg-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.hg-acts .btn.small { padding: 4px 7px; min-width: 0; font-size: 13px; }
+.hg-flying { font-weight: 900; color: #2E8B3A; font-size: 13px; padding: 0 4px; }
+.hg-hud .gd-top { right: auto; max-width: calc(100vw - min(400px, 42vw) - 30px); }
+.hg-name { pointer-events: auto; min-width: 0; width: 150px; flex: 1 1 110px; height: var(--gb); border: 3px solid var(--brown); border-radius: 999px; padding: 0 12px; font: inherit; font-weight: 900; font-family: var(--font-title); font-size: clamp(14px, 3.2vmin, 18px); color: var(--brown); background: #fff; }
+.hg-side { position: absolute; top: max(8px, env(safe-area-inset-top)); bottom: max(8px, env(safe-area-inset-bottom)); right: max(10px, env(safe-area-inset-right)); width: min(400px, 42vw); display: flex; flex-direction: column; background: rgba(255, 246, 229, .96); border: 3px solid var(--brown); border-radius: 18px; box-shadow: 0 4px 0 rgba(74, 59, 42, .35); pointer-events: auto; overflow: hidden; }
+.hg-tabs { display: flex; gap: 4px; padding: 6px; border-bottom: 3px solid rgba(74, 59, 42, .2); }
+.hg-tab { flex: 1; border: 3px solid var(--brown); border-radius: 12px; background: #fff; font-size: clamp(16px, 4vmin, 22px); padding: 2px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; touch-action: manipulation; }
+.hg-tab small { font-size: 10px; font-weight: 900; color: var(--brown); font-family: var(--font-title); }
+.hg-tab.on { background: #FFD84D; }
+.hg-body { flex: 1; overflow-y: auto; padding: 6px 8px 10px; }
+.hg-row { margin-bottom: 6px; }
+.hg-row h4 { margin: 2px 0 3px; font-size: 13px; font-family: var(--font-title); color: var(--brown); }
+.hg-chips, .hg-stk { display: flex; flex-wrap: wrap; gap: 5px; }
+.hg-chip { position: relative; border: 3px solid var(--brown); border-radius: 12px; background: #fff; padding: 2px 6px; min-width: 52px; display: flex; flex-direction: column; align-items: center; cursor: pointer; font-size: 20px; line-height: 1.1; touch-action: manipulation; color: var(--brown); }
+.hg-chip small { font-size: 10px; font-weight: 900; font-family: var(--font-title); white-space: nowrap; }
+.hg-chip.on { background: #FFD84D; transform: translateY(-2px); box-shadow: 0 3px 0 rgba(74, 59, 42, .4); }
+.hg-chip.locked { background: #EEE7DA; }
+.hg-chip.locked span { opacity: .55; }
+.hg-chip em { position: absolute; top: -8px; right: -6px; font-style: normal; font-size: 10px; font-weight: 900; background: #FFF3B0; border: 2px solid var(--brown); border-radius: 999px; padding: 0 4px; }
+.hg-stk .hg-chip { min-width: 44px; font-size: 24px; padding: 4px; }
+.hg-sws { display: flex; flex-wrap: wrap; gap: 5px; }
+.hg-sw { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--brown); background: var(--c); cursor: pointer; padding: 0; touch-action: manipulation; }
+.hg-sw.on { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--brown); }
+.hg-num { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.hg-num h4 { margin-right: 4px; }
+.hg-num b { font-family: var(--font-title); font-size: 22px; min-width: 32px; text-align: center; }
+.hg-num .gd-b:disabled { opacity: .4; }
+.hg-tip { margin: 2px 0 6px; font-size: 13px; font-weight: 700; }
+.hg-art { width: 100%; max-width: 260px; aspect-ratio: 160 / 130; border: 3px solid var(--brown); border-radius: 12px; touch-action: none; display: block; margin: 0 auto 6px; cursor: crosshair; background: #fff; }
+.hg-bottom { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); right: calc(min(400px, 42vw) + 22px); display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.hg-stats { pointer-events: auto; margin-right: auto; display: grid; grid-template-columns: repeat(2, auto); gap: 1px 10px; background: rgba(255, 246, 229, .93); border: 3px solid var(--brown); border-radius: 14px; padding: 3px 8px; font-weight: 900; font-size: 12px; }
+.hg-stat { display: flex; align-items: center; gap: 4px; }
+.hg-stat i { width: 54px; height: 8px; border-radius: 4px; background: rgba(74, 59, 42, .2); overflow: hidden; }
+.hg-stat u { display: block; height: 100%; background: linear-gradient(90deg, #7CE8A3, #3DBB5C); transition: width .3s; }
+.hg-stat em { font-style: normal; min-width: 14px; }
+.hg-save { background: linear-gradient(#9BE36B, #5FC44A); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+@media (max-height: 430px) { .hg-row { margin-bottom: 3px; } .hg-sw { width: 26px; height: 26px; } .hg-chip { font-size: 17px; min-width: 46px; } .hg-title { display: none; } }
+@media (max-width: 620px) { .hg-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

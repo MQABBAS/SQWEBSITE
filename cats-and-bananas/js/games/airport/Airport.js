@@ -1,5 +1,7 @@
 // ✈️ Sky Port: the airport's data and rules. Pure (no DOM), so it can be tested in Node.
 
+import { newHangar, fixHangar } from './Plane.js';
+
 export const WORLD = 3400, FLOOR = 468;        // the terminal is a long room; the hero walks along the floor
 
 // where you can fly to. Islands you can visit now; the rest open with the 🛫 Fly! game.
@@ -49,9 +51,9 @@ export const STAMPS = [
 ];
 export const STAMP_COINS = 10, ALL_STAMPS_COINS = 50;
 
-export function newAirport() { return { stamps: {}, pass: null, souvenirs: [], chats: [], photoBg: 'clouds', flights: 0 }; }
+export function newAirport() { return { stamps: {}, pass: null, souvenirs: [], chats: [], photoBg: 'clouds', flights: 0, hangar: newHangar() }; }
 export function fix(a) {
-  a.stamps ||= {}; a.souvenirs ||= []; a.chats ||= []; a.photoBg ||= 'clouds'; a.flights ||= 0;
+  a.stamps ||= {}; a.souvenirs ||= []; a.chats ||= []; a.photoBg ||= 'clouds'; a.flights ||= 0; a.hangar = fixHangar(a.hangar);
   if (a.pass && !destById(a.pass.dest)) a.pass = null;
   return a;
 }
