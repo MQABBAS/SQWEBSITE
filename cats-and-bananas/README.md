@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Coming next: 🏃 Obby Maker.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Every building on every island is open.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -152,6 +152,13 @@ A party game for **2–8 players on one phone or iPad**: no typing, no chat, no 
 - Letter clues appear at half time and with 15 seconds left. Choose 45, 60 or 90 seconds, and 1 or 2 turns each.
 - Over **340 kid-friendly words** in 4 packs: 🐣 Easy, 😺 Medium, 🔥 Hard and 🍌 Banana Island.
 - At the end: a 👑 podium and a 🖼️ gallery of every drawing. The first party of the day gives 🪙 10; every game counts as ⭐ 1 Banana Star (up to 10). Player names are remembered; drawings are not saved.
+
+## 🏃 Obby Maker (on 🌴 Sunny Isle)
+- **Build** an obstacle course on a grid: grass, stone, 🧊 slippery ice, 🟣 bouncy blocks, ⏩ ⏪ conveyor belts, 💨 vanishing blocks, ↔️ sliders, ↕️ lifts, 🔥 lava, 🍌 bananas, 🚩 checkpoint flags, a 🟢 start and a 🏁 finish. Drag to paint, ↩ undo, pick a theme (Meadow, Candy, Snow, Volcano, Space) and make it up to 120 blocks long.
+- **▶ Test** it: run ◀ ▶ and jump ⤒ (or arrows and Space). Lava and falls send you back to the last flag. Beat your own obby to make it shareable (🪙 15 the first time).
+- **📤 Share** it as a code like `OBBY-…`. A friend pastes it into **📥 A friend's obby** to play it. Nothing goes online: the whole course is inside the code.
+- **6 starter courses**, from Banana Hop to Volcano Run. Each gives up to 3 ⭐: finish, grab every banana, beat the par time. Banana Stars: up to 18 from starters plus 1 per beaten obby of your own (max 24).
+- Keep up to 6 obbies of your own. 🐣 Little mode adds a double jump; 🔥 Pro mode has a Game Center leaderboard.
 
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!

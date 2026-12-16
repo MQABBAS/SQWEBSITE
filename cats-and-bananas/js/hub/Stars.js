@@ -21,6 +21,7 @@ const SOURCES = {
   hangar: s => { const h = s.games.airport?.hangar; return Math.min(6, Math.min(3, h?.made || 0) + (h?.owned?.length || 0)); },
   tower: s => Math.min(24, Object.values(s.games.airport?.tower?.stars || {}).reduce((a, b) => a + (b || 0), 0)),
   fly: s => Math.min(18, Object.values(s.games.airport?.fly?.stars || {}).reduce((a, b) => a + (b || 0), 0)),
+  obby: s => Math.min(24, Object.values(s.games.obby?.stars || {}).reduce((a, b) => a + (b || 0), 0) + Math.min(6, (s.games.obby?.mine || []).filter(m => m.ok).length)),
   guess: s => Math.min(10, s.games.guess?.played || 0),
   doodle: s => Math.min(6, (s.games.doodle?.cars?.length || 0) + (s.games.doodle?.hats?.length || 0)),
 };

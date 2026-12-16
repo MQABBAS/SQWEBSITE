@@ -32,6 +32,7 @@ import { AirportScene } from './games/airport/AirportScene.js';
 import { HangarScene } from './games/airport/HangarScene.js';
 import { FlyScene } from './games/airport/FlyScene.js';
 import { TowerScene } from './games/airport/TowerScene.js';
+import { ObbyScene } from './games/obby/ObbyScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -77,6 +78,7 @@ async function start() {
     hangar: HangarScene,
     fly: FlyScene,
     tower: TowerScene,
+    obby: ObbyScene,
   });
   Input.init(game);
   bindTouchControls();
