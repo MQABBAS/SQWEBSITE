@@ -128,6 +128,20 @@ The phone also remembers your last game: **▶ Keep playing** jumps straight bac
 - Changing your flight before you board gives the old ticket back.
 - In a city you get a **🛂 visa on arrival** for 3 city days (60 minutes of play). Your 📱 phone shows how long is left. You get a message at 15 and 5 minutes left: tap **Renew**. Most applications are approved, but sometimes one is rejected and you can try again 5 minutes later. If your visa runs out you're sent home to Sky Port. Your return ticket was already paid, so you lose no coins.
 
+## 🚶 Walk around Banana Island town (Banana World W0)
+Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk around a real town.
+- **Move:** the walk stick (left thumb), tap where you want to go, or arrow keys / WASD. **Space / Enter / E** uses what's in front of you.
+- **Doors:** every Banana Island game is a building with a glowing door. Walk up and press **Enter**. When you finish or go back, you're standing at the same door again.
+- **Places:** 🏠 My Home (pet corner, bed, wardrobe, mirror for the Character Studio, games room, garden door), ☕ Banana Café, 🏛️ Town Hall, 🛒 Corner Shop, 🐾 Pet Den, the bridge to Sunny Isle and the ⛴️ ferry to Sky Port.
+- **People:** 12 townsfolk with their own voices and day plans (home → work → café → plaza). Talk to them for chats, choices and help requests. Toy cars drive round the ring road and wait for you.
+- **Clock:** 1 real second is 1 town minute, with day and night lights.
+- **🧭 Map:** tap a place to get a GPS line on the ground, or tap "Follow my quest".
+- **🍌 Welcome tour:** feed your pet → walk to the plaza → help Nana Plum rescue Pudding the kitten from the Story Tree → Banana News "LOCAL HERO!" → the mayor gives you the Banana Passport → take the ferry to Sky Port. You can **⏭ Skip** it at any time.
+- **🎨 Character Studio:** make up to 4 crew members: 🐱 cat, 🐔 chicken, 🐶 dog, 🐰 bunny, 🐼 panda, 🦊 fox, 🦜 parrot or 🧒 a person (skin tone, hair, hijab / turban / cap, glasses, wheelchair). Each one gets their own voice (flavour, pitch and speed). Every game draws your crew member.
+- **Sound:** the town has its own music, with a day and a night version, and sounds around you (sea, fountain, people, birds and crickets).
+
+**Engine:** `js/sim/` is the rules of the world, written in pure JavaScript with no browser bits. It runs at 20 ticks a second, and players change the world only by sending commands through `LocalHost`. That means the same code can run on a server later for playing with friends. `js/world/gen/Town.js` builds the same town every time from one seed. The view (`js/world/*Scene.js`, `TownArt.js`) only draws.
+
 ## 🏃 Banana Dash
 An endless runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
 - **Controls:** swipe ↑ ↓ (or ▲ ▼, or arrow keys) to change lanes; tap, swipe →, JUMP or Space to jump. Jump the small things, dodge the big ones.

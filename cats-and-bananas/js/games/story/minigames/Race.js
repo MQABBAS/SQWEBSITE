@@ -1,5 +1,6 @@
 import { Audio } from '../../../core/Audio.js';
 import { OUTLINE as OUT, rr, text } from '../../../core/Renderer.js';
+import { heroIcon, heroSound } from '../../../entities/Character.js';
 
 // Friendly race against Zippy to the fountain. Win or lose, you become friends.
 const ZIPPY_SPEED = 275; // sprinting (342) beats Zippy; walking (190) doesn't
@@ -21,7 +22,7 @@ export class Race {
   }
 
   async start() {
-    Audio.sfx(this.scene.hero.type === 'chicken' ? 'bawk' : 'meow');
+    Audio.sfx(heroSound(this.scene.hero));
     await this.scene.say([
       { who: 'zippy', text: "Hey! You're new around here! I'm Zippy, the fastest paws on this street!" },
       { who: 'zippy', text: 'Bet you can\'t beat me to the fountain! Tip: tap 🏃 SPRINT to run super fast. Ready?' },
@@ -84,7 +85,7 @@ export class Race {
       const zk = Math.max(0, Math.min(1, (this.zippy.x - this.startX) / span));
       text(ctx, '🏁', x0 + bw + 14, y, { size: 22, stroke: null });
       text(ctx, this.scene.hero.type === 'chicken' ? '🐥' : '😼', x0 + 12 + zk * (bw - 24), y - 2, { size: 20, stroke: null });
-      text(ctx, this.scene.hero.type === 'chicken' ? '🐔' : '🐱', x0 + 12 + pk * (bw - 24), y + 2, { size: 22, stroke: null });
+      text(ctx, heroIcon(this.scene.hero), x0 + 12 + pk * (bw - 24), y + 2, { size: 22, stroke: null });
     }
   }
 }

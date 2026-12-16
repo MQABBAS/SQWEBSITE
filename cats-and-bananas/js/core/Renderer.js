@@ -36,7 +36,9 @@ export function text(ctx, str, x, y, { size = 24, color = '#fff', stroke = OUTLI
 }
 
 export function shade(hex, amt) {
-  const n = parseInt(hex.slice(1), 16);
+  let h = String(hex || '#888').slice(1);
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  const n = parseInt(h.slice(0, 6), 16) || 0;
   const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)));
   return '#' + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);

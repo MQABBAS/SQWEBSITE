@@ -41,6 +41,8 @@ export class Game {
   }
 
   async go(name, data) {
+    const r = this.redirect?.(name, data);   // e.g. "back to the island" while exploring the town
+    if (r) [name, data] = r;
     const SceneClass = this.scenes[name];
     if (!SceneClass) throw new Error(`Unknown scene ${name}`);
     const id = (this._goId = (this._goId || 0) + 1);

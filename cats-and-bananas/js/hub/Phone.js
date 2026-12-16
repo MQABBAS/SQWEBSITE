@@ -17,6 +17,7 @@ import { World, worldSave, ISLANDS, CITIES, CAREERS, BREAK_CHOICES } from './Wor
 import { toast } from '../ui/Toast.js';
 import { PRICE, fmt } from '../world/Travel.js';
 import { VISA, timeLeft } from '../world/Visa.js';
+import { Nav } from './nav.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
@@ -99,6 +100,8 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     map() {
       const w = worldSave();
       return `<p class="ph-note">Banana World has three rings: your home, your islands, and the big world.</p>
+        <h4>🚶 Walk around</h4><button class="ph-row" data-go="town"><span>🚶</span><div><b>Banana Island town</b><small>Walk the streets, meet the townsfolk, go through any door.${Save.data.myWorld?.passport ? ' 🛂 Passport ✓' : ''}</small></div></button>
+        <button class="ph-row" data-go="studio"><span>🎨</span><div><b>Character Studio</b><small>Your crew: ${(Save.data.crew || []).length}/4. Make a dog, bunny, panda, fox, parrot or a person!</small></div></button>
         <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Decorate your rooms with things from the shop.</small></div></button>
         <h4>🏝️ My islands</h4>${ISLANDS.map(i => `<button class="ph-row ${i.id === isle ? 'here' : ''}" data-isle="${i.id}"><span>${i.icon}</span><div><b>${i.name}${i.id === isle ? ' · you are here' : ''}</b><small>${esc(i.blurb)}</small></div></button>`).join('')}
         <h4>🌍 The World Tour</h4>${tripCard()}<p class="ph-note">A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket. Island hops cost 🪙 ${PRICE.island}.</p>
@@ -191,8 +194,8 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return;
     }
     if (d.play) { play(gameById(d.play)); return; }
-    if (d.go) { go(d.go, { from: 'hub' }); return; }
-    if (d.isle) { go('hub', { isle: +d.isle }); return; }
+    if (d.go) { go(d.go, { from: d.go === 'studio' && Nav.origin === 'town' ? 'town' : 'hub' }); return; }
+    if (d.isle) { Nav.origin = 'hub'; go('hub', { isle: +d.isle }); return; }
     if (d.claim != null) { if (Stars.claim()) { Audio.sfx('fanfare'); Platform.haptic('success'); } go('hub', { isle }); return; }
     if (d.who != null) { close(); openProfiles({ onSwitch: () => game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => game.go('select') }); return; }
     if (d.gate) { if (+d.gate === gateAns) { gateAns = true; Audio.sfx('chime'); } else { gateAns = null; Audio.sfx('oops'); } show('parents'); return; }

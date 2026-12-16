@@ -36,6 +36,11 @@ import { HangarScene } from './games/airport/HangarScene.js';
 import { FlyScene } from './games/airport/FlyScene.js';
 import { TowerScene } from './games/airport/TowerScene.js';
 import { ObbyScene } from './games/obby/ObbyScene.js';
+import { WorldScene } from './world/WorldScene.js';
+import { InteriorScene } from './world/InteriorScene.js';
+import { StudioScene } from './scenes/StudioScene.js';
+import { Nav } from './hub/nav.js';
+import './core/Music.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -82,7 +87,16 @@ async function start() {
     fly: FlyScene,
     tower: TowerScene,
     obby: ObbyScene,
+    town: WorldScene,
+    interior: InteriorScene,
+    studio: StudioScene,
   });
+  // 🚶 while you explore the town, games that go "back to the island" come back to the town
+  game.redirect = (name, data) => {
+    if (name !== 'hub' || Nav.origin !== 'town' || data?.stay) return null;
+    const r = Nav.returnTo;
+    return r ? [r.scene, r.data] : ['town', { quiet: true }];
+  };
   Input.init(game);
   bindTouchControls();
   applySettings();

@@ -3,6 +3,7 @@ import { Save, MAX_PROFILES } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
 import { UI, el, esc, confirmPanel } from '../ui/UIManager.js';
 import { MODES, AgeMode } from './AgeMode.js';
+import { heroIcon } from '../entities/Character.js';
 
 const modeButtons = (sel, attr) => Object.values(MODES).map(m =>
   `<button class="age ${sel === m.id ? 'on' : ''}" ${attr}="${m.id}" aria-pressed="${sel === m.id}"><span class="ico">${m.icon}</span><b>${m.name}</b><small>${m.ages}</small></button>`).join('');
@@ -15,7 +16,7 @@ export function openProfiles({ onSwitch, onNewPlayer } = {}) {
     const list = Save.profiles();
     node.querySelector('.p-list').innerHTML = list.map(p => `
       <div class="p-card ${p.active ? 'on' : ''}">
-        <button class="p-pick" data-id="${p.id}" aria-label="Play as ${esc(p.name)}"><span class="ico">${p.hero ? (p.hero.type === 'chicken' ? '🐔' : '🐱') : '❔'}</span>
+        <button class="p-pick" data-id="${p.id}" aria-label="Play as ${esc(p.name)}"><span class="ico">${p.hero ? (heroIcon(p.hero)) : '❔'}</span>
           <b>${esc(p.name)}</b><small>${MODES[p.ageMode]?.icon || ''} ${MODES[p.ageMode]?.name || ''} · ⭐ ${p.stars || 0}</small>${p.active ? '<span class="tag">Playing</span>' : ''}</button>
         ${!p.active && list.length > 1 ? `<button class="p-del" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">🗑️</button>` : ''}
       </div>`).join('') +

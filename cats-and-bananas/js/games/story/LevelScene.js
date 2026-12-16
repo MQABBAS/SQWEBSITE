@@ -10,7 +10,7 @@ import { Data, loadLevel, petDef } from '../../core/Assets.js';
 import { text } from '../../core/Renderer.js';
 import { Player } from '../../entities/Player.js';
 import { NPC } from '../../entities/NPC.js';
-import { RIVALS } from '../../entities/Character.js';
+import { RIVALS, heroSound } from '../../entities/Character.js';
 import { petFollower, buddyFollower } from '../../entities/Follower.js';
 import { Particles } from '../../systems/ParticleSystem.js';
 import { NeedsSystem } from '../../systems/NeedsSystem.js';
@@ -829,7 +829,7 @@ export class LevelScene extends Scene {
         for (let i = 0; i < 4; i++) this.particles.add({ type: 'text', text: '💕', x: this.pet.x + (Math.random() - 0.5) * 30, y: this.pet.y - 40, vy: -60, life: 1, size: 18 });
       } else if (this.buddyActive && Math.hypot(wx - this.buddy.x, wy - (this.buddy.y - 45)) < 50) {
         this.buddy.say(this.fill(BUDDY_CHAT[Math.floor(Math.random() * BUDDY_CHAT.length)]));
-        Audio.sfx(this.hero.type === 'chicken' ? 'bawk' : 'meow');
+        Audio.sfx(heroSound(this.hero));
       }
     }
   }

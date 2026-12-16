@@ -3,7 +3,7 @@ import { Input } from '../../../core/Input.js';
 import { Audio } from '../../../core/Audio.js';
 import { Save } from '../../../core/Save.js';
 import { OUTLINE as OUT, ell, rr, text, star } from '../../../core/Renderer.js';
-import { drawCharacter } from '../../../entities/Character.js';
+import { drawCharacter, heroSound } from '../../../entities/Character.js';
 import { Scientist } from '../../../entities/Scientist.js';
 import { toast } from '../../../ui/Toast.js';
 
@@ -178,7 +178,7 @@ export class CapsuleEscape {
     const h = this.heroPos();
     this.fly = { x: h.x, y: h.y, vx: nx * 420 + (nx >= 0 ? 120 : -120), vy: Math.min(-520, ny * 600 - 300), facing: nx >= 0 ? 1 : -1 };
     Audio.sfx('jump');
-    Audio.sfx(this.opts.sound || (Save.data.hero.type === 'chicken' ? 'bawk' : 'meow'));
+    Audio.sfx(this.opts.sound || heroSound(Save.data.hero));
     this.particles.burst(h.x, h.y, 20, { color: 'rgba(124,232,163,.9)', speed: 260, up: 100, g: 600, life: 0.9, size: 5 });
     this.setState('jump');
   }
