@@ -51,6 +51,24 @@ export const COMMANDS = {
     validate: (w, c) => str(c.id) && typeof c.on === 'boolean',
     apply: (w, c) => { w.active[c.id] = c.on; },
   },
+  // 🛺 take a rickshaw: it drives along the roads from the nearest road to the stop you chose
+  ride: {
+    validate: (w, c) => !!w.town.roadGrid && str(c.id) && num(c.x) && num(c.y) && c.x >= 0 && c.y >= 0 && c.x <= w.town.T.W && c.y <= w.town.T.H,
+    apply: (w, c, p) => {
+      if (p.ride) return;
+      const path = findPath(w.town.roadGrid, p.x, p.y, c.x, c.y, { maxNodes: 60000 });
+      if (!path) return;
+      const to = num(c.ox) && num(c.oy) ? { x: c.ox, y: c.oy } : { x: c.x, y: c.y + 60 };    // hop out on the pavement
+      p.intent = { dx: 0, dy: 0 }; p.path = null;
+      p.ride = { id: c.id, path: [...path, to], to, wait: 20, dir: 0 };    // a second to climb in
+      w.emit({ type: 'rideStart', id: c.id, player: p.id });
+    },
+  },
+  // ⏩ hurry up: skip to the end of the ride
+  rideSkip: {
+    validate: () => true,
+    apply: (w, c, p) => { if (p.ride) w.endRide(p); },
+  },
   // jump to a spot (arriving at a door from a game or a room)
   place: {
     validate: (w, c) => num(c.x) && num(c.y),

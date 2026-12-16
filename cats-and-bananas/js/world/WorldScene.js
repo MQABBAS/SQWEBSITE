@@ -1,11 +1,13 @@
-// 🚶 Banana Island town: the first walkable piece of Banana World.
+// 🚶 The walkable world: Banana Island town and the World Tour cities (Lahore first).
 // The sim (js/sim) runs the world through a LocalHost; this scene only reads it, draws it and
-// sends commands (move, walk to, use). Every game building is a real door.
+// sends commands (move, walk to, use, ride). Every building is a real door.
+// data: { map: 'banana' | 'lahore', at: door id to stand at, first, quiet }
 import { Scene } from '../core/Scene.js';
 import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
 import { Input } from '../core/Input.js';
 import { Music } from '../core/Music.js';
+import { Voice } from '../core/Voice.js';
 import { Ambience } from '../core/Ambience.js';
 import { OUTLINE as OUT, ell } from '../core/Renderer.js';
 import { drawCharacter } from '../entities/Character.js';
@@ -15,94 +17,117 @@ import { toast } from '../ui/Toast.js';
 import { openShop } from '../ui/Shop.js';
 import { openPetDen } from '../ui/PetDen.js';
 import { Dialogue } from '../systems/DialogueSystem.js';
+import { Economy } from '../systems/EconomySystem.js';
 import { Platform } from '../platform/Platform.js';
 import { gameById } from '../hub/GameRegistry.js';
 import { World as WorldApp } from '../hub/World.js';
 import { openPhone } from '../hub/Phone.js';
 import { Nav } from '../hub/nav.js';
-import { TOWN, PEOPLE, TALKS } from './data/banana.js';
-import { buildTown } from './gen/Town.js';
+import { AgeMode } from '../hub/AgeMode.js';
+import { MAPS, getMap } from './maps.js';
 import { SimWorld } from '../sim/World.js';
 import { LocalHost } from '../sim/Host.js';
 import { findPath } from '../sim/Path.js';
 import { daylight, clockLabel } from '../sim/NPCs.js';
 import { Quests } from './QuestLayer.js';
-import { GroundCache, drawPlace, drawHouse, drawTree, drawLamp, drawFountain, drawCar, drawItem, label } from './TownArt.js';
+import * as BananaArt from './TownArt.js';
+import * as LahoreArt from './art/lahore.js';
 import { makeJoystick } from './Joystick.js';
 import { openGuideMap } from './GuideMap.js';
+import { talkTo, learnPhrase } from './Talk.js';
+import { openFood, lahoreSave } from './FoodUI.js';
+import { Particles } from './Particles.js';
+import { timeLeft } from './Visa.js';
+import { phraseById } from './Phrases.js';
+import { drawPanel } from '../games/lahore/TruckArtScene.js';
 
-let TOWN_BUILT = null;
-export const getTown = () => (TOWN_BUILT ||= buildTown(TOWN));
-const PEOPLE_BY_ID = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
+export const getTown = (id = 'banana') => getMap(id).town;
 const KITTEN = { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', second: '#F4A340', third: '#2E2A33' } };
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
+const ART = { banana: BananaArt, lahore: LahoreArt };
+// minigames that live in a city (their scene names)
+const CITY_GAMES = { kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi' };
 
 export class WorldScene extends Scene {
   async enter() {
     const s = Save.data;
     if (!s.hero) { this.game.go('select'); return; }
-    Nav.origin = 'town'; Nav.returnTo = null;
+    this.mapId = MAPS[this.data.map] ? this.data.map : 'banana';
+    const { M, town } = getMap(this.mapId);
+    this.M = M; this.town = town; this.art = ART[M.art];
+    // a city needs a trip (a ticket and a visa)
+    if (M.city && WorldApp.trip()?.dest !== M.id && !this.data.dev) { toast(`🛂 You need a ticket to ${M.name} first! Fly from ✈️ Sky Port.`); Nav.map = 'banana'; this.game.go('airport', { from: 'hub' }); return; }
+    Nav.origin = 'town'; Nav.returnTo = null; Nav.map = this.mapId;
     this.wantUse = false;
     this._key = e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)) this.wantUse = true; };
     window.addEventListener('keydown', this._key);
     UI.hud(false);
-    Audio.music('town');
-    this.town = getTown();
-    const mw = s.myWorld;
-    this.world = new SimWorld({ town: this.town, people: PEOPLE, clock: mw.town.clock ?? 540, diff: mw.diff });
-    const at = this.town.placeById[this.data.at];
-    const pos = at ? { x: at.door.x, y: at.door.y + 34 } : mw.town.pos || { x: this.town.placeById.home.door.x, y: this.town.placeById.home.door.y + 40 };
+    Audio.music(M.song);
+    const st = this.mapState();
+    this.world = new SimWorld({ town, people: M.people, clock: st.clock ?? M.startClock, diff: st.diff });
+    const at = town.placeById[this.data.at];
+    const home = town.placeById[town.T.home || 'home'];
+    const pos = at ? { x: at.door.x, y: at.door.y + 34 } : st.pos || { x: home.door.x, y: home.door.y + 40 };
     this.me = this.world.addPlayer('me', pos);
     this.host = new LocalHost(this.world);
     this.host.on(ev => this.onEvent(ev));
-    this.view = new Map();           // smoothed drawing positions
-    this.trail = [];                 // for the pet following you
+    this.view = new Map(); this.trail = [];
     this.cam = { x: pos.x, y: pos.y };
-    this.ground = new GroundCache(this.town, this.game.dpr * this.game.view.scale);
+    this.ground = new BananaArt.GroundCache(town, this.game.dpr * this.game.view.scale, this.art.paintGround);
     this.joy = { dx: 0, dy: 0 }; this.sent = { dx: 0, dy: 0 };
     this.gps = null; this.gpsPath = null; this.gpsT = 0;
     this.busy = false; this.pendingUse = null;
-    WorldApp.visitIsle?.(1);
+    this.fx = new Particles(Save.data.settings.gfx === 'low' ? 120 : 600);
+    this.pigeons = this.makePigeons();
+    this.walls = M.art === 'lahore' ? [...LahoreArt.wallPieces(town), ...LahoreArt.gatePieces(town)] : [];
+    if (this.mapId === 'banana') WorldApp.visitIsle?.(1);
     this.render();
     this.unq = Quests.on(() => { this.syncQuestItems(); this.renderTracker(); });
-    // 🍌 the welcome tour starts the first time you come to town
-    if (!mw.onboard.started) {
-      mw.onboard.started = true;
+    // 🍌 the welcome tour starts the first time you come to Banana Island town
+    if (this.mapId === 'banana' && !s.myWorld.onboard.started) {
+      s.myWorld.onboard.started = true;
       Quests.start('welcome');
       Save.write();
       if (this.data.first) { this.game.go('interior', { room: 'home', wake: true }); return; }
     }
+    if (M.city) Quests.start(M.id);         // a city's welcome tour (does nothing once started)
     this.syncQuestItems();
     this.renderTracker();
-    if (this.data.first === undefined && !this.data.at && !this.data.quiet) setTimeout(() => !this.exited && toast('🚶 Walk with the stick, the arrow keys, or tap where you want to go!'), 700);
+    if (this.data.first === undefined && !this.data.at && !this.data.quiet) setTimeout(() => !this.exited && toast(M.city ? `🛺 Tap “Rickshaw” to ride anywhere in ${M.name}, or walk!` : '🚶 Walk with the stick, the arrow keys, or tap where you want to go!'), 700);
   }
 
   exit() {
-    window.removeEventListener('keydown', this._key);
-    this.saveState();
+    if (this._key) window.removeEventListener('keydown', this._key);
+    if (this.world) this.saveState();
     this.unq?.();
     Dialogue.cancel();
     Ambience.stop();
     super.exit();
   }
 
-  saveState(pos) {
+  // where this map's progress is saved: Banana Island keeps its W0 place, cities live in myWorld.maps
+  mapState() {
     const mw = Save.data.myWorld;
-    mw.town.pos = pos || { x: Math.round(this.me.x), y: Math.round(this.me.y) };
-    mw.town.clock = Math.round(this.world.clock);
-    mw.diff = structuredClone(this.world.diff);
+    if (this.mapId === 'banana') return { pos: mw.town.pos, clock: mw.town.clock, diff: mw.diff };
+    return (mw.maps ||= {})[this.mapId] ||= { pos: null, clock: null, diff: {} };
+  }
+  saveState(pos) {
+    const mw = Save.data.myWorld, p = pos || { x: Math.round(this.me.x), y: Math.round(this.me.y) };
+    if (this.mapId === 'banana') { mw.town.pos = p; mw.town.clock = Math.round(this.world.clock); mw.diff = structuredClone(this.world.diff); }
+    else { const st = this.mapState(); st.pos = p; st.clock = Math.round(this.world.clock); st.diff = structuredClone(this.world.diff); }
     Save.write();
   }
 
   // ---------- the HTML layer ----------
   render() {
-    const s = Save.data;
+    const s = Save.data, city = this.M.city;
     const node = el(`<div class="screen town-hud" style="padding:0">
       <div class="map-top">
-        <button class="btn small" data-a="island" aria-label="Back to the island map">🗺️ Island map</button>
+        ${city ? '<button class="btn small gold" data-a="ride" aria-label="Call a rickshaw">🛺 Rickshaw</button>' : '<button class="btn small" data-a="island" aria-label="Back to the island map">🗺️ Island map</button>'}
         <span class="pill town-clock"></span><span class="pill town-coins">🪙 ${s.coins}</span>
+        ${city ? `<span class="pill town-visa">📍 ${esc(this.M.name)} ${this.M.flag || ''}</span>` : ''}
         <span class="grow"></span>
-        <button class="btn small" data-a="guide" aria-label="Open the town guide map">🧭 Map</button>
+        <button class="btn small" data-a="guide" aria-label="Open the guide map">🧭 Map</button>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       <div class="town-quest hidden"></div>
@@ -117,7 +142,8 @@ export class WorldScene extends Scene {
       if (a === 'island') { Audio.sfx('boop'); Nav.origin = 'hub'; this.game.go('hub', { isle: 1 }); }
       else if (a === 'guide') { Audio.sfx('boop'); openGuideMap(this); }
       else if (a === 'phone') { Audio.sfx('boop'); openPhone(this.game, { isle: 1 }); }
-      else if (a === 'use') this.use();
+      else if (a === 'ride') this.openRide();
+      else if (a === 'use') { if (this.me.ride) this.host.send({ type: 'rideSkip', player: 'me' }); else this.use(); }
       else if (a === 'skip') { Quests.skipWelcome(); Save.data.myWorld.passport = true; toast('🛂 You got the Banana Passport!', 'gold'); }
     });
     UI.show(node);
@@ -125,7 +151,7 @@ export class WorldScene extends Scene {
 
   renderTracker() {
     const box = this.hud?.querySelector('.town-quest'); if (!box) return;
-    const tr = Quests.tracked();
+    const tr = Quests.tracked(this.mapId);
     box.classList.toggle('hidden', !tr || !tr.step);
     if (!tr?.step) return;
     box.innerHTML = `<span class="tq-ico">${tr.quest.icon}</span><span class="tq-text"><b>${esc(tr.quest.title)}</b>${esc(tr.step.text)}</span>${tr.quest.onboarding ? '<button class="btn small ghost" data-a="skip">⏭ Skip</button>' : ''}`;
@@ -134,20 +160,20 @@ export class WorldScene extends Scene {
 
   // which quest items are out in the world right now
   syncQuestItems() {
-    this.host.send({ type: 'quest', player: 'me', id: 'kitten', on: Quests.at('welcome:3') });
-    this.host.send({ type: 'quest', player: 'me', id: 'wrench', on: Quests.at('wrench:0') });
+    for (const [id, key] of Object.entries(this.M.questItems || {})) this.host.send({ type: 'quest', player: 'me', id, on: Quests.at(key) });
   }
 
   // where the tracked quest wants you to go
   questTarget() {
-    const tr = Quests.tracked(); if (!tr?.step) return null;
+    const tr = Quests.tracked(this.mapId); if (!tr?.step) return null;
     const st = tr.step, P = this.town.placeById;
     let pt = null;
     if (st.npc) { const n = this.world.npcs.find(o => o.id === st.npc); if (n) pt = n.inside ? this.town.houses.find(h => h.id === n.home)?.door : n; if (st.where && (!pt || n.inside)) pt = P[st.where].door; }
     else if (st.door) pt = P[st.door]?.door;
     else if (st.do === 'zone') pt = this.town.T.spots[st.id] || P[st.id]?.door;
     else if (st.do === 'take') pt = this.world.items.find(i => i.item === st.item);
-    else if (st.do === 'interact') pt = P.home.door;
+    else if (st.where) pt = P[st.where]?.door;
+    else if (st.do === 'interact') pt = P.home?.door;
     return pt ? { x: pt.x, y: pt.y, text: st.text } : null;
   }
   setGps(g) { this.gps = g; this.gpsPath = null; this.gpsT = 0; }
@@ -161,30 +187,26 @@ export class WorldScene extends Scene {
     if (ev.type === 'take') return this.onTake(ev);
     if (ev.type === 'talk') return this.onTalk(ev.npc);
     if (ev.type === 'enter') return this.onEnter(ev.door);
+    if (ev.type === 'rideStart') { Audio.sfx('whoosh'); return; }
+    if (ev.type === 'rideEnd') return this.onRideEnd(ev);
   }
 
   async onTalk(npc) {
-    const def = PEOPLE_BY_ID[npc]; if (!def) return;
     this.busy = true;
-    const script = Quests.talkFor(npc) || TALKS[npc];
-    Platform.haptic('light');
-    await Dialogue.talk(script, {
-      who: npc, speakers: { [npc]: { name: def.name, face: def.face, voice: def.voice } }, vars: { name: Save.data.hero.name || 'friend' },
-      onSet: (k, v) => this.host.send({ type: 'flag', player: 'me', k, v }),
-      onStart: id => Quests.start(id),
-    });
-    this.host.send({ type: 'talkDone', player: 'me', npc });
-    const res = Quests.event({ type: 'talk', npc });
+    const { res = [], play } = await talkTo(npc, this.mapId, { host: this.host });
     if (res.some(r => r.quest === 'welcome' && r.step === 5)) { Save.data.myWorld.passport = true; Save.write(); Audio.sfx('fanfare'); toast('🛂 You got the Banana Passport!', 'gold'); }
     if (res.some(r => r.quest === 'welcome' && r.step === 2)) toast('🌳 Look up in the Story Tree…');
+    if (res.some(r => r.quest === 'lahore' && r.completed)) toast(`🏡 ${this.town.placeById.ayesha?.name || 'A new home'} is open to you now!`, 'gold');
     this.busy = false;
+    if (play) this.playGame(play.game, { level: play.level });
   }
 
   async onTake(ev) {
     Audio.sfx('chime'); Platform.haptic('medium');
     if (ev.item === 'kitten') toast('🐱 You rescued Pudding! Nana Plum is so happy!', 'gold');
+    else if (ev.item === 'kite') toast('🪁 You caught Bilal’s runaway kite!', 'gold');
     else toast(`${this.world.items.find(i => i.id === ev.id)?.icon || '✨'} You found it!`, 'good');
-    Save.data.myWorld.diff = structuredClone(this.world.diff);
+    this.saveState();
     const res = Quests.event({ type: 'take', item: ev.item });
     if (res.some(r => r.quest === 'welcome' && r.step === 3)) await this.bananaNews();
   }
@@ -216,22 +238,30 @@ export class WorldScene extends Scene {
     });
   }
 
+  // start a minigame or a game, coming back to this spot afterwards
+  playGame(id, data = {}) {
+    const scene = CITY_GAMES[id] || gameById(id)?.scene;
+    if (!scene) return;
+    this.saveState();
+    Audio.sfx('chime');
+    if (gameById(id)) WorldApp.played(id);
+    this.game.go(scene, { from: 'hub', ...data });
+  }
+
   onEnter(id) {
     const p = this.town.placeById[id]; if (!p) return;
     Audio.sfx('open'); Platform.haptic('medium');
     const door = { x: p.door.x, y: p.door.y + 34 };
+    if (p.locked && !Quests.done(p.locked)) { Audio.sfx('oops'); toast('🚪 Knock knock… nobody is home yet. Maybe after the Welcome to Lahore tour?'); return; }
     Quests.event({ type: 'enter', door: id });
     switch (p.kind) {
-      case 'game': {
-        const g = gameById(p.game);
-        WorldApp.played(g.id);
-        this.saveState(door);
-        this.game.go(g.scene, { from: 'hub' });
-        break;
-      }
+      case 'game': this.saveState(door); this.playGame(p.game); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
-      case 'shop': openShop(() => this.refreshCoins()); break;
+      case 'shop': if (p.shop) openFood(p.shop, () => this.refreshCoins()); else openShop(() => this.refreshCoins()); break;
+      case 'food': openFood('food', () => this.refreshCoins()); break;
       case 'pets': openPetDen(() => {}); break;
+      case 'stand': this.openRide(); break;
+      case 'look': this.lookAt(p); break;
       case 'isle': this.saveState(door); Nav.origin = 'hub'; this.game.go('hub', { isle: p.isle }); break;
       case 'ferry':
         this.saveState(door);
@@ -241,6 +271,71 @@ export class WorldScene extends Scene {
     }
   }
   refreshCoins() { const c = this.hud?.querySelector('.town-coins'); if (c) c.textContent = `🪙 ${Save.data.coins}`; }
+
+  // 🕌 visiting a landmark from outside: calm words, a passport stamp the first time
+  lookAt(p) {
+    const info = {
+      badshahi: ['🕌 Badshahi Mosque', 'A place of prayer, built more than 300 years ago from red sandstone with white marble domes. We visit quietly from outside, walk calmly and speak softly.', '🤫 You walk around the courtyard calmly. The pigeons coo and the domes shine.'],
+      fort: ['🏰 Lahore Fort', 'A huge old fort with gardens, halls and the Sheesh Mahal, the Palace of Mirrors, where thousands of tiny mirrors sparkle.', '✨ Inside one day: the Sheesh Mahal light riddle!'],
+      minar: ['🗼 Minar-e-Pakistan', 'A tall white tower in Iqbal Park. Its base is shaped like a flower. Families picnic here and fly kites in the park.', '🪁 Look up: kites everywhere!'],
+      museum: ['🏛️ Lahore Museum', 'Treasures from long ago, and the giant old green cannon outside. The doors open in a later update: a treasure hunt inside!', '🔜 Coming soon'],
+    }[p.id] || [p.name, '', ''];
+    const st = lahoreSave();
+    const first = !st.stamps.includes(p.id);
+    if (first) { st.stamps.push(p.id); Save.write(); }
+    if (p.quiet) Music.setMood('night');
+    const node = el(`<div class="screen overlay"><div class="panel look-panel ${p.quiet ? 'quiet' : ''}"><h2>${info[0]}</h2><p>${esc(info[1])}</p><p class="muted">${esc(info[2])}</p>
+      ${first ? `<p class="stamp-new">📮 New passport stamp: <b>${esc(p.name)}</b>!</p>` : ''}<div class="row"><button class="btn green" data-ok>👍 OK</button></div></div></div>`);
+    if (first) Audio.sfx('chime');
+    node.querySelector('[data-ok]').onclick = () => UI.close(node);
+    UI.overlay(node);
+  }
+
+  // 🛺 call a rickshaw: pick where to go, pay a small fare (free in Little mode), off you go
+  openRide() {
+    if (this.me.ride || this.blocked) return;
+    Audio.sfx('boop');
+    const T = this.town.T, little = AgeMode.id === 'little';
+    const st = lahoreSave();
+    const knows = !!Save.data.mine.phrases?.ur?.kitnay;
+    const fare = r => little ? 0 : Math.max(5, Math.min(15, 5 + Math.round(Math.hypot(r.x - this.me.x, r.y - this.me.y) / 500))) - (this.haggled ? 3 : 0);
+    const rides = T.rides.filter(r => r.id !== 'ayesha' || Quests.done('lahore'));
+    const draw = () => `<div class="panel has-close ride-panel"><button class="close-x" aria-label="Close">✕</button>
+      <h2>🛺 Where to?</h2><p class="muted">The driver smiles: “Kahan jana hai?” (Where to?)</p>
+      <div class="ride-list">${rides.map(r => `<button class="btn ride-go" data-r="${r.id}">${r.icon} ${esc(r.name)}<small>${little || fare(r) <= 0 ? 'free' : `🪙 ${fare(r)}`}</small></button>`).join('')}</div>
+      ${little ? '' : `<div class="row"><button class="btn small ghost" data-a="haggle" ${this.haggled ? 'disabled' : ''}>🗣️ “Kitnay ka hai?” (How much?)</button></div>`}
+      ${st.rides ? `<p class="muted">Rides so far: ${st.rides}</p>` : ''}</div>`;
+    const node = el(`<div class="screen overlay">${draw()}</div>`);
+    node.addEventListener('click', e => {
+      if (e.target.closest('.close-x')) return UI.close(node);
+      const a = e.target.closest('[data-a]')?.dataset.a, rid = e.target.closest('[data-r]')?.dataset.r;
+      if (a === 'haggle') {
+        this.haggled = true; learnPhrase('ur', 'kitnay', { quiet: knows });
+        Voice.say('Kitnay ka hai?', Save.data.hero.voice || { pitch: 1.2, speed: 1, flavour: 'bubbly' });
+        toast(knows ? '🛺 “For you, friend, a special price!” (3 coins off)' : '🛺 The driver laughs: “Your Urdu is good! 3 coins off!”', 'good');
+        node.innerHTML = draw(); return;
+      }
+      if (!rid) return;
+      const r = rides.find(o => o.id === rid), cost = fare(r);
+      if (cost > 0 && !Economy.spend(cost)) { Audio.sfx('oops'); toast(`🪙 You need ${cost} coins for the ride. Play a game to earn some!`); return; }
+      UI.close(node);
+      this.haggled = false;
+      st.rides = (st.rides || 0) + 1; Save.write(); this.refreshCoins();
+      this.host.send({ type: 'ride', player: 'me', id: r.id, x: r.x, y: r.y, ox: r.ox, oy: r.oy });
+      this.rideColor = ['#3FAE5A', '#FFD84D'][st.rides % 2];
+      toast(`🛺 Chalo! Off to ${r.name}${cost > 0 ? ` (🪙 ${cost})` : ''}`);
+      Voice.say('Chalo chalo!', { pitch: 0.85, speed: 1.1, flavour: 'deep' });
+    });
+    UI.overlay(node);
+  }
+  onRideEnd(ev) {
+    Audio.sfx('pop'); Platform.haptic('light');
+    const r = this.town.T.rides.find(o => o.id === ev.id);
+    toast(`🛺 “Chalo! We’re here!” ${r ? `${r.icon} ${r.name}` : ''}`, 'good');
+    Voice.say('Chalo! Pohanch gaye!', { pitch: 0.85, speed: 1.05, flavour: 'deep' });
+    Quests.event({ type: 'ride', id: ev.id });
+    this.saveState();
+  }
 
   // ---------- each frame ----------
   update(dt) {
@@ -252,15 +347,15 @@ export class WorldScene extends Scene {
     const d = Input.dir;
     let dx = (d.right ? 1 : 0) - (d.left ? 1 : 0) + this.joy.dx, dy = (d.down ? 1 : 0) - (d.up ? 1 : 0) + this.joy.dy;
     const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
-    if (overlay) { dx = 0; dy = 0; }
+    if (overlay || this.me.ride) { dx = 0; dy = 0; }
     if (Math.abs(dx - this.sent.dx) > 0.05 || Math.abs(dy - this.sent.dy) > 0.05 || ((dx === 0 && dy === 0) !== (this.sent.dx === 0 && this.sent.dy === 0))) {
       this.host.send({ type: 'move', player: 'me', dx, dy }); this.sent = { dx, dy };
       if (dx || dy) this.pendingUse = null;
     }
     if (!overlay) {
       Input.consume('jump'); Input.consume('eat');
-      if (this.wantUse) this.use();
-      for (const tp of Input.taps) this.tapAt(tp);
+      if (this.wantUse) { if (this.me.ride) this.host.send({ type: 'rideSkip', player: 'me' }); else this.use(); }
+      if (!this.me.ride) for (const tp of Input.taps) this.tapAt(tp);
     }
     this.wantUse = false;
     this.host.update(FAST ? dt * 3 : dt);
@@ -272,6 +367,7 @@ export class WorldScene extends Scene {
     }
     this.updateHud(dt);
     this.updateSound(dt);
+    this.updateLife(dt);
   }
 
   tapAt(tp) {
@@ -292,26 +388,70 @@ export class WorldScene extends Scene {
     const near = this.blocked ? null : this.world.nearby('me');
     const btn = this.hud.querySelector('.act-btn');
     let txt = '';
-    if (near?.kind === 'door') { const p = this.town.placeById[near.id]; txt = `${p.icon} ${p.kind === 'isle' || p.kind === 'ferry' ? 'Go' : 'Enter'}: ${p.name}`; }
-    else if (near?.kind === 'npc') txt = `💬 Talk to ${PEOPLE_BY_ID[near.id].name}`;
-    else if (near?.kind === 'item') txt = near.id === 'kitten' ? '🐱 Rescue the kitten!' : '✋ Pick it up';
+    if (this.me.ride) txt = '⏩ Hurry, please!';
+    else if (near?.kind === 'door') { const p = this.town.placeById[near.id]; txt = `${p.icon} ${{ isle: 'Go', ferry: 'Go', look: 'Visit', stand: 'Ride', food: 'Eat', shop: 'Shop' }[p.kind] || 'Enter'}: ${p.name}`; }
+    else if (near?.kind === 'npc') txt = `💬 Talk to ${this.M.people.find(o => o.id === near.id).name}`;
+    else if (near?.kind === 'item') txt = near.id === 'kitten' ? '🐱 Rescue the kitten!' : near.id === 'kite' ? '🪁 Catch the kite!' : '✋ Pick it up';
     if (btn.dataset.txt !== txt) { btn.dataset.txt = txt; btn.textContent = txt; btn.classList.toggle('hidden', !txt); }
     if (this.hudT <= 0) {
       this.hudT = 0.5;
       const dl = daylight(this.world.clock);
       this.hud.querySelector('.town-clock').textContent = `${dl > 0.5 ? '☀️' : '🌙'} ${clockLabel(this.world.clock)}`;
       this.refreshCoins();
+      const v = this.hud.querySelector('.town-visa'), tr = WorldApp.trip();
+      if (v && tr) v.textContent = `📍 ${this.M.name} ${this.M.flag || ''} · 🛂 ${timeLeft(tr.visa)}`;
     }
   }
 
   updateSound(dt) {
-    const T = this.town.T, p = this.me, L = T.land;
-    const k = Math.hypot((p.x - L.cx) / L.rx, (p.y - L.cy) / L.ry);
-    const P = T.plaza, dl = daylight(this.world.clock);
+    const T = this.town.T, p = this.me, dl = daylight(this.world.clock);
     const crowd = this.world.npcs.filter(n => !n.inside && Math.hypot(n.x - p.x, n.y - p.y) < 380).length;
-    Ambience.set({ sea: Math.max(0, Math.min(1, (k - 0.6) / 0.35)), fountain: Math.max(0, 1 - Math.hypot(p.x - P.x, p.y - P.y) / 420), crowd: Math.min(1, crowd / 5), birds: dl * 0.8, night: 1 - dl });
+    if (T.shape === 'rect') {
+      const near = (x, y, r) => Math.max(0, 1 - Math.hypot(p.x - x, p.y - y) / r);
+      const cars = this.world.cars.reduce((a, c) => a + near(c.x, c.y, 500), 0);
+      const mosque = near(770, 600, 520);
+      Ambience.set({ sea: Math.max(0, Math.min(0.5, (520 - p.y) / 500)), fountain: 0, crowd: Math.min(1, crowd / 5 + near(2370, 1420, 600) * 0.6 + near(1400, 760, 400) * 0.5) * (1 - mosque * 0.8), birds: dl * 0.7, night: 1 - dl, traffic: Math.min(1, cars * 0.6 + (p.ride ? 0.8 : 0)) * (1 - mosque * 0.8), sizzle: near(1400, 740, 380) });
+      Music.setMood(dl < 0.35 || mosque > 0.15 ? 'night' : 'day');
+    } else {
+      const L = T.land, k = Math.hypot((p.x - L.cx) / L.rx, (p.y - L.cy) / L.ry), P = T.plaza;
+      Ambience.set({ sea: Math.max(0, Math.min(1, (k - 0.6) / 0.35)), fountain: Math.max(0, 1 - Math.hypot(p.x - P.x, p.y - P.y) / 420), crowd: Math.min(1, crowd / 5), birds: dl * 0.8, night: 1 - dl, traffic: 0, sizzle: 0 });
+      Music.setMood(dl < 0.35 ? 'night' : 'day');
+    }
     Ambience.update(dt);
-    Music.setMood(dl < 0.35 ? 'night' : 'day');
+  }
+
+  // ✨ little life: steam, smoke, dust, and pigeons that flutter up when you come close
+  updateLife(dt) {
+    const fx = this.fx, t = this.t, P = this.town.placeById;
+    if (this.M.art === 'lahore') {
+      const near = (x, y) => Math.abs(x - this.cam.x) < 900 && Math.abs(y - this.cam.y) < 600;
+      if (P.dhaba && near(P.dhaba.cx, P.dhaba.by) && Math.random() < dt * 8) fx.add({ x: P.dhaba.cx - 95 + Math.random() * 8, y: P.dhaba.by - 66, vx: (Math.random() - 0.5) * 8, vy: -26, life: 2.2, size: 7, grow: 10, color: '255,255,255', a: 0.5 });
+      if (P.food && near(P.food.cx, P.food.by)) {
+        if (Math.random() < dt * 10) fx.add({ x: P.food.cx - 162 + Math.random() * 30, y: P.food.by - 34, vx: (Math.random() - 0.5) * 10, vy: -30, life: 2.4, size: 8, grow: 14, color: '120,120,120', a: 0.35 });
+        if (Math.random() < dt * 6) fx.add({ x: P.food.cx + 150, y: P.food.by - 50, vx: (Math.random() - 0.5) * 30, vy: -60, life: 0.8, size: 2, grow: 0, color: '255,170,60', a: 0.9, glow: true });
+      }
+      for (const c of this.world.cars) if (!c.stop && near(c.x, c.y) && Math.random() < dt * 4) fx.add({ x: c.x - Math.cos(c.dir || 0) * 36, y: c.y - 4, vx: -Math.cos(c.dir || 0) * 12, vy: -6, life: 0.9, size: 5, grow: 8, color: '200,180,140', a: 0.3 });
+      if (this.me.ride && Math.random() < dt * 14) fx.add({ x: this.me.x - Math.cos(this.me.ride.dir || 0) * 34, y: this.me.y - 4, vx: -Math.cos(this.me.ride.dir || 0) * 20, vy: -8, life: 0.8, size: 6, grow: 10, color: '200,180,140', a: 0.4 });
+    }
+    fx.update(dt);
+    for (const b of this.pigeons) {
+      const d = Math.hypot(b.x - this.me.x, b.y - this.me.y);
+      if (b.z <= 0 && d < 90 && b.wait <= 0) { b.vz = 160 + Math.random() * 80; b.vx = (b.x - this.me.x) / (d || 1) * 120 + (Math.random() - 0.5) * 60; b.vy = (Math.random() - 0.5) * 60; b.wait = 3 + Math.random() * 3; if (b.lead) Audio.sfx('whoosh'); }
+      if (b.z > 0 || b.vz > 0) {
+        b.vz -= 120 * dt; b.z = Math.max(0, b.z + b.vz * dt); b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.vx) b.f = b.vx > 0 ? 1 : -1;
+        if (b.z <= 0) { b.vz = 0; b.vx = 0; b.vy = 0; }
+        // drift back home after a fright
+        if (b.z <= 0) { b.x += (b.hx - b.x) * 0.02; b.y += (b.hy - b.y) * 0.02; }
+      } else { b.wait -= dt; if (Math.random() < dt * 0.4) { b.x += (Math.random() - 0.5) * 14; b.f = Math.random() < 0.5 ? 1 : -1; } b.x += (b.hx - b.x) * dt * 0.2; b.y += (b.hy - b.y) * dt * 0.2; }
+    }
+  }
+  makePigeons() {
+    if (this.M.art !== 'lahore') return [];
+    const out = [], spots = [[this.town.T.plaza.x, this.town.T.plaza.y, 16], [770, 740, 10], [3300, 1430, 8]];
+    let k = 1;
+    for (const [x, y, n] of spots) for (let i = 0; i < n; i++) { const r = () => { k = (k * 9301 + 49297) % 233280; return k / 233280; }; const hx = x + (r() - 0.5) * 220, hy = y + (r() - 0.5) * 120; out.push({ x: hx, y: hy, hx, hy, z: 0, vz: 0, vx: 0, vy: 0, f: r() < 0.5 ? 1 : -1, p: r() * 10, wait: 0, lead: i === 0 }); }
+    return out;
   }
 
   // ---------- drawing ----------
@@ -325,63 +465,121 @@ export class WorldScene extends Scene {
 
   draw(ctx) {
     if (!this.world) return;
-    const { w, h } = this.game.view, t = this.t, T = this.town.T, dt = 1 / 60;
+    const { w, h } = this.game.view, t = this.t, T = this.town.T, dt = 1 / 60, A = this.art;
     const me = this.smooth('me', this.me.x, this.me.y, dt);
     // camera
     this.cam.x += (me.x - this.cam.x) * 0.12; this.cam.y += (me.y - 40 - this.cam.y) * 0.12;
     this.cam.x = Math.max(w / 2, Math.min(T.W - w / 2, this.cam.x)); this.cam.y = Math.max(h / 2, Math.min(T.H - h / 2, this.cam.y));
     const ox = Math.round(w / 2 - this.cam.x), oy = Math.round(h / 2 - this.cam.y);
     const vx0 = this.cam.x - w / 2, vy0 = this.cam.y - h / 2;
-    ctx.fillStyle = '#4FB6EC'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = T.shape === 'rect' ? '#E6D3A8' : '#4FB6EC'; ctx.fillRect(0, 0, w, h);
     ctx.save(); ctx.translate(ox, oy);
     // ground chunks around the camera
     const S = T.chunk, c0 = Math.max(0, Math.floor(vx0 / S)), c1 = Math.min(this.town.ccols - 1, Math.floor((vx0 + w) / S));
     const r0 = Math.max(0, Math.floor(vy0 / S)), r1 = Math.min(this.town.crows - 1, Math.floor((vy0 + h) / S));
     for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) ctx.drawImage(this.ground.get(cx + cy * this.town.ccols), cx * S, cy * S, S, S);
+    if (T.river && vy0 < 300) this.drawRiver(ctx, t, vx0, w);
     this.drawGps(ctx, dt);
     if (this.tapMark && (this.tapMark.t -= dt) > 0) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ell(ctx, this.tapMark.x, this.tapMark.y, 18 * (1.4 - this.tapMark.t), 8 * (1.4 - this.tapMark.t)); ctx.stroke(); }
     // everything that stands up, back to front
     const inView = (x, y, m = 260) => x > vx0 - m && x < vx0 + w + m && y > vy0 - 60 && y < vy0 + h + m + 120;
     const night = daylight(this.world.clock) < 0.4;
     const list = [];
-    for (const p of this.town.places) if (inView(p.cx, p.by, 300)) list.push([p.by, () => drawPlace(ctx, p, t, this.town)]);
-    for (const hs of this.town.houses) if (inView(hs.cx, hs.by)) list.push([hs.by, () => drawHouse(ctx, hs, t, night)]);
-    for (const tr of this.town.trees) if (inView(tr.x, tr.y)) list.push([tr.y, () => drawTree(ctx, tr, t)]);
-    for (const l of this.town.lamps) if (inView(l.x, l.y)) list.push([l.y, () => drawLamp(ctx, l, t, night)]);
-    if (inView(T.plaza.x, T.plaza.y)) list.push([T.plaza.y, () => drawFountain(ctx, T.plaza, t)]);
+    for (const p of this.town.places) if (inView(p.cx, p.by, Math.max(300, p.w * 0.6 + 60))) list.push([p.by, () => A.drawPlace(ctx, p, t, this.town)]);
+    for (const hs of this.town.houses) if (inView(hs.cx, hs.by)) list.push([hs.by, () => A.drawHouse(ctx, hs, t, night)]);
+    for (const tr of this.town.trees) if (inView(tr.x, tr.y)) list.push([tr.y, () => A.drawTree(ctx, tr, t)]);
+    for (const l of this.town.lamps) if (inView(l.x, l.y)) list.push([l.y, () => A.drawLamp(ctx, l, t, night)]);
+    if (this.town.stalls) for (const s of this.town.stalls) if (inView(s.cx, s.by)) list.push([s.by, () => A.drawStall(ctx, s, t)]);
+    for (const wp of this.walls) {
+      if (wp.g) { const gx = wp.g.x; if (inView(gx, wp.y, 300)) list.push([wp.y, () => A.drawGatePiece(ctx, wp, t)]); }
+      else if (wp.x + wp.w > vx0 - 40 && wp.x < vx0 + w + 40 && wp.y > vy0 - 40 && wp.y - 120 < vy0 + h) list.push([wp.y, () => A.drawWallPiece(ctx, wp)]);
+    }
+    if (T.plaza.fountain && inView(T.plaza.x, T.plaza.y)) list.push([T.plaza.y, () => BananaArt.drawFountain(ctx, T.plaza, t)]);
     for (const it of this.world.items) if (!it.taken && this.world.itemOut(it)) {
       if (it.item === 'kitten') list.push([this.town.placeById.story.by + 1, () => this.drawKitten(ctx, t)]);
-      else if (inView(it.x, it.y)) list.push([it.y, () => drawItem(ctx, it, t)]);
+      else if (inView(it.x, it.y)) list.push([it.y, () => BananaArt.drawItem(ctx, it, t)]);
     }
-    for (const c of this.world.cars) if (inView(c.x, c.y)) list.push([c.y, () => drawCar(ctx, c, t)]);
+    for (const c of this.world.cars) if (inView(c.x, c.y)) list.push([c.y, () => A.drawCar(ctx, c, t)]);
+    for (const b of this.pigeons) if (inView(b.x, b.y)) list.push([b.y, () => LahoreArt.drawPigeon(ctx, b, t)]);
     for (const n of this.world.npcs) {
       if (n.inside) continue;
       const v = this.smooth(n.id, n.x, n.y, dt);
       if (!inView(v.x, v.y)) continue;
       list.push([v.y, () => this.drawNpc(ctx, n, v, t)]);
     }
-    // you and your pet
+    // you and your pet (or you in a rickshaw)
     const s = Save.data;
     this.trail.push({ x: me.x, y: me.y }); if (this.trail.length > 40) this.trail.shift();
-    if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
-    list.push([me.y, () => drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped })]);
+    if (this.me.ride) list.push([me.y, () => this.drawRiding(ctx, me, t)]);
+    else {
+      if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
+      list.push([me.y, () => drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped })]);
+    }
     list.sort((a, b) => a[0] - b[0]);
     for (const [, f] of list) f();
+    this.fx.draw(ctx, false);
+    if (this.M.art === 'lahore') { LahoreArt.drawSkyKites(ctx, t, vx0, vy0, w, h); this.drawStrings(ctx, t, vx0, w, night); }
     // labels on what's close
     const near = this.world.nearby('me');
-    for (const p of this.town.places) if (Math.hypot(p.door.x - me.x, p.door.y - me.y) < 330) label(ctx, p.door.x, p.by - p.h - (p.sign ? 70 : p.id === 'story' ? 200 : 70), `${p.icon} ${p.name}`);
+    for (const p of this.town.places) if (Math.hypot(p.door.x - me.x, p.door.y - me.y) < 330) BananaArt.label(ctx, p.door.x, p.by - (p.tall || p.h) - (p.sign ? 70 : p.id === 'story' ? 200 : p.kind === 'look' ? 110 : 70), `${p.icon} ${p.name}`);
     if (near?.kind === 'door') { ctx.globalAlpha = 0.5 + Math.sin(t * 6) * 0.3; ctx.fillStyle = '#FFE680'; const p = this.town.placeById[near.id]; ell(ctx, p.door.x, p.door.y - 6, 30, 10); ctx.fill(); ctx.globalAlpha = 1; }
     ctx.restore();
-    this.drawNight(ctx, w, h, ox, oy, night);
+    this.drawLight(ctx, w, h, ox, oy, night);
     this.drawEdgeArrow(ctx, w, h, ox, oy, t);
+  }
+
+  drawRiver(ctx, t, vx0, w) {
+    // shimmering ripples and a little wooden boat on the Ravi
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 18; i++) { const x = vx0 + ((i * 237 + t * 30) % (w + 200)) - 100, y = 60 + (i * 53) % 150; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 10, y - 4 + Math.sin(t * 2 + i) * 2, x + 20, y); ctx.stroke(); }
+    const bx = ((t * 18) % 4600) - 250, by = 150 + Math.sin(t) * 3;
+    if (bx > vx0 - 100 && bx < vx0 + w + 100) {
+      ctx.save(); ctx.translate(bx, by); ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      ctx.fillStyle = '#9A6334'; ctx.beginPath(); ctx.moveTo(-50, -12); ctx.quadraticCurveTo(0, 14, 50, -12); ctx.lineTo(40, -4); ctx.lineTo(-40, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFD84D'; ctx.fillRect(-20, -26, 30, 14); ctx.strokeRect(-20, -26, 30, 14);
+      ctx.beginPath(); ctx.moveTo(30, -10); ctx.lineTo(50, -40); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // strings of little lights over the bazaar and Food Street (they glow at night)
+  drawStrings(ctx, t, vx0, w, night) {
+    const lines = [[2060, 1080, 2680, 1100], [2060, 1320, 2680, 1300], [2060, 1560, 2680, 1580], [1220, 640, 1580, 650]];
+    for (const [x1, y1, x2, y2] of lines) {
+      if (x2 < vx0 - 50 || x1 > vx0 + w + 50) continue;
+      ctx.strokeStyle = 'rgba(60,40,20,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x1, y1 - 120); ctx.quadraticCurveTo((x1 + x2) / 2, y1 - 80, x2, y2 - 120); ctx.stroke();
+      for (let i = 1; i < 20; i++) {
+        const k = i / 20, x = x1 + (x2 - x1) * k, y = (1 - k) * (1 - k) * (y1 - 120) + 2 * (1 - k) * k * ((y1 + y2) / 2 - 80) + k * k * (y2 - 120);
+        ctx.fillStyle = ['#FF6B6B', '#FFD84D', '#5BC0FF', '#7FE3D3', '#FF8FB1'][i % 5];
+        ctx.globalAlpha = night ? 0.7 + Math.sin(t * 3 + i) * 0.3 : 0.9; ell(ctx, x, y + 4, 3.5, 4); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  drawRiding(ctx, me, t) {
+    const r = this.me.ride, f = Math.cos(r.dir || 0) >= -0.01 ? 1 : -1;
+    ctx.save(); ctx.translate(me.x, me.y); ctx.scale(f, 1);
+    ctx.fillStyle = 'rgba(40,20,0,.2)'; ell(ctx, 0, 2, 38, 8); ctx.fill();
+    const bob = r.wait > 0 ? 0 : Math.sin(t * 24) * 0.9;
+    LahoreArt.rickshaw(ctx, this.rideColor || '#3FAE5A', bob, t, r.wait > 0);
+    ctx.restore();
+    // you, sitting in the back, peeking out
+    drawCharacter(ctx, Save.data.hero, { x: me.x - 8 * f, y: me.y - 16, scale: 0.55, t, anim: 'idle', facing: f, cos: Save.data.cosmetics.equipped, shadow: false });
+    ctx.save(); ctx.translate(me.x, me.y); ctx.scale(f, 1); ctx.fillStyle = this.rideColor || '#3FAE5A'; ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-36, -10 + bob); ctx.lineTo(-36, -24 + bob); ctx.lineTo(10, -24 + bob); ctx.lineTo(10, -10 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFD84D'; ctx.fillRect(-35, -22 + bob, 44, 4);
+    // your own truck art from Sana's workshop, on the back of the rickshaw
+    const art = lahoreSave().art; if (art) drawPanel(ctx, art, -46, -44 + bob, 20, 22, t);
+    ctx.restore();
   }
 
   drawNpc(ctx, n, v, t) {
     const def = n.def;
     drawCharacter(ctx, def.look, { x: v.x, y: v.y, scale: 0.72, t: t + def.id.length, anim: n.moving ? 'walk' : 'idle', facing: n.facing });
-    const want = Quests.tracked()?.step?.npc === n.id;
-    if (want) { ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❗', v.x, v.y - 92 + Math.sin(t * 5) * 4); }
-    if (Math.hypot(v.x - this.me.x, v.y - this.me.y) < 160 || want) label(ctx, v.x, v.y - (want ? 112 : 84), `${def.face} ${def.name}`, { size: 12 });
+    const want = Quests.tracked(this.mapId)?.step?.npc === n.id;
+    const asks = !want && this.M.givers?.[n.id] && !Quests.active(this.M.givers[n.id]) && !Quests.done(this.M.givers[n.id]);
+    if (want || asks) { ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(want ? '❗' : '❔', v.x, v.y - 92 + Math.sin(t * 5) * 4); }
+    if (Math.hypot(v.x - this.me.x, v.y - this.me.y) < 160 || want) BananaArt.label(ctx, v.x, v.y - (want || asks ? 112 : 84), `${def.face} ${def.name}`, { size: 12 });
     if (n.talkTo) { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💬', v.x + 24, v.y - 80); }
   }
 
@@ -392,10 +590,10 @@ export class WorldScene extends Scene {
   }
 
   drawGps(ctx, dt) {
-    if (!this.gps) return;
+    if (!this.gps || this.me.ride) return;
     const tgt = this.gps === 'quest' ? this.questTarget() : this.gps;
     if (!tgt) return;
-    if ((this.gpsT -= dt) <= 0 || !this.gpsPath) { this.gpsT = 0.5; this.gpsPath = findPath(this.town.grid, this.me.x, this.me.y, tgt.x, tgt.y); }
+    if ((this.gpsT -= dt) <= 0 || !this.gpsPath) { this.gpsT = 0.5; this.gpsPath = findPath(this.town.grid, this.me.x, this.me.y, tgt.x, tgt.y, { maxNodes: 40000 }); }
     if (!this.gpsPath?.length) return;
     // dots along the path
     const pts = [{ x: this.me.x, y: this.me.y }, ...this.gpsPath];
@@ -424,17 +622,34 @@ export class WorldScene extends Scene {
     ctx.restore();
   }
 
-  drawNight(ctx, w, h, ox, oy, night) {
-    const dl = daylight(this.world.clock);
-    if (dl >= 1) return;
-    ctx.fillStyle = `rgba(20,28,80,${(1 - dl) * 0.48})`; ctx.fillRect(0, 0, w, h);
+  // 💡 light and colour: golden mornings, orange sunsets, blue nights with glowing lamps,
+  // windows, stall lights and the floodlit domes. (Low quality keeps it simple.)
+  drawLight(ctx, w, h, ox, oy, night) {
+    const clock = this.world.clock, hr = clock / 60, dl = daylight(clock), hi = Save.data.settings.gfx !== 'low';
+    if (hi) {
+      const gold = Math.max(0, 1 - Math.abs(hr - 7) / 1.5) * 0.18, dusk = Math.max(0, 1 - Math.abs(hr - 18.5) / 1.6) * 0.26;
+      if (gold > 0.01) { ctx.fillStyle = `rgba(255,200,90,${gold})`; ctx.fillRect(0, 0, w, h); }
+      if (dusk > 0.01) { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(255,120,60,${dusk})`); g.addColorStop(1, `rgba(255,170,90,${dusk * 0.5})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+    }
+    if (dl < 1) { ctx.fillStyle = `rgba(20,28,80,${(1 - dl) * 0.5})`; ctx.fillRect(0, 0, w, h); }
     if (!night) return;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const glow = (x, y, r, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,220,120,${a})`); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
-    for (const l of this.town.lamps) glow(l.x + ox, l.y - 60 + oy, 110, 0.35);
+    const vis = (x, y, r) => x + r > 0 && x - r < w && y + r > 0 && y - r < h;
+    const glow = (x, y, r, a, c = '255,220,120') => { if (!vis(x, y, r)) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+    const lahore = this.M.art === 'lahore';
+    for (const l of this.town.lamps) glow(l.x + (lahore ? 18 : 0) + ox, l.y - 60 + oy, 110, 0.35);
     for (const hs of this.town.houses) glow(hs.cx + ox, hs.by - hs.h + 30 + oy, 70, 0.22);
+    if (hi && this.town.stalls) for (const s of this.town.stalls) glow(s.cx + ox, s.by - s.h + oy, 70, 0.2, '255,190,120');
+    if (lahore && hi) {
+      const P = this.town.placeById;
+      glow(P.food.cx + ox, P.food.by - 80 + oy, 260, 0.35, '255,200,120');
+      glow(P.badshahi.cx + ox, P.badshahi.by - 300 + oy, 280, 0.22, '230,235,255');     // the domes, softly floodlit
+      glow(P.minar.cx + ox, P.minar.by - 260 + oy, 160, 0.25, '200,255,210');
+      glow(P.fort.cx + ox, P.fort.by - 150 + oy, 260, 0.14, '255,210,150');
+      for (const c of this.world.cars) glow(c.x + Math.cos(c.dir || 0) * 40 + ox, c.y - 20 + oy, 60, 0.3, '255,240,200');
+      this.fx.draw(ctx, true, ox, oy);
+    }
     glow(this.me.x + ox, this.me.y - 30 + oy, 120, 0.12);
     ctx.restore();
   }
 }
-

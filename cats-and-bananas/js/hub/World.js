@@ -13,10 +13,10 @@ export const ISLANDS = [
   { id: 3, name: 'Sky Port', icon: '✈️', blurb: 'The airport: your gateway to the whole world.' },
 ];
 
-// 🌍 The World Tour: built one city at a time, Paris first
+// 🌍 The World Tour: built one city at a time: Lahore is open, Paris comes next
 export const CITIES = [
+  { id: 'lahore', name: 'Lahore', flag: '🇵🇰', hello: 'Assalam-o-Alaikum!', sights: 'Rickshaws · Badshahi Mosque · kites · cricket · Food Street', open: true },
   { id: 'paris', name: 'Paris', flag: '🇫🇷', hello: 'Bonjour !', sights: 'Eiffel Tower · Métro · croissants · Louvre', next: true },
-  { id: 'lahore', name: 'Lahore', flag: '🇵🇰', hello: 'Assalam-o-Alaikum!', sights: 'Rickshaws · Badshahi Mosque · kites · Food Street' },
   { id: 'london', name: 'London', flag: '🇬🇧', hello: 'Hiya!', sights: 'Big Ben · red buses · the Tube · Tower Bridge' },
   { id: 'madrid', name: 'Madrid', flag: '🇪🇸', hello: '¡Hola!', sights: 'Retiro boats · football · churros · flamenco' },
   { id: 'rome', name: 'Rome', flag: '🇮🇹', hello: 'Ciao!', sights: 'Colosseum cats · gelato · Vespas · Trevi' },

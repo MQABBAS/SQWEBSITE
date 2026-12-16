@@ -8,7 +8,7 @@ import { ringPoint } from './gen/Town.js';
 
 // ---------- ground chunks ----------
 export class GroundCache {
-  constructor(town, k = 1) { this.town = town; this.k = Math.min(1.5, Math.max(1, k)); this.map = new Map(); this.max = 14; }
+  constructor(town, k = 1, paint = paintGround) { this.town = town; this.painter = paint; this.k = Math.min(1.5, Math.max(1, k)); this.map = new Map(); this.max = 14; }
   get(ci) {
     let c = this.map.get(ci);
     if (c) { this.map.delete(ci); this.map.set(ci, c); return c; }   // most recently used goes last
@@ -23,7 +23,7 @@ export class GroundCache {
     const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(S * k, S * k) : Object.assign(document.createElement('canvas'), { width: S * k, height: S * k });
     const ctx = cv.getContext('2d');
     ctx.scale(k, k); ctx.translate(-cx * S, -cy * S);
-    paintGround(ctx, town, cx * S, cy * S, S);
+    this.painter(ctx, town, cx * S, cy * S, S);
     return cv;
   }
 }

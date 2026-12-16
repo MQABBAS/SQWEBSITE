@@ -588,3 +588,58 @@ p { margin: 6px 0; }
 .st-row input[type=range] { flex: 1; max-width: 220px; }
 .st-note { font-weight: 700; margin: 0; }
 @media (max-aspect-ratio: 6/5) { .studio { align-items: center; justify-content: flex-end; } .st-panel { width: 96vw; height: 62%; } }
+
+/* ---------- 🇵🇰 Lahore: rickshaw menu, food, phrasebook, minigames ---------- */
+.ride-panel, .food-panel, .pb-panel { width: min(560px, 96vw); max-height: 92vh; overflow-y: auto; }
+.ride-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+.ride-go { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 15px; }
+.ride-go small { opacity: .8; font-size: 12px; }
+.town-visa { font-size: 13px; }
+.look-panel { width: min(480px, 94vw); text-align: center; }
+.look-panel.quiet { background: #F4F1EA; }
+.stamp-new { color: #2E8B57; }
+.food-full { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 14px; }
+.food-full div { flex: 1; height: 12px; border: 2px solid var(--outline, #4A3B2A); border-radius: 8px; overflow: hidden; background: #fff; }
+.food-full i { display: block; height: 100%; background: linear-gradient(90deg, #7FD17A, #FFD84D, #FF8A3D); }
+.food-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.food-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 3px solid #4A3B2A; border-radius: 14px; background: #FFF8EA; font: inherit; cursor: pointer; }
+.food-item span { font-size: 30px; line-height: 1.1; }
+.food-item b { font-size: 13px; text-align: center; }
+.food-item small { font-size: 12px; opacity: .8; }
+.food-item.tasted { background: #E8F8E3; }
+.food-item .bangle { width: 30px; height: 30px; border-radius: 50%; border: 6px solid var(--bc); box-shadow: 0 0 0 2px #4A3B2A; }
+.food-item .kite-ico { width: 26px; height: 26px; background: var(--kc); border: 2px solid #4A3B2A; transform: rotate(45deg); margin: 6px; }
+.pb-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+.pb-row { display: grid; grid-template-columns: 30px 1fr auto 24px; grid-template-rows: auto auto; align-items: center; gap: 0 8px; text-align: left; padding: 6px 10px; border: 2px solid #4A3B2A; border-radius: 12px; background: #FFF8EA; font: inherit; cursor: pointer; }
+.pb-row .pb-m { grid-row: span 2; font-size: 22px; }
+.pb-row small { grid-column: 2 / 4; opacity: .8; }
+.pb-row > span:last-child { grid-row: span 2; grid-column: 4; }
+.urdu { font-style: normal; font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif; font-size: 18px; }
+.pb-ask { font-size: 18px; text-align: center; }
+.pb-choices { display: flex; flex-direction: column; gap: 8px; }
+.pb-choice { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pb-choice.right { background: #9BE36B; }
+.pb-choice.wrong { background: #FFB3B3; }
+.lh-hud { pointer-events: none !important; }
+.lh-hud > * { pointer-events: auto; }
+.lh-hud .map-top { pointer-events: none; }
+.lh-hud .map-top > * { pointer-events: auto; }
+.lh-hud .pill { background: rgba(255, 246, 229, .95); }
+.lh-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(255, 246, 229, .95); border: 3px solid #4A3B2A; border-radius: 14px; padding: 6px 14px; font-weight: 600; max-width: 90vw; text-align: center; pointer-events: none !important; }
+.lh-done { width: min(460px, 94vw); }
+.ta-tools { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; background: rgba(255, 246, 229, .95); border: 3px solid #4A3B2A; border-radius: 16px; padding: 6px 10px; max-width: 98vw; }
+.ta-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.ta-st { font-size: 24px; width: 42px; height: 42px; border-radius: 12px; border: 2px solid #4A3B2A; background: #fff; cursor: pointer; }
+.ta-st.on { background: #FFE06B; transform: scale(1.1); }
+.ta-bg { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #4A3B2A; cursor: pointer; }
+.lh-hud:has(.ta-tools) .lh-hint { bottom: auto; top: 58px; }
+.ck-types { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 10px; }
+.ck-pick { width: min(640px, 96vw); max-height: 92vh; overflow-y: auto; }
+.ck-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.ck-lv { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border: 3px solid #4A3B2A; border-radius: 14px; background: #FFF8EA; font: inherit; cursor: pointer; }
+.ck-lv span { font-size: 26px; }
+.ck-lv b { font-size: 13px; text-align: center; }
+.ck-lv.park { background: #E8F8E3; } .ck-lv.club { background: #E3F1FF; } .ck-lv.stadium { background: #FFF1C9; }
+.ck-lv.locked { opacity: .55; cursor: default; }
+.ck-intro { width: min(440px, 94vw); }
+@media (max-height: 430px) { .food-item span { font-size: 22px; } .ride-list { grid-template-columns: repeat(4, 1fr); } .ta-st { width: 34px; height: 34px; font-size: 19px; } .ta-bg { width: 26px; height: 26px; } }

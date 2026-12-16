@@ -1,12 +1,14 @@
 // 🧒 Person: skin tone, hair, headwear (hijab, turban, cap), glasses, a wheelchair option.
 // colors: main = top, second = hair, third = trousers. look: { skin, hair, headwear, hijabColor,
-// glasses, size: kid | teen | grown, wheelchair, sash }
+// glasses, size: kid | teen | grown, wheelchair, sash, outfit: 'kameez' (a long shirt over shalwar),
+// dupatta (scarf colour), waistcoat (colour), beard (colour) }
 import { OUT, ell, eye, blinking, shade, blush, smile } from './parts.js';
 
 export const ANCH = { hat: [9, -92], eyes: [[4, -76], [15, -76]], cheeks: [[1, -69], [18, -69]], neck: [8, -56] };
 export const SKINS = ['#FFDBB4', '#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#5C3A1E'];
 export const HAIRS = ['short', 'long', 'curly', 'bun', 'buzz', 'puffs'];
-export const HEADWEAR = ['none', 'hijab', 'turban', 'cap'];
+export const HEADWEAR = ['none', 'hijab', 'turban', 'cap', 'topi'];
+export const OUTFITS = ['tee', 'kameez'];
 export const sizeOf = h => ({ kid: 1, teen: 1.06, grown: 1.14 }[h.look?.size] || 1);
 
 export function draw(ctx, h, { phase, moving, t, sleeping }) {
@@ -34,12 +36,26 @@ export function draw(ctx, h, { phase, moving, t, sleeping }) {
   armAt(ctx, -2, -52, moving ? Math.sin(phase) * 0.5 : 0.1, main, skin);
   // body / top
   ctx.fillStyle = main; ctx.beginPath(); ctx.roundRect(-8, -58, 32, 32, [12, 12, 6, 6]); ctx.fill(); ctx.stroke();
+  // 👘 a kameez: the long shirt reaches the knees, with side slits and a little embroidery
+  if (L.outfit === 'kameez' && !chair) {
+    ctx.fillStyle = main; ctx.beginPath(); ctx.moveTo(-8, -40); ctx.lineTo(-11, -14); ctx.lineTo(27, -14); ctx.lineTo(24, -40); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = shade(main, -0.25); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(8, -56); ctx.lineTo(8, -42); ctx.stroke();
+    ctx.fillStyle = L.trim || '#FFD84D'; for (let i = 0; i < 4; i++) { ell(ctx, -6 + i * 10.5, -17, 2, 2); ctx.fill(); }
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+  }
+  if (L.waistcoat) { ctx.fillStyle = L.waistcoat; ctx.beginPath(); ctx.moveTo(-7, -55); ctx.lineTo(4, -55); ctx.lineTo(8, -30); ctx.lineTo(-7, -30); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(23, -55); ctx.lineTo(13, -55); ctx.lineTo(9, -30); ctx.lineTo(23, -30); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   if (L.sash) { ctx.save(); ctx.beginPath(); ctx.roundRect(-8, -58, 32, 32, [12, 12, 6, 6]); ctx.clip(); ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-8, -58); ctx.lineTo(24, -26); ctx.stroke(); ctx.restore(); ctx.strokeStyle = OUT; ctx.lineWidth = 3; }
   // long hair behind the head
   if (L.headwear !== 'hijab' && L.headwear !== 'turban' && (L.hair === 'long')) { ctx.fillStyle = second; ctx.beginPath(); ctx.roundRect(-10, -86, 22, 36, 9); ctx.fill(); ctx.stroke(); }
   if (L.headwear === 'hijab') { ctx.fillStyle = L.hijabColor || '#6B5BD6'; ctx.beginPath(); ctx.moveTo(-10, -60); ctx.quadraticCurveTo(-14, -96, 9, -96); ctx.quadraticCurveTo(30, -96, 28, -66); ctx.quadraticCurveTo(26, -50, 8, -48); ctx.quadraticCurveTo(-8, -48, -10, -60); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  if (L.dupatta && L.headwear !== 'hijab') {
+    const sw = moving ? Math.sin(phase * 0.5) * 3 : Math.sin(t * 1.5) * 1.5;   // the scarf flutters a little
+    ctx.fillStyle = L.dupatta; ctx.beginPath(); ctx.moveTo(-10, -58); ctx.quadraticCurveTo(8, -46, 26, -58); ctx.lineTo(26, -50); ctx.quadraticCurveTo(8, -38, -10, -50); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10, -56); ctx.quadraticCurveTo(-16 - sw, -40, -14 - sw, -24); ctx.lineTo(-6 - sw, -26); ctx.quadraticCurveTo(-6, -42, -2, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
   // head
   ell(ctx, 9, -75, 15, 15); ctx.fillStyle = skin; ctx.fill(); ctx.stroke();
+  if (L.beard) { ctx.fillStyle = L.beard; ctx.beginPath(); ctx.moveTo(-3, -72); ctx.quadraticCurveTo(-2, -56, 11, -56); ctx.quadraticCurveTo(24, -57, 24, -70); ctx.quadraticCurveTo(14, -63, 10, -64); ctx.quadraticCurveTo(2, -64, -3, -72); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   // hair / headwear on top
   ctx.fillStyle = second;
   if (L.headwear === 'hijab') {
@@ -49,6 +65,10 @@ export function draw(ctx, h, { phase, moving, t, sleeping }) {
     ctx.strokeStyle = 'rgba(74,59,42,.45)'; ctx.lineWidth = 2; for (const k of [-2, 4]) { ctx.beginPath(); ctx.moveTo(-6, -84 + k); ctx.quadraticCurveTo(9, -96 + k, 25, -86 + k); ctx.stroke(); } ctx.strokeStyle = OUT; ctx.lineWidth = 3;
   } else {
     hair(ctx, L.hair || 'short', second);
+    if (L.headwear === 'topi') {
+      ctx.fillStyle = L.hijabColor || '#FFF8EA'; ctx.beginPath(); ctx.moveTo(-5, -84); ctx.lineTo(-4, -93); ctx.quadraticCurveTo(9, -97, 22, -93); ctx.lineTo(23, -84); ctx.quadraticCurveTo(9, -88, -5, -84); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(74,59,42,.35)'; ctx.lineWidth = 1.5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-2 + i * 7, -86); ctx.lineTo(-1 + i * 7, -93); ctx.stroke(); } ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+    }
     if (L.headwear === 'cap') {
       ctx.fillStyle = L.hijabColor || '#5BC0FF'; ctx.beginPath(); ctx.ellipse(9, -82, 15.5, 11, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.roundRect(14, -85, 20, 5, 2.5); ctx.fill(); ctx.stroke();

@@ -19,7 +19,8 @@ export function stepMatches(step, ev) {
     case 'talk': return step.npc === ev.npc;
     case 'take': return step.item === ev.item;
     case 'enter': return step.door === ev.door;
-    case 'zone': case 'interact': case 'cutscene': return step.id === ev.id;
+    case 'zone': case 'interact': case 'cutscene': case 'game': return step.id === ev.id;
+    case 'ride': return step.id === 'any' || step.id === ev.id;
     default: return false;
   }
 }

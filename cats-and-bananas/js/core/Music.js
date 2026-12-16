@@ -28,7 +28,29 @@ const SONGS = {
       B: { chords: [5, 0, 2, 7], counter: true, melody: ['0 9 1,1 12 1,2 14 1', '0 12 3', '0 14 1,1 12 1,2 9 1', '0 11 2,2 7 1'] },
     },
   },
+  // 🇵🇰 Lahore streets: a harmonium tune in a bright raag-like scale (with the flat 2nd and
+  // flat 6th), a drone, and a bouncy dhol beat. Original music, written for this game.
+  lahore: {
+    key: 294, bpm: 104, meter: 4, drums: 'dhol', inst: 'reed', drone: true,
+    form: ['intro', 'A', 'A', 'B', 'A', 'C', 'B', 'A'],
+    sections: {
+      intro: { chords: [0, 0, 0, 0], melody: ['', '0 7 2,2 8 1,3 7 1', '0 4 2,2 5 1,3 4 1', '0 1 1,1 0 3'] },
+      A: { chords: [0, 0, 5, 0], melody: ['0 7 1,1 8 .5,1.5 7 .5,2 5 1,3 4 1', '0 5 1,1 4 1,2 1 1,3 0 1', '0 4 .5,.5 5 .5,1 7 1,2 8 1,3 11 1', '0 12 2,2 11 .5,2.5 8 .5,3 7 1'] },
+      B: { chords: [5, 5, 7, 0], counter: true, melody: ['0 12 1,1 13 1,2 12 1,3 11 1', '0 8 1.5,1.5 7 .5,2 5 2', '0 7 1,1 8 1,2 11 1,3 12 1', '0 13 1,1 12 1,2 11 .5,2.5 8 .5,3 7 1'] },
+      C: { chords: [0, 5, 0, 7], melody: ['0 0 .5,.5 1 .5,1 4 .5,1.5 5 .5,2 7 .5,2.5 8 .5,3 11 .5,3.5 12 .5', '0 12 3', '0 11 .5,.5 8 .5,1 7 .5,1.5 5 .5,2 4 .5,2.5 1 .5,3 0 1', '0 0 4'] },
+    },
+  },
+  // 🫖 Lahore rooms: the same scale, slow and cosy, with soft tabla
+  lahoreIn: {
+    key: 294, bpm: 84, meter: 4, drums: 'tabla', inst: 'reed', drone: true, calm: true,
+    form: ['A', 'B', 'A', 'B'],
+    sections: {
+      A: { chords: [0, 0, 5, 0], melody: ['0 7 2,2 8 1,3 7 1', '0 5 2,2 4 2', '0 4 1,1 5 1,2 7 2', '0 4 1,1 1 1,2 0 2'] },
+      B: { chords: [5, 7, 5, 0], melody: ['0 12 2,2 11 2', '0 8 1,1 7 1,2 5 2', '0 7 1,1 8 1,2 11 2', '0 12 4'] },
+    },
+  },
 };
+// chords in the Lahore scale: a bright major-ish triad with no minor thirds
 const MINOR = new Set([2, 4, 9]);
 const triad = r => [r, r + (MINOR.has(((r % 12) + 12) % 12) ? 3 : 4), r + 7];
 const parse = s => s ? s.split(',').map(n => n.trim().split(/\s+/)).filter(a => a[1] !== 'r').map(([b, n, l]) => ({ b: +b, n: +n, l: +l })) : [];
@@ -70,12 +92,25 @@ export const Music = {
     // bass on the strong beats
     for (let b = 0; b < song.meter; b += song.meter === 3 ? 3 : 2) T(hz(song.key, root - 24 + (b ? 7 : 0)), beat * 1.6, { type: 'sine', vol: 0.24, at: t0 + b * beat });
     if (song.meter === 3) for (const b of [1, 2]) T(hz(song.key, ch[b] - 12), beat * 0.6, { type: 'triangle', vol: 0.05, at: t0 + b * beat });
-    // melody
-    for (const n of sec.notes[i % sec.notes.length] || []) T(hz(song.key, n.n - (night ? 12 : 0)), beat * n.l * 0.95, { type: night ? 'sine' : 'triangle', vol: night ? 0.16 : 0.15, at: t0 + n.b * beat });
+    // a drone on the home note (harmonium and tanpura feel)
+    if (song.drone) { T(hz(song.key, -24), beat * song.meter, { type: 'sawtooth', vol: 0.018, at: t0 }); T(hz(song.key, -17), beat * song.meter, { type: 'triangle', vol: 0.03, at: t0 }); }
+    // melody (a reedy harmonium: a square wave plus a soft octave)
+    for (const n of sec.notes[i % sec.notes.length] || []) {
+      const f = hz(song.key, n.n - (night ? 12 : 0)), d = beat * n.l * 0.95, at = t0 + n.b * beat;
+      if (song.inst === 'reed') { T(f, d, { type: 'square', vol: night ? 0.035 : 0.045, at }); T(f * 2, d, { type: 'sine', vol: 0.04, at }); }
+      else T(f, d, { type: night ? 'sine' : 'triangle', vol: night ? 0.16 : 0.15, at });
+    }
     // counter-melody: a little arpeggio on the off-beats
     if (sec.counter && !night) for (let b = 0; b < song.meter; b++) T(hz(song.key, ch[(b + i) % 3] + 12), beat * 0.4, { type: 'sine', vol: 0.05, at: t0 + (b + 0.5) * beat });
-    // drums (daytime in town only)
-    if (!calm && secName !== 'intro') {
+    // 🥁 dhol (a deep "dha" and a sharp "ta", the bhangra bounce) and soft tabla
+    if (song.drums === 'dhol' && secName !== 'intro' && !night) {
+      for (const [b, k] of [[0, 'D'], [0.75, 't'], [1, 't'], [1.5, 'D'], [2, 'D'], [2.75, 't'], [3, 't'], [3.5, 't']]) {
+        if (k === 'D') T(95, 0.22, { vol: 0.45, slide: 0.6, at: t0 + b * beat });
+        else { T(420, 0.06, { type: 'triangle', vol: 0.1, slide: 0.8, at: t0 + b * beat }); N(0.05, { vol: 0.07, freq: 3000, filter: 'bandpass', q: 2, at: t0 + b * beat }); }
+      }
+    } else if (song.drums === 'tabla' || (song.drums === 'dhol' && night)) {
+      for (const [b, f] of [[0, 120], [1, 520], [1.5, 480], [2, 140], [3, 560], [3.5, 520]]) T(f, f < 200 ? 0.3 : 0.1, { type: 'sine', vol: f < 200 ? 0.22 : 0.07, slide: f < 200 ? 1.25 : 0.9, at: t0 + b * beat });
+    } else if (!calm && secName !== 'intro') {
       for (let b = 0; b < song.meter; b++) {
         if (b % 2 === 0) T(70, 0.16, { vol: 0.5, slide: 0.5, at: t0 + b * beat });
         else N(0.12, { vol: 0.12, freq: 1800, filter: 'bandpass', q: 1.2, at: t0 + b * beat });
