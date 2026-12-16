@@ -136,7 +136,9 @@ export class InteriorScene extends Scene {
       case 'story': return this.naniStory();
       case 'stars': { Audio.sfx('twinkle'); const n = 40 + Math.floor(Math.random() * 60); return toast(`✨ Ayesha: “${n}… ${n + 1}… there are too many to count! Look, the Big Dipper!”`, 'good'); }
       case 'owl': return this.owlStory();
-      case 'coop': Audio.sfx('whoosh'); return toast('🕊️ “Gutar-goo,” say the pigeons. Shabba khair (goodnight)!', 'good');
+      case 'coop': Audio.sfx('whoosh'); learnPhrase('ur', 'shab'); return toast('🕊️ “Gutar-goo,” say the pigeons. Shab bakhair (goodnight)!', 'good');
+      case 'view': { Audio.sfx('twinkle'); const st = lahoreSave(); (st.roofViews ||= []).includes(sp.id) || st.roofViews.push(sp.id); Save.write(); if (sp.id !== 'pigeon') learnPhrase('ur', 'khoobsurat', { quiet: st.roofViews.length > 1 }); return toast(`✨ ${sp.say}`, 'good'); }
+      case 'listen': { Audio.sfx('chime'); const st = lahoreSave(); st.roofListen = (st.roofListen || 0) + 1; Save.write(); return toast('🎵 You sit and listen. Far away: a rickshaw putt-putts, a dog barks, someone laughs on another roof. The city is sleepy and soft.', 'good'); }
       case 'sleepover': return this.sleepover();
       case 'food': Audio.sfx('boop'); return openFood(sp.menu, () => this.refreshCoins(), { free: sp.free });
       case 'quiz': Audio.sfx('boop'); return openPhrasebook(this.M.lang || 'ur');
@@ -194,7 +196,7 @@ export class InteriorScene extends Scene {
   flyHomeAsk() {
     const node = el(`<div class="screen overlay"><div class="panel center"><h2>✈️ Fly home?</h2><p>Your return ticket is already paid. Your trip ends and you fly back to Sky Port. You keep everything you earned, and Lahore will remember where you were.</p>
       <div class="row"><button class="btn ghost" data-no>Stay in Lahore</button><button class="btn green" data-yes>✈️ Fly home</button></div></div></div>`);
-    node.addEventListener('click', e => { if (e.target.closest('[data-no]')) UI.close(node); if (e.target.closest('[data-yes]')) { UI.close(node); flyHome(this.game); } });
+    node.addEventListener('click', e => { if (e.target.closest('[data-no]')) UI.close(node); if (e.target.closest('[data-yes]')) { UI.close(node); learnPhrase('ur', 'phirmilenge', { quiet: true }); toast('👋 Officer Hina: “Phir milenge! See you again!”', 'good'); flyHome(this.game); } });
     UI.overlay(node);
   }
   trophies() {
@@ -229,11 +231,12 @@ export class InteriorScene extends Scene {
   // 😴 the sleepover: sleep under the stars, wake up to breakfast with the family
   sleepover() {
     Audio.sfx('yawn');
-    const node = el(`<div class="screen overlay sleep-fade"><div class="panel look-panel"><h2>😴 Shabba khair!</h2><p>You lie on the charpai under the stars. The city hums softly. Zzz…</p></div></div>`);
+    const node = el(`<div class="screen overlay sleep-fade"><div class="panel look-panel"><h2>😴 Shab bakhair!</h2><p>You lie on the charpai under the stars. The city hums softly. Zzz…</p></div></div>`);
     UI.overlay(node);
     setTimeout(() => {
       node.querySelector('.panel').innerHTML = `<h2>🌅 Subah bakhair! Good morning!</h2><p>Nani made paratha and chai for everyone. Ali has a sleepy face. Badal the goat is eating your slipper!</p><p class="stamp-new">⭐ Rooftop Sleepover sticker!</p><div class="row"><button class="btn green" data-ok>☕ Breakfast!</button></div>`;
       Audio.sfx('fanfare');
+      learnPhrase('ur', 'subah', { quiet: true });
       const st = lahoreSave(); st.sleepover = (st.sleepover || 0) + 1; ['paratha', 'chai'].forEach(f => { if (!st.food.tasted.includes(f)) st.food.tasted.push(f); }); Save.write();
       const ms = Save.data.myWorld.maps?.lahore; if (ms) ms.clock = 7 * 60;
       node.querySelector('[data-ok]').onclick = () => UI.close(node);
@@ -320,7 +323,8 @@ export class InteriorScene extends Scene {
     if (R.night) {   // stars and the moon over the rooftop
       for (let i = 0; i < 90; i++) { const sx = (i * 137.5) % R.width, sy = (i * 61) % (floorY * 0.8); ctx.globalAlpha = 0.5 + Math.sin(t * 2 + i) * 0.4; ctx.fillStyle = '#FFF6C0'; ell(ctx, sx, sy, 1.6, 1.6); ctx.fill(); }
       ctx.globalAlpha = 1; ctx.fillStyle = '#FFF4C4'; ell(ctx, R.width * 0.7, floorY * 0.18, 34, 34); ctx.fill(); ctx.fillStyle = '#1E2350'; ell(ctx, R.width * 0.7 + 14, floorY * 0.16, 30, 30); ctx.fill();
-      ctx.fillStyle = '#2A2F63'; for (let x = 0; x < R.width; x += 160) { const bh = 60 + (x * 7 % 50); ctx.fillRect(x, floorY - 14 - bh, 130, bh); ctx.fillStyle = '#FFD84D'; ctx.fillRect(x + 30, floorY - bh, 10, 10); ctx.fillStyle = '#2A2F63'; }
+      if (R.skyline) skyline(ctx, R.width, floorY, t);
+      else for (let x = 0; x < R.width; x += 160) { const bh = 60 + (x * 7 % 50); ctx.fillStyle = '#2A2F63'; ctx.fillRect(x, floorY - 14 - bh, 130, bh); ctx.fillStyle = '#FFD84D'; ctx.fillRect(x + 30, floorY - bh, 10, 10); ctx.fillStyle = '#2A2F63'; }
     }
     ctx.fillStyle = R.trim; ctx.fillRect(0, floorY - 14, R.width, 14);
     if (R.style === 'lahore') for (let x = 10; x < R.width; x += 28) { ctx.fillStyle = ['#FFD84D', '#E25C5C', '#5BC0FF', '#fff'][(x / 28 | 0) % 4]; ell(ctx, x, floorY - 7, 4, 4); ctx.fill(); }
@@ -443,4 +447,28 @@ function lahoreWall(ctx, z, fy, t) {
   ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, ly); ctx.stroke();
   ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly); ctx.lineTo(lx + 8, ly + 26); ctx.lineTo(lx - 8, ly + 26); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(255,220,120,.25)'; ell(ctx, lx, ly + 20, 40, 30); ctx.fill();
+}
+
+// 🌃 the old city at night from the secret rooftop: domes, minarets, the Fort wall and the Minar, all lit up
+function skyline(ctx, W, fy, t) {
+  const base = fy - 14;
+  ctx.fillStyle = '#262B5E'; for (let x = 0; x < W; x += 90) { const bh = 40 + (x * 13 % 45); ctx.fillRect(x, base - bh, 80, bh); }
+  ctx.fillStyle = '#FFD84D'; for (let x = 10; x < W; x += 45) { if ((x * 7) % 3) continue; ctx.globalAlpha = 0.6 + Math.sin(t * 1.5 + x) * 0.3; ctx.fillRect(x, base - 20 - (x * 11 % 25), 6, 8); } ctx.globalAlpha = 1;
+  const glow = (x, y, r) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,220,140,.45)'); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  // the mosque: three white domes and four minarets
+  const mx = 380; glow(mx, base - 90, 190);
+  ctx.fillStyle = '#F4EAD8'; ctx.fillRect(mx - 130, base - 70, 260, 70);
+  for (const [dx, r] of [[-70, 28], [0, 42], [70, 28]]) { ctx.beginPath(); ctx.arc(mx + dx, base - 70, r, Math.PI, 0); ctx.fill(); ctx.fillRect(mx + dx - 1.5, base - 70 - r - 16, 3, 16); }
+  for (const dx of [-150, -120, 120, 150]) { ctx.fillRect(mx + dx - 6, base - 150, 12, 150); ctx.beginPath(); ctx.arc(mx + dx, base - 150, 9, Math.PI, 0); ctx.fill(); }
+  // the Fort: a long gold-lit wall with towers
+  const fx = 660; glow(fx, base - 50, 170);
+  ctx.fillStyle = '#E3B27A'; ctx.fillRect(fx - 140, base - 55, 280, 55); for (let i = -140; i < 140; i += 22) ctx.fillRect(fx + i, base - 63, 12, 8);
+  for (const dx of [-140, -40, 60, 140]) { ctx.beginPath(); ctx.arc(fx + dx, base - 55, 18, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(fx + dx - 18, base - 55, 36, 55); }
+  // the Minar
+  const nx = 1220; glow(nx, base - 120, 160);
+  ctx.fillStyle = '#F7F4EE'; ctx.beginPath(); ctx.moveTo(nx - 14, base); ctx.lineTo(nx - 6, base - 190); ctx.lineTo(nx + 6, base - 190); ctx.lineTo(nx + 14, base); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(nx - 9, base - 190); ctx.quadraticCurveTo(nx, base - 222, nx + 9, base - 190); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(nx - 50, base); ctx.lineTo(nx - 25, base - 30); ctx.lineTo(nx + 25, base - 30); ctx.lineTo(nx + 50, base); ctx.fill();
+  // a few late kites drifting (just paper and cotton string, asleep in the sky)
+  for (let i = 0; i < 3; i++) { const kx = 200 + i * 520 + Math.sin(t * 0.3 + i) * 20, ky = 70 + i * 25; ctx.fillStyle = ['#E25C5C', '#FFD84D', '#7FD17A'][i]; ctx.beginPath(); ctx.moveTo(kx, ky - 10); ctx.lineTo(kx + 8, ky); ctx.lineTo(kx, ky + 10); ctx.lineTo(kx - 8, ky); ctx.fill(); }
 }

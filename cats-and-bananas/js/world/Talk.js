@@ -12,6 +12,7 @@ import { Platform } from '../platform/Platform.js';
 import { Quests } from './QuestLayer.js';
 import { MAPS, ALL_QUESTS } from './maps.js';
 import { learn, phraseById, LANG } from './Phrases.js';
+import { postcardEvent } from './PostcardUI.js';
 
 // turn learn/game keys into flags the dialogue system already understands
 function prep(script) {
@@ -28,7 +29,7 @@ function prep(script) {
 export function learnPhrase(lang, id, { quiet = false } = {}) {
   const ph = phraseById(lang, id); if (!ph) return false;
   const first = learn(Save.data.mine.phrases, lang, id);
-  Save.write();
+  Save.write(); postcardEvent({ type: 'phrase', id });
   if (first && !quiet) {
     Audio.sfx('chime');
     toast(`📗 New ${LANG[lang]?.name || ''} phrase: ${ph.roman} = ${ph.en}`, 'gold');

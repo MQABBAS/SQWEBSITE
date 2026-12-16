@@ -6,6 +6,7 @@ import { toast } from '../ui/Toast.js';
 import { Economy } from '../systems/EconomySystem.js';
 import { ALL_QUESTS as QUESTS, ALL_QUEST_TALKS as QUEST_TALKS, questMap } from './maps.js';
 import { startQuest, handleEvent, currentStep, atStep } from '../sim/Quests.js';
+import { postcardEvent } from './PostcardUI.js';
 
 const listeners = new Set();
 
@@ -38,6 +39,7 @@ export const Quests = {
     return null;
   },
   event(ev) {
+    postcardEvent(ev);
     const res = handleEvent(this.state, QUESTS, ev);
     if (!res.length) return res;
     for (const r of res) {

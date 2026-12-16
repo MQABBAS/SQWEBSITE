@@ -19,6 +19,7 @@ import { PRICE, fmt, FREE_CITIES as FREE } from '../world/Travel.js';
 import { photosHtml, deletePhoto } from '../world/PhotoMode.js';
 import { VISA, timeLeft } from '../world/Visa.js';
 import { Nav } from './nav.js';
+import { postcardToday, postcardDone } from '../world/PostcardUI.js';
 import { LAHORE_STAMPS } from '../world/data/lahore.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
@@ -85,11 +86,17 @@ const APPS = [
 
 // game: the running Game; opts.isle = the island you're standing on
 // 🇵🇰 the Lahore pages of the passport: 10 landmark stamps, golden bananas and sticker books
+function lahorePostcard() {
+  if (!Save.data.games?.lahore) return '';
+  const list = postcardToday(), done = postcardDone(), n = Save.data.games.lahore.postcard?.cards || 0;
+  return `<h4>📮 Lahore postcard</h4><div class="ph-card lh-postcard">${done ? '✅ Today’s Lahore postcard is done. A new one comes tomorrow!' : list.map(t => `<div class="ph-row static"><span>${t.have >= t.n ? '✅' : t.icon}</span><div><b>${esc(t.text)}</b><small>${t.n > 1 ? `${t.have} of ${t.n}` : t.have ? 'done' : 'in Lahore, any time today'}</small></div></div>`).join('')}
+    <small>All three = 🪙 30 and a postcard · you have ${n} · never a penalty for missing a day</small></div>`;
+}
 function lahoreStamps() {
   const g = Save.data.games?.lahore; if (!g) return '';
   const st = g.stamps || [], got = LAHORE_STAMPS.filter(s => st.includes(s[0])).length;
   return `<h4>🇵🇰 Lahore · ${got} of ${LAHORE_STAMPS.length} stamps</h4><div class="ph-stamps">${LAHORE_STAMPS.map(([id, icon, name]) => `<div class="ph-stamp ${st.includes(id) ? 'got' : ''}"><span>${st.includes(id) ? icon : '❔'}</span><small>${esc(name)}</small></div>`).join('')}</div>
-    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'} · 👩‍🍳 Made: <b>${(g.made || []).length} of 5</b> · ❤️ Family helps: <b>${(g.family || []).length}</b>${g.sleepover ? ' · 🌙 Rooftop sleepover ⭐' : ''}</p>
+    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'} · 👩‍🍳 Made: <b>${(g.made || []).length} of 5</b> · ❤️ Family helps: <b>${(g.family || []).length}</b>${g.sleepover ? ' · 🌙 Rooftop sleepover ⭐' : ''} · 🏮 Old coins: <b>${(g.oldCoins || []).length} of 8</b>${g.kiteCupWon ? ' · 🏆 Park Kite Cup' : ''}${g.roofViews?.length ? ' · 🕊️ Secret rooftop found' : ''} · 📮 Postcards: <b>${g.postcard?.cards || 0}</b></p>
     ${(g.mehndi || []).length ? `<h4>✋ Your mehndi designs</h4><div class="ph-stamps">${g.mehndi.map(u => `<div class="ph-stamp got"><img src="${u}" alt="Mehndi design" width="56" height="56"></div>`).join('')}</div>` : ''}`;
 }
 
@@ -152,6 +159,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
           ${d.claimed ? '✅ All done for today. Come back tomorrow (no rush!)' : d.games.map(id => { const g = gameById(id); return `<button class="ph-row" data-play="${id}"><span>${d.played.includes(id) ? '✅' : g.icon}</span><div><b>Play ${esc(g.name)}</b><small>${esc(g.place || '')}</small></div></button>`; }).join('')
             + (done ? `<button class="btn small gold" data-claim>Claim ⭐ +${d.reward}</button>` : `<small>Both done = ⭐ +${d.reward}</small>`)}
         </div>
+        ${lahorePostcard()}
         <h4>💼 Careers (open in the World Tour)</h4>
         ${CAREERS.map(c => `<div class="ph-row static"><span>${c.icon}</span><div><b>${c.name} · ${c.missions} missions</b><small>${esc(c.blurb)}</small></div><em>🔒</em></div>`).join('')}`;
     },
