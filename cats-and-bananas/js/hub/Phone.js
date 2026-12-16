@@ -16,6 +16,7 @@ import { openProfiles } from './Profiles.js';
 import { World, worldSave, ISLANDS, CITIES, CAREERS, BREAK_CHOICES } from './World.js';
 import { toast } from '../ui/Toast.js';
 import { PRICE, fmt, FREE_CITIES as FREE } from '../world/Travel.js';
+import { photosHtml, deletePhoto } from '../world/PhotoMode.js';
 import { VISA, timeLeft } from '../world/Visa.js';
 import { Nav } from './nav.js';
 
@@ -78,7 +79,7 @@ export function onVisaEvents(game, events) {
 const APPS = [
   ['map', '🗺️', 'Map'], ['games', '🎮', 'Games'], ['news', '🗞️', 'Banana News'], ['passport', '📒', 'Passport'],
   ['missions', '📋', 'Missions'], ['friends', '👫', 'Friends'], ['wardrobe', '👗', 'Wardrobe'], ['pets', '🐾', 'Pets'],
-  ['shop', '🛒', 'Shop'], ['journal', '📖', 'Journal'], ['settings', '⚙️', 'Settings'], ['parents', '👪', 'Parents'],
+  ['shop', '🛒', 'Shop'], ['journal', '📖', 'Journal'], ['photos', '📷', 'Photos'], ['settings', '⚙️', 'Settings'], ['parents', '👪', 'Parents'],
 ];
 
 // game: the running Game; opts.isle = the island you're standing on
@@ -124,6 +125,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return `<div class="ph-news-top">🍌 <b>BANANA NEWS</b> <small>with Penny Peel</small></div>` +
         World.news().map(n => `<div class="ph-story"><span>${n.icon}</span><div><b>${esc(n.head)}</b><small>${esc(n.sub)}</small></div></div>`).join('');
     },
+    photos() { return photosHtml(); },
     passport() {
       const p = World.stamps(), got = [...p.isles, ...p.games].filter(x => x.got).length, all = p.isles.length + p.games.length + p.cities.length;
       const stamp = x => `<div class="ph-stamp ${x.got ? 'got' : ''}" title="${esc(x.name)}"><span>${x.got ? (x.icon || x.flag) : '❔'}</span><small>${esc(x.name)}</small></div>`;
@@ -190,6 +192,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     if (b.classList.contains('ph-x')) { close(); return; }
     if (b === back) { show('home'); return; }
     const d = b.dataset;
+    if (d.del) { deletePhoto(d.del); show('photos'); return; }
     if (d.app) {
       const ext = { wardrobe: openWardrobe, pets: openPetDen, journal: openJournal,
         shop: () => openShop(() => game.go('hub')), settings: () => openSettings({ onReset: () => game.go('title') }) }[d.app];
