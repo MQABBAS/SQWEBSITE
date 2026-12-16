@@ -1,5 +1,6 @@
 // 🛫 Fly! rules (pure, no DOM): routes, how a route is laid out, plane flying physics,
 // landing grades and stars. The plane's Hangar parts (via flightSpec) change how it flies.
+import { FREE_CITIES } from '../../world/Travel.js';
 
 export const H = 540, CEIL = 40, GROUND = 480, PLANE_R = 20;
 export const RUNWAY_LEN = 1500, APPROACH = 1300;
@@ -7,7 +8,7 @@ export const RUNWAY_LEN = 1500, APPROACH = 1300;
 export const ROUTES = [
   { id: 'banana', name: 'Banana Island', icon: '🏝️', theme: 'banana', len: 14000, g: 1, wind: 0, amp: 70, hills: 30, obs: ['gull'], needs: 0 },
   { id: 'sunny', name: 'Sunny Isle', icon: '🌴', theme: 'sunny', len: 15000, g: 1, wind: 0, amp: 90, hills: 45, obs: ['balloon', 'gull'], needs: 0 },
-  { id: 'lahore', name: 'Lahore', icon: '🕌', theme: 'lahore', len: 16000, g: 1, wind: 0, amp: 80, hills: 10, obs: ['kite', 'pigeon', 'minaret'], needs: 3 },
+  { id: 'lahore', name: 'Lahore', icon: '🕌', theme: 'lahore', len: 16000, g: 1, wind: 0, amp: 80, hills: 10, obs: ['kite', 'pigeon', 'minaret'], needs: 3, city: true },
   { id: 'snow', name: 'Snowy Peak', icon: '🏔️', theme: 'snow', len: 16500, g: 1.1, wind: 45, amp: 60, hills: 0, mountains: true, obs: ['storm', 'gull'], needs: 6 },
   { id: 'jungle', name: 'Jungle Falls', icon: '🦜', theme: 'jungle', len: 17000, g: 1, wind: 0, amp: 110, hills: 70, obs: ['parrot', 'storm', 'balloon'], needs: 9 },
   { id: 'moon', name: 'The Moon', icon: '🌙', theme: 'moon', len: 17000, g: 0.35, wind: 0, amp: 140, hills: 25, obs: ['asteroid'], needs: 12, engine: 'rocket' },
@@ -182,7 +183,7 @@ export const totalStars = v => Object.values(v?.stars || {}).reduce((a, b) => a 
 // is a route open? { ok, why: 'stars' | 'engine', need }
 export function isOpen(id, v, plane) {
   const R = routeById(id); if (!R) return { ok: false, why: 'none' };
-  if (totalStars(v) < R.needs) return { ok: false, why: 'stars', need: R.needs };
+  if (totalStars(v) < R.needs && !(FREE_CITIES && R.city)) return { ok: false, why: 'stars', need: R.needs };
   if (R.engine && plane?.engine !== R.engine) return { ok: false, why: 'engine' };
   return { ok: true };
 }

@@ -579,6 +579,7 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 .fl-boost { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); width: calc(var(--gb) * 1.6); height: calc(var(--gb) * 1.6); border-radius: 50%; border: 4px solid var(--brown); background: rgba(255, 246, 229, .92); font-size: calc(var(--gb) * .7); pointer-events: auto; overflow: hidden; touch-action: none; box-shadow: 0 4px 0 rgba(74, 59, 42, .35); cursor: pointer; }
 .fl-boost i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255, 138, 61, .45); z-index: -1; }
 .fl-boost { isolation: isolate; }
+.fl-skip { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); pointer-events: auto; z-index: 2; }
 .fl-boost.on { background: #FFD84D; transform: scale(1.06); }
 .fl-tip { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 10px); }
 .fl-done { width: min(560px, 96vw); max-height: 94vh; overflow-y: auto; }
