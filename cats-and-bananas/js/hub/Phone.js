@@ -86,6 +86,20 @@ const APPS = [
 
 // game: the running Game; opts.isle = the island you're standing on
 // 🇵🇰 the Lahore pages of the passport: 10 landmark stamps, golden bananas and sticker books
+// 💬 ready-written messages from Lahore friends (no typing, no strangers): they change as you play
+function lahoreMessages() {
+  const g = Save.data.games?.lahore; if (!g) return '';
+  const m = [];
+  if (!(g.family || []).length) m.push(['🧕', 'Ayesha', 'Nani made kheer! Come over? 🍮 (Ayesha’s home, in the Walled City)']);
+  else if (!g.sleepover) m.push(['🧕', 'Ayesha', 'Abbu says you can sleep over on our roof! Help us once more and come up 🌙']);
+  else m.push(['🧕', 'Ayesha', 'Last night was SO fun. Ullu the owl says hooo! 🦉']);
+  if (!g.kiteCupWon) m.push(['🪁', 'Bilal', 'The Park Kite Cup is on! Cotton string only, see you in the park 🏆']);
+  if (!g.mapPiece) m.push(['🪁', 'Bilal', 'Dadi Jaan keeps talking about a golden banana map… come and ask me about it! 🗺️']);
+  else m.push(['🦚', 'Raja', '(A feather arrives in the post.) Five more pieces, friend. 🗺️']);
+  if (!(g.haveli || []).length) m.push(['👳', 'Dada Ji', 'There is a room for you in the old haveli by the dhaba. Make it yours! 🏠']);
+  if (!g.school) m.push(['👩‍🏫', 'Miss Farah', 'Ayesha says you’d like to visit our school. Alif, bay, pay! 🏫']);
+  return `<h4>💬 Messages from Lahore</h4>${m.map(([f, n, t]) => `<div class="ph-row static"><span>${f}</span><div><b>${esc(n)}</b><small>${esc(t)}</small></div></div>`).join('')}`;
+}
 function lahorePostcard() {
   if (!Save.data.games?.lahore) return '';
   const list = postcardToday(), done = postcardDone(), n = Save.data.games.lahore.postcard?.cards || 0;
@@ -96,7 +110,7 @@ function lahoreStamps() {
   const g = Save.data.games?.lahore; if (!g) return '';
   const st = g.stamps || [], got = LAHORE_STAMPS.filter(s => st.includes(s[0])).length;
   return `<h4>🇵🇰 Lahore · ${got} of ${LAHORE_STAMPS.length} stamps</h4><div class="ph-stamps">${LAHORE_STAMPS.map(([id, icon, name]) => `<div class="ph-stamp ${st.includes(id) ? 'got' : ''}"><span>${st.includes(id) ? icon : '❔'}</span><small>${esc(name)}</small></div>`).join('')}</div>
-    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'} · 👩‍🍳 Made: <b>${(g.made || []).length} of 5</b> · ❤️ Family helps: <b>${(g.family || []).length}</b>${g.sleepover ? ' · 🌙 Rooftop sleepover ⭐' : ''} · 🏮 Old coins: <b>${(g.oldCoins || []).length} of 8</b>${g.kiteCupWon ? ' · 🏆 Park Kite Cup' : ''}${g.roofViews?.length ? ' · 🕊️ Secret rooftop found' : ''} · 📮 Postcards: <b>${g.postcard?.cards || 0}</b></p>
+    <p class="ph-note">🍌 Golden bananas: <b>${g.golden || 0} of 100</b> · 🏛️ Museum stickers: <b>${g.museum?.length || 0}</b> · 🦒 Zoo stickers: <b>${g.zoo?.length || 0}</b> · 🛍️ Bag: ${(g.bag || []).length ? (g.bag || []).length + ' things' : 'empty'} · 👩‍🍳 Made: <b>${(g.made || []).length} of 5</b> · ❤️ Family helps: <b>${(g.family || []).length}</b>${g.sleepover ? ' · 🌙 Rooftop sleepover ⭐' : ''} · 🏮 Old coins: <b>${(g.oldCoins || []).length} of 8</b>${g.kiteCupWon ? ' · 🏆 Park Kite Cup' : ''}${g.roofViews?.length ? ' · 🕊️ Secret rooftop found' : ''} · 📮 Postcards: <b>${g.postcard?.cards || 0}</b> · 🗺️ Golden Banana Map: <b>${g.mapPiece ? 1 : 0} of 6</b> · 📚 Books: ${(g.books || []).length} · 🏠 Haveli things: ${(g.haveli || []).length}</p>
     ${(g.mehndi || []).length ? `<h4>✋ Your mehndi designs</h4><div class="ph-stamps">${g.mehndi.map(u => `<div class="ph-stamp got"><img src="${u}" alt="Mehndi design" width="56" height="56"></div>`).join('')}</div>` : ''}`;
 }
 
@@ -165,7 +179,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     },
     friends() {
       const profiles = Save.profiles();
-      return `<h4>🛋️ Play together on this device</h4>
+      return `${lahoreMessages()}<h4>🛋️ Play together on this device</h4>
         <button class="ph-row" data-play="party"><span>🎉</span><div><b>Party Pack · 1–4 players</b><small>Sumo, surfing, star catching and more, all on one screen.</small></div></button>
         <button class="ph-row" data-play="guess"><span>🖍️</span><div><b>Draw & Guess · 2–8 players</b><small>One draws, everyone shouts guesses.</small></div></button>
         <h4>👫 Who plays on this device</h4>

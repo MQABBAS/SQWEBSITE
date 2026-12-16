@@ -45,6 +45,8 @@ export class InteriorScene extends Scene {
     const s = Save.data;
     if (!s.hero) { this.game.go('select'); return; }
     this.room = ROOMS[this.data.room] || ROOMS.home;
+    // decorations you haven't bought yet stay hidden
+    if (this.room.spots.some(sp => sp.decor)) { const own = lahoreSave().haveli || []; this.room = { ...this.room, spots: this.room.spots.filter(sp => !sp.decor || own.includes(sp.decor)) }; }
     this.roomId = ROOMS[this.data.room] ? this.data.room : 'home';
     this.mapId = this.room.map || 'banana'; this.M = MAPS[this.mapId];
     Nav.origin = 'town'; Nav.map = this.mapId;
@@ -138,6 +140,16 @@ export class InteriorScene extends Scene {
       case 'owl': return this.owlStory();
       case 'coop': Audio.sfx('whoosh'); learnPhrase('ur', 'shab'); return toast('🕊️ “Gutar-goo,” say the pigeons. Shab bakhair (goodnight)!', 'good');
       case 'view': { Audio.sfx('twinkle'); const st = lahoreSave(); (st.roofViews ||= []).includes(sp.id) || st.roofViews.push(sp.id); Save.write(); if (sp.id !== 'pigeon') learnPhrase('ur', 'khoobsurat', { quiet: st.roofViews.length > 1 }); return toast(`✨ ${sp.say}`, 'good'); }
+      case 'decor': return this.decorShop();
+      case 'photowall': return this.photoWall();
+      case 'neighbour': {
+        const st = lahoreSave(), n = (st.haveli || []).length;
+        if (n < 2) { Audio.sfx('boop'); return toast('🚪 Nobody yet… Decorate your room a little (2 things) and the neighbours will come to say hello!'); }
+        const visits = [['Auntie Shazia', 'samosa', '🥟 Auntie Shazia brings hot samosas: “Welcome to the lane, beta!”'], ['Dada Ji', 'jalebi', '🍯 Dada Ji brings sticky jalebi and tells you about the old gates.'], ['Ayesha', 'kheer', '🍮 Ayesha brings Nani’s kheer in a little bowl. “Your room is so pretty!”']];
+        const [, food, say] = visits[(st.neighbours = (st.neighbours || 0) + 1) % visits.length];
+        if (!st.food.tasted.includes(food)) st.food.tasted.push(food); Save.write(); Audio.sfx('nom');
+        return toast(`${say} 😋`, 'good');
+      }
       case 'listen': { Audio.sfx('chime'); const st = lahoreSave(); st.roofListen = (st.roofListen || 0) + 1; Save.write(); return toast('🎵 You sit and listen. Far away: a rickshaw putt-putts, a dog barks, someone laughs on another roof. The city is sleepy and soft.', 'good'); }
       case 'sleepover': return this.sleepover();
       case 'food': Audio.sfx('boop'); return openFood(sp.menu, () => this.refreshCoins(), { free: sp.free });
@@ -241,6 +253,32 @@ export class InteriorScene extends Scene {
       const ms = Save.data.myWorld.maps?.lahore; if (ms) ms.clock = 7 * 60;
       node.querySelector('[data-ok]').onclick = () => UI.close(node);
     }, 1800);
+  }
+  // 🏠 buy decorations for your haveli room (they appear in the room)
+  decorShop() {
+    const st = lahoreSave(); st.haveli ||= [];
+    const ITEMS = [['lights', '💡', 'Fairy lights', 15], ['chest', '🧰', 'Truck-art chest', 25], ['cushions', '🛋️', 'Embroidered cushions', 15], ['plant', '🪴', 'A plant', 10], ['lantern', '🏮', 'Brass lantern', 20]];
+    const draw = () => `<div class="panel has-close food-panel"><button class="close-x" aria-label="Close">✕</button><h2>🏠 Decorate your room</h2>
+      <div class="food-list">${ITEMS.map(([id, ic, nm, pr]) => `<button class="food-item ${st.haveli.includes(id) ? 'tasted' : ''}" data-d="${id}"><span>${ic}</span><b>${esc(nm)}</b><small>${st.haveli.includes(id) ? '✓ in your room' : `🪙 ${pr}`}</small></button>`).join('')}</div>
+      <p class="muted">Things you buy appear in your room. Decorate 2 and the neighbours visit!</p></div>`;
+    const node = el(`<div class="screen overlay">${draw()}</div>`);
+    node.addEventListener('click', e => {
+      if (e.target.closest('.close-x')) { UI.close(node); this.game.go('interior', { room: this.roomId, x: this.p.x }); return; }
+      const id = e.target.closest('[data-d]')?.dataset.d; if (!id || st.haveli.includes(id)) return;
+      const it = ITEMS.find(i => i[0] === id); if (!Economy.spend(it[3])) { Audio.sfx('oops'); toast(`🪙 You need ${it[3]} coins.`); return; }
+      st.haveli.push(id); Save.write(); Audio.sfx('chime'); this.refreshCoins?.(); toast(`${it[1]} ${it[2]} is in your room now!`, 'good'); node.innerHTML = draw();
+    });
+    UI.overlay(node);
+  }
+  photoWall() {
+    const st = lahoreSave(), got = [
+      st.cricket?.won?.includes(10) && '🏆 Lahore Cup (cricket)', st.kiteCupWon && '🪁 Park Kite Cup', st.sleepover && '🌙 Rooftop sleepover', st.wheelPhoto && '🎡 Top of the Ferris wheel',
+      st.mapPiece && '🗺️ Golden Banana Map piece', (st.oldCoins || []).length >= 8 && '🏮 All 8 old coins', st.mirrors && '✨ Sheesh Mahal sparkles', st.school && '🏫 School day with Ayesha',
+      (st.talent || []).length && '🎤 Talent night', st.roofViews?.length && '🕊️ The secret rooftop',
+    ].filter(Boolean);
+    Audio.sfx('twinkle');
+    const node = el(`<div class="screen overlay"><div class="panel look-panel"><h2>🖼️ Your photo wall</h2>${got.length ? `<ul class="photo-wall">${got.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '<p>Empty frames… for now! Win cups, find secrets and make friends to fill them.</p>'}<div class="row"><button class="btn green" data-ok>👍 Nice!</button></div></div></div>`);
+    node.querySelector('[data-ok]').onclick = () => UI.close(node); UI.overlay(node);
   }
   kiteShop() {
     const st = lahoreSave(); st.kites ||= ['red']; st.kite ||= 'red';

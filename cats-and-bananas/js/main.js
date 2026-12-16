@@ -58,6 +58,8 @@ import { PaintScene } from './games/lahore/PaintScene.js';
 import { KheerScene, MarblesScene, RickshawScene } from './games/lahore/FamilyScenes.js';
 import { KabaddiScene, PoloScene, GilliScene } from './games/lahore/SportScenes.js';
 import { LanternScene } from './games/lahore/LanternScene.js';
+import { FunParkScene, HockeyScene, GarlandScene } from './games/lahore/ParkScenes.js';
+import { SchoolScene, TalentScene, MirrorScene } from './games/lahore/SchoolScenes.js';
 import { Nav } from './hub/nav.js';
 import './core/Music.js';
 
@@ -118,6 +120,7 @@ async function start() {
     museum: MuseumScene, fountains: FountainScene, zoo: ZooScene, bargain: BargainScene, metro: MetroScene, tonga: TongaScene, boats: BoatScene,
     cook: CookScene, tailor: TailorScene, paint: PaintScene, kheer: KheerScene, marbles: MarblesScene, fixride: RickshawScene,
     kabaddi: KabaddiScene, polo: PoloScene, gilli: GilliScene, lantern: LanternScene,
+    funpark: FunParkScene, hockey: HockeyScene, garland: GarlandScene, school: SchoolScene, talent: TalentScene, mirrors: MirrorScene,
   });
   // 🚶 while you explore the town, games that go "back to the island" come back to the town
   game.redirect = (name, data) => {

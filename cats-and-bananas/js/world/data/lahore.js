@@ -86,6 +86,18 @@ export const LAHORE = {
     { id: 'gilli', kind: 'game', game: 'gilli', name: 'Gilli-danda lane', icon: '🥢', cx: 1100, by: 1560, w: 60, h: 30, color: '#D9A066', sign: true },
     { id: 'fortgate', kind: 'game', game: 'lantern', name: 'A small door in the Fort wall', icon: '🏮', cx: 2760, by: 760, w: 60, h: 30, color: '#FF8A3D', sign: true },
     { id: 'secretroof', kind: 'secret', room: 'secretRoof', name: 'A ladder up a haveli', icon: '🪜', cx: 1050, by: 1050, w: 60, h: 30, color: '#7FB6E8', sign: true },
+    { id: 'funpark', kind: 'game', game: 'funpark', name: 'Fun park', icon: '🎡', cx: 3000, by: 2250, w: 60, h: 30, color: '#FF8FB1', sign: true },
+    { id: 'hockey', kind: 'game', game: 'hockey', name: 'Hockey stadium', icon: '🏑', cx: 4980, by: 2760, w: 60, h: 30, color: '#3FAE5A', sign: true },
+    { id: 'flowers', kind: 'game', game: 'garland', name: 'Flower market', icon: '🌺', cx: 2560, by: 1560, w: 60, h: 30, color: '#FF9F1C', sign: true },
+    { id: 'school', kind: 'game', game: 'school', name: 'Ayesha’s school', icon: '🏫', cx: 600, by: 1520, w: 60, h: 30, color: '#BFE3FF', sign: true, locked: 'lahore' },
+    { id: 'talent', kind: 'game', game: 'talent', name: 'Community hall (talent night)', icon: '🎤', cx: 2700, by: 1980, w: 60, h: 30, color: '#B57BFF', sign: true },
+    { id: 'funrun', kind: 'game', game: 'funrun', data: { funrun: true }, name: 'Lahore Fun Run start', icon: '🏃', cx: 3420, by: 2050, w: 60, h: 30, color: '#FFD84D', sign: true },
+    { id: 'books', kind: 'books', name: 'The old book bazaar', icon: '📚', cx: 2250, by: 1950, w: 60, h: 30, color: '#C9A27A', sign: true },
+    { id: 'sheesh', kind: 'game', game: 'mirrors', name: 'Sheesh Mahal (mirror palace)', icon: '✨', cx: 1980, by: 780, w: 60, h: 30, color: '#BFE3FF', sign: true },
+    { id: 'elephant', kind: 'story', story: 'elephant', name: 'The Elephant Steps', icon: '🐘', cx: 2450, by: 790, w: 60, h: 30, color: '#E3B27A', sign: true },
+    { id: 'lightshow', kind: 'story', story: 'lightshow', name: 'Fort light show (evenings)', icon: '💡', cx: 2150, by: 800, w: 60, h: 30, color: '#7A5CFF', sign: true },
+    { id: 'raja', kind: 'raja', name: 'Raja the old peacock', icon: '🦚', cx: 4500, by: 1640, w: 60, h: 30, color: '#2E9E9E', sign: true },
+    { id: 'haveli', kind: 'room', room: 'myHaveli', name: 'Your haveli room', icon: '🏠', cx: 1450, by: 1100, w: 60, h: 30, color: '#E9B98C', sign: true },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
   // spots people walk to (no door). r = how big the spot is.
@@ -230,6 +242,17 @@ export const TALKS_LHR = {
 
 // 📋 Lahore quests. do: talk | take | zone | enter | interact | cutscene | ride | game
 export const QUESTS_LHR = {
+  // 🗺️ Lahore's piece of the Golden Banana Map (the big story across all the cities)
+  mappiece: {
+    title: 'The Golden Banana Map', icon: '🗺️', ask: 'My Dadi Jaan has a torn old map with a golden banana on it! She says the missing corner is hidden in Lahore. The clues are at the Fort, the mirror palace and the Shalimar fountains. Will you look?',
+    steps: [
+      { do: 'game', id: 'lantern', text: 'Clue 1: search the lantern tunnel under the Old Fort 🏮', where: 'fortgate' },
+      { do: 'game', id: 'mirrors', text: 'Clue 2: light up the Sheesh Mahal mirrors ✨', where: 'sheesh' },
+      { do: 'game', id: 'fountains', text: 'Clue 3: play the fountain tune at Shalimar ⛲', where: 'shalimar' },
+      { do: 'interact', id: 'raja', text: 'Meet Raja, the old peacock in the Shalimar gardens 🦚', where: 'raja' },
+    ],
+    reward: { coins: 200 },
+  },
   lahore: {
     title: 'Welcome to Lahore', icon: '🇵🇰',
     steps: [
@@ -303,7 +326,7 @@ export const QUEST_TALKS_LHR = {
 };
 
 // who gives which help quest (first chat starts it)
-export const GIVERS_LHR = { rukhsana: 'bangle', hafeez: 'jalebi', shazia: 'shopping', mia: 'directions', tariq: 'cricketcup' };
+export const GIVERS_LHR = { rukhsana: 'bangle', hafeez: 'jalebi', shazia: 'shopping', mia: 'directions', tariq: 'cricketcup', bilal: 'mappiece' };
 
 // 📮 the 10 Lahore landmark stamps for the passport
 export const LAHORE_STAMPS = [['passport', '🛂', 'Airport'], ['badshahi', '🕌', 'Badshahi'], ['fort', '🏰', 'Fort'], ['minar', '🗼', 'Minar'], ['shalimar', '🌸', 'Shalimar'],

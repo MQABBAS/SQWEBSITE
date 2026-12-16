@@ -98,6 +98,24 @@ export const ROOMS_LHR = {
       { id: 'pigeon', x: 1500, art: 'emoji', big: '🕊️', icon: '🕊️', label: 'Thank the pigeon with the ribbon', do: 'view', say: 'The pigeon with the blue ribbon coos. She led you here! “Gutar-goo.” This rooftop is your secret now.' },
     ],
   },
+  // 🏠 your own room in an old haveli: decorate it, nap on the charpai, neighbours drop by
+  myHaveli: {
+    name: 'Your haveli room', icon: '🏠', map: 'lahore', door: 'haveli', music: 'lahoreIn', style: 'lahore', width: 1700, floor: '#B5835A', trim: '#2E9E9E',
+    zones: [{ x: 0, w: 1700, name: 'Your room in an old haveli', wall: '#F3DDB8' }],
+    spots: [
+      { id: 'exit', x: 90, art: 'door', icon: '🚪', label: 'Go outside', do: 'exit' },
+      { id: 'decorate', x: 330, art: 'emoji', big: '🛍️', icon: '🎨', label: 'Decorate your room', do: 'decor' },
+      { id: 'jharokha', x: 600, art: 'emoji', big: '🪟', icon: '🪟', label: 'Sit in the jharokha window', do: 'view', say: 'From the carved wooden window you watch the lane: a bicycle bell, kites above, and someone selling hot roasted peanuts.' },
+      { id: 'charpai', x: 880, art: 'charpai', icon: '💤', label: 'Nap on the charpai', do: 'nap' },
+      { id: 'photos', x: 1140, art: 'emoji', big: '🖼️', icon: '🏆', label: 'Your photo wall', do: 'photowall' },
+      { id: 'neighbour', x: 1420, art: 'emoji', big: '🚪', icon: '🫖', label: 'Who’s knocking?', do: 'neighbour' },
+      { id: 'd_lights', x: 470, art: 'emoji', big: '💡', icon: '✨', label: 'Fairy lights', decor: 'lights', do: 'view', say: 'Twinkly fairy lights, like at a wedding!' },
+      { id: 'd_chest', x: 740, art: 'emoji', big: '🧰', icon: '🎨', label: 'Truck-art chest', decor: 'chest', do: 'view', say: 'A chest painted with flowers and peacocks, just like a Lahore truck.' },
+      { id: 'd_cushions', x: 1010, art: 'emoji', big: '🛋️', icon: '🛋️', label: 'Cushions', decor: 'cushions', do: 'view', say: 'Soft embroidered cushions. Perfect for reading.' },
+      { id: 'd_plant', x: 1280, art: 'emoji', big: '🪴', icon: '🪴', label: 'Plant', decor: 'plant', do: 'view', say: 'A happy green plant. Water it with a little pani!' },
+      { id: 'd_lantern', x: 1560, art: 'emoji', big: '🏮', icon: '🏮', label: 'Hanging lantern', decor: 'lantern', do: 'view', say: 'A brass lantern that throws star patterns on the wall.' },
+    ],
+  },
   tailor: {
     name: 'Master Saleem’s Tailor Shop', icon: '🧵', map: 'lahore', door: 'tailor', music: 'lahoreIn', style: 'lahore', width: 1300, floor: '#B5835A', trim: '#B79CFF',
     zones: [{ x: 0, w: 1300, name: 'Tailor & mehndi', wall: '#F7E6CF' }],
