@@ -44,6 +44,7 @@ import { WeatherFx, drawUmbrella } from './WeatherFx.js';
 import { ICON as WX_ICON, NAME as WX_NAME } from './Weather.js';
 import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
+import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
@@ -51,7 +52,8 @@ const KITTEN = { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', seco
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const ART = { banana: BananaArt, lahore: LahoreArt };
 // minigames that live in a city (their scene names)
-const CITY_GAMES = { kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi' };
+const CITY_GAMES = { kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi',
+  museum: 'museum', fountains: 'fountains', zoo: 'zoo', bargain: 'bargain', boats: 'boats', tonga: 'tonga', metro: 'metro' };
 
 const UMBRELLAS = ['#E84A5F', '#4FB6EC', '#7BC86C', '#B57BFF', '#FF9F43'];
 
@@ -88,7 +90,7 @@ export class WorldScene extends Scene {
     this.fx = new Particles({ low: 120, high: 600, max: 1600 }[gfx()]);
     this.weather = new WeatherFx(this.mapId, !!M.city); this.watch = new FrameWatch(); this.zoom = 1; this.paused = false;
     if (this.data.weather) this.weather.set(this.data.weather);
-    this.pigeons = this.makePigeons();
+    this.pigeons = this.makePigeons(); this.peacocks = this.makePeacocks();
     this.walls = M.art === 'lahore' ? [...LahoreArt.wallPieces(town), ...LahoreArt.gatePieces(town)] : [];
     if (this.mapId === 'banana') WorldApp.visitIsle?.(1);
     this.render();
@@ -216,6 +218,7 @@ export class WorldScene extends Scene {
   }
 
   async onTake(ev) {
+    if (ev.gold) return this.onGold();
     Audio.sfx('chime'); Platform.haptic('medium');
     if (ev.item === 'kitten') toast('🐱 You rescued Pudding! Nana Plum is so happy!', 'gold');
     else if (ev.item === 'kite') toast('🪁 You caught Bilal’s runaway kite!', 'gold');
@@ -223,6 +226,38 @@ export class WorldScene extends Scene {
     this.saveState();
     const res = Quests.event({ type: 'take', item: ev.item });
     if (res.some(r => r.quest === 'welcome' && r.step === 3)) await this.bananaNews();
+  }
+
+  // 🍌 a golden banana: a sparkle, a coin, and the count
+  onGold() {
+    const all = this.world.golds.length, got = this.world.golds.filter(i => i.taken).length;
+    Audio.tone(880 + (got % 5) * 120, 0.12, { type: 'triangle', vol: 0.08 }); Platform.haptic('light');
+    Economy.add(1); this.refreshCoins();
+    for (let i = 0; i < 10; i++) this.fx.add({ x: this.me.x, y: this.me.y - 30, vx: (Math.random() - 0.5) * 120, vy: -60 - Math.random() * 60, life: 0.7, size: 3, grow: 0, color: '255,216,77', a: 1, glow: true });
+    const st = lahoreSave(); st.golden = got; Save.write();
+    if (got === all) { Audio.sfx('fanfare'); toast(`🍌 ALL ${all} golden bananas! You know every corner of ${this.M.name}!`, 'gold'); }
+    else if (got % 10 === 0 || got <= 3) toast(`🍌 Golden banana ${got} of ${all}!`, 'gold');
+    this.saveState();
+  }
+  // 🦚 peacocks strut about Shalimar and open their tails when you stand still close by
+  makePeacocks() {
+    const G = this.town.T.shalimar; if (!G) return [];
+    return [[0.2, 0.3], [0.78, 0.28], [0.25, 0.72], [0.8, 0.7], [0.5, 0.88]].map(([a, b], i) => { const hx = G.x + G.w * a, hy = G.y + G.h * b; return { x: hx, y: hy, hx, hy, f: i % 2 ? 1 : -1, open: 0, walk: false, tx: hx, ty: hy, wait: i }; });
+  }
+  updatePeacocks(dt) {
+    const still = !this.me.moving;
+    for (const b of this.peacocks) {
+      const d = Math.hypot(b.x - this.me.x, b.y - this.me.y);
+      const show = still && d < 220;
+      b.open += ((show ? 1 : 0) - b.open) * Math.min(1, dt * (show ? 1.5 : 4));
+      if (show && b.open > 0.6 && !b.cried) { b.cried = true; Audio.tone(620, 0.25, { type: 'sawtooth', vol: 0.03 }); if (!lahoreSave().peacock) { lahoreSave().peacock = 1; Save.write(); toast('🦚 You stood so still… the peacock opened its tail!', 'gold'); } }
+      if (!show) b.cried = false;
+      if (b.open > 0.1) { b.walk = false; continue; }
+      b.wait -= dt;
+      if (b.wait <= 0) { b.tx = b.hx + (Math.random() - 0.5) * 220; b.ty = b.hy + (Math.random() - 0.5) * 120; b.wait = 3 + Math.random() * 4; }
+      const dx = b.tx - b.x, dy = b.ty - b.y, m = Math.hypot(dx, dy);
+      b.walk = m > 4; if (b.walk) { b.x += dx / m * 30 * dt; b.y += dy / m * 30 * dt; b.f = dx > 0 ? 1 : -1; }
+    }
   }
 
   // 📺 Banana News: your first time on TV
@@ -268,7 +303,9 @@ export class WorldScene extends Scene {
     const door = { x: p.door.x, y: p.door.y + 34 };
     if (p.locked && !Quests.done(p.locked)) { Audio.sfx('oops'); toast('🚪 Knock knock… nobody is home yet. Maybe after the Welcome to Lahore tour?'); return; }
     Quests.event({ type: 'enter', door: id });
+    this.stampFor(p.kind === 'metro' ? 'metro' : id);
     switch (p.kind) {
+      case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
       case 'game': this.saveState(door); this.playGame(p.game); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
       case 'shop': if (p.shop) openFood(p.shop, () => this.refreshCoins()); else openShop(() => this.refreshCoins()); break;
@@ -283,6 +320,11 @@ export class WorldScene extends Scene {
         this.game.go('airport', { from: 'hub' });
         break;
     }
+  }
+  stampFor(id) {
+    if (this.mapId !== 'lahore' || !LAHORE_STAMPS.some(s => s[0] === id)) return;
+    const st = lahoreSave(); if (st.stamps.includes(id)) return;
+    st.stamps.push(id); Save.write(); toast(`📮 New passport stamp: ${LAHORE_STAMPS.find(s => s[0] === id).slice(1).join(' ')}! (${st.stamps.filter(s => LAHORE_STAMPS.some(l => l[0] === s)).length} of 10)`, 'gold');
   }
   refreshCoins() { const c = this.hud?.querySelector('.town-coins'); if (c) c.textContent = `🪙 ${Save.data.coins}`; }
 
@@ -405,7 +447,7 @@ export class WorldScene extends Scene {
     const btn = this.hud.querySelector('.act-btn');
     let txt = '';
     if (this.me.ride) txt = '⏩ Hurry, please!';
-    else if (near?.kind === 'door') { const p = this.town.placeById[near.id]; txt = `${p.icon} ${{ isle: 'Go', ferry: 'Go', look: 'Visit', stand: 'Ride', food: 'Eat', shop: 'Shop' }[p.kind] || 'Enter'}: ${p.name}`; }
+    else if (near?.kind === 'door') { const p = this.town.placeById[near.id]; txt = `${p.icon} ${{ isle: 'Go', ferry: 'Go', look: 'Visit', stand: 'Ride', food: 'Eat', shop: 'Shop', metro: '🚇 Ride' }[p.kind] || 'Enter'}: ${p.name}`; }
     else if (near?.kind === 'npc') txt = `💬 Talk to ${this.M.people.find(o => o.id === near.id).name}`;
     else if (near?.kind === 'item') txt = near.id === 'kitten' ? '🐱 Rescue the kitten!' : near.id === 'kite' ? '🪁 Catch the kite!' : '✋ Pick it up';
     if (btn.dataset.txt !== txt) { btn.dataset.txt = txt; btn.textContent = txt; btn.classList.toggle('hidden', !txt); }
@@ -451,6 +493,7 @@ export class WorldScene extends Scene {
       if (this.me.ride && Math.random() < dt * 14) fx.add({ x: this.me.x - Math.cos(this.me.ride.dir || 0) * 34, y: this.me.y - 4, vx: -Math.cos(this.me.ride.dir || 0) * 20, vy: -8, life: 0.8, size: 6, grow: 10, color: '200,180,140', a: 0.4 });
     }
     fx.update(dt);
+    if (this.peacocks.length) this.updatePeacocks(dt);
     for (const b of this.pigeons) {
       const d = Math.hypot(b.x - this.me.x, b.y - this.me.y);
       if (b.z <= 0 && d < 90 && b.wait <= 0) { b.vz = 160 + Math.random() * 80; b.vx = (b.x - this.me.x) / (d || 1) * 120 + (Math.random() - 0.5) * 60; b.vy = (Math.random() - 0.5) * 60; b.wait = 3 + Math.random() * 3; if (b.lead) Audio.sfx('whoosh'); }
@@ -462,6 +505,15 @@ export class WorldScene extends Scene {
         if (b.z <= 0) { b.x += (b.hx - b.x) * 0.02; b.y += (b.hy - b.y) * 0.02; }
       } else { b.wait -= dt; if (Math.random() < dt * 0.4) { b.x += (Math.random() - 0.5) * 14; b.f = Math.random() < 0.5 ? 1 : -1; } b.x += (b.hx - b.x) * dt * 0.2; b.y += (b.hy - b.y) * dt * 0.2; }
     }
+  }
+  drawGold(ctx, it, t) {
+    const b = Math.sin(t * 3 + it.x) * 3, s = 1 + Math.sin(t * 5 + it.y) * 0.08;
+    ctx.fillStyle = 'rgba(40,20,0,.15)'; ell(ctx, it.x, it.y + 2, 12, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,80,.35)'; ell(ctx, it.x, it.y - 16 + b, 18 * s, 18 * s); ctx.fill();
+    ctx.save(); ctx.translate(it.x, it.y - 16 + b); ctx.rotate(-0.4); ctx.fillStyle = '#FFD84D'; ctx.strokeStyle = '#B8860B'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-11, -4); ctx.quadraticCurveTo(0, 12, 12, -6); ctx.quadraticCurveTo(0, 4, -11, -4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFF6C0'; if (Math.sin(t * 4 + it.x) > 0.7) { ell(ctx, 8, -10, 2.5, 2.5); ctx.fill(); }
+    ctx.restore();
   }
   makePigeons() {
     if (this.M.art !== 'lahore') return [];
@@ -523,10 +575,14 @@ export class WorldScene extends Scene {
     if (T.plaza.fountain && inView(T.plaza.x, T.plaza.y)) list.push([T.plaza.y, () => BananaArt.drawFountain(ctx, T.plaza, t)]);
     for (const it of this.world.items) if (!it.taken && this.world.itemOut(it)) {
       if (it.item === 'kitten') list.push([this.town.placeById.story.by + 1, () => this.drawKitten(ctx, t)]);
+      else if (it.gold) { if (inView(it.x, it.y)) list.push([it.y, () => this.drawGold(ctx, it, t)]); }
       else if (inView(it.x, it.y)) list.push([it.y, () => BananaArt.drawItem(ctx, it, t)]);
     }
     for (const c of this.world.cars) if (inView(c.x, c.y)) list.push([c.y, () => A.drawCar(ctx, c, t)]);
     for (const b of this.pigeons) if (inView(b.x, b.y)) list.push([b.y, () => LahoreArt.drawPigeon(ctx, b, t)]);
+    for (const b of this.peacocks) if (inView(b.x, b.y)) list.push([b.y, () => LahoreArt.drawPeacock(ctx, b, t)]);
+    if (T.shalimar && inView(T.shalimar.x + T.shalimar.w / 2, T.shalimar.y + T.shalimar.h / 2, 900)) { const G = T.shalimar, mx = G.x + G.w / 2, th = G.h / 3;
+      for (let i = 0; i < 3; i++) for (const dx of [-60, -20, 20, 60]) { const jy = G.y + th * i + th / 2 + 10; list.push([jy, () => LahoreArt.drawJet(ctx, mx + dx, jy, t, i * 4 + dx)]); } }
     for (const n of this.world.npcs) {
       if (n.inside) continue;
       const v = this.smooth(n.id, n.x, n.y, dt);

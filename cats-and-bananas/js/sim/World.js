@@ -29,6 +29,7 @@ export class SimWorld {
     });
     this.cars = (town.T.cars || []).map(c => ({ ...c, stop: 0, ...this.carPoint(c) }));
     this.items = town.items.map(it => ({ ...it, taken: !!this.diff.taken[it.id] }));
+    this.golds = this.items.filter(it => it.gold);
     this.active = {};                  // which quests' items are out (set by the quest layer)
     for (const n of this.npcs) this.thinkNpc(n, true);
   }
@@ -46,7 +47,7 @@ export class SimWorld {
   step() {
     this.tick++;
     this.clock = (this.clock + TICK) % (24 * 60);       // 1 real second = 1 game minute
-    for (const p of Object.values(this.players)) this.stepPlayer(p);
+    for (const p of Object.values(this.players)) { this.stepPlayer(p); if (this.golds) this.pickGold(p); }
     if (this.tick % 10 === 0) for (const n of this.npcs) this.thinkNpc(n);
     for (const n of this.npcs) this.stepNpc(n);
     for (const c of this.cars) this.stepCar(c);
@@ -186,9 +187,17 @@ export class SimWorld {
     const consider = (kind, id, x, y, r, extra) => { const d = Math.hypot(p.x - x, p.y - y); if (d < r && (!best || d < best.d)) best = { kind, id, d, x, y, ...extra }; };
     if (p.ride) return null;
     for (const n of this.npcs) if (!n.inside) consider('npc', n.id, n.x, n.y, NEAR.npc);
-    for (const it of this.items) if (!it.taken && this.itemOut(it)) consider('item', it.id, it.x, it.y, NEAR.item);
+    for (const it of this.items) if (!it.taken && !it.gold && this.itemOut(it)) consider('item', it.id, it.x, it.y, NEAR.item);
     for (const pl of this.town.places) consider('door', pl.id, pl.door.x, pl.door.y, NEAR.door);
     return best;
+  }
+  // 🍌 golden bananas: just walk over one to pick it up
+  pickGold(p) {
+    if (p.ride) return;
+    for (const it of this.golds) if (!it.taken && Math.abs(it.x - p.x) < 44 && Math.abs(it.y - p.y) < 44 && Math.hypot(it.x - p.x, it.y - p.y) < 44) {
+      it.taken = true; this.diff.taken[it.id] = true;
+      this.emit({ type: 'take', item: it.item, id: it.id, player: p.id, gold: true });
+    }
   }
   itemOut(it) { return !it.quest || !!this.active[it.quest]; }
 

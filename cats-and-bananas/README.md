@@ -150,6 +150,14 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 - **People:** 20 Lahoris with their own voices and day plans, in shalwar kameez, dupattas, topis and waistcoats. Some ask for help (a lost bangle, hot jalebi, shopping, directions, the cricket cup).
 - **Rooms:** the airport, your Mall Road hotel (nap, wardrobe, phrasebook, trophy shelf), Chacha Akram's chai dhaba, Hafeez Sweets, Bilal's kite shop, and Ayesha's family home once you've finished the welcome tour (family dinner, Nani, Ali and Badal the goat).
 - **Games:** ☕ make chai (boil, add in order, pour from high), 🍥 swirl jalebi, 🪁 fly kites in the park (cotton string, "Bo kata!"), 🎨 truck-art painting (shows on your rickshaw), and 🏏 **Banana Cricket**: 10 levels on 4 grounds, from lane cricket to the Lahore Cup final under floodlights.
+- **🌸 The east side (More Lahore):** the city is now much wider.
+  - **🌸 Shalimar Gardens:** three terraces of pools, fountains and cypress trees. Peacocks strut about and open their tails if you stand still beside them. Play ⛲ **fountain music**: Baba Fazal plays a tune on five singing fountains, and you play it back.
+  - **🏛️ Lahore Museum treasure hunt:** find the treasures on Miss Rubina's picture list (a new mix every day). Each one is a sticker.
+  - **🦒 Lahore Zoo:** spot the animals peeking out of bushes (20 stickers), count the ducks, and feed the giraffe.
+  - **🛍️ Liberty Market:** bargain with Uncle Tariq. Ask "Kitnay ka hai?", say "Bohat mehenga!" and meet in the middle (with pretend rupees, not your coins).
+  - **🏟️ Cricket stadium** (Banana Cricket), **⛵ paper-boat races** on the canal beside Canal Road, and **🐴 tonga rides** past five old city gates, with a story at each one.
+  - **🚇 Orange Line metro:** ride inside the train from four stations, hear "Agla station…", chat with the passenger beside you, and come out at your stop.
+  - **🍌 100 golden bananas** are hidden all over Lahore: just walk over one. **📮 10 landmark stamps** fill the Lahore pages of your 📒 Passport.
 - **🍢 Food:** eat and drink at Food Street, the dhaba, the sweet shop and the family dinner. A tummy meter fills up, and the Taste of Lahore book ticks off 17 dishes.
 - **📗 Urdu:** people teach you phrases as you chat (shown in Roman letters and Urdu script, spoken by the device voice when it has Urdu). Practise in the phrasebook: right answers grow 🌱 → 🌳 and come back days later.
 - **Respect:** the mosque is a calm, outside-only visit; kites fly in the open park only; teams and shops are made up.
