@@ -362,3 +362,62 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 @keyframes bd-pop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
 .bd-hud .bd-tip { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + var(--gb) + 8px); }
 .gd-tool[hidden] { display: none; }
+
+/* ---------- 🖍️ Draw & Guess ---------- */
+.gs-panel { width: min(640px, 96vw); max-height: 94vh; overflow-y: auto; }
+.gs-panel h3 { margin: 10px 0 4px; }
+.gs-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.gs-pl { display: flex; align-items: center; gap: 4px; background: #fff; border: 3px solid var(--brown); border-left: 10px solid var(--pc); border-radius: 12px; padding: 3px 6px; }
+.gs-face { font-size: 22px; }
+.gs-name { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-weight: 800; color: var(--brown); font-size: 16px; padding: 4px 2px; border-bottom: 2px dashed rgba(74, 59, 42, .3); }
+.gs-name:focus { outline: none; border-bottom-color: var(--pc); }
+.gs-x { border: 0; background: none; font-size: 16px; cursor: pointer; color: var(--brown); opacity: .6; }
+.gs-add { border: 3px dashed var(--brown); border-radius: 12px; background: rgba(255, 255, 255, .6); font: inherit; font-weight: 900; color: var(--brown); cursor: pointer; min-height: 42px; }
+.gs-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.gs-o { border: 3px solid var(--brown); border-radius: 999px; background: #fff; font: inherit; font-weight: 800; color: var(--brown); padding: 6px 12px; cursor: pointer; }
+.gs-o.on { background: linear-gradient(#FFF3B0, #FFD84D); box-shadow: 0 3px 0 rgba(74, 59, 42, .35); }
+.gs-row2 { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px; }
+.gs-pass { background: radial-gradient(circle at 50% 30%, var(--pc), #4A3B2A 140%) !important; }
+.gs-card { background: var(--cream); border: 4px solid var(--brown); border-radius: 28px; padding: 18px 26px; text-align: center; max-width: min(560px, 94vw); max-height: 94vh; overflow-y: auto; box-shadow: 0 10px 0 rgba(0, 0, 0, .25); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.gs-card h2 b { color: var(--pc); }
+.gs-turn { font-weight: 800; opacity: .6; }
+.gs-words { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.gs-word { border: 4px solid var(--brown); border-radius: 20px; background: #fff; font: inherit; color: var(--brown); cursor: pointer; padding: 12px 18px; min-width: 160px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 5px 0 rgba(74, 59, 42, .35); }
+.gs-word:hover { transform: translateY(-2px); }
+.gs-word b { font-size: clamp(22px, 6vmin, 34px); font-family: var(--font-title); }
+.gs-word small { opacity: .6; font-weight: 800; }
+.gs-emo { font-size: clamp(48px, 14vmin, 80px); line-height: 1.1; }
+.gs-hint { display: inline-flex; gap: 8px; align-items: baseline; max-width: 46vw; overflow: hidden; }
+.gs-hint .gs-blanks { letter-spacing: 1px; white-space: pre; font-family: monospace; font-size: 1.1em; }
+.gs-hint small { opacity: .7; }
+.gs-time.low { background: #FFD1D1; animation: bd-shake .5s infinite; }
+.gs-peek span { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; }
+.gs-who { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 5px; pointer-events: auto; max-height: 62vh; overflow-y: auto; width: clamp(110px, 17vw, 170px); }
+.gs-who-h { font-weight: 900; text-align: center; color: var(--brown); font-family: var(--font-title); font-size: clamp(12px, 2.8vmin, 15px); }
+.gs-chip { display: flex; align-items: center; gap: 4px; border: 3px solid var(--brown); border-left: 8px solid var(--pc); border-radius: 12px; background: #fff; font: inherit; color: var(--brown); padding: 3px 6px; cursor: pointer; min-height: 34px; box-shadow: 0 3px 0 rgba(74, 59, 42, .3); }
+.gs-chip b { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(12px, 2.8vmin, 15px); }
+.gs-chip em { font-style: normal; font-weight: 900; opacity: .6; }
+.gs-chip.none { border-left-width: 3px; justify-content: center; background: #F4ECE1; font-weight: 800; }
+.gs-tray { gap: 4px; align-items: center; }
+.gs-col { flex: none; width: calc(var(--gb) * .72); height: calc(var(--gb) * .72); border-radius: 50%; border: 3px solid var(--brown); background: var(--c); cursor: pointer; padding: 0; touch-action: manipulation; }
+.gs-col.on { transform: scale(1.18); box-shadow: 0 0 0 3px #FFD84D; }
+.gs-sep { width: 2px; align-self: stretch; background: rgba(74, 59, 42, .2); margin: 0 2px; }
+.gs-size i { display: block; width: var(--d); height: var(--d); border-radius: 50%; background: var(--brown); }
+.gs-tray .gd-tool { width: calc(var(--gb) * .85); height: calc(var(--gb) * .85); }
+.gs-answer { font-size: clamp(26px, 7vmin, 40px); margin: 0; }
+.gs-thumb { display: block; margin: 6px auto; width: min(360px, 70vw); border: 3px solid var(--brown); border-radius: 12px; }
+.gs-score { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+.gs-score span { border: 2px solid var(--brown); border-left: 8px solid var(--pc); border-radius: 10px; background: #fff; padding: 2px 8px; font-weight: 800; }
+.gs-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.gs-gallery figure { margin: 0; background: #fff; border: 3px solid var(--brown); border-radius: 12px; padding: 4px; text-align: center; }
+.gs-gallery img { width: 100%; border-radius: 8px; display: block; }
+.gs-gallery figcaption { font-weight: 800; font-size: 14px; }
+.gs-gallery small { display: block; opacity: .6; font-size: 11px; }
+.gs-setup .row { position: sticky; bottom: -12px; background: var(--cream); padding: 6px 0 4px; margin: 0; }
+@media (max-height: 480px) {
+  .gs-setup > p.muted { display: none; }
+  .gs-panel h3 { margin: 4px 0 2px; }
+  .gs-pl, .gs-add { min-height: 36px; }
+  .gs-o { padding: 4px 10px; }
+  .gs-row2 { margin-bottom: 4px; }
+}

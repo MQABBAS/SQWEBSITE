@@ -28,8 +28,8 @@ export const GAMES = [
     blurb: 'Plant magic seeds and watch them grow, even while you are away. Rain, snow and rainbows make Wet, Frozen, Golden and Rainbow fruit!', board: 'cab.garden.sale' },
   { id: 'bridge', name: 'Doodle Bridge', icon: '✏️', scene: 'bridge', players: [1, 1], free: 'part', color: '#8EC9FF', isle: 2,
     blurb: 'Draw bridges, ramps and bouncy lines, press GO, and your hero walks on whatever you drew. 24 levels from the Meadow to the Moon!', freeText: 'First world free', board: 'cab.bridge.stars' },
-  { id: 'guess', name: 'Draw & Guess', icon: '🖍️', scene: null, players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
-    blurb: 'Pass the device: one player draws a secret word, everyone else guesses!', board: null },
+  { id: 'guess', name: 'Draw & Guess', icon: '🖍️', scene: 'guess', players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
+    blurb: 'A party for 2–8 on one device: the artist draws a secret word, everyone else shouts out guesses. Over 340 kid-friendly words!', freeText: 'Free', board: null },
   { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: null, players: [1, 1], free: 'part', color: '#FFB35A', isle: 2,
     blurb: 'Build your own obstacle course, then race through it. Swap courses with friends using a code.', board: null },
 ];
