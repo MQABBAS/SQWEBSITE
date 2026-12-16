@@ -17,7 +17,8 @@ export const DESTS = [
 ];
 export const destById = id => DESTS.find(d => d.id === id);
 // islands are always open; other places open once you've flown there in 🛫 Fly!
-export const canVisit = (d, a) => !!d?.isle || !!a?.fly?.postcards?.includes(d?.id);
+import { FREE_CITIES } from '../../world/Travel.js';
+export const canVisit = (d, a) => !!d?.isle || (FREE_CITIES && !!d?.city) || !!a?.fly?.postcards?.includes(d?.id);
 
 // the stations along the terminal (x = where you stand to use it)
 export const STATIONS = [

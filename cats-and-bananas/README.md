@@ -143,7 +143,7 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 **Engine:** `js/sim/` is the rules of the world, written in pure JavaScript with no browser bits. It runs at 20 ticks a second, and players change the world only by sending commands through `LocalHost`. That means the same code can run on a server later for playing with friends. `js/world/gen/Town.js` builds the same town every time from one seed. The view (`js/world/*Scene.js`, `TownArt.js`) only draws.
 
 ## 🇵🇰 Lahore: the first World Tour city
-Buy a 🪙 10,000 return ticket at the Sky Port check-in, fly the Lahore route, then tap **🚶 Walk into Lahore**.
+**🆓 Free for now:** pick Lahore at the Sky Port check-in (no coins needed), fly the route, then tap **🚶 Walk into Lahore**, or jump straight in from 📱 Phone ▸ Map ▸ **Walk around Lahore**. The visa doesn't run out while cities are free (`FREE_CITIES` in `js/world/Travel.js` turns the 🪙 10,000 tickets back on).
 - **Arrival:** Officer Hina stamps your passport at Lahore Airport ("Assalam-o-Alaikum!") and your 🛂 visa starts. ✈️ Fly home from the airport desk or the phone (the ticket is already paid). Lahore remembers where you were.
 - **The city:** a big walkable city with the Walled City (brick lanes, havelis, Delhi, Lahori and Roshnai gates, the pigeon Chowk), the Badshahi Mosque and the Fort, Food Street, Anarkali Bazaar, Mall Road, Iqbal Park with the Minar-e-Pakistan, and the Ravi river.
 - **🛺 Rickshaws:** tap **Rickshaw**, pick where to go and pay 🪙 5–15 (free in Little mode). Say "Kitnay ka hai?" for a discount. The ride drives along the real roads; **⏩ Hurry** skips ahead.

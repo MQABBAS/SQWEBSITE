@@ -38,6 +38,7 @@ import { talkTo, learnPhrase } from './Talk.js';
 import { openFood, lahoreSave } from './FoodUI.js';
 import { Particles } from './Particles.js';
 import { timeLeft } from './Visa.js';
+import { FREE_CITIES } from './Travel.js';
 import { phraseById } from './Phrases.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
 
@@ -56,6 +57,7 @@ export class WorldScene extends Scene {
     const { M, town } = getMap(this.mapId);
     this.M = M; this.town = town; this.art = ART[M.art];
     // a city needs a trip (a ticket and a visa)
+    if (M.city && WorldApp.trip()?.dest !== M.id && FREE_CITIES) WorldApp.startTrip({ id: M.id, name: M.name, flag: M.flag });   // 🆓 free city: walk straight in
     if (M.city && WorldApp.trip()?.dest !== M.id && !this.data.dev) { toast(`🛂 You need a ticket to ${M.name} first! Fly from ✈️ Sky Port.`); Nav.map = 'banana'; this.game.go('airport', { from: 'hub' }); return; }
     Nav.origin = 'town'; Nav.returnTo = null; Nav.map = this.mapId;
     this.wantUse = false;
@@ -399,7 +401,7 @@ export class WorldScene extends Scene {
       this.hud.querySelector('.town-clock').textContent = `${dl > 0.5 ? '☀️' : '🌙'} ${clockLabel(this.world.clock)}`;
       this.refreshCoins();
       const v = this.hud.querySelector('.town-visa'), tr = WorldApp.trip();
-      if (v && tr) v.textContent = `📍 ${this.M.name} ${this.M.flag || ''} · 🛂 ${timeLeft(tr.visa)}`;
+      if (v && tr) v.textContent = `📍 ${this.M.name} ${this.M.flag || ''} · 🛂 ${FREE_CITIES ? 'Free pass' : timeLeft(tr.visa)}`;
     }
   }
 
