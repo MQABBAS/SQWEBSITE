@@ -8,12 +8,19 @@ const KEY = 'cats-and-bananas-save-v2';
 export const SAVE_KEYS = [KEY];
 export const MAX_PROFILES = 4;
 
+export const VERSION = 3;
 const DEFAULT = {
-  version: 2,
+  version: VERSION,
   ageMode: 'explorer',  // little | explorer | pro
   bananaStars: 0,       // ⭐ earned in any game
   games: {},            // per-game records for the newer games { dash: { best: 0 } }
-  hero: null, // { type: 'cat'|'chicken', pattern, colors: {main, second, third}, name }
+  hero: null, // the crew member you're playing: { type: 'cat'|'chicken'|'dog'|…, pattern, colors, look, voice, name }
+  // v3 "mine": what travels with you, even into a friend's world
+  crew: [],             // up to 4 crew members; hero is always crew[activeCrew]
+  activeCrew: 0,
+  mine: { phrases: {}, helperStars: 0, items: {} },
+  // v3 "my world": your own world's changes from the seed (only loaded when you host)
+  myWorld: { town: { pos: null, clock: 540 }, diff: {}, quests: { active: {}, done: [], track: null }, onboard: { started: false, done: false }, passport: false },
   form: {},
   coins: 0,
   hearts: 0,
@@ -53,8 +60,26 @@ function merge(def, obj) {
 
 const DEVICE = { pass: false, created: 0 };
 
+export const MAX_CREW = 4;
+
+// v2 → v3: the single hero becomes crew member #1 (and stays linked as Save.data.hero)
+export function migrate(p) {
+  if (!Array.isArray(p.crew)) p.crew = [];
+  if (p.hero && !p.crew.length) p.crew = [p.hero];
+  p.activeCrew = Math.max(0, Math.min(p.crew.length - 1, p.activeCrew | 0));
+  if (p.crew.length) p.hero = p.crew[p.activeCrew];
+  p.version = VERSION;
+  return p;
+}
+// keep hero and crew in step (some screens replace Save.data.hero with a new object)
+function link(p) {
+  if (!p.hero) return;
+  if (!p.crew.length) { p.crew = [p.hero]; p.activeCrew = 0; }
+  else if (p.crew[p.activeCrew] !== p.hero) p.crew[p.activeCrew] = p.hero;
+}
+
 function freshRoot(profile) {
-  return { version: 2, savedAt: Date.now(), active: 'p1', order: ['p1'], profiles: { p1: profile || structuredClone(DEFAULT) }, device: { ...DEVICE, created: Date.now() } };
+  return { version: VERSION, savedAt: Date.now(), active: 'p1', order: ['p1'], profiles: { p1: profile || structuredClone(DEFAULT) }, device: { ...DEVICE, created: Date.now() } };
 }
 
 export const Save = {
@@ -71,7 +96,8 @@ export const Save = {
       root = freshRoot(v1 ? merge(DEFAULT, v1) : null);
       if (v1) root.profiles.p1.version = 2;
     }
-    for (const id of Object.keys(root.profiles)) root.profiles[id] = merge(DEFAULT, root.profiles[id]);
+    for (const id of Object.keys(root.profiles)) root.profiles[id] = migrate(merge(DEFAULT, root.profiles[id]));
+    root.version = VERSION;
     root.order = (root.order || Object.keys(root.profiles)).filter(id => root.profiles[id]);
     if (!root.order.length) { root = freshRoot(); }
     if (!root.profiles[root.active]) root.active = root.order[0];
@@ -81,7 +107,21 @@ export const Save = {
     return this.data;
   },
   bind() { this.data = this.root.profiles[this.root.active]; this.device = this.root.device; },
+  // 👫 crew: switch who you play, add someone new
+  setCrew(i) {
+    const p = this.data; link(p);
+    if (!p.crew[i]) return false;
+    p.activeCrew = i; p.hero = p.crew[i];
+    this.write(); return true;
+  },
+  addCrew(hero) {
+    const p = this.data; link(p);
+    if (p.crew.length >= MAX_CREW) return false;
+    p.crew.push(hero); p.activeCrew = p.crew.length - 1; p.hero = hero;
+    this.write(); return true;
+  },
   write() {
+    for (const p of Object.values(this.root.profiles)) link(p);
     this.root.savedAt = Date.now();
     Platform.store.set(KEY, JSON.stringify(this.root));
   },

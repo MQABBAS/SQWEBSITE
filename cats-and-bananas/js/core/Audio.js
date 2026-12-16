@@ -64,6 +64,10 @@ const THEMES = {
 export const Audio = {
   current: null,
   timer: null,
+  song: null,            // 🎵 Music 2.0 player (js/core/Music.js) for songs with sections and layers
+
+  // the raw Web Audio nodes, for Voice / Music / Ambience
+  raw() { return ctx ? { ctx, master, musicGain, sfxGain } : null; },
 
   unlock() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -265,6 +269,8 @@ export const Audio = {
     if (prev?.drone && !THEMES[name]?.drone) this.drone(false);
     if (!THEMES[name]?.gain) this.tempoMul = 1;
     this.apply();
+    if (this.song?.has(name)) { this.song.play(name); return; }
+    this.song?.stop();
     if (!name || !THEMES[name]) return;
     const th = THEMES[name];
     if (th.drone && Save.data.settings.music) this.drone(true);

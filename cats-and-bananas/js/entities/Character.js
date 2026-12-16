@@ -1,6 +1,8 @@
 import { OUTLINE as OUT, ell, shade, star, heart } from '../core/Renderer.js';
 import { drawDoodleHat } from '../games/doodle/DoodleArt.js';
 import { findHat } from '../games/doodle/DoodleStore.js';
+import { RIGS, kindOf } from './rigs/index.js';
+import { sizeOf } from './rigs/person.js';
 
 // Characters are drawn from layered shapes in code, so any fur colour,
 // pattern and cosmetic can be combined. Real sprite art can replace this later.
@@ -17,6 +19,13 @@ export const ANCH = {
   cat: { hat: [16, -71], eyes: [[9, -56], [24, -56]], cheeks: [[5, -47], [29, -47]], neck: [12, -37] },
   chicken: { hat: [13, -80], eyes: [[14, -63]], cheeks: [[8, -54], [19, -46]], neck: [14, -46] },
 };
+for (const [k, r] of Object.entries(RIGS)) ANCH[k] = r.ANCH;
+const anch = type => ANCH[type] || ANCH.cat;
+
+// 🐱🐔🐶… the emoji and sound for any crew member
+export const heroIcon = hero => kindOf(hero?.type).icon;
+export const heroSound = hero => kindOf(hero?.type).sound;
+export const heroKind = hero => kindOf(hero?.type).name;
 
 export function drawCharacter(ctx, hero, o = {}) {
   const { x = 0, y = 0, scale = 1, facing = 1, anim = 'idle', t = 0, cos = {}, sleeping = false, alpha = 1, glow = 0, shadow = true } = o;
@@ -48,9 +57,13 @@ export function drawCharacter(ctx, hero, o = {}) {
     ell(ctx, 6, -40, 44, 50); ctx.fill();
   }
 
+  if (hero.type === 'person') { const k = sizeOf(hero); ctx.scale(k, k); }
   if (cos.neck === 'starCape') drawCape(ctx, hero.type, t, moving);
-  if (hero.type === 'chicken') drawChicken(ctx, phase, moving, t, sleeping);
+  const rig = RIGS[hero.type];
+  if (rig) { ctx.save(); rig.draw(ctx, hero, { phase, moving, t, sleeping }); ctx.restore(); }
+  else if (hero.type === 'chicken') drawChicken(ctx, phase, moving, t, sleeping);
   else drawCat(ctx, hero, phase, moving, t, sleeping);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = OUT;
   drawCosmetics(ctx, hero.type, cos, t, sleeping);
   ctx.restore();
 }
@@ -244,7 +257,7 @@ function drawAura(ctx, aura, t) {
 }
 
 function drawCape(ctx, type, t, moving) {
-  const [nx, ny] = ANCH[type === 'chicken' ? 'chicken' : 'cat'].neck;
+  const [nx, ny] = anch(type).neck;
   const flap = Math.sin(t * (moving ? 12 : 2)) * (moving ? 6 : 2);
   ctx.save();
   ctx.beginPath();
@@ -260,7 +273,7 @@ function drawCape(ctx, type, t, moving) {
 }
 
 function drawCosmetics(ctx, type, cos, t, sleeping) {
-  const a = ANCH[type === 'chicken' ? 'chicken' : 'cat'];
+  const a = anch(type);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
   if (cos.neck === 'shellNecklace' || cos.neck === 'starCape' || cos.neck === 'bowTie' || cos.neck === 'heartNecklace') {

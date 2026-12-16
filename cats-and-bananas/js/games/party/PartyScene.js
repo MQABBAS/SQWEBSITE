@@ -3,7 +3,7 @@
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, ell, rr, text, rng, star } from '../../core/Renderer.js';
-import { DEFAULT_CAT, DEFAULT_CHICKEN } from '../../entities/Character.js';
+import { DEFAULT_CAT, DEFAULT_CHICKEN, heroIcon } from '../../entities/Character.js';
 import { UI, el, esc } from '../../ui/UIManager.js';
 import { Economy } from '../../systems/EconomySystem.js';
 import { Platform } from '../../platform/Platform.js';
@@ -64,7 +64,7 @@ export class PartyScene {
     const seatHtml = this.seats.map((s, i) => {
       const h = s.kind === 'empty' ? null : this.heroFor(i, s.kind);
       return `<button class="seat ${s.kind}" data-seat="${i}" style="--pc:${SEAT_COLORS[i]}" ${i === 0 ? 'disabled' : ''} aria-label="Seat ${i + 1}: ${s.kind}">
-        <span class="s-dot">${SEAT_DOTS[i]}</span><span class="s-ico">${s.kind === 'empty' ? '＋' : s.kind === 'bot' ? '🤖' : h.type === 'chicken' ? '🐔' : '🐱'}</span>
+        <span class="s-dot">${SEAT_DOTS[i]}</span><span class="s-ico">${s.kind === 'empty' ? '＋' : s.kind === 'bot' ? '🤖' : heroIcon(h)}</span>
         <b>${s.kind === 'empty' ? 'Empty' : esc(h.name)}</b><small>${s.kind === 'player' ? `👤 Player · ${KEY_LABELS[i].join(' ')}` : s.kind === 'bot' ? 'Computer' : 'Tap to add'}</small></button>`;
     }).join('');
     const tiles = PARTY_GAMES.map(G => `<button class="pg-tile" data-game="${G.id}"><span>${G.icon}</span><b>${G.name}</b><small>${G.buttons === 1 ? '1 button' : '◀ ▶ buttons'}</small></button>`).join('')

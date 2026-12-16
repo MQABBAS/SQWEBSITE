@@ -2,7 +2,7 @@ import { Scene } from '../../core/Scene.js';
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, ell, star, rng } from '../../core/Renderer.js';
-import { drawCharacter } from '../../entities/Character.js';
+import { drawCharacter, heroIcon } from '../../entities/Character.js';
 import { drawPeel, drawHamster, drawPet } from '../../entities/Critters.js';
 import { drawAlien } from '../../entities/Alien.js';
 import { drawGlim, drawRocket, drawGloomCrown, drawWobbler, drawTwinkle, drawMoonBunny } from '../../entities/SpaceFolk.js';
@@ -178,7 +178,7 @@ export class StoryScene extends Scene {
   render() {
     const p = this.story.pages[this.i], n = this.node;
     n.querySelector('.story-title').textContent = `📖 ${this.story.title}`;
-    const who = { mortar: '🦫 Master Mortar', pixel: '🤖 Pixel', glim: '👽 Princess Glim', zorg: '👽 Zorgax', twinkle: '⭐ Twinkle', peelr: '🧑‍🔬 Dr. Peel', hero: `${Save.data.hero?.type === 'chicken' ? '🐔' : '🐱'} ${Save.data.hero?.name || ''}`, unicorn: `🦄 ${firstUnicorn().name}` }[p.who] || '';
+    const who = { mortar: '🦫 Master Mortar', pixel: '🤖 Pixel', glim: '👽 Princess Glim', zorg: '👽 Zorgax', twinkle: '⭐ Twinkle', peelr: '🧑‍🔬 Dr. Peel', hero: `${heroIcon(Save.data.hero)} ${Save.data.hero?.name || ''}`, unicorn: `🦄 ${firstUnicorn().name}` }[p.who] || '';
     n.querySelector('.who').textContent = who;
     n.querySelector('.who').classList.toggle('hidden', !who);
     n.querySelector('.txt').textContent = p.text;

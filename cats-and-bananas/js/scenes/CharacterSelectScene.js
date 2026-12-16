@@ -18,11 +18,12 @@ export class CharacterSelectScene extends Scene {
       <div class="cards">
         <button class="card" data-pick="cat"><canvas></canvas><h3>🐱 Cat</h3><p>Pick any colour, tabby or calico!</p><span class="tag">Climbs fences</span></button>
         <button class="card" data-pick="chicken"><canvas></canvas><h3>🐔 Chicken Banana</h3><p class="chk">Shh… it's sleeping. Tap to wake it up!</p><span class="tag">Floats over gaps</span></button>
-      </div></div></div>`);
+      </div><div class="spacer"></div><button class="btn big" data-studio>🎨 Someone else? Dog 🐶 Bunny 🐰 Panda 🐼 Fox 🦊 Parrot 🦜 or a Person 🧒</button></div></div>`);
     const [c1, c2] = node.querySelectorAll('canvas');
     this.prevCat = previewCanvas(c1);
     this.prevChicken = previewCanvas(c2);
     node.addEventListener('click', e => {
+      if (e.target.closest('[data-studio]')) { Audio.unlock(); Audio.sfx('chime'); this.game.go('studio', { from: 'select', new: true, kind: 'dog' }); return; }
       const pick = e.target.closest('[data-pick]')?.dataset.pick;
       if (!pick) return;
       Audio.unlock();

@@ -32,7 +32,8 @@ export class NameScene extends Scene {
       Audio.sfx('chime');
       const dest = Save.data.afterHero;
       if (dest === 'rally' || dest === 'build') { delete Save.data.afterHero; Save.write(); this.game.go(dest, { from: 'title' }); return; }
-      this.game.go('hub');
+      // a brand-new player starts the welcome tour in their new home
+      this.game.go(Save.data.myWorld?.onboard?.started ? 'hub' : 'town', { first: true });
     };
     node.querySelector('[data-go]').onclick = go;
     input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });

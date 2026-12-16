@@ -4,7 +4,7 @@ import { Scene } from '../core/Scene.js';
 import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
 import { OUTLINE as OUT, ell, rr, star, cloud, banana, shade } from '../core/Renderer.js';
-import { drawCharacter } from '../entities/Character.js';
+import { drawCharacter, heroIcon } from '../entities/Character.js';
 import { drawPet } from '../entities/Critters.js';
 import { UI, el, esc } from '../ui/UIManager.js';
 import { toast } from '../ui/Toast.js';
@@ -14,6 +14,7 @@ import { openSettings } from '../ui/Settings.js';
 import { openPetDen } from '../ui/PetDen.js';
 import { openJournal } from '../ui/Journal.js';
 import { openPhone } from './Phone.js';
+import { Nav } from './nav.js';
 import { World } from './World.js';
 import { timeLeft } from '../world/Visa.js';
 import { Platform } from '../platform/Platform.js';
@@ -42,6 +43,7 @@ const HOME = [0.5, 0.86];
 
 export class HubScene extends Scene {
   async enter() {
+    Nav.origin = 'hub'; Nav.returnTo = null;
     UI.hud(false);
     Audio.music('map');
     const s = Save.data;
@@ -74,6 +76,7 @@ export class HubScene extends Scene {
       <div class="map-top">
         <button class="hero-name who" data-a="players" aria-label="Change player"></button>
         <span class="pill">🪙 ${s.coins}</span><span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span>${World.trip() ? `<button class="pill trip-pill" data-a="phone">📍 ${esc(World.trip().name)} ${World.trip().flag || ''} · 🛂 ${timeLeft(World.trip().visa)}</button>` : ''}<span class="grow"></span>
+        <button class="btn small walk-btn" data-a="walk" aria-label="Walk around town">🚶 Walk around town</button>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       ${nodes}
@@ -81,7 +84,7 @@ export class HubScene extends Scene {
       ${this.isle < LAST ? `<button class="isle-go right" data-a="isle" data-n="${this.isle + 1}" aria-label="Go to ${ISLES[this.isle + 1].name}">🌉 ${ISLES[this.isle + 1].icon} ${ISLES[this.isle + 1].name} ▶</button>` : ''}
       <div class="hub-bottom"><div class="hub-daily">${dailyHtml}</div>${next ? `<div class="hub-next">Next on your island: <b>${esc(next.name)}</b> at ⭐ ${next.at}</div>` : ''}</div>
     </div>`);
-    node.querySelector('.who').textContent = `${s.hero.type === 'chicken' ? '🐔' : '🐱'} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
+    node.querySelector('.who').textContent = `${heroIcon(s.hero)} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
     node.addEventListener('click', e => this.onClick(e));
     UI.show(node);
   }
@@ -93,6 +96,7 @@ export class HubScene extends Scene {
     const a = b.dataset.a;
     if (a === 'players') openProfiles({ onSwitch: () => this.game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => this.game.go('select') });
     if (a === 'phone') openPhone(this.game, { isle: this.isle });
+    if (a === 'walk') { Audio.sfx('chime'); this.game.go('town'); }
     if (a === 'shop') openShop(() => this.game.go('hub'));
     if (a === 'wardrobe') openWardrobe();
     if (a === 'pets') openPetDen();
@@ -229,7 +233,7 @@ export class HubScene extends Scene {
 }
 
 // ---------- island art ----------
-function palm(ctx, x, y, t) {
+export function palm(ctx, x, y, t) {
   ctx.strokeStyle = '#8A5A2B'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 8, y - 30, x + 2, y - 56); ctx.stroke();
   ctx.fillStyle = '#3FAE5A';
   for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.6 + Math.sin(t + i) * 0.05; ell(ctx, x + 2 + Math.cos(a) * 18, y - 56 + Math.sin(a) * 10, 20, 6, a); ctx.fill(); }
@@ -287,7 +291,7 @@ function bridge(ctx, x, y, bw) {
 }
 
 // each game gets its own little building
-function building(ctx, g, x, y, t) {
+export function building(ctx, g, x, y, t) {
   const c = g.color, soon = !g.scene;
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = 'rgba(40,20,0,.18)'; ell(ctx, 0, 0, 52, 10); ctx.fill();

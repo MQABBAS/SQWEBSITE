@@ -2,7 +2,7 @@ import { Scene } from '../../core/Scene.js';
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, drawMenuBackground, ell } from '../../core/Renderer.js';
-import { drawCharacter } from '../../entities/Character.js';
+import { drawCharacter, heroIcon } from '../../entities/Character.js';
 import { UI, el, esc } from '../../ui/UIManager.js';
 import { toast } from '../../ui/Toast.js';
 import { openShop } from '../../ui/Shop.js';
@@ -94,7 +94,7 @@ export class WorldMapScene extends Scene {
       ${ch2 ? `<div class="chapter-tabs"><button class="btn small ${this.ch === 1 ? 'sel' : 'ghost'}" data-a="ch1">🍌 Chapter 1</button><button class="btn small ${this.ch === 2 ? 'sel' : 'ghost'}" data-a="ch2">🚀 Chapter 2</button>${ch3 ? `<button class="btn small ${this.ch === 3 ? 'sel' : 'ghost'}" data-a="ch3">🧱 Chapter 3</button>` : ''}${storyId && s.story?.[storyId] ? '<button class="btn small ghost" data-a="story">📖 Story</button>' : ''}${this.ch === 3 && s.levelsDone.includes(9) ? '<button class="btn small green" data-a="build">🧱 My Build World</button>' : ''}</div>` : ''}
       ${nodes}
       <div class="map-hint">${this.ch === 3 ? (s.chapter3Done ? 'Cubehaven is rebuilt! Build anything you like in 🧱 My Build World' : s.levelsDone.includes(9) ? '🧱 Chapter 3: The Builder\'s Heart · find all 4 shards! Try 🧱 My Build World too' : "🧱 Chapter 3: The Builder's Heart · build, mine and craft to save Cubehaven!") : this.ch === 2 ? (s.chapter2Done ? 'The colours are home! Replay any level to earn all the ⭐' : '🚀 Chapter 2: The Gloom Crown · help Princess Glim save Planet Bloop!') : s.endingSeen ? (ch2 ? 'A new adventure is waiting in 🚀 Chapter 2!' : 'You saved everyone! Replay any level to earn all the ⭐') : 'Tap a level to play! ⭐ = finish · find every coin · find the lab note'}</div></div>`);
-    node.querySelector('.hero-name').textContent = `${s.hero.type === 'chicken' ? '🐔' : '🐱'} ${s.hero.name}`;
+    node.querySelector('.hero-name').textContent = `${heroIcon(s.hero)} ${s.hero.name}`;
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a) {

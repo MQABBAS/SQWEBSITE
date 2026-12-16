@@ -4,7 +4,7 @@
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, rr, text, star } from '../../core/Renderer.js';
-import { DEFAULT_CAT, DEFAULT_CHICKEN, drawCharacter } from '../../entities/Character.js';
+import { DEFAULT_CAT, DEFAULT_CHICKEN, drawCharacter, heroIcon } from '../../entities/Character.js';
 import { UI, el, esc, confirmPanel } from '../../ui/UIManager.js';
 import { toast } from '../../ui/Toast.js';
 import { Economy } from '../../systems/EconomySystem.js';
@@ -116,7 +116,7 @@ export class GuessScene {
       <p class="center muted">One player draws a secret word. Everyone else <b>shouts out</b> what it is!</p>
       <h3>Who's playing? <small class="muted">(${P.length} of 8)</small></h3>
       <div class="gs-players">${P.map((p, i) => `<div class="gs-pl" style="--pc:${p.color}">
-        <span class="gs-face">${p.hero.type === 'chicken' ? '🐔' : '🐱'}</span>
+        <span class="gs-face">${heroIcon(p.hero)}</span>
         <input class="gs-name" data-i="${i}" maxlength="12" value="${esc(p.name)}" aria-label="Player ${i + 1} name" autocomplete="off" spellcheck="false">
         ${P.length > 2 ? `<button class="gs-x" data-rm="${i}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}</div>`).join('')}
         ${P.length < 8 ? '<button class="gs-add" data-a="add">＋ Add player</button>' : ''}</div>
@@ -215,7 +215,7 @@ export class GuessScene {
         <button class="gd-b gs-peek" data-a="peek" aria-label="Hold to see your word">👀 <span>Word</span></button>
       </div>
       <div class="gs-who"><div class="gs-who-h">Who got it? 🎉</div>
-        ${this.players.map((p, i) => i === A ? '' : `<button class="gs-chip" data-who="${i}" style="--pc:${p.color}"><span>${p.hero.type === 'chicken' ? '🐔' : '🐱'}</span><b>${esc(p.name)}</b><em>${this.totals[i]}</em></button>`).join('')}
+        ${this.players.map((p, i) => i === A ? '' : `<button class="gs-chip" data-who="${i}" style="--pc:${p.color}"><span>${heroIcon(p.hero)}</span><b>${esc(p.name)}</b><em>${this.totals[i]}</em></button>`).join('')}
         <button class="gs-chip none" data-a="nobody">😅 Nobody</button></div>
       <div class="gd-tray gs-tray">
         ${COLORS.map(c => `<button class="gs-col" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}

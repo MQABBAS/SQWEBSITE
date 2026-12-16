@@ -2,7 +2,7 @@ import { Scene } from '../../core/Scene.js';
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, ell } from '../../core/Renderer.js';
-import { drawCharacter } from '../../entities/Character.js';
+import { drawCharacter, heroKind } from '../../entities/Character.js';
 import { drawPeel, drawHamster, drawTurtle, drawOwl, drawSeagull, drawBunny, drawPuppy, drawFishBowl, drawCrab, drawFox, drawPet } from '../../entities/Critters.js';
 import { Particles } from '../../systems/ParticleSystem.js';
 import { BUDDY } from './LevelScene.js';
@@ -30,7 +30,7 @@ export class EndingScene extends Scene {
     this.buddy = BUDDY[s.hero.type] || BUDDY.cat;
     const credits = this.ch3 ? [
       ['🧱 Cats and Bananas 🧱', "Chapter 3: The Builder's Heart"],
-      ['Starring', `${esc(s.hero.name)} the ${s.hero.type === 'chicken' ? 'Chicken Banana' : 'Cat'}`],
+      ['Starring', `${esc(s.hero.name)} the ${heroKind(s.hero)}`],
       ['The Order of the Trowel', 'Master Mortar · Pixel · Ruby · Captain Gust · Sandy'],
       ['And', 'Grumblock (the gentle giant!) · Grum Jr. · Pebble · Puff · the baby moles · the Crumblers'],
       ['Places rebuilt', '🌳 Cubehaven Meadow · 💎 Glimmer Caves · ☁️ Sky Islands · 🏜️ Sunstone Ruins · 🗿 The Fortress'],
@@ -40,7 +40,7 @@ export class EndingScene extends Scene {
       ['Keep building!', 'Try 🧱 My Build World on the Chapter 3 map'],
     ] : this.ch2 ? [
       ['🚀 Cats and Bananas 🚀', 'Chapter 2: The Gloom Crown'],
-      ['Starring', `${esc(s.hero.name)} the ${s.hero.type === 'chicken' ? 'Chicken Banana' : 'Cat'}`],
+      ['Starring', `${esc(s.hero.name)} the ${heroKind(s.hero)}`],
       ['Space buddies', 'Princess Glim · Nana Mochi · Mochi · Chief Wibble · Wobble · Jiggle · King Bloop'],
       ['And', 'Zorgax (nice again!) · Little Blip · Twinkle the star'],
       ['Places saved', '🌙 The Moon · 🪐 Planet Bloop · 👑 The Gloom Mothership'],
@@ -49,7 +49,7 @@ export class EndingScene extends Scene {
       ['Thank you for playing!', 'Look up at night: Twinkle is waving at you ⭐'],
     ] : [
       ['🍌 Cats and Bananas 🍌', ''],
-      ['Starring', `${esc(s.hero.name)} the ${s.hero.type === 'chicken' ? 'Chicken Banana' : 'Cat'}`],
+      ['Starring', `${esc(s.hero.name)} the ${heroKind(s.hero)}`],
       ['Best buddy', this.buddy.name],
       ['With', 'Dr. Peel & Pip · Grandma Shell · Professor Hoot · Hootie · Gully · Pinchy · Kit · Clover · Bean · Bubbles · Mrs. Peapod · Zippy'],
       ['Powers', '🌱 Earth · 🌪️ Wind · 🌊 Water · 🌌 Space'],
