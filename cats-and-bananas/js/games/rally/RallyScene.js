@@ -70,7 +70,10 @@ export class RallyScene {
     this.cam = { x: this.car.x - 240, y: this.car.y - 260, z: 1.2 };
   }
 
-  back() { this.game.go(['title', 'hub'].includes(this.data.from) ? this.data.from : 'map'); }
+  back() {
+    if (this.data.from === 'doodle') return this.game.go('doodle', { from: this.data.hubFrom || 'hub' });
+    this.game.go(['title', 'hub'].includes(this.data.from) ? this.data.from : 'map');
+  }
 
   openGarage() {
     this.state = 'garage';
@@ -81,6 +84,7 @@ export class RallyScene {
     this.garage = openGarage({
       onDrive: o => { this.garage = null; this.start(o); },
       onExit: () => { this.garage = null; this.back(); },
+      onDoodle: () => { this.garage = null; this.game.go('doodle', { from: this.data.from === 'doodle' ? (this.data.hubFrom || 'hub') : (this.data.from || 'hub'), edit: R().vehicle === 'doodle' }); },
     });
   }
 

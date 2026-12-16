@@ -51,7 +51,7 @@ export class PartyScene {
     if (kind === 'player') {
       const others = Save.profiles().filter(p => !p.active && p.hero);
       const o = others[i - 1];
-      if (o) return { ...o.hero, cos: {}, name: o.name };
+      if (o) return { ...o.hero, cos: Save.root.profiles[o.id]?.cosmetics?.equipped || {}, name: o.name };
     }
     const base = i % 2 ? DEFAULT_CHICKEN : DEFAULT_CAT, c = SEAT_COLORS[i];
     return { ...base, colors: { ...base.colors, main: i % 2 ? '#FFFFFF' : c, second: i % 2 ? c : base.colors.second }, cos: {}, name: kind === 'bot' ? `${SEAT_NAMES[i]} Bot` : `Player ${i + 1}` };

@@ -3,6 +3,7 @@
 import { drawCharacter } from '../../entities/Character.js';
 import { drawPet } from '../../entities/Critters.js';
 import { HERO_SCALE } from './Specs.js';
+import { drawDoodleCar } from '../doodle/DoodleArt.js';
 
 const OUT = '#3B2A1E';
 
@@ -71,6 +72,9 @@ function drawBack(ctx, def, w, h, t, o) {
 function drawBody(ctx, def, w, h, t) {
   const c = def.color, tr = def.trim;
   switch (def.id) {
+    case 'doodle':
+      drawDoodleCar(ctx, def);
+      break;
     case 'buggy': {
       ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 + 4); ctx.lineTo(w * 0.18, -h / 2 + 4); ctx.quadraticCurveTo(w / 2 + 6, -h / 2 + 2, w / 2, h / 2 - 4); ctx.lineTo(-w / 2 + 6, h / 2); ctx.quadraticCurveTo(-w / 2 - 4, 0, -w / 2, -h / 2 + 4); ctx.closePath();
       fillStroke(ctx, c);

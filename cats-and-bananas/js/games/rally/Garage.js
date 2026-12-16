@@ -4,13 +4,13 @@ import { Audio } from '../../core/Audio.js';
 import { UI, el, esc } from '../../ui/UIManager.js';
 import { previewCanvas } from '../../ui/Preview.js';
 import { toast } from '../../ui/Toast.js';
-import { RALLY, R, vehicleDef, upLevels, owns, worldOpen, upgradeCost, buyUpgrade, buyVehicle, worldUnlockInfo, buyWorld, dailyChallenge } from './Progress.js';
+import { RALLY, R, vehicles, vehicleDef, upLevels, owns, worldOpen, upgradeCost, buyUpgrade, buyVehicle, worldUnlockInfo, buyWorld, dailyChallenge } from './Progress.js';
 import { MAX_UP, seatOf, HERO_SCALE } from './Specs.js';
 import { drawCarPreview } from './Vehicle.js';
 
-export function openGarage({ onDrive, onExit }) {
+export function openGarage({ onDrive, onExit, onDoodle }) {
   const S = R();
-  let vi = Math.max(0, RALLY.vehicles.findIndex(v => v.id === S.vehicle));
+  let vi = Math.max(0, vehicles().findIndex(v => v.id === S.vehicle));
   const node = el(`<div class="screen overlay rally-garage"><div class="panel has-close garage">
     <button class="close-x" aria-label="Back to the map">✕</button>
     <div class="g-head"><h2>🏁 Banana Hill Rally</h2><span class="g-coins"></span></div>
@@ -33,7 +33,7 @@ export function openGarage({ onDrive, onExit }) {
   const loop = now => {
     if (!running) return;
     t += (now - last) / 1000; last = now;
-    const def = RALLY.vehicles[vi];
+    const def = vehicles()[vi];
     prev.draw((ctx, w, h) => {
       ctx.fillStyle = 'rgba(124,232,163,.3)'; ctx.beginPath(); ctx.ellipse(w / 2, h - 12, w * 0.4, 9, 0, 0, Math.PI * 2); ctx.fill();
       const sc = Math.min(w / 190, h / 120);
@@ -50,11 +50,12 @@ export function openGarage({ onDrive, onExit }) {
 
   const pips = n => Array.from({ length: MAX_UP }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
   const render = () => {
-    const def = RALLY.vehicles[vi], own = owns(def.id);
+    const def = vehicles()[vi], own = owns(def.id);
     node.querySelector('.g-coins').textContent = `🪙 ${Save.data.coins}`;
     node.querySelector('.g-name').innerHTML = `<b>${def.icon} ${esc(def.name)}</b><small>${esc(def.text)}</small>` +
       (own ? (S.vehicle === def.id ? '<span class="tag">⭐ Driving this one</span>' : '<button class="btn small green" data-a="use">Drive this car</button>')
-        : `<button class="btn small" data-a="buy" ${Save.data.coins < def.price ? 'disabled' : ''}>Buy for 🪙 ${def.price}</button>`);
+        : `<button class="btn small" data-a="buy" ${Save.data.coins < def.price ? 'disabled' : ''}>Buy for 🪙 ${def.price}</button>`) +
+      (def.id === 'doodle' && onDoodle ? '<button class="btn small ghost" data-a="doodle">🎨 Edit in Doodle Lab</button>' : '');
     const lv = upLevels(def.id);
     node.querySelector('.g-ups').innerHTML = own ? RALLY.upgrades.filter(u => !u.only || u.only === def.id).map(u => {
       const n = lv[u.id] || 0, cost = upgradeCost(def.id, u.id, n);
@@ -75,10 +76,11 @@ export function openGarage({ onDrive, onExit }) {
   node.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    const def = RALLY.vehicles[vi];
+    const def = vehicles()[vi];
     if (b.classList.contains('close-x')) { running = false; Audio.sfx('boop'); UI.close(node); onExit?.(); return; }
     const a = b.dataset.a;
-    if (a === 'prev' || a === 'next') { vi = (vi + (a === 'next' ? 1 : -1) + RALLY.vehicles.length) % RALLY.vehicles.length; Audio.sfx('pop'); if (owns(RALLY.vehicles[vi].id)) S.vehicle = RALLY.vehicles[vi].id; Save.write(); }
+    if (a === 'prev' || a === 'next') { const V = vehicles(); vi = (vi + (a === 'next' ? 1 : -1) + V.length) % V.length; Audio.sfx('pop'); if (owns(V[vi].id)) S.vehicle = V[vi].id; Save.write(); }
+    if (a === 'doodle') { running = false; Audio.sfx('boop'); UI.close(node); onDoodle(); return; }
     if (a === 'use') { S.vehicle = def.id; Save.write(); Audio.sfx('chime'); }
     if (a === 'buy') { if (buyVehicle(def.id)) { Audio.sfx('fanfare'); toast(`🎉 You got the ${def.name}!`, 'gold'); } else { Audio.sfx('oops'); toast('Not enough coins yet! 🪙'); } }
     if (b.dataset.up) {
