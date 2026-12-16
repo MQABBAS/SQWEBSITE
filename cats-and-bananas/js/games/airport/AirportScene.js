@@ -14,6 +14,8 @@ import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import * as A from './Airport.js';
+import * as P from './Plane.js';
+import { drawPlane } from './PlaneArt.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const FLOOR = A.FLOOR, WIN_TOP = 92, WIN_BOT = 300;
@@ -21,31 +23,8 @@ const LIVERY = ['#FFD84D', '#3E8EF7', '#FF8FB1', '#3DBB5C', '#B07CFF', '#FF8A3D'
 
 export function airportSave() { return A.fix(Save.data.games.airport ||= A.newAirport()); }
 
-// ---------- a cartoon plane (used outside the windows, at the gate and in the flight scene) ----------
-export function drawPlane(ctx, x, y, s, o = {}) {
-  const { color = '#FFD84D', facing = 1, tilt = 0, t = 0, hero = null, lights = false } = o;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s * facing, s);
-  ctx.strokeStyle = OUT; ctx.lineWidth = 3 / Math.max(0.4, s);
-  // far wing + tail fin
-  ctx.fillStyle = shadeOf(color); ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-40, -34); ctx.lineTo(-24, -34); ctx.lineTo(16, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-70, -6); ctx.lineTo(-92, -46); ctx.lineTo(-76, -46); ctx.lineTo(-50, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
-  // body
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-96, -14); ctx.quadraticCurveTo(-100, 4, -80, 10); ctx.lineTo(70, 12); ctx.quadraticCurveTo(104, 10, 104, -2); ctx.quadraticCurveTo(100, -18, 70, -20); ctx.lineTo(-80, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = color; ctx.fillRect(-90, 0, 170, 5);
-  // cockpit + windows
-  ctx.fillStyle = '#5BC0FF'; ctx.beginPath(); ctx.moveTo(84, -14); ctx.quadraticCurveTo(98, -12, 100, -4); ctx.lineTo(84, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#BFE9FF';
-  for (let i = 0; i < 8; i++) { ell(ctx, -60 + i * 16, -9, 4, 4.5); ctx.fill(); }
-  if (hero) { ctx.save(); ctx.beginPath(); ctx.arc(-60 + 5 * 16, -9, 7, 0, Math.PI * 2); ctx.fillStyle = '#BFE9FF'; ctx.fill(); ctx.stroke(); ctx.clip(); try { drawCharacter(ctx, hero, { x: -60 + 5 * 16, y: 6, scale: 0.18, t, shadow: false, cos: hero.cos || {} }); } catch { /* */ } ctx.restore(); }
-  // near wing + engine
-  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(-46, 34); ctx.lineTo(-30, 34); ctx.lineTo(18, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#D9DEE8'; rr(ctx, -12, 12, 26, 11, 5); ctx.fill(); ctx.stroke();
-  // a banana on the tail
-  ctx.fillStyle = '#fff'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍌', -80, -28);
-  if (lights && Math.sin(t * 10) > 0) { ctx.fillStyle = '#FF4D4D'; ell(ctx, -30, 34, 4, 4); ctx.fill(); ctx.fillStyle = '#7CFF7C'; ell(ctx, -92, -46, 4, 4); ctx.fill(); }
-  ctx.restore();
-}
-function shadeOf(c) { const n = parseInt(c.slice(1), 16), f = v => Math.round(v * 0.78); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+export { drawPlane };
+const myPlane = () => P.activePlane(airportSave().hangar);
 
 export class AirportScene {
   constructor(game, data = {}) {
@@ -88,7 +67,8 @@ export class AirportScene {
       { x: 1500, y: 150, vx: -170, state: 'land', color: LIVERY[2], wait: 0, vy: 40 },
     ];
     this.buildHud();
-    if (this.data.arrive) { this.hero.x = A.stationById('gate').x - 40; this.hero.facing = -1; setTimeout(() => !this.exited && toast('🛬 Welcome to Sky Port!', 'good'), 300); }
+    if (this.data.atGate) { this.hero.x = A.stationById('gate').x - 140; setTimeout(() => !this.exited && toast(myPlane() ? `✈️ Look out of the window: ${myPlane().name} is waiting for you!` : '✈️ Welcome to Sky Port!', 'good'), 300); }
+    else if (this.data.arrive) { this.hero.x = A.stationById('gate').x - 40; this.hero.facing = -1; setTimeout(() => !this.exited && toast('🛬 Welcome to Sky Port!', 'good'), 300); }
     else if (!A.stampCount(a)) setTimeout(() => !this.exited && toast('✈️ Welcome to Sky Port! Tap where you want to walk. Collect 📘 passport stamps!'), 400);
     this.cam = this.camFor(this.hero.x);
   }
@@ -595,11 +575,11 @@ export class AirportScene {
     ctx.fillStyle = '#E9EEF5'; ctx.fillRect(tx - 10, 150, 20, 90); ctx.fillStyle = '#5BC0FF'; rr(ctx, tx - 24, 128, 48, 26, 6); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke();
     if (Math.sin(t * 4) > 0) { ctx.fillStyle = '#FF4D4D'; ell(ctx, tx, 124, 4, 4); ctx.fill(); }
     // planes
-    for (const p of this.planes) {
+    for (const [i, p] of this.planes.entries()) {
       const x = this.outX(p);
       if (x < -200 || x > W + 200) continue;
       const tilt = p.state === 'climb' ? 0.18 : p.state === 'land' ? -0.06 : 0;
-      drawPlane(ctx, x, p.y - 10 - (p.wave ? Math.abs(Math.sin(t * 12)) * 4 : 0), 0.42, { color: p.color, facing: -1, tilt, t, lights: true });
+      drawPlane(ctx, x, p.y - 10 - (p.wave ? Math.abs(Math.sin(t * 12)) * 4 : 0), 0.42, { color: p.color, plane: i === 0 ? myPlane() : null, facing: -1, tilt, t, lights: true });
       if (p.wave) text(ctx, '👋', x + 30, p.y - 50, { size: 20, stroke: null });
     }
     // a little baggage train
@@ -722,7 +702,7 @@ export class AirportScene {
     ctx.fillStyle = '#8ED66B'; ctx.fillRect(0, gy, W, H);
     ctx.fillStyle = '#5F6B7A'; ctx.fillRect(0, gy + 10, W, 30);
     const s = Save.data, px = W * 0.2 + k * W * 0.6, py = H * 0.7 - Math.sin(k * Math.PI) * H * 0.35 - k * 40;
-    drawPlane(ctx, px, py, 1.1, { color: f.d.color, tilt: -0.25 * Math.cos(k * Math.PI), t, hero: s.hero ? { ...s.hero, cos: s.cosmetics.equipped } : null, lights: true });
+    drawPlane(ctx, px, py, 1.1, { color: f.d.color, plane: myPlane(), tilt: -0.25 * Math.cos(k * Math.PI), t, hero: s.hero ? { ...s.hero, cos: s.cosmetics.equipped } : null, lights: true });
     text(ctx, `✈️ Flying to ${f.d.icon} ${f.d.name}…`, W / 2, 50, { size: 30, color: '#fff' });
   }
 }

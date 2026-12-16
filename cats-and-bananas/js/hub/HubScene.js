@@ -18,6 +18,8 @@ import { GAMES, gameById, isleOf } from './GameRegistry.js';
 import { Stars, DECOR } from './Stars.js';
 import { AgeMode } from './AgeMode.js';
 import { openProfiles } from './Profiles.js';
+import { drawPlane } from '../games/airport/PlaneArt.js';
+import { activePlane } from '../games/airport/Plane.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 
@@ -348,7 +350,9 @@ function building(ctx, g, x, y, t) {
     case 'hangar': // a big round-roof hangar with its doors open
       ctx.fillStyle = '#C9D3E0'; ctx.beginPath(); ctx.moveTo(-56, 0); ctx.lineTo(-56, -40); ctx.quadraticCurveTo(0, -96, 56, -40); ctx.lineTo(56, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#2B3A55'; ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-36, -36); ctx.quadraticCurveTo(0, -66, 36, -36); ctx.lineTo(36, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = c; rr(ctx, -22, -18, 44, 10, 5); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-6, -14); ctx.lineTo(-14, -2); ctx.lineTo(4, -2); ctx.lineTo(8, -14); ctx.fill(); ctx.stroke();
+      { const mine = activePlane(Save.data.games.airport?.hangar);
+        if (mine) drawPlane(ctx, 4, -14, 0.3, { plane: mine });
+        else { ctx.fillStyle = c; rr(ctx, -22, -18, 44, 10, 5); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-6, -14); ctx.lineTo(-14, -2); ctx.lineTo(4, -2); ctx.lineTo(8, -14); ctx.fill(); ctx.stroke(); } }
       break;
     case 'fly': // a runway start with a plane ready to go
       ctx.fillStyle = '#5F6B7A'; rr(ctx, -56, -12, 112, 12, 3); ctx.fill(); ctx.stroke();
