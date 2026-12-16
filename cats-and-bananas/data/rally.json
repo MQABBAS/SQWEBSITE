@@ -33,8 +33,8 @@
    "torque": 24000,
    "maxW": 28.5,
    "mu": 1.0,
-   "air": 7,
-   "kick": 0.55,
+   "air": 11.2,
+   "kick": 1.65,
    "tank": 26,
    "burn": 1,
    "costMul": 1
@@ -72,8 +72,8 @@
    "torque": 38000,
    "maxW": 25.5,
    "mu": 1.3,
-   "air": 6,
-   "kick": 0.5,
+   "air": 9.6,
+   "kick": 1.5,
    "tank": 29,
    "burn": 1.1,
    "costMul": 1.3
@@ -111,8 +111,8 @@
    "torque": 20000,
    "maxW": 39.0,
    "mu": 1.0,
-   "air": 9,
-   "kick": 0.6,
+   "air": 14.4,
+   "kick": 0.99,
    "tank": 24,
    "burn": 0.9,
    "costMul": 1.6
@@ -151,8 +151,8 @@
    "torque": 66000,
    "maxW": 18.0,
    "mu": 1.2,
-   "air": 4.5,
-   "kick": 0.35,
+   "air": 7.2,
+   "kick": 1.05,
    "tank": 34,
    "burn": 1.3,
    "costMul": 2
@@ -196,8 +196,8 @@
    "torque": 34000,
    "maxW": 27.0,
    "mu": 1.15,
-   "air": 6,
-   "kick": 0.45,
+   "air": 9.6,
+   "kick": 1.35,
    "tank": 31,
    "burn": 1,
    "costMul": 2.3
@@ -235,8 +235,8 @@
    "torque": 26000,
    "maxW": 33.0,
    "mu": 1.05,
-   "air": 7.5,
-   "kick": 0.5,
+   "air": 12.0,
+   "kick": 1.5,
    "tank": 27,
    "burn": 1,
    "boost": 1500,
@@ -290,7 +290,7 @@
    "name": "Banana Meadow",
    "icon": "🍌",
    "seed": 11,
-   "g": 1500,
+   "g": 1200,
    "music": "rally",
    "hills": [
     {
@@ -317,7 +317,7 @@
    "name": "Dune Desert",
    "icon": "🏜️",
    "seed": 23,
-   "g": 1500,
+   "g": 1200,
    "music": "rally",
    "grip": 0.85,
    "hills": [
@@ -349,7 +349,7 @@
    "name": "Frosty Peaks",
    "icon": "❄️",
    "seed": 37,
-   "g": 1500,
+   "g": 1200,
    "music": "rally",
    "hills": [
     {
@@ -413,7 +413,7 @@
    "name": "Jungle Vines",
    "icon": "🌴",
    "seed": 53,
-   "g": 1500,
+   "g": 1200,
    "music": "rally",
    "hills": [
     {
@@ -446,7 +446,7 @@
    "name": "Volcano Valley",
    "icon": "🌋",
    "seed": 67,
-   "g": 1500,
+   "g": 1200,
    "music": "rally",
    "hills": [
     {

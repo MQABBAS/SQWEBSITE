@@ -4,6 +4,8 @@
 import { Save } from '../core/Save.js';
 import { GAMES, gameById } from './GameRegistry.js';
 import { Stars } from './Stars.js';
+import { startTrip } from '../world/Travel.js';
+import { tick as visaTick, renew as visaRenew } from '../world/Visa.js';
 
 export const ISLANDS = [
   { id: 1, name: 'Banana Island', icon: '🏝️', blurb: 'Your home town: the Story Tree, Dash Track, Hill Road and Builder\'s Yard.' },
@@ -86,6 +88,14 @@ export const World = {
     add('🌍', 'Coming soon: Paris! 🇫🇷', 'A whole city to explore, with the Métro, the Eiffel Tower and new friends.');
     return out;
   },
+
+  // ✈️ a trip to a world city (return already paid) and its 🛂 visa
+  trip() { return worldSave().trip || null; },
+  startTrip(d, now) { const w = worldSave(); w.trip = startTrip(d, now); Save.write(); return w.trip; },
+  endTrip() { const w = worldSave(), t = w.trip; if (t) { (w.trips ||= []).push({ dest: t.dest, at: t.at, back: Date.now() }); w.trip = null; Save.write(); } return t; },
+  // minutes of city time pass: returns visa events ('warn15', 'warn5', 'deport')
+  tickTrip(dtMin = 1) { const t = this.trip(); if (!t) return []; const ev = visaTick(t.visa, dtMin); Save.write(); return ev; },
+  renewVisa(roll) { const t = this.trip(); if (!t) return null; const r = visaRenew(t.visa, roll); Save.write(); return r; },
 
   setBreak(min) { const w = worldSave(); w.parent.breakMin = min; w.time.next = w.time.min + min; Save.write(); },
 

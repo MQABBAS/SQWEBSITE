@@ -14,6 +14,8 @@ import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import * as A from './Airport.js';
+import * as T from '../../world/Travel.js';
+import { World } from '../../hub/World.js';
 import * as P from './Plane.js';
 import { drawPlane } from './PlaneArt.js';
 
@@ -239,15 +241,29 @@ export class AirportScene {
     if (step === 'dest') {
       Audio.sfx('open');
       const node = this.panel(`<h2>🎫 Check-in</h2><p class="center muted">Where are you flying today, ${esc(Save.data.hero?.name || 'traveller')}?</p>
-        <div class="ap-dests">${A.DESTS.map(d => { const ok = A.canVisit(d, this.a); return `<button class="ap-dest ${ok ? '' : 'soon'}" data-d="${d.id}" style="--dc:${d.color}" ${ok ? '' : 'disabled'}><span>${d.icon}</span><b>${esc(d.name)}</b><small>${ok ? d.code : '🛫 Fly there first!'}</small></button>`; }).join('')}</div>`);
-      node.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; Audio.sfx('click'); this.closePanel(node); this.openCheckin('seat', { dest: b.dataset.d }); });
+        <p class="center ap-wallet">You have <b>🪙 ${T.fmt(Save.data.coins)}</b>. Island hops are cheap; world cities cost 🪙 10,000 (return ticket included).</p>
+        <div class="ap-dests">${A.DESTS.map(d => {
+          const ok = A.canVisit(d, this.a), rich = T.canAfford(Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0), d);
+          const sub = !ok ? '🛫 Fly there first!' : rich ? T.priceLabel(d) : `🔒 🪙 ${T.fmt(T.short(Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0), d))} more`;
+          return `<button class="ap-dest ${ok ? '' : 'soon'} ${ok && !rich ? 'poor' : ''} ${d.city ? 'city' : ''}" data-d="${d.id}" style="--dc:${d.color}" ${ok ? '' : 'disabled'}><span>${d.icon}</span><b>${esc(d.name)}</b><small class="ap-price">${sub}</small></button>`; }).join('')}</div>`);
+      node.addEventListener('click', e => {
+        const b = e.target.closest('[data-d]'); if (!b || b.disabled) return;
+        const d = A.destById(b.dataset.d), have = Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0);
+        if (!T.canAfford(have, d)) { Audio.sfx('oops'); toast(`🪙 ${d.name} costs ${T.priceLabel(d)}. You need ${T.fmt(T.short(have, d))} more: earn coins in any game (rally, dash, garden, tower…)!`); return; }
+        Audio.sfx('click'); this.closePanel(node); this.openCheckin('seat', { dest: b.dataset.d });
+      });
     } else if (step === 'seat') {
       const node = this.panel(`<h2>💺 Pick your seat</h2><p class="center muted">🪟 = window seat</p>
         <div class="ap-seats">${Array.from({ length: A.ROWS }, (_, r) => `<div class="ap-row"><i>${r + 1}</i>${A.SEATS.map((c, k) => `${k === 2 ? '<span class="ap-aisle"></span>' : ''}<button class="ap-seat ${A.isWindow(c) ? 'win' : ''}" data-seat="${r + 1}${c}">${A.isWindow(c) ? '🪟' : ''}${r + 1}${c}</button>`).join('')}</div>`).join('')}</div>`);
       node.addEventListener('click', e => { const b = e.target.closest('[data-seat]'); if (!b) return; Audio.sfx('click'); this.closePanel(node); this.openCheckin('done', { ...pick, seat: b.dataset.seat }); });
     } else {
+      const paid = T.buy({ coins: Save.data.coins, ticket: a.ticket }, A.destById(pick.dest));
+      if (!paid.ok) { Audio.sfx('oops'); toast(paid.why); return; }
+      Save.data.coins = paid.coins; a.ticket = paid.ticket;
+      if (paid.refund) toast(`🎫 Old ticket refunded: +🪙 ${T.fmt(paid.refund)}`, 'good');
       a.pass = A.makePass(pick.dest, pick.seat, Save.data.hero?.name);
       Save.write();
+      if (this.$?.coins) this.$.coins.textContent = Save.data.coins;
       Audio.sfx('coin'); Platform.haptic('medium');
       // your bag rides away on the belt
       const desk = A.stationById('checkin').x;
@@ -431,11 +447,12 @@ export class AirportScene {
     this.phase = 'flight'; this.flight = { d, t: 0 };
     this.hudNode?.classList.remove('in');
     Audio.sfx('whoosh'); Platform.haptic('heavy');
-    const a = this.a; a.flights++; a.pass = null; Save.write();
+    const a = this.a; a.flights++; a.pass = null; if (a.ticket) a.ticket.used = true; a.ticket = null; Save.write();
     this.give('fly');
   }
   land() {
     const d = this.flight.d; this.phase = 'done';
+    if (d.city) { World.startTrip(d); toast(`🛂 Welcome to ${d.flag || d.icon} ${d.name}! Your visa lasts 3 days. Keep an eye on 📱 Phone.`, 'good'); }
     if (!d.isle) return this.game.go('fly', { route: d.id, from: 'airport' });   // fly the real route there
     toast(`🛬 Welcome to ${d.icon} ${d.name}!`, 'good');
     this.game.go('hub', { isle: d.isle });

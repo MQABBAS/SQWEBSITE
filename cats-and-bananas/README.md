@@ -122,6 +122,12 @@ Tap **📱 Phone** on any island. Everything lives in one place:
 
 The phone also remembers your last game: **▶ Keep playing** jumps straight back in.
 
+## ✈️ Tickets and 🛂 visas
+
+- Flights cost coins at the 🎫 Check-in desk: **🪙 50** to hop between your islands, **🪙 500** to Snowy Peak, Jungle Falls or the Moon, and **🪙 10,000** to a world city like Lahore. The city price **includes the flight home**. Save up by playing any game!
+- Changing your flight before you board gives the old ticket back.
+- In a city you get a **🛂 visa on arrival** for 3 city days (60 minutes of play). Your 📱 phone shows how long is left. You get a message at 15 and 5 minutes left: tap **Renew**. Most applications are approved, but sometimes one is rejected and you can try again 5 minutes later. If your visa runs out you're sent home to Sky Port. Your return ticket was already paid, so you lose no coins.
+
 ## 🏃 Banana Dash
 An endless runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
 - **Controls:** swipe ↑ ↓ (or ▲ ▼, or arrow keys) to change lanes; tap, swipe →, JUMP or Space to jump. Jump the small things, dodge the big ones.
@@ -184,6 +190,9 @@ Draw it, and it comes alive!
 - However you draw it, the car is made safe to drive: wheels always poke out below the body, tall cars get firmer springs and gentler wheelies, and tiny or giant drawings are resized to fit the road.
 
 ## 🏁 Banana Hill Rally
+
+The cars are tippy and floaty: hit the gas for wheelies, spin in the air for flips (Little mode is a bit calmer, Pro a bit wilder). Each 🏁 distance flag pays once per run.
+
 
 Open it from the **🎮 More games** row on the main menu, or the **🏁 Hill Rally** button on the map. It's open from the start (a brand-new player makes their hero first). Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
 
