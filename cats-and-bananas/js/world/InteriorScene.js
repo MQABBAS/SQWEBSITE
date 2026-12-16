@@ -32,6 +32,7 @@ import { Voice } from '../core/Voice.js';
 import { QUESTS } from './data/banana.js';
 import { Quests } from './QuestLayer.js';
 import { makeJoystick } from './Joystick.js';
+import { ROOF_NEEDS } from '../games/lahore/FamilyScenes.js';
 
 const SPEED = 230, NEAR = 70;
 export const ROOMS = { ...HOME_ROOMS, ...ROOMS_LHR };
@@ -52,7 +53,7 @@ export class InteriorScene extends Scene {
     if (this.room.map && this.room.map !== 'banana' && WorldApp.trip()?.dest !== this.room.map) { toast('🛂 Your trip has ended. Back to Sky Port!'); Nav.map = 'banana'; Nav.origin = 'hub'; this.game.go('airport', { from: 'hub' }); return; }
     UI.hud(false);
     Audio.music(this.room.music || 'home');
-    const start = this.data.x ?? (this.data.wake ? 640 : this.room.spots.find(p => p.id === 'exit').x + 60);
+    const start = this.data.x ?? (this.data.wake ? 640 : (this.room.spots.find(p => p.id === 'exit') || this.room.spots[0]).x + 60);
     this.p = { x: start, facing: 1, moving: false, target: null, use: null };
     this.cam = start; this.joy = 0; this.trail = []; this.love = 0;
     this.render();
@@ -126,7 +127,17 @@ export class InteriorScene extends Scene {
         Save.write(); return toast('💤 Zzz… Good morning! It’s 8 o’clock.', 'good');
       }
       case 'talk': return this.talk(sp);
-      case 'play': Audio.sfx('chime'); return go(ROOM_GAMES[sp.game], { from: 'hub' });
+      case 'play': Audio.sfx('chime'); return go(ROOM_GAMES[sp.game] || sp.game, { from: 'hub', ...(sp.data || {}) });
+      case 'room': {
+        const fam = (lahoreSave().family || []).length;
+        if (sp.needs === 'family' && fam < ROOF_NEEDS) { Audio.sfx('oops'); return toast(`🌙 Ayesha: “Help the family ${ROOF_NEEDS - fam} more time${ROOF_NEEDS - fam > 1 ? 's' : ''} (kheer, marbles or Abbu’s rickshaw), then sleep over on our roof!”`); }
+        Audio.sfx('open'); Nav.returnTo = null; return this.game.go('interior', { room: sp.room, x: sp.room === 'ayeshaHome' ? 2400 : undefined });
+      }
+      case 'story': return this.naniStory();
+      case 'stars': { Audio.sfx('twinkle'); const n = 40 + Math.floor(Math.random() * 60); return toast(`✨ Ayesha: “${n}… ${n + 1}… there are too many to count! Look, the Big Dipper!”`, 'good'); }
+      case 'owl': return this.owlStory();
+      case 'coop': Audio.sfx('whoosh'); return toast('🕊️ “Gutar-goo,” say the pigeons. Shabba khair (goodnight)!', 'good');
+      case 'sleepover': return this.sleepover();
       case 'food': Audio.sfx('boop'); return openFood(sp.menu, () => this.refreshCoins(), { free: sp.free });
       case 'quiz': Audio.sfx('boop'); return openPhrasebook(this.M.lang || 'ur');
       case 'stamp': return this.stamp(sp);
@@ -134,7 +145,10 @@ export class InteriorScene extends Scene {
       case 'bags': Audio.sfx('thunk'); return toast('🧳 Your bag! It has a banana sticker on it, so it’s easy to spot.');
       case 'trophy': return this.trophies();
       case 'kiteshop': return this.kiteShop();
-      case 'goat': Audio.sfx('baa'); this.love = 2; return toast('🐐 Badal says “Meh-eh-eh!” He likes you!', 'good');
+      case 'goat': {
+        Audio.sfx('baa'); this.love = 2; const st = lahoreSave(); st.badal = (st.badal || 0) + 1; Save.write();
+        return toast(st.badal === 1 ? '🐐 You give Badal a fresh leaf. “Meh-eh-eh!” He likes you!' : `🐐 Badal munches happily. (${st.badal} leaves!)`, 'good');
+      }
       case 'game': {
         const g = gameById(sp.game); if (!g?.scene) return;
         Audio.sfx('chime'); WorldApp.played(g.id);
@@ -189,16 +203,52 @@ export class InteriorScene extends Scene {
     Audio.sfx('boop');
     toast(cup ? '🏆 The Lahore Cup! “LOCAL STAR WINS LAHORE CUP!” said Banana News.' : `🏏 Cricket levels won: ${won} of 10. Win the Stadium Final for the 🏆 Lahore Cup!`, cup ? 'gold' : '');
   }
+  // 📖 Nani's stories about old Lahore (a new one each time)
+  naniStory() {
+    const S = [
+      ['The Kite Festival', 'When I was a little girl, the whole sky turned yellow in spring. Every family flew kites in the big open fields, and we ate yellow rice. We shouted “Bo kata!” when a kite floated free!'],
+      ['The Old Gates', 'Long ago, the old city had thirteen gates, and at night the guards closed them all. Your Nana used to say the Roshnai Gate glowed with lamps like a thousand fireflies.'],
+      ['The Mango Tree', 'Our house had a mango tree. Every summer we climbed it, and your Abbu fell out of it once, right into a basket of mangoes! He was fine, and very sticky.'],
+      ['The Rainy Day', 'In the monsoon, the lanes filled with water. We made paper boats from old newspapers and raced them all the way to the corner shop. Mine always won!'],
+    ];
+    const st = lahoreSave(), i = (st.stories = (st.stories || 0) + 1) % S.length; Save.write();
+    Voice.say(S[i][1], { pitch: 1.15, speed: 0.85, flavour: 'soft' });
+    const node = el(`<div class="screen overlay"><div class="panel look-panel"><h2>📖 ${esc(S[i][0])}</h2><p>👵 ${esc(S[i][1])}</p><div class="row"><button class="btn green" data-ok>🥰 Shukriya, Nani!</button></div></div></div>`);
+    node.querySelector('[data-ok]').onclick = () => { UI.close(node); learnPhrase('ur', 'shukriya', { quiet: true }); };
+    UI.overlay(node);
+  }
+  // 👻 the rooftop ghost story… which turns out to be a friendly owl
+  owlStory() {
+    const steps = ['🌙 Ayesha whispers: “Every night, something goes WHOOO on the water tank…”', '👀 Two big round eyes glow in the dark…', '😱 It flaps its wings! WHOOOO!', '🦉 It’s Ullu the owl! He lives on the roof and eats the mice. “Whooo-hooo!” Everyone laughs!'];
+    let k = 0;
+    const node = el(`<div class="screen overlay"><div class="panel look-panel quiet"><h2>👻 Ghost story</h2><p class="owl-txt"></p><div class="row"><button class="btn green" data-ok>…and then?</button></div></div></div>`);
+    const show = () => { node.querySelector('.owl-txt').textContent = steps[k]; Audio.tone(k === 2 ? 300 : 500, 0.4, { type: 'sine', vol: 0.08, slide: 0.7 }); if (k === steps.length - 1) node.querySelector('[data-ok]').textContent = '😄 Haha, Ullu!'; };
+    node.querySelector('[data-ok]').onclick = () => { if (++k >= steps.length) { UI.close(node); const st = lahoreSave(); st.owl = true; Save.write(); return; } show(); };
+    show(); UI.overlay(node);
+  }
+  // 😴 the sleepover: sleep under the stars, wake up to breakfast with the family
+  sleepover() {
+    Audio.sfx('yawn');
+    const node = el(`<div class="screen overlay sleep-fade"><div class="panel look-panel"><h2>😴 Shabba khair!</h2><p>You lie on the charpai under the stars. The city hums softly. Zzz…</p></div></div>`);
+    UI.overlay(node);
+    setTimeout(() => {
+      node.querySelector('.panel').innerHTML = `<h2>🌅 Subah bakhair! Good morning!</h2><p>Nani made paratha and chai for everyone. Ali has a sleepy face. Badal the goat is eating your slipper!</p><p class="stamp-new">⭐ Rooftop Sleepover sticker!</p><div class="row"><button class="btn green" data-ok>☕ Breakfast!</button></div>`;
+      Audio.sfx('fanfare');
+      const st = lahoreSave(); st.sleepover = (st.sleepover || 0) + 1; ['paratha', 'chai'].forEach(f => { if (!st.food.tasted.includes(f)) st.food.tasted.push(f); }); Save.write();
+      const ms = Save.data.myWorld.maps?.lahore; if (ms) ms.clock = 7 * 60;
+      node.querySelector('[data-ok]').onclick = () => UI.close(node);
+    }, 1800);
+  }
   kiteShop() {
     const st = lahoreSave(); st.kites ||= ['red']; st.kite ||= 'red';
     const draw = () => `<div class="panel has-close food-panel"><button class="close-x" aria-label="Close">✕</button><h2>🪁 Bilal’s kites</h2>
       <p class="muted">Paper kites and soft cotton string. We fly them in the open park, never from roofs!</p>
-      <div class="food-list">${KITES.map(k => `<button class="food-item ${st.kite === k.id ? 'tasted' : ''}" data-k="${k.id}"><span class="kite-ico" style="--kc:${k.color}"></span><b>${esc(k.name)}</b><small>${st.kite === k.id ? '✓ flying this one' : st.kites.includes(k.id) ? 'yours: tap to pick' : '🪙 8'}</small></button>`).join('')}</div></div>`;
+      <div class="food-list">${st.kiteArt ? `<button class="food-item ${st.kite === 'mine' ? 'tasted' : ''}" data-k="mine"><span><img src="${st.kiteArt}" alt="" width="40" height="40"></span><b>Your painted kite</b><small>${st.kite === 'mine' ? '✓ flying this one' : 'yours: tap to pick'}</small></button>` : ''}${KITES.map(k => `<button class="food-item ${st.kite === k.id ? 'tasted' : ''}" data-k="${k.id}"><span class="kite-ico" style="--kc:${k.color}"></span><b>${esc(k.name)}</b><small>${st.kite === k.id ? '✓ flying this one' : st.kites.includes(k.id) ? 'yours: tap to pick' : '🪙 8'}</small></button>`).join('')}</div></div>`;
     const node = el(`<div class="screen overlay">${draw()}</div>`);
     node.addEventListener('click', e => {
       if (e.target.closest('.close-x')) return UI.close(node);
       const id = e.target.closest('[data-k]')?.dataset.k; if (!id) return;
-      if (!st.kites.includes(id)) { if (!Economy.spend(8)) { Audio.sfx('oops'); return toast('🪙 A kite costs 8 coins.'); } st.kites.push(id); Audio.sfx('chime'); toast('🪁 A new kite! Shukriya, Bilal!', 'good'); }
+      if (id !== 'mine' && !st.kites.includes(id)) { if (!Economy.spend(8)) { Audio.sfx('oops'); return toast('🪙 A kite costs 8 coins.'); } st.kites.push(id); Audio.sfx('chime'); toast('🪁 A new kite! Shukriya, Bilal!', 'good'); }
       st.kite = id; Save.write(); this.refreshCoins(); node.innerHTML = draw();
     });
     UI.overlay(node);
@@ -261,10 +311,16 @@ export class InteriorScene extends Scene {
       ctx.fillStyle = 'rgba(0,0,0,.04)'; for (let x = z.x + 20; x < z.x + z.w; x += 40) ctx.fillRect(x, 0, 14, floorY);
       ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(z.x, 0); ctx.lineTo(z.x, floorY); ctx.stroke();
       const wx = z.x + z.w / 2 - 60;
+      if (R.night) continue;
       if (R.style === 'lahore') { lahoreWall(ctx, z, floorY, t); continue; }
       ctx.fillStyle = '#9ED8FF'; rr(ctx, wx, floorY * 0.16, 120, 90, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.7)'; ell(ctx, wx + 40 + Math.sin(t * 0.3) * 20, floorY * 0.16 + 30, 18, 8); ctx.fill();
       ctx.beginPath(); ctx.moveTo(wx + 60, floorY * 0.16); ctx.lineTo(wx + 60, floorY * 0.16 + 90); ctx.moveTo(wx, floorY * 0.16 + 45); ctx.lineTo(wx + 120, floorY * 0.16 + 45); ctx.stroke();
+    }
+    if (R.night) {   // stars and the moon over the rooftop
+      for (let i = 0; i < 90; i++) { const sx = (i * 137.5) % R.width, sy = (i * 61) % (floorY * 0.8); ctx.globalAlpha = 0.5 + Math.sin(t * 2 + i) * 0.4; ctx.fillStyle = '#FFF6C0'; ell(ctx, sx, sy, 1.6, 1.6); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.fillStyle = '#FFF4C4'; ell(ctx, R.width * 0.7, floorY * 0.18, 34, 34); ctx.fill(); ctx.fillStyle = '#1E2350'; ell(ctx, R.width * 0.7 + 14, floorY * 0.16, 30, 30); ctx.fill();
+      ctx.fillStyle = '#2A2F63'; for (let x = 0; x < R.width; x += 160) { const bh = 60 + (x * 7 % 50); ctx.fillRect(x, floorY - 14 - bh, 130, bh); ctx.fillStyle = '#FFD84D'; ctx.fillRect(x + 30, floorY - bh, 10, 10); ctx.fillStyle = '#2A2F63'; }
     }
     ctx.fillStyle = R.trim; ctx.fillRect(0, floorY - 14, R.width, 14);
     if (R.style === 'lahore') for (let x = 10; x < R.width; x += 28) { ctx.fillStyle = ['#FFD84D', '#E25C5C', '#5BC0FF', '#fff'][(x / 28 | 0) % 4]; ell(ctx, x, floorY - 7, 4, 4); ctx.fill(); }
@@ -366,6 +422,7 @@ function drawSpot(ctx, sp, fy, t) {
     case 'poster': box(-70, -260, 140, 150, '#FFF8EA', 6); ctx.fillStyle = OUT; ctx.font = '700 16px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Learn Urdu!', 0, -232); ctx.font = '15px sans-serif'; ctx.fillText('Salaam 👋', 0, -204); ctx.fillText('Shukriya 🙏', 0, -180); ctx.fillText('Chalo! 🛺', 0, -156); ctx.fillText('Mazaydar! 😋', 0, -132); break;
     case 'gate': box(-70, -200, 140, 200, '#BFE9FF', 8); ctx.fillStyle = '#2E8B57'; rr(ctx, -70, -236, 140, 34, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = '700 14px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✈️ DEPARTURES', 0, -214); ctx.font = '40px sans-serif'; ctx.fillText('🛫', Math.sin(t) * 30, -110); break;
     case 'bags': { box(-120, -40, 240, 40, '#4A4F58', 6); const k = (t * 40) % 80; ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; for (let i = 0; i < 3; i++) ctx.fillText(['🧳', '🎒', '💼'][i], -90 + ((i * 80 + k) % 240), -46); break; }
+    case 'emoji': { ctx.fillStyle = 'rgba(40,20,0,.15)'; ell(ctx, 0, -2, 40, 7); ctx.fill(); ctx.font = '64px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(sp.big || sp.icon, 0, -14 + Math.sin(t * 2 + sp.x) * 2); break; }
     case 'goat': { ctx.fillStyle = 'rgba(40,20,0,.15)'; ell(ctx, 0, -2, 34, 6); ctx.fill(); ctx.font = '56px sans-serif'; ctx.textAlign = 'center'; ctx.save(); ctx.scale(-1, 1); ctx.fillText('🐐', 0, -10 + Math.abs(Math.sin(t * 2)) * -3); ctx.restore(); break; }
     case 'portrait': box(-60, -250, 120, 140, '#FFD84D', 6); ctx.fillStyle = '#DFF4FF'; rr(ctx, -48, -238, 96, 116, 4); ctx.fill(); ctx.font = '56px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🎩', 0, -160); break;
   }

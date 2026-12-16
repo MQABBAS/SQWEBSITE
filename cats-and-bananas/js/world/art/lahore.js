@@ -810,3 +810,30 @@ export function drawPigeon(ctx, b, t) {
 }
 
 export { star };
+
+// 🐐 Badal-style goat, drawn in code (emoji fonts differ between devices)
+export function drawGoat(ctx, g, t) {
+  const bob = g.walk ? Math.abs(Math.sin(t * 10)) * 3 : 0, leg = g.walk ? Math.sin(t * 12) * 4 : 0;
+  ctx.fillStyle = 'rgba(40,20,0,.15)'; ell(ctx, g.x, g.y + 1, 26, 6); ctx.fill();
+  ctx.save(); ctx.translate(g.x, g.y - bob); ctx.scale(g.f > 0 ? 1.3 : -1.3, 1.3);
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  // legs
+  ctx.fillStyle = '#d9cfc2';
+  for (const [lx, s] of [[-12, 1], [-6, -1], [7, 1], [12, -1]]) { rr(ctx, lx - 2 + leg * s * 0.5, -12, 4, 12, 2); ctx.fill(); ctx.stroke(); }
+  // body
+  ctx.fillStyle = '#f4efe6'; ell(ctx, 0, -18, 17, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b8a48c'; ell(ctx, -5, -20, 6, 4); ctx.fill();
+  // tail
+  ctx.fillStyle = '#f4efe6'; ctx.beginPath(); ctx.moveTo(-16, -22); ctx.lineTo(-22, -28); ctx.lineTo(-17, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // neck + head
+  ctx.beginPath(); ctx.moveTo(10, -22); ctx.lineTo(17, -34); ctx.lineTo(22, -30); ctx.lineTo(15, -17); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f4efe6'; ell(ctx, 22, -34, 7, 6); ctx.fill(); ctx.stroke();
+  // horns, ear, beard, eye
+  ctx.strokeStyle = '#8a7258'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(19, -39); ctx.quadraticCurveTo(14, -47, 11, -43); ctx.stroke();
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  ctx.fillStyle = '#d9cfc2'; ctx.beginPath(); ctx.ellipse(16, -35, 6, 2.5, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e8e0d4'; ctx.beginPath(); ctx.moveTo(23, -29); ctx.lineTo(25, -22); ctx.lineTo(27, -29); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = OUT; ell(ctx, 24, -35, 1.4, 1.6); ctx.fill();
+  ctx.fillStyle = '#f2a0a0'; ell(ctx, 28, -32, 1.5, 1.2); ctx.fill();
+  ctx.restore();
+}

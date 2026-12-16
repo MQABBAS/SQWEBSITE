@@ -18,6 +18,8 @@ export class KiteScene extends MiniScene {
     this.pops = new Pops(); this.left = this.little ? 60 : TIME; this.score = 0; this.cuts = 0;
     this.k = { x: w * 0.35, y: h * 0.5, vx: 0, vy: 0 };
     this.color = COLORS[lahoreSave().kite] || COLORS.red;
+    // your own painted kite from Bilal's shop
+    if (lahoreSave().kite === 'mine' && lahoreSave().kiteArt) { this.art = new Image(); this.art.src = lahoreSave().kiteArt; }
     this.things = []; this.spawnT = 0; this.wind = 0;
     this.rivals = [0, 1, 2].map(i => ({ x: w * (0.55 + i * 0.15), y: h * (0.25 + i * 0.12), c: ['#3FAE5A', '#5BC0FF', '#FF8A3D'][i], p: i * 2, cut: false, vy: 0, anchor: w * (0.75 + i * 0.1) }));
     this.say(`⏱️ ${Math.ceil(this.left)}s`);
@@ -81,7 +83,7 @@ export class KiteScene extends MiniScene {
     // your string (from you on the grass) and your kite
     const hx = w * 0.12, hy = h * 0.93;
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, hy - 30); ctx.quadraticCurveTo(hx + (k.x - hx) * 0.6, (k.y + hy) / 2 + (this.down ? -10 : 40), k.x, k.y + 22); ctx.stroke();
-    kite(ctx, k.x, k.y, this.color, t, k.vx * 0.003, 1.2);
+    kite(ctx, k.x, k.y, this.color, t, k.vx * 0.003, 1.2, this.art);
     ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(this.down ? '🙌' : '🧍', hx, hy + 10);
     text(ctx, this.wind > 10 ? '💨 →' : this.wind < -10 ? '← 💨' : '', w / 2, 40, { size: 22 });
     this.pops.draw(ctx, 1 / 60, text);
@@ -89,10 +91,12 @@ export class KiteScene extends MiniScene {
 }
 
 // a diamond paper kite with a cross stick and a fluttering tail
-function kite(ctx, x, y, c, t, rot, s) {
+function kite(ctx, x, y, c, t, rot, s, art) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot + Math.sin(t * 3 + x * 0.01) * 0.08); ctx.scale(s, s);
   ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.fillStyle = c;
-  ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(18, 0); ctx.lineTo(0, 24); ctx.lineTo(-18, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(18, 0); ctx.lineTo(0, 24); ctx.lineTo(-18, 0); ctx.closePath(); ctx.fill();
+  if (art?.complete && art.naturalWidth) { ctx.save(); ctx.clip(); ctx.drawImage(art, -25, -25, 50, 50); ctx.restore(); }
+  ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(18, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 24); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.stroke();
   ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 24); for (let i = 1; i < 7; i++) ctx.lineTo(Math.sin(t * 6 + i) * 5, 24 + i * 7); ctx.stroke();

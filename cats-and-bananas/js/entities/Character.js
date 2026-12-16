@@ -272,10 +272,33 @@ function drawCape(ctx, type, t, moving) {
   ctx.restore();
 }
 
+// 🧵 the kurta you designed at the Lahore tailor (TailorScene sets the look; the save keeps it)
+export const KURTA = { col: '#E25C5C', pat: 'plain', emb: '#FFD84D', preview: null };
+let kurtaSrc = () => null;
+export const setKurtaSource = f => { kurtaSrc = f; };
+export function drawKurtaFront(ctx, x, y, k = KURTA.preview || kurtaSrc() || KURTA) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(-11, -2); ctx.lineTo(11, -2); ctx.lineTo(13, 20); ctx.quadraticCurveTo(0, 24, -13, 20); ctx.closePath();
+  ctx.fillStyle = k.col; ctx.fill();
+  ctx.save(); ctx.clip();
+  if (k.pat === 'stripes') { ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = -12; i < 14; i += 6) ctx.fillRect(i, -2, 2.5, 26); }
+  else if (k.pat === 'dots') { ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = -9; i < 12; i += 6) for (let j = 2; j < 22; j += 6) { ell(ctx, i + (j % 12 ? 3 : 0), j, 1.3, 1.3); ctx.fill(); } }
+  else if (k.pat === 'flowers') { ctx.fillStyle = 'rgba(255,255,255,.55)'; for (const [fx, fy] of [[-7, 6], [6, 12], [-4, 17], [8, 2]]) for (let a = 0; a < 5; a++) { ell(ctx, fx + Math.cos(a * 1.26) * 1.8, fy + Math.sin(a * 1.26) * 1.8, 1.1, 1.1); ctx.fill(); } }
+  ctx.restore();
+  ctx.stroke();
+  // the embroidered neckline and placket with little buttons
+  ctx.strokeStyle = k.emb; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(-8, -1); ctx.quadraticCurveTo(0, 6, 8, -1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(0, 14); ctx.stroke();
+  ctx.fillStyle = k.emb; for (const by of [6, 10, 14]) { ell(ctx, 2.6, by, 1.1, 1.1); ctx.fill(); }
+  ctx.restore();
+}
+
 function drawCosmetics(ctx, type, cos, t, sleeping) {
   const a = anch(type);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
+  if (cos.neck === 'tailorKurta') { const [nx, ny] = a.neck; drawKurtaFront(ctx, nx, ny + 2); }
   if (cos.neck === 'shellNecklace' || cos.neck === 'starCape' || cos.neck === 'bowTie' || cos.neck === 'heartNecklace') {
     const [nx, ny] = a.neck;
     ctx.strokeStyle = OUT; ctx.lineWidth = 2;
