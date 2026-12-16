@@ -1,4 +1,6 @@
 import { OUTLINE as OUT, ell, shade, star, heart } from '../core/Renderer.js';
+import { drawDoodleHat } from '../games/doodle/DoodleArt.js';
+import { findHat } from '../games/doodle/DoodleStore.js';
 
 // Characters are drawn from layered shapes in code, so any fur colour,
 // pattern and cosmetic can be combined. Real sprite art can replace this later.
@@ -11,7 +13,7 @@ export const RIVALS = {
   chicken: { type: 'chicken', pattern: 'plain', colors: { main: '#FFE066', second: '#fff', third: '#fff' } },
 };
 
-const ANCH = {
+export const ANCH = {
   cat: { hat: [16, -71], eyes: [[9, -56], [24, -56]], cheeks: [[5, -47], [29, -47]], neck: [12, -37] },
   chicken: { hat: [13, -80], eyes: [[14, -63]], cheeks: [[8, -54], [19, -46]], neck: [14, -46] },
 };
@@ -334,6 +336,9 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
     const [hx, hy] = a.hat;
     ctx.save(); ctx.translate(hx, hy); ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
     switch (cos.hat) {
+      case 'doodleHat':
+        drawDoodleHat(ctx, findHat(cos.doodleHat));
+        break;
       case 'partyHat':
         ctx.beginPath(); ctx.moveTo(-10, 3); ctx.lineTo(0, -24); ctx.lineTo(10, 3); ctx.closePath();
         ctx.fillStyle = '#B79CFF'; ctx.fill(); ctx.stroke();

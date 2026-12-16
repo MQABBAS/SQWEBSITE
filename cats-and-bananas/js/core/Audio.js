@@ -46,6 +46,8 @@ const THEMES = {
   party:  { base: 466, tempo: 0.17, wave: 'triangle', notes: [0, 4, 7, 4, 9, 7, 12, 7, 5, 9, 12, 9, 7, 4, 2, 4], bass: [0, 0, 5, 5, 7, 7, 0, 0], kick: true },
   // 🕹️ Minigame Arcade
   arcade: { base: 523, tempo: 0.14, wave: 'square', notes: [0, 12, 7, 12, 4, 12, 7, 12, 5, 12, 9, 12, 7, 11, 14, 11], bass: [0, 0, 5, 5, 7, 7, 0, 0], kick: true },
+  // 🎨 Doodle Lab (calm and plinky)
+  doodle: { base: 587, tempo: 0.34, notes: [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 12, 9, 7, 4], bass: [0, 0, 5, 5, 9, 9, 7, 7] },
   garage: { base: 440, tempo: 0.3, notes: [0, 4, 7, 4, 5, 9, 12, 9, 7, 11, 14, 11, 12, 7, 4, 7], bass: [0, 5, 7, 0] },
   ending: { base: 392, tempo: 0.4, notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 0], bass: [0, 5, 7, 0, -3, 5, 7, 0] },
 };

@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade. 🎨 Doodle Lab has scaffolding until it's ready.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Every building on the island is open!
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -129,6 +129,14 @@ Friends and family play together on one phone or tablet: no internet, no strange
 
 ## 🕹️ Minigame Arcade
 Replay your favourite story minigames and beat your best score: ⭐ Star Catch (fastest time to catch 15 stars), 🏄 Surf Contest, 🚀 Rocket Flight, 🛤️ Mine Cart and 🎈 Balloon Flight. Star Catch is free to try; the others open when you finish their level in the story. Your bests count towards ⭐ Banana Stars.
+
+## 🎨 Doodle Lab
+Draw it, and it comes alive!
+- **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.
+- **🎩 Doodle Hat:** draw a hat on your hero's head and they wear it in every game. It also shows in the 👗 Wardrobe as "My Doodle Hat".
+- Tools: 10 colours, 3 brush sizes, a rubber that really rubs out, undo, ✨ magic tidy (smooths wobbly lines) and a clean page.
+- Each player keeps 3 cars and 3 hats. Your first car and first hat give 🪙 20 each, and every doodle is worth a ⭐ Banana Star (up to 6).
+- However you draw it, the car is made safe to drive: wheels always poke out below the body, tall cars get firmer springs and gentler wheelies, and tiny or giant drawings are resized to fit the road.
 
 ## 🏁 Banana Hill Rally
 

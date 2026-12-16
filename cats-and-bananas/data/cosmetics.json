@@ -22,5 +22,6 @@
   {"id": "aviatorCap", "name": "Sky Pilot Cap", "slot": "hat", "icon": "🛩️", "price": null},
   {"id": "heartNecklace", "name": "Builder's Heart Necklace", "slot": "neck", "icon": "💖", "price": null},
   {"id": "racingHelmet", "name": "Racing Helmet", "slot": "hat", "icon": "🏁", "price": null, "how": "Drive 1000 m in one go in 🏁 Hill Rally"},
-  {"id": "speedyGoggles", "name": "Speedy Goggles", "slot": "eyes", "icon": "🥽", "price": null, "how": "Drive 2 km in total in 🏁 Hill Rally"}
+  {"id": "speedyGoggles", "name": "Speedy Goggles", "slot": "eyes", "icon": "🥽", "price": null, "how": "Drive 2 km in total in 🏁 Hill Rally"},
+  {"id": "doodleHat", "name": "My Doodle Hat", "slot": "hat", "icon": "🎨", "price": null, "how": "Draw it in the Doodle Lab"}
 ]

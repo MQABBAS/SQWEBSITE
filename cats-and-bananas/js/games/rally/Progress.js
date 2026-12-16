@@ -3,6 +3,7 @@ import { Save } from '../../core/Save.js';
 import { Economy } from '../../systems/EconomySystem.js';
 import { hash } from './Terrain.js';
 import { MAX_UP } from './Specs.js';
+import { doodleVehicle, activeCar } from '../doodle/DoodleStore.js';
 
 export let RALLY = null;
 export async function loadRally() {
@@ -10,11 +11,17 @@ export async function loadRally() {
   return RALLY;
 }
 
-export const R = () => (Save.data.rally ||= { vehicle: 'buggy', owned: ['buggy'], upgrades: {}, worlds: ['meadow'], world: 'meadow', best: {}, daily: {}, totalM: 0, flips: 0, runs: 0, milestones: [] });
-export const vehicleDef = id => RALLY.vehicles.find(v => v.id === id);
+export const R = () => {
+  const r = (Save.data.rally ||= { vehicle: 'buggy', owned: ['buggy'], upgrades: {}, worlds: ['meadow'], world: 'meadow', best: {}, daily: {}, totalM: 0, flips: 0, runs: 0, milestones: [] });
+  if (r.vehicle === 'doodle' && !activeCar()) r.vehicle = 'buggy';   // the doodle car was rubbed out
+  return r;
+};
+// every car in the garage: the shop cars, plus your 🎨 doodle car if you've drawn one
+export const vehicles = () => { const d = doodleVehicle(); return d ? [...RALLY.vehicles, d] : RALLY.vehicles; };
+export const vehicleDef = id => (id === 'doodle' && doodleVehicle()) || RALLY.vehicles.find(v => v.id === id) || RALLY.vehicles[0];
 export const worldDef = id => RALLY.worlds.find(w => w.id === id);
 export const upLevels = id => (R().upgrades[id] ||= {});
-export const owns = id => R().owned.includes(id);
+export const owns = id => (id === 'doodle' ? !!activeCar() : R().owned.includes(id));
 export const worldOpen = id => R().worlds.includes(id);
 
 export function upgradeCost(vid, up, lvl) {
@@ -74,6 +81,13 @@ export function finishRun(run) {
   S.totalM = (S.totalM || 0) + run.m;
   S.flips = (S.flips || 0) + run.flips;
   if (run.m > (S.best[run.world] || 0)) { S.best[run.world] = run.m; out.newBest = true; }
+  // your own drawn car keeps its own record
+  const dc0 = run.vehicle === 'doodle' && activeCar();
+  if (dc0 && run.m > (dc0.best || 0)) {
+    if (dc0.best) out.rewards.push(`🎨 Your ${dc0.name || 'Doodle Car'} drove ${run.m} m! Its best ever!`);
+    else out.rewards.push(`🎨 Your ${dc0.name || 'Doodle Car'} drove ${run.m} m on its first run!`);
+    dc0.best = run.m;
+  }
   // unlocks
   for (const w of RALLY.worlds) {
     if (!w.unlock || worldOpen(w.id)) continue;
