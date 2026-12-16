@@ -50,6 +50,7 @@ const THEMES = {
   garden: { base: 494, tempo: 0.26, wave: 'triangle', notes: [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 5, 4, 2], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
   // 🎨 Doodle Lab (calm and plinky)
   bridge: { base: 523, tempo: 0.28, wave: 'triangle', notes: [0, 7, 4, 7, 9, 7, 4, 2, 0, 4, 7, 12, 11, 9, 7, 4], bass: [0, 0, 7, 7, 5, 5, 7, 7] },
+  airport: { base: 466, tempo: 0.3, wave: 'triangle', notes: [0, 4, 7, 11, 12, 11, 7, 4, 5, 9, 12, 9, 7, 4, 2, 4], bass: [0, 0, 5, 5, 7, 7, 4, 4] },
   guess: { base: 523, tempo: 0.22, wave: 'square', notes: [0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 9, 7, 4, 2, 4], bass: [0, 0, 5, 5, 7, 7, 5, 5] },
   doodle: { base: 587, tempo: 0.34, notes: [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 12, 9, 7, 4], bass: [0, 0, 5, 5, 9, 9, 7, 7] },
   garage: { base: 440, tempo: 0.3, notes: [0, 4, 7, 4, 5, 9, 12, 9, 7, 11, 14, 11, 12, 7, 4, 7], bass: [0, 5, 7, 0] },

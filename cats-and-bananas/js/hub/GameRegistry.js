@@ -5,7 +5,7 @@
 // players:   [min, max] players on one device
 // free:      true = fully free; 'part' = some free, rest in the Banana Island Pass
 // board:     Game Center leaderboard id for the Pro best score (null = none)
-// isle:      which side of the island the building is on (1 = Banana Island, 2 = Sunny Isle)
+// isle:      which island the building is on (1 = Banana Island, 2 = Sunny Isle, 3 = Sky Port)
 export const GAMES = [
   { id: 'story', name: 'Story Adventure', icon: '📖', scene: 'map', players: [1, 1], free: 'part', color: '#FFD84D',
     blurb: 'Escape the lab, save the colours of Planet Bloop and rebuild Cubehaven.', freeText: 'Chapter 1 free', board: null },
@@ -33,6 +33,18 @@ export const GAMES = [
   { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: null, players: [1, 1], free: 'part', color: '#FFB35A', isle: 2,
     blurb: 'Build your own obstacle course, then race through it. Swap courses with friends using a code.', board: null },
 ];
+
+// ✈️ Sky Port (the airport island)
+GAMES.push(
+  { id: 'airport', name: 'Sky Port Terminal', icon: '🛄', scene: 'airport', players: [1, 1], free: true, color: '#5BC0FF', isle: 3,
+    blurb: 'A whole airport to explore! Check in, scan bags at security, work in the café, shop, take a passport photo, find your bag, then board a real flight to another island.', freeText: 'Free', board: null },
+  { id: 'hangar', name: 'Plane Hangar', icon: '🛠️', scene: null, players: [1, 1], free: 'part', color: '#FFB35A', isle: 3,
+    blurb: 'Build your own plane from parts, paint it and add stickers, or draw one yourself!', board: null },
+  { id: 'fly', name: 'Fly!', icon: '🛫', scene: null, players: [1, 1], free: 'part', color: '#8EE3FF', isle: 3,
+    blurb: 'Take off and fly your plane between islands, through rings and over mountains, all the way to the Moon.', board: null },
+  { id: 'tower', name: 'Control Tower', icon: '🗼', scene: null, players: [1, 1], free: 'part', color: '#B79CFF', isle: 3,
+    blurb: 'Run the whole airport: check in passengers, load bags, send planes to gates and clear them for take-off.', board: null },
+);
 
 export const gameById = id => GAMES.find(g => g.id === id);
 export const playable = g => !!g.scene;

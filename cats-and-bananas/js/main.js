@@ -28,6 +28,7 @@ import { DoodleScene } from './games/doodle/DoodleScene.js';
 import { GardenScene } from './games/garden/GardenScene.js';
 import { BridgeScene } from './games/bridge/BridgeScene.js';
 import { GuessScene } from './games/guess/GuessScene.js';
+import { AirportScene } from './games/airport/AirportScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -69,6 +70,7 @@ async function start() {
     garden: GardenScene,
     bridge: BridgeScene,
     guess: GuessScene,
+    airport: AirportScene,
   });
   Input.init(game);
   bindTouchControls();
