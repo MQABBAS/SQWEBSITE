@@ -7,15 +7,18 @@ import { Audio } from '../../core/Audio.js';
 import { Voice } from '../../core/Voice.js';
 import { OUTLINE as OUT, ell, text, star, cloud, banana } from '../../core/Renderer.js';
 import { lahoreSave } from '../../world/FoodUI.js';
+import { Save } from '../../core/Save.js';
 
 const COLORS = { red: '#E25C5C', yellow: '#FFD84D', green: '#2E8B57', rainbow: '#B79CFF' };
 const TIME = 45;
 
 export class KiteScene extends MiniScene {
-  constructor(g, d) { super(g, d); this.title = 'Kites in Iqbal Park'; this.icon = '🪁'; this.gameId = 'kite'; this.sceneName = 'kite'; this.song = 'lahore'; this.hint = 'Hold to pull the string (up), let go to drift down. Catch ⭐ and 🍌!'; }
+  constructor(g, d) { super(g, d); this.title = 'Kites in Iqbal Park'; this.icon = '🪁'; this.gameId = 'kite'; this.sceneName = 'kite'; this.song = 'lahore'; this.hint = 'Hold to pull the string (up), let go to drift down. Catch ⭐ and 🍌!';
+    if (d?.cup) { this.title = 'The Park Kite Cup'; this.icon = '🏆'; this.gameId = 'kitecup'; this.hint = 'The friendly cup: cross the other kites’ strings to win them (hold = up). Cotton string only!'; } }
   async start() {
     const { w, h } = this.game.view;
-    this.pops = new Pops(); this.left = this.little ? 60 : TIME; this.score = 0; this.cuts = 0;
+    this.cup = !!this.data?.cup;
+    this.pops = new Pops(); this.left = (this.little ? 60 : TIME) + (this.cup ? 15 : 0); this.score = 0; this.cuts = 0;
     this.k = { x: w * 0.35, y: h * 0.5, vx: 0, vy: 0 };
     this.color = COLORS[lahoreSave().kite] || COLORS.red;
     // your own painted kite from Bilal's shop
@@ -57,9 +60,17 @@ export class KiteScene extends MiniScene {
     if (this.rivals.every(r => r.cut && r.y > h + 50)) this.rivals.forEach((r, i) => { r.cut = false; r.y = h * (0.2 + i * 0.12); r.x = w * (0.6 + i * 0.12); });
   }
   end() {
+    if (this.cup) return this.endCup();
     const s = this.score, stars = s >= 24 ? 3 : s >= 12 ? 2 : 1;
     this.finish({ stars, title: stars === 3 ? '🪁 Kite champion!' : '🪁 What a flight!', quest: 'kite',
       lines: [`You caught ${s} points of stars and bananas.`, this.cuts ? `“Bo kata!” You won ${this.cuts} kite${this.cuts > 1 ? 's' : ''} in the friendly string game!` : 'Tip: cross a rival kite’s string to win it!'] });
+  }
+  // 🏆 the cup: three friendly teams, scored by kites won (string against string, nobody gets hurt)
+  endCup() {
+    const c = this.cuts, stars = c >= (this.little ? 4 : 6) ? 3 : c >= (this.little ? 2 : 3) ? 2 : 1;
+    const st = lahoreSave(); st.kiteCup = Math.max(st.kiteCup || 0, c); if (stars === 3) st.kiteCupWon = true; Save.write();
+    this.finish({ stars, title: stars === 3 ? '🏆 You won the Park Kite Cup!' : '🪁 A great cup flight!', quest: 'kitecup',
+      lines: [`You won ${c} kite${c === 1 ? '' : 's'} from the Green Parrots, Blue Skies and Orange Mangoes teams.`, 'Bilal: “Remember: cotton string, open park, never from a roof. Shabash!”'] });
   }
   draw(ctx) {
     const { w, h } = this.game.view, t = this.t, k = this.k;

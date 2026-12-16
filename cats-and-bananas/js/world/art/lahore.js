@@ -429,6 +429,21 @@ const PLACES = {
   },
 
   kitefield(ctx, p) { signpost(ctx, p, '🪁 Kite Field', '#FFE08A'); },
+  kabaddi(ctx, p) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ell(ctx, p.cx, p.by + 40, 90, 34); ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.cx, p.by + 6); ctx.lineTo(p.cx, p.by + 74); ctx.stroke(); signpost(ctx, p, '🤼 Kabaddi', '#E6C48E'); },
+  kitecup(ctx, p, t) { for (let i = 0; i < 5; i++) { ctx.fillStyle = ['#E25C5C', '#FFD84D', '#3FAE5A', '#5BC0FF', '#FF8A3D'][i]; ctx.fillRect(p.cx - 70 + i * 30, p.by - 96 + Math.sin(t * 2 + i) * 3, 22, 14); } signpost(ctx, p, '🏆 Kite Cup', '#FFD84D'); },
+  polo(ctx, p) { ctx.fillStyle = '#FFF8EA'; ctx.strokeStyle = OUT; ctx.lineWidth = 2; for (const dx of [-60, 60]) { rr(ctx, p.cx + dx - 4, p.by - 50, 8, 52, 3); ctx.fill(); ctx.stroke(); } signpost(ctx, p, '🐎 Polo', '#8ED66B'); },
+  gilli(ctx, p) { signpost(ctx, p, '🥢 Gilli-danda', '#D9A066'); },
+  fortgate(ctx, p, t) {
+    S(ctx, OUT, 3); ctx.fillStyle = '#B86B45'; rr(ctx, p.cx - 30, p.by - 64, 60, 66, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5A3A26'; ctx.beginPath(); ctx.moveTo(p.cx - 18, p.by); ctx.lineTo(p.cx - 18, p.by - 34); ctx.quadraticCurveTo(p.cx, p.by - 56, p.cx + 18, p.by - 34); ctx.lineTo(p.cx + 18, p.by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const f = 0.6 + Math.sin(t * 6) * 0.2; ctx.fillStyle = `rgba(255,170,80,${f})`; ell(ctx, p.cx + 26, p.by - 44, 7, 9); ctx.fill(); ctx.stroke();
+  },
+  secretroof(ctx, p, t) {
+    S(ctx, OUT, 3); ctx.strokeStyle = '#8A5A3A'; ctx.lineWidth = 5; for (const dx of [-14, 14]) { ctx.beginPath(); ctx.moveTo(p.cx + dx, p.by); ctx.lineTo(p.cx + dx * 0.7, p.by - 110); ctx.stroke(); }
+    ctx.lineWidth = 4; for (let y = 14; y < 110; y += 20) { ctx.beginPath(); ctx.moveTo(p.cx - 13 + y * 0.04, p.by - y); ctx.lineTo(p.cx + 13 - y * 0.04, p.by - y); ctx.stroke(); }
+    const by = p.by - 118 + Math.sin(t * 3) * 2; ctx.fillStyle = '#C9C9D6'; ctx.strokeStyle = OUT; ctx.lineWidth = 2; ell(ctx, p.cx, by, 10, 7); ctx.fill(); ctx.stroke(); ell(ctx, p.cx + 8, by - 6, 5, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3F7FE0'; ctx.fillRect(p.cx + 2, by - 3, 6, 3);
+  },
   canal(ctx, p) { signpost(ctx, p, '⛵ Paper-Boat Races', '#BFE9FF'); },
   tonga(ctx, p, t) {
     signpost(ctx, p, '🐴 Tonga Rides', '#F4E3C3');

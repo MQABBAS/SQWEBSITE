@@ -85,6 +85,19 @@ export const ROOMS_LHR = {
       { id: 'sleep', x: 1200, art: 'charpai', icon: '😴', label: 'Sleep on the charpai (sleepover!)', do: 'sleepover' },
     ],
   },
+  // 🌙 a secret haveli rooftop, found by following the pigeons: the whole city lit up at night
+  secretRoof: {
+    name: 'The secret rooftop', icon: '🌙', map: 'lahore', door: 'secretroof', music: 'lahoreRoof', style: 'lahore', width: 1700, floor: '#B98E66', trim: '#2E6B5A', night: true, skyline: true,
+    zones: [{ x: 0, w: 1700, name: 'A secret rooftop over the old city', wall: '#1B1F4A' }],
+    spots: [
+      { id: 'exit', x: 90, art: 'emoji', big: '🪜', icon: '⬇️', label: 'Climb back down', do: 'exit' },
+      { id: 'mosque', x: 380, art: 'emoji', big: '🕌', icon: '✨', label: 'Look at the mosque lights', do: 'view', say: 'The great mosque glows white and gold, calm and quiet. Bohat khoobsurat!' },
+      { id: 'fort', x: 660, art: 'emoji', big: '🏰', icon: '✨', label: 'Look at the Fort', do: 'view', say: 'The old Fort walls are lit up in warm gold. Long ago, elephants walked up its wide steps!' },
+      { id: 'bench', x: 940, art: 'emoji', big: '🪑', icon: '🎵', label: 'Sit and listen', do: 'listen' },
+      { id: 'minar', x: 1220, art: 'emoji', big: '🗼', icon: '✨', label: 'Look at the Minar', do: 'view', say: 'Minar-e-Pakistan shines like a white flower in the park. Kites sleep there at night too.' },
+      { id: 'pigeon', x: 1500, art: 'emoji', big: '🕊️', icon: '🕊️', label: 'Thank the pigeon with the ribbon', do: 'view', say: 'The pigeon with the blue ribbon coos. She led you here! “Gutar-goo.” This rooftop is your secret now.' },
+    ],
+  },
   tailor: {
     name: 'Master Saleem’s Tailor Shop', icon: '🧵', map: 'lahore', door: 'tailor', music: 'lahoreIn', style: 'lahore', width: 1300, floor: '#B5835A', trim: '#B79CFF',
     zones: [{ x: 0, w: 1300, name: 'Tailor & mehndi', wall: '#F7E6CF' }],

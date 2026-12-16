@@ -49,6 +49,17 @@ const SONGS = {
       B: { chords: [5, 7, 5, 0], melody: ['0 12 2,2 11 2', '0 8 1,1 7 1,2 5 2', '0 7 1,1 8 1,2 11 2', '0 12 4'] },
     },
   },
+  // 🌙 The secret rooftop: very slow, no drums, just the drone and a soft harmonium line
+  // drifting over the lit-up city. Original music, written for this game.
+  lahoreRoof: {
+    key: 262, bpm: 66, meter: 4, inst: 'reed', drone: true, calm: true,
+    form: ['A', 'B', 'A', 'C'],
+    sections: {
+      A: { chords: [0, 0, 5, 0], melody: ['0 7 3,3 8 1', '0 7 2,2 5 2', '0 4 2,2 5 1,3 7 1', '0 4 4'] },
+      B: { chords: [5, 5, 0, 0], melody: ['0 12 3,3 11 1', '0 8 2,2 7 2', '0 8 1,1 11 1,2 12 2', '0 7 4'] },
+      C: { chords: [0, 5, 7, 0], melody: ['0 4 2,2 5 2', '0 7 2,2 8 2', '0 7 2,2 4 1,3 1 1', '0 0 4'] },
+    },
+  },
 };
 // chords in the Lahore scale: a bright major-ish triad with no minor thirds
 const MINOR = new Set([2, 4, 9]);

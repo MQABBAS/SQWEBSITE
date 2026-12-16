@@ -7,6 +7,10 @@ import { toast } from '../ui/Toast.js';
 import { Economy } from '../systems/EconomySystem.js';
 import { Platform } from '../platform/Platform.js';
 import { FOODS, MENU_NAMES, BANGLES, COOK, menu, eat, tastedCount, FOOD_COUNT } from './Food.js';
+import { postcardEvent } from './PostcardUI.js';
+import { learnPhrase } from './Talk.js';
+const FOOD_WORD = { lassi: 'thanda', kulfi: 'thanda', chai: 'garam', jalebi: 'meetha', gulabjamun: 'meetha', kheer: 'meetha', mango: 'meetha', nihari: 'garam' };
+const BANGLE_WORD = { red: 'laal', green: 'hara', blue: 'neela', rainbow: 'gulabi' };
 
 export const lahoreSave = () => {
   const g = (Save.data.games.lahore ||= {});
@@ -40,6 +44,8 @@ export function openFood(place, onDone = () => {}, { free = false, onCook = null
     if (!r.ok) { Audio.sfx('oops'); toast('😮‍💨 “I’m SO full! Maybe a drink instead?”'); return; }
     if (cost) Economy.spend(cost);
     Audio.sfx(f.drink ? 'gulp' : 'nom'); Platform.haptic('light');
+    postcardEvent({ type: 'taste', new: !!r.first });
+    if (FOOD_WORD[id]) setTimeout(() => learnPhrase('ur', FOOD_WORD[id]), 1400);
     toast(`${f.icon} “${r.say}”${r.first ? ` 📒 New taste! (${tastedCount(st.food)}/${FOOD_COUNT})` : ''}`, r.first ? 'gold' : 'good');
     if (r.stuffed) setTimeout(() => toast('😮‍💨 “I’m SO full!” *waddle waddle*'), 900);
     Save.write();
@@ -61,6 +67,7 @@ function openBangles(onDone) {
     const b = BANGLES.find(o => o.id === id);
     if (!Economy.spend(b.price)) { Audio.sfx('oops'); toast(`🪙 You need ${b.price} coins.`); return; }
     st.bangles.push(id); Save.write();
+    if (BANGLE_WORD[id]) setTimeout(() => learnPhrase('ur', BANGLE_WORD[id]), 1200);
     Audio.sfx('tink'); Audio.sfx('chime');
     toast(`💍 ${b.name}: chhan-chhan! Shukriya!`, 'good');
     node.innerHTML = draw();

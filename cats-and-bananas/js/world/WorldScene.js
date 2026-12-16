@@ -32,6 +32,7 @@ import { daylight, clockLabel } from '../sim/NPCs.js';
 import { Quests } from './QuestLayer.js';
 import * as BananaArt from './TownArt.js';
 import * as LahoreArt from './art/lahore.js';
+import { postcardEvent, postcardHello } from './PostcardUI.js';
 import { makeJoystick } from './Joystick.js';
 import { openGuideMap } from './GuideMap.js';
 import { talkTo, learnPhrase } from './Talk.js';
@@ -52,7 +53,7 @@ const KITTEN = { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', seco
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const ART = { banana: BananaArt, lahore: LahoreArt };
 // minigames that live in a city (their scene names)
-const CITY_GAMES = { kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi',
+const CITY_GAMES = { kabaddi: 'kabaddi', polo: 'polo', gilli: 'gilli', lantern: 'lantern', kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi',
   museum: 'museum', fountains: 'fountains', zoo: 'zoo', bargain: 'bargain', boats: 'boats', tonga: 'tonga', metro: 'metro', cook: 'cook' };
 
 const UMBRELLAS = ['#E84A5F', '#4FB6EC', '#7BC86C', '#B57BFF', '#FF9F43'];
@@ -68,6 +69,7 @@ export class WorldScene extends Scene {
     if (M.city && WorldApp.trip()?.dest !== M.id && FREE_CITIES) WorldApp.startTrip({ id: M.id, name: M.name, flag: M.flag });   // 🆓 free city: walk straight in
     if (M.city && WorldApp.trip()?.dest !== M.id && !this.data.dev) { toast(`🛂 You need a ticket to ${M.name} first! Fly from ✈️ Sky Port.`); Nav.map = 'banana'; this.game.go('airport', { from: 'hub' }); return; }
     Nav.origin = 'town'; Nav.returnTo = null; Nav.map = this.mapId;
+    if (this.mapId === 'lahore' && !this.data.quiet) postcardHello();
     this.wantUse = false;
     this._key = e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)) this.wantUse = true; };
     window.addEventListener('keydown', this._key);
@@ -233,7 +235,7 @@ export class WorldScene extends Scene {
   onGold() {
     const all = this.world.golds.length, got = this.world.golds.filter(i => i.taken).length;
     Audio.tone(880 + (got % 5) * 120, 0.12, { type: 'triangle', vol: 0.08 }); Platform.haptic('light');
-    Economy.add(1); this.refreshCoins();
+    Economy.add(1); this.refreshCoins(); postcardEvent({ type: 'gold' });
     for (let i = 0; i < 10; i++) this.fx.add({ x: this.me.x, y: this.me.y - 30, vx: (Math.random() - 0.5) * 120, vy: -60 - Math.random() * 60, life: 0.7, size: 3, grow: 0, color: '255,216,77', a: 1, glow: true });
     const st = lahoreSave(); st.golden = got; Save.write();
     if (got === all) { Audio.sfx('fanfare'); toast(`🍌 ALL ${all} golden bananas! You know every corner of ${this.M.name}!`, 'gold'); }
@@ -307,7 +309,8 @@ export class WorldScene extends Scene {
     this.stampFor(p.kind === 'metro' ? 'metro' : id);
     switch (p.kind) {
       case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
-      case 'game': this.saveState(door); this.playGame(p.game); break;
+      case 'game': this.saveState(door); this.playGame(p.game, p.data); break;
+      case 'secret': if (!(lahoreSave().pigeons > 0)) { Audio.sfx('boop'); toast('🪜 A tall old ladder… but where does it go? (Mithu the parrot says: “Follow the pigeons!”)'); break; } this.saveState(door); toast('🕊️ The pigeon with the blue ribbon flutters up the ladder… you follow her!', 'good'); this.game.go('interior', { room: p.room }); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
       case 'shop': if (p.shop) openFood(p.shop, () => this.refreshCoins()); else openShop(() => this.refreshCoins()); break;
       case 'food': openFood('food', () => this.refreshCoins(), { onCook: dish => { this.saveState(door); this.playGame('cook', { dish }); } }); break;
@@ -331,8 +334,9 @@ export class WorldScene extends Scene {
     const near = this.pigeons.filter(b => Math.hypot(b.hx - this.me.x, b.hy - this.me.y) < 700);
     near.forEach((b, i) => { const a = i * 2.4, r = 40 + (i % 5) * 14; b.hx = this.me.x + Math.cos(a) * r; b.hy = this.me.y + Math.sin(a) * r * 0.6; b.vz = 120; b.vx = (b.hx - b.x) * 0.8; b.vy = (b.hy - b.y) * 0.8; b.z = Math.max(b.z, 1); b.wait = 6; });
     for (let i = 0; i < 16; i++) this.fx.add({ x: this.me.x + (Math.random() - 0.5) * 80, y: this.me.y - 10, vx: (Math.random() - 0.5) * 60, vy: -40, life: 0.6, size: 2, grow: 0, color: '230,200,120', a: 1 });
-    const st = lahoreSave(); st.pigeons = (st.pigeons || 0) + 1; Save.write();
+    const st = lahoreSave(); st.pigeons = (st.pigeons || 0) + 1; Save.write(); postcardEvent({ type: 'pigeons' });
     toast(st.pigeons === 1 ? `🕊️ You scatter seeds… ${near.length} pigeons swoop down! “Gutar-goo!”` : `🕊️ ${near.length} hungry pigeons! Gutar-goo!`, 'good');
+    if (st.pigeons === 1) setTimeout(() => toast('🕊️ One pigeon wears a blue ribbon… she flies off to a tall ladder near Ayesha’s lane. Follow her!', 'gold'), 2200);
   }
   // 🦜 Mithu the parrot picks a card: a riddle that hints at a secret
   parrotFortune() {
@@ -343,6 +347,8 @@ export class WorldScene extends Scene {
       '“A hundred bananas, golden and bright, hide by the canal, the zoo, and the fort’s old height.”',
       '“Tap the fountains as the gardener plays, and the old garden sings for days.”',
       '“Help the family three times or two, and a starry rooftop waits for you.”',
+      '“Feed the pigeons, then follow the ribbon blue: a secret roof is waiting for you.”',
+      '“A little door glows by the old Fort wall: take a lantern, and find the coins of the hall.”',
       '“A kitten cries on a bazaar roof… listen near the bangles, here’s the proof!”',
       '“Feed the goat in the park a leaf, and he’ll follow you, good grief!”',
       '“Say Kitnay ka hai? and Bohat mehenga! too, and Liberty Market prices drop for you.”',
@@ -357,7 +363,7 @@ export class WorldScene extends Scene {
     Audio.sfx('baa');
     if (this.goat) { this.goat = null; toast('🐐 The goat trots back to his patch of grass. “Meh-eh!”'); return; }
     const p = this.town.placeById.goat; this.goat = { x: p.door.x, y: p.door.y + 10, f: 1 };
-    const st = lahoreSave(); st.goatFriend = (st.goatFriend || 0) + 1; Save.write();
+    const st = lahoreSave(); st.goatFriend = (st.goatFriend || 0) + 1; Save.write(); postcardEvent({ type: 'goat' }); learnPhrase('ur', 'dost', { quiet: true });
     toast('🐐 You give the goat a leaf… now he follows you everywhere! (Bring him back here to say goodbye.)', 'good');
   }
   stampFor(id) {

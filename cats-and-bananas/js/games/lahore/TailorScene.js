@@ -7,6 +7,7 @@ import { Voice } from '../../core/Voice.js';
 import { Save } from '../../core/Save.js';
 import { OUTLINE as OUT, ell, rr, text } from '../../core/Renderer.js';
 import { drawCharacter, KURTA, drawKurtaFront } from '../../entities/Character.js';
+import { learnPhrase } from '../../world/Talk.js';
 import { lahoreSave } from '../../world/FoodUI.js';
 
 const SALEEM = { pitch: 0.85, speed: 1, flavour: 'soft' };
@@ -26,7 +27,7 @@ export class TailorScene extends MiniScene {
   menu() {
     const { w, h } = this.game.view, bx = Math.min(w * 0.55, w - 330);
     const B = [];
-    KURTA_COLS.forEach((c, i) => B.push({ x: bx + (i % 5) * 58, y: 74 + Math.floor(i / 5) * 50, w: 50, h: 44, label: this.look.col === c ? '✓' : '', col: c, fn: () => { this.look.col = c; this.menu(); } }));
+    KURTA_COLS.forEach((c, i) => B.push({ x: bx + (i % 5) * 58, y: 74 + Math.floor(i / 5) * 50, w: 50, h: 44, label: this.look.col === c ? '✓' : '', col: c, fn: () => { this.look.col = c; const word = { 0: 'laal', 2: 'peela', 3: 'hara', 5: 'neela', 7: 'gulabi' }[i]; if (word) learnPhrase('ur', word, { quiet: true }); this.menu(); } }));
     PATTERNS.forEach((p, i) => B.push({ x: bx + i * 72, y: 180, w: 66, h: 42, label: { plain: '▫️', stripes: '〰️', dots: '⚬', flowers: '✿' }[p] + (this.look.pat === p ? '✓' : ''), size: 18, fn: () => { this.look.pat = p; this.menu(); } }));
     EMB.forEach((c, i) => B.push({ x: bx + i * 58, y: 238, w: 50, h: 38, label: this.look.emb === c ? '✓' : '🧵', size: 16, col: c, fn: () => { this.look.emb = c; this.menu(); } }));
     B.push({ x: bx, y: 290, w: 270, h: 50, label: '✂️ Stitch it!', size: 20, col: '#7FD17A', fn: () => this.stitch() });

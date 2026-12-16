@@ -80,6 +80,12 @@ export const LAHORE = {
     { id: 'tailor', kind: 'room', room: 'tailor', name: 'Master Saleem, Tailor', icon: '🧵', cx: 2470, by: 1700, w: 170, h: 100, color: '#B79CFF' },
     { id: 'seeds', kind: 'pigeons', name: 'Feed the pigeons', icon: '🕊️', cx: 1380, by: 1520, w: 60, h: 30, color: '#E8D3B0', sign: true },
     { id: 'parrot', kind: 'parrot', name: 'Mithu the fortune parrot', icon: '🦜', cx: 1960, by: 1720, w: 60, h: 30, color: '#3FAE5A', sign: true },
+    { id: 'kabaddi', kind: 'game', game: 'kabaddi', name: 'Kabaddi circle', icon: '🤼', cx: 3320, by: 1860, w: 60, h: 30, color: '#E6C48E', sign: true },
+    { id: 'kitecup', kind: 'game', game: 'kite', data: { cup: true }, name: 'Park Kite Cup', icon: '🏆', cx: 3700, by: 1450, w: 60, h: 30, color: '#FFD84D', sign: true },
+    { id: 'polo', kind: 'game', game: 'polo', name: 'Polo ground', icon: '🐎', cx: 4620, by: 2000, w: 60, h: 30, color: '#8ED66B', sign: true },
+    { id: 'gilli', kind: 'game', game: 'gilli', name: 'Gilli-danda lane', icon: '🥢', cx: 1100, by: 1560, w: 60, h: 30, color: '#D9A066', sign: true },
+    { id: 'fortgate', kind: 'game', game: 'lantern', name: 'A small door in the Fort wall', icon: '🏮', cx: 2760, by: 760, w: 60, h: 30, color: '#FF8A3D', sign: true },
+    { id: 'secretroof', kind: 'secret', room: 'secretRoof', name: 'A ladder up a haveli', icon: '🪜', cx: 1050, by: 1050, w: 60, h: 30, color: '#7FB6E8', sign: true },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
   // spots people walk to (no door). r = how big the spot is.
