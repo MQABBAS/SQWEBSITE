@@ -39,6 +39,10 @@ import { openFood, lahoreSave } from './FoodUI.js';
 import { Particles } from './Particles.js';
 import { timeLeft } from './Visa.js';
 import { FREE_CITIES } from './Travel.js';
+import { gfx, atLeast, FrameWatch, LABEL as GFX_LABEL } from './Gfx.js';
+import { WeatherFx, drawUmbrella } from './WeatherFx.js';
+import { ICON as WX_ICON, NAME as WX_NAME } from './Weather.js';
+import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
 
@@ -48,6 +52,8 @@ const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.searc
 const ART = { banana: BananaArt, lahore: LahoreArt };
 // minigames that live in a city (their scene names)
 const CITY_GAMES = { kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi' };
+
+const UMBRELLAS = ['#E84A5F', '#4FB6EC', '#7BC86C', '#B57BFF', '#FF9F43'];
 
 export class WorldScene extends Scene {
   async enter() {
@@ -79,7 +85,9 @@ export class WorldScene extends Scene {
     this.joy = { dx: 0, dy: 0 }; this.sent = { dx: 0, dy: 0 };
     this.gps = null; this.gpsPath = null; this.gpsT = 0;
     this.busy = false; this.pendingUse = null;
-    this.fx = new Particles(Save.data.settings.gfx === 'low' ? 120 : 600);
+    this.fx = new Particles({ low: 120, high: 600, max: 1600 }[gfx()]);
+    this.weather = new WeatherFx(this.mapId, !!M.city); this.watch = new FrameWatch(); this.zoom = 1; this.paused = false;
+    if (this.data.weather) this.weather.set(this.data.weather);
     this.pigeons = this.makePigeons();
     this.walls = M.art === 'lahore' ? [...LahoreArt.wallPieces(town), ...LahoreArt.gatePieces(town)] : [];
     if (this.mapId === 'banana') WorldApp.visitIsle?.(1);
@@ -103,7 +111,9 @@ export class WorldScene extends Scene {
     if (this.world) this.saveState();
     this.unq?.();
     Dialogue.cancel();
+    Ambience.set({ rain: 0 });
     Ambience.stop();
+    if (this.game.canvas) this.game.canvas.style.filter = '';
     super.exit();
   }
 
@@ -129,6 +139,7 @@ export class WorldScene extends Scene {
         <span class="pill town-clock"></span><span class="pill town-coins">🪙 ${s.coins}</span>
         ${city ? `<span class="pill town-visa">📍 ${esc(this.M.name)} ${this.M.flag || ''}</span>` : ''}
         <span class="grow"></span>
+        <button class="btn small" data-a="photo" aria-label="Take a photo">📷</button>
         <button class="btn small" data-a="guide" aria-label="Open the guide map">🧭 Map</button>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
@@ -143,6 +154,7 @@ export class WorldScene extends Scene {
       if (!a) return;
       if (a === 'island') { Audio.sfx('boop'); Nav.origin = 'hub'; this.game.go('hub', { isle: 1 }); }
       else if (a === 'guide') { Audio.sfx('boop'); openGuideMap(this); }
+      else if (a === 'photo') { Audio.sfx('boop'); openPhoto(this); }
       else if (a === 'phone') { Audio.sfx('boop'); openPhone(this.game, { isle: 1 }); }
       else if (a === 'ride') this.openRide();
       else if (a === 'use') { if (this.me.ride) this.host.send({ type: 'rideSkip', player: 'me' }); else this.use(); }
@@ -360,7 +372,9 @@ export class WorldScene extends Scene {
       if (!this.me.ride) for (const tp of Input.taps) this.tapAt(tp);
     }
     this.wantUse = false;
-    this.host.update(FAST ? dt * 3 : dt);
+    if (!this.paused) this.host.update(FAST ? dt * 3 : dt);
+    this.weather.update(this.paused ? 0 : dt, this.game.view.w, this.game.view.h, gfx());
+    const down = this.watch.feed(dt * 1000); if (down) toast(`🎨 Graphics set to ${GFX_LABEL[down]} so walking stays smooth. Change it in ⚙️ Settings.`);
     // walked up to something you tapped: use it
     if (this.pendingUse) {
       const near = this.world.nearby('me');
@@ -398,7 +412,7 @@ export class WorldScene extends Scene {
     if (this.hudT <= 0) {
       this.hudT = 0.5;
       const dl = daylight(this.world.clock);
-      this.hud.querySelector('.town-clock').textContent = `${dl > 0.5 ? '☀️' : '🌙'} ${clockLabel(this.world.clock)}`;
+      const wk = this.weather.kind; this.hud.querySelector('.town-clock').textContent = `${wk !== 'clear' ? WX_ICON[wk] : dl > 0.5 ? '☀️' : '🌙'} ${clockLabel(this.world.clock)}`; this.hud.querySelector('.town-clock').title = WX_NAME[wk];
       this.refreshCoins();
       const v = this.hud.querySelector('.town-visa'), tr = WorldApp.trip();
       if (v && tr) v.textContent = `📍 ${this.M.name} ${this.M.flag || ''} · 🛂 ${FREE_CITIES ? 'Free pass' : timeLeft(tr.visa)}`;
@@ -419,6 +433,7 @@ export class WorldScene extends Scene {
       Ambience.set({ sea: Math.max(0, Math.min(1, (k - 0.6) / 0.35)), fountain: Math.max(0, 1 - Math.hypot(p.x - P.x, p.y - P.y) / 420), crowd: Math.min(1, crowd / 5), birds: dl * 0.8, night: 1 - dl, traffic: 0, sizzle: 0 });
       Music.setMood(dl < 0.35 ? 'night' : 'day');
     }
+    Ambience.set({ rain: this.weather.rain });
     Ambience.update(dt);
   }
 
@@ -467,6 +482,12 @@ export class WorldScene extends Scene {
 
   draw(ctx) {
     if (!this.world) return;
+    if (this.zoom === 1) return this.drawScene(ctx);
+    const { w, h } = this.game.view;
+    ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(this.zoom, this.zoom); ctx.translate(-w / 2, -h / 2);
+    this.drawScene(ctx); ctx.restore();
+  }
+  drawScene(ctx) {
     const { w, h } = this.game.view, t = this.t, T = this.town.T, dt = 1 / 60, A = this.art;
     const me = this.smooth('me', this.me.x, this.me.y, dt);
     // camera
@@ -481,6 +502,9 @@ export class WorldScene extends Scene {
     const r0 = Math.max(0, Math.floor(vy0 / S)), r1 = Math.min(this.town.crows - 1, Math.floor((vy0 + h) / S));
     for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) ctx.drawImage(this.ground.get(cx + cy * this.town.ccols), cx * S, cy * S, S, S);
     if (T.river && vy0 < 300) this.drawRiver(ctx, t, vx0, w);
+    const lv = gfx();
+    this.weather.drawGround(ctx, vx0, vy0, w, h, t, lv);
+    if (lv !== 'low') this.drawShadows(ctx, vx0, vy0, w, h, me, lv);
     this.drawGps(ctx, dt);
     if (this.tapMark && (this.tapMark.t -= dt) > 0) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ell(ctx, this.tapMark.x, this.tapMark.y, 18 * (1.4 - this.tapMark.t), 8 * (1.4 - this.tapMark.t)); ctx.stroke(); }
     // everything that stands up, back to front
@@ -515,7 +539,7 @@ export class WorldScene extends Scene {
     if (this.me.ride) list.push([me.y, () => this.drawRiding(ctx, me, t)]);
     else {
       if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
-      list.push([me.y, () => drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped })]);
+      list.push([me.y, () => { drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
     }
     list.sort((a, b) => a[0] - b[0]);
     for (const [, f] of list) f();
@@ -526,6 +550,7 @@ export class WorldScene extends Scene {
     for (const p of this.town.places) if (Math.hypot(p.door.x - me.x, p.door.y - me.y) < 330) BananaArt.label(ctx, p.door.x, p.by - (p.tall || p.h) - (p.sign ? 70 : p.id === 'story' ? 200 : p.kind === 'look' ? 110 : 70), `${p.icon} ${p.name}`);
     if (near?.kind === 'door') { ctx.globalAlpha = 0.5 + Math.sin(t * 6) * 0.3; ctx.fillStyle = '#FFE680'; const p = this.town.placeById[near.id]; ell(ctx, p.door.x, p.door.y - 6, 30, 10); ctx.fill(); ctx.globalAlpha = 1; }
     ctx.restore();
+    this.weather.drawScreen(ctx, w, h, t, lv);
     this.drawLight(ctx, w, h, ox, oy, night);
     this.drawEdgeArrow(ctx, w, h, ox, oy, t);
   }
@@ -578,6 +603,7 @@ export class WorldScene extends Scene {
   drawNpc(ctx, n, v, t) {
     const def = n.def;
     drawCharacter(ctx, def.look, { x: v.x, y: v.y, scale: 0.72, t: t + def.id.length, anim: n.moving ? 'walk' : 'idle', facing: n.facing });
+    if (this.weather.rain > 0.45 && def.id.length % 4 !== 0) drawUmbrella(ctx, v.x, v.y, UMBRELLAS[def.id.length % UMBRELLAS.length], 84);
     const want = Quests.tracked(this.mapId)?.step?.npc === n.id;
     const asks = !want && this.M.givers?.[n.id] && !Quests.active(this.M.givers[n.id]) && !Quests.done(this.M.givers[n.id]);
     if (want || asks) { ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(want ? '❗' : '❔', v.x, v.y - 92 + Math.sin(t * 5) * 4); }
@@ -624,18 +650,50 @@ export class WorldScene extends Scene {
     ctx.restore();
   }
 
+  // 🌑 soft shadows that turn and stretch with the sun: long and sideways in the morning and
+  // evening, short at noon, gone at night and faint in rain or fog. All in one path, so where
+  // two shadows overlap they don't get darker.
+  drawShadows(ctx, vx0, vy0, w, h, me, lv) {
+    const hr = this.world.clock / 60, dl = daylight(this.world.clock);
+    const a = 0.22 * dl * (1 - this.weather.fog * 0.75) * (1 - this.weather.rain * 0.6);
+    if (a < 0.02) return;
+    const sx = Math.max(-1, Math.min(1, (hr - 12.5) / 6.5)), L = 0.35 + Math.abs(sx) * 1.4, k = (sx < 0 ? -1 : 1) * L;
+    const inV = (x, y, m) => x > vx0 - m && x < vx0 + w + m && y > vy0 - 40 && y < vy0 + h + 300;
+    ctx.beginPath();
+    const slab = (cx, by, bw, H) => {
+      H = Math.min(H, 240); const dx = k * H * 0.6, dy = H * 0.08 * L;
+      ctx.moveTo(cx - bw / 2, by); ctx.lineTo(cx + bw / 2, by); ctx.lineTo(cx + bw / 2 + dx, by + dy); ctx.lineTo(cx - bw / 2 + dx, by + dy); ctx.closePath();
+    };
+    // a standing thing: a long soft oval from its feet, pointing away from the sun
+    const blob = (x, y, r, H) => { const dx = k * H, cx = x + dx / 2, rx = Math.abs(dx) / 2 + r * 0.8; ctx.moveTo(cx + rx, y + 1); ctx.ellipse(cx, y + 1, rx, r * 0.4, 0, 0, Math.PI * 2); };
+    for (const p of this.town.places) if (inV(p.cx, p.by, p.w + 300)) slab(p.cx, p.by, (p.w || 200) * 0.9, (p.tall || p.h || 120) * 0.8);
+    for (const hs of this.town.houses) if (inV(hs.cx, hs.by, 300)) slab(hs.cx, hs.by, hs.w * 0.95, hs.h * (hs.floors || 1) * 0.9);
+    if (this.town.stalls) for (const st of this.town.stalls) if (inV(st.cx, st.by, 200)) slab(st.cx, st.by, (st.w || 90) * 0.95, (st.h || 70) * 0.9);
+    for (const tr of this.town.trees) if (inV(tr.x, tr.y, 200)) blob(tr.x, tr.y, 26 * (tr.size || 1), 110 * (tr.size || 1));
+    for (const c of this.world.cars) if (inV(c.x, c.y, 100)) blob(c.x, c.y, 34, 40);
+    for (const n of this.world.npcs) if (!n.inside) { const v = this.view.get(n.id) || n; if (inV(v.x, v.y, 80)) blob(v.x, v.y, 13, 60); }
+    if (!this.me.ride) blob(me.x, me.y, 15, 66);
+    if (lv === 'max') for (const l of this.town.lamps) if (inV(l.x, l.y, 120)) slab(l.x, l.y, 6, 90);
+    ctx.fillStyle = `rgba(35,25,55,${a})`; ctx.fill();
+  }
+
   // 💡 light and colour: golden mornings, orange sunsets, blue nights with glowing lamps,
   // windows, stall lights and the floodlit domes. (Low quality keeps it simple.)
   drawLight(ctx, w, h, ox, oy, night) {
-    const clock = this.world.clock, hr = clock / 60, dl = daylight(clock), hi = Save.data.settings.gfx !== 'low';
+    const clock = this.world.clock, hr = clock / 60, dl = daylight(clock), hi = gfx() !== 'low';
     if (hi) {
       const gold = Math.max(0, 1 - Math.abs(hr - 7) / 1.5) * 0.18, dusk = Math.max(0, 1 - Math.abs(hr - 18.5) / 1.6) * 0.26;
       if (gold > 0.01) { ctx.fillStyle = `rgba(255,200,90,${gold})`; ctx.fillRect(0, 0, w, h); }
       if (dusk > 0.01) { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(255,120,60,${dusk})`); g.addColorStop(1, `rgba(255,170,90,${dusk * 0.5})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
     }
     if (dl < 1) { ctx.fillStyle = `rgba(20,28,80,${(1 - dl) * 0.5})`; ctx.fillRect(0, 0, w, h); }
-    if (!night) return;
+    const fog = this.weather.fog;
+    if (!night && fog < 0.3) return;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (!night) {                          // 🌫️ a foggy day: the lamps are lit and glow through the mist
+      for (const l of this.town.lamps) { const x = l.x + (this.M.art === 'lahore' ? 18 : 0) + ox, y = l.y - 60 + oy; if (x > -90 && x < w + 90 && y > -90 && y < h + 90) { const g = ctx.createRadialGradient(x, y, 0, x, y, 90); g.addColorStop(0, `rgba(255,215,140,${0.16 * fog})`); g.addColorStop(1, 'rgba(255,225,150,0)'); ctx.fillStyle = g; ctx.fillRect(x - 90, y - 90, 180, 180); } }
+      ctx.restore(); return;
+    }
     const vis = (x, y, r) => x + r > 0 && x - r < w && y + r > 0 && y - r < h;
     const glow = (x, y, r, a, c = '255,220,120') => { if (!vis(x, y, r)) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
     const lahore = this.M.art === 'lahore';

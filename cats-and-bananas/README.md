@@ -155,6 +155,10 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 - **Respect:** the mosque is a calm, outside-only visit; kites fly in the open park only; teams and shops are made up.
 - **Sound and light:** an original harmonium-and-dhol song (softer at night), traffic, horns and sizzling, coloured lights, steam and smoke, and golden mornings and sunsets.
 
+- **🌦️ Weather and sun (Banana Island and Lahore):** the sky follows the real season. Monsoon rain from July to September (puddles that shine and ripple, umbrellas, the patter of rain), summer heat haze from April to June, winter fog from November to February (the lamps glow through it), and mostly clear springs. Everyone sees the same weather at the same time. Buildings, trees, stalls, people and rickshaws cast soft shadows that stretch and turn with the sun.
+- **📷 Photo mode:** tap 📷 while walking. The world freezes; zoom in, pick a filter (Warm, Cool, Pop, Old, B&W, Dreamy), turn your hero, and tap 📸. Photos become postcards in 📱 Phone ▸ **Photos** (the newest 12), and 💾 saves one to your device.
+- **🎨 Graphics:** ⚙️ Settings ▸ Graphics: 🤖 Auto, 🐢 Low, ✨ High or 🚀 MAX. Auto picks one for your device and steps down if walking gets slow.
+
 **Code:** `js/world/maps.js` lists every walkable map; `js/world/gen/City.js` builds the city; `js/world/data/lahore.js` has the layout, people, chats and quests; `js/world/art/lahore.js` draws it; minigames live in `js/games/lahore/` (`Cricket.js` is pure rules, tested in Node).
 
 ## 🏃 Banana Dash
