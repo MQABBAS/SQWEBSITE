@@ -1,0 +1,145 @@
+// 📱 The phone: ONE menu for all of Banana World. Map, Games, Passport, Banana News, Missions,
+// Friends (play together), Wardrobe, Pets, Shop, Journal, Settings and a Parents corner.
+import { Save } from '../core/Save.js';
+import { Audio } from '../core/Audio.js';
+import { UI, el, esc } from '../ui/UIManager.js';
+import { openShop } from '../ui/Shop.js';
+import { openWardrobe } from '../ui/Wardrobe.js';
+import { openSettings } from '../ui/Settings.js';
+import { openPetDen } from '../ui/PetDen.js';
+import { openJournal } from '../ui/Journal.js';
+import { Platform } from '../platform/Platform.js';
+import { GAMES, gameById, isleOf } from './GameRegistry.js';
+import { Stars } from './Stars.js';
+import { AgeMode } from './AgeMode.js';
+import { openProfiles } from './Profiles.js';
+import { World, worldSave, ISLANDS, CITIES, CAREERS, BREAK_CHOICES } from './World.js';
+
+const APPS = [
+  ['map', '🗺️', 'Map'], ['games', '🎮', 'Games'], ['news', '🗞️', 'Banana News'], ['passport', '📒', 'Passport'],
+  ['missions', '📋', 'Missions'], ['friends', '👫', 'Friends'], ['wardrobe', '👗', 'Wardrobe'], ['pets', '🐾', 'Pets'],
+  ['shop', '🛒', 'Shop'], ['journal', '📖', 'Journal'], ['settings', '⚙️', 'Settings'], ['parents', '👪', 'Parents'],
+];
+
+// game: the running Game; opts.isle = the island you're standing on
+export function openPhone(game, { isle = 1, app = null } = {}) {
+  const node = el(`<div class="screen overlay phone-wrap"><div class="cb-phone" role="dialog" aria-label="Phone">
+    <div class="ph-bar"><button class="ph-back" aria-label="Back">◀</button><b class="ph-title"></b><button class="ph-x close-x" aria-label="Close phone">✕</button></div>
+    <div class="ph-body"></div></div></div>`);
+  const body = node.querySelector('.ph-body'), title = node.querySelector('.ph-title'), back = node.querySelector('.ph-back');
+  let cur = null, gateAns = null;
+  const close = () => UI.close(node);
+  const go = (scene, data) => { close(); game.go(scene, data); };
+  const play = g => { if (!g?.scene) return; Audio.sfx('chime'); Platform.haptic('medium'); World.played(g.id); go(g.scene, { from: 'hub' }); };
+
+  const views = {
+    home() {
+      const last = World.last(), s = Save.data;
+      return `<div class="ph-hello">Hi ${esc(s.hero?.name || '')}! <span>🪙 ${s.coins} · ⭐ ${s.bananaStars || 0}</span></div>
+        ${last ? `<button class="ph-continue" data-play="${last.id}">▶ Keep playing: ${last.icon} ${esc(last.name)}</button>` : ''}
+        <div class="ph-grid">${APPS.map(([id, ic, nm]) => `<button class="ph-app" data-app="${id}"><span>${ic}</span>${nm}</button>`).join('')}</div>`;
+    },
+    map() {
+      const w = worldSave();
+      return `<p class="ph-note">Banana World has three rings: your home, your islands, and the big world.</p>
+        <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Decorate your rooms with things from the shop.</small></div></button>
+        <h4>🏝️ My islands</h4>${ISLANDS.map(i => `<button class="ph-row ${i.id === isle ? 'here' : ''}" data-isle="${i.id}"><span>${i.icon}</span><div><b>${i.name}${i.id === isle ? ' · you are here' : ''}</b><small>${esc(i.blurb)}</small></div></button>`).join('')}
+        <h4>🌍 The World Tour</h4><div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.next ? '✈️ Coming next!' : '🔒 Later'}</em></div>`).join('')}</div>
+        <p class="ph-note">Fly from ✈️ Sky Port when a city opens. ${w.isles[3] ? '' : 'Visit Sky Port to get ready!'}</p>`;
+    },
+    games() {
+      const groups = [['🏠 My Home', g => g.place?.startsWith('🏠')], ['🏝️ Banana Island', g => isleOf(g) === 1 && !g.place?.startsWith('🏠')],
+        ['🌴 Sunny Isle', g => isleOf(g) === 2 && !g.place?.startsWith('🏠')], ['✈️ Sky Port', g => isleOf(g) === 3]];
+      return `<p class="ph-note">Tap a game to play it straight away.</p>` + groups.map(([h, f]) => {
+        const list = GAMES.filter(f); if (!list.length) return '';
+        return `<h4>${h}</h4><div class="ph-games">${list.map(g => `<button class="ph-game" data-play="${g.id}" style="--gc:${g.color}"><span>${g.icon}</span><b>${esc(g.name)}</b><small>${g.players[1] > 1 ? `👫 ${g.players[0]}–${g.players[1]}` : '👤 1'}</small></button>`).join('')}</div>`;
+      }).join('');
+    },
+    news() {
+      return `<div class="ph-news-top">🍌 <b>BANANA NEWS</b> <small>with Penny Peel</small></div>` +
+        World.news().map(n => `<div class="ph-story"><span>${n.icon}</span><div><b>${esc(n.head)}</b><small>${esc(n.sub)}</small></div></div>`).join('');
+    },
+    passport() {
+      const p = World.stamps(), got = [...p.isles, ...p.games].filter(x => x.got).length, all = p.isles.length + p.games.length + p.cities.length;
+      const stamp = x => `<div class="ph-stamp ${x.got ? 'got' : ''}" title="${esc(x.name)}"><span>${x.got ? (x.icon || x.flag) : '❔'}</span><small>${esc(x.name)}</small></div>`;
+      return `<div class="ph-pass"><b>📒 Banana Passport</b><small>${esc(Save.data.hero?.name || '')} · ${got} of ${all} stamps</small></div>
+        <h4>Islands</h4><div class="ph-stamps">${p.isles.map(stamp).join('')}</div>
+        <h4>Places played</h4><div class="ph-stamps">${p.games.map(stamp).join('')}</div>
+        <h4>World cities</h4><div class="ph-stamps">${p.cities.map(c => `<div class="ph-stamp"><span>${c.flag}</span><small>${c.name}</small></div>`).join('')}</div>
+        <p class="ph-note">City stamps come with the World Tour. You'll learn to say hello in each language, like "${esc(CITIES[0].hello)}"</p>`;
+    },
+    missions() {
+      const d = Stars.daily(), done = d.games.every(id => d.played.includes(id));
+      return `<h4>📮 Today's postcard</h4><div class="ph-card">
+          ${d.claimed ? '✅ All done for today. Come back tomorrow (no rush!)' : d.games.map(id => { const g = gameById(id); return `<button class="ph-row" data-play="${id}"><span>${d.played.includes(id) ? '✅' : g.icon}</span><div><b>Play ${esc(g.name)}</b><small>${esc(g.place || '')}</small></div></button>`; }).join('')
+            + (done ? `<button class="btn small gold" data-claim>Claim ⭐ +${d.reward}</button>` : `<small>Both done = ⭐ +${d.reward}</small>`)}
+        </div>
+        <h4>💼 Careers (open in the World Tour)</h4>
+        ${CAREERS.map(c => `<div class="ph-row static"><span>${c.icon}</span><div><b>${c.name} · ${c.missions} missions</b><small>${esc(c.blurb)}</small></div><em>🔒</em></div>`).join('')}`;
+    },
+    friends() {
+      const profiles = Save.profiles();
+      return `<h4>🛋️ Play together on this device</h4>
+        <button class="ph-row" data-play="party"><span>🎉</span><div><b>Party Pack · 1–4 players</b><small>Sumo, surfing, star catching and more, all on one screen.</small></div></button>
+        <button class="ph-row" data-play="guess"><span>🖍️</span><div><b>Draw & Guess · 2–8 players</b><small>One draws, everyone shouts guesses.</small></div></button>
+        <h4>👫 Who plays on this device</h4>
+        <button class="ph-row" data-who><span>${profiles.length}/4</span><div><b>${profiles.map(p => esc(p.name)).join(', ')}</b><small>Switch player or add a brother, sister or friend.</small></div></button>
+        <h4>🌐 Online friends</h4>
+        <div class="ph-card soon"><b>Coming later: play with up to 4 friends in one world</b>
+          <small>Visit each other's houses, do missions as a squad and play as different characters. Only friends you really know, and a parent approves every friend. No strangers, no typing chat: just safe quick-chat and emotes.</small>
+          <span class="tag">Online play: OFF</span></div>`;
+    },
+    parents() {
+      if (gateAns !== true) {
+        const a = 3 + Math.floor(Math.random() * 6), b = 4 + Math.floor(Math.random() * 6);
+        gateAns = a * b;
+        return `<p class="ph-note">For grown-ups. Please answer:</p><p class="ph-q">What is ${a} × ${b}?</p>
+          <div class="ph-gate">${[gateAns, gateAns + a, gateAns - b, gateAns + 2].sort((x, y) => x - y).map(n => `<button class="btn small" data-gate="${n}">${n}</button>`).join('')}</div>`;
+      }
+      const w = worldSave();
+      return `<h4>⏱️ Play time today: ${w.time.min} min</h4>
+        <p class="ph-note">Break reminder (a gentle "your pet is sleepy" message):</p>
+        <div class="ph-gate">${BREAK_CHOICES.map(m => `<button class="btn small ${w.parent.breakMin === m ? 'green' : 'ghost'}" data-break="${m}">${m ? m + ' min' : 'Off'}</button>`).join('')}</div>
+        <h4>🔒 Safety</h4>
+        <div class="ph-row static"><span>🌐</span><div><b>Online play: Off</b><small>Not in this version. When it arrives you'll approve every friend, and there will be no strangers and no free chat.</small></div></div>
+        <div class="ph-row static"><span>📢</span><div><b>Ads: none</b><small>No ads and no trackers in this version.</small></div></div>
+        <div class="ph-row static"><span>${AgeMode.mode.icon}</span><div><b>Age mode: ${AgeMode.mode.name} (${AgeMode.mode.ages})</b><small>Change it under 👫 Friends › Who plays.</small></div></div>`;
+    },
+  };
+
+  const show = app => {
+    cur = app || 'home';
+    const info = APPS.find(a => a[0] === cur);
+    title.textContent = info ? `${info[1]} ${info[2]}` : '📱 Phone';
+    back.style.visibility = cur === 'home' ? 'hidden' : 'visible';
+    body.innerHTML = views[cur]();
+    body.scrollTop = 0;
+    node.dataset.app = cur;
+  };
+
+  node.addEventListener('click', e => {
+    if (e.target === node) { close(); return; }
+    const b = e.target.closest('button');
+    if (!b) return;
+    Audio.sfx('boop');
+    if (b.classList.contains('ph-x')) { close(); return; }
+    if (b === back) { show('home'); return; }
+    const d = b.dataset;
+    if (d.app) {
+      const ext = { wardrobe: openWardrobe, pets: openPetDen, journal: openJournal,
+        shop: () => openShop(() => game.go('hub')), settings: () => openSettings({ onReset: () => game.go('title') }) }[d.app];
+      if (ext) { close(); ext(); } else show(d.app);
+      return;
+    }
+    if (d.play) { play(gameById(d.play)); return; }
+    if (d.go) { go(d.go, { from: 'hub' }); return; }
+    if (d.isle) { go('hub', { isle: +d.isle }); return; }
+    if (d.claim != null) { if (Stars.claim()) { Audio.sfx('fanfare'); Platform.haptic('success'); } go('hub', { isle }); return; }
+    if (d.who != null) { close(); openProfiles({ onSwitch: () => game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => game.go('select') }); return; }
+    if (d.gate) { if (+d.gate === gateAns) { gateAns = true; Audio.sfx('chime'); } else { gateAns = null; Audio.sfx('oops'); } show('parents'); return; }
+    if (d.break) { World.setBreak(+d.break); show('parents'); }
+  });
+  show(app);
+  UI.overlay(node);
+  return node;
+}

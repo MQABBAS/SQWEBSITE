@@ -27,14 +27,14 @@ export class HouseScene extends Scene {
     this.pets = s.pets.owned.map((id, i) => ({ id, x: 0.2 + i * 0.12, dir: i % 2 ? 1 : -1, love: 0, wait: Math.random() * 2 }));
     this.pick = null;
     const node = el(`<div class="screen house-ui" style="padding:0;pointer-events:none">
-      <div class="map-top" style="pointer-events:auto"><button class="btn small" data-a="map">⬅ Map</button><span class="pill">🏠 ${esc(s.hero.name)}'s house</span><span class="grow"></span><button class="btn small" data-a="shop">🛒 Shop</button></div>
+      <div class="map-top" style="pointer-events:auto"><button class="btn small" data-a="map">${this.data?.from === 'hub' ? '⬅ Island' : '⬅ Map'}</button><span class="pill">🏠 ${esc(s.hero.name)}'s house</span><span class="grow"></span><button class="btn small" data-a="shop">🛒 Shop</button></div>
       <div class="map-hint">Tap a ✨ spot to decorate · tap a pet to pat it</div></div>`);
     node.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (!a) return;
       Audio.sfx('boop');
-      if (a === 'map') this.game.go('map');
-      if (a === 'shop') openShop(() => this.game.go('house'));
+      if (a === 'map') this.game.go(this.data?.from === 'hub' ? 'hub' : 'map');
+      if (a === 'shop') openShop(() => this.game.go('house', this.data));
     });
     UI.show(node);
   }

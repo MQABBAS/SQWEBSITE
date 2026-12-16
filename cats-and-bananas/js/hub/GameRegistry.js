@@ -5,44 +5,45 @@
 // players:   [min, max] players on one device
 // free:      true = fully free; 'part' = some free, rest in the Banana Island Pass
 // board:     Game Center leaderboard id for the Pro best score (null = none)
+// place:     where it lives in Banana World (the 📱 phone's Games app and map show it)
 // isle:      which island the building is on (1 = Banana Island, 2 = Sunny Isle, 3 = Sky Port)
 export const GAMES = [
-  { id: 'story', name: 'Story Adventure', icon: '📖', scene: 'map', players: [1, 1], free: 'part', color: '#FFD84D',
+  { id: 'story', place: "🌳 The Story Tree", name: 'Story Adventure', icon: '📖', scene: 'map', players: [1, 1], free: 'part', color: '#FFD84D',
     blurb: 'Escape the lab, save the colours of Planet Bloop and rebuild Cubehaven.', freeText: 'Chapter 1 free', board: null },
-  { id: 'rally', name: 'Hill Rally', icon: '🏁', scene: 'rally', players: [1, 1], free: 'part', color: '#8EC9FF',
+  { id: 'rally', place: "🏁 Hill Road", name: 'Hill Rally', icon: '🏁', scene: 'rally', players: [1, 1], free: 'part', color: '#8EC9FF',
     blurb: 'Drive over endless hills, do flips, upgrade your car.', freeText: '2 worlds & 2 cars free', board: 'cab.rally.best' },
-  { id: 'build', name: 'Build World', icon: '🧱', scene: 'build', players: [1, 1], free: 'part', color: '#9BE36B',
+  { id: 'build', place: "🧱 Builder's Yard", name: 'Build World', icon: '🧱', scene: 'build', players: [1, 1], free: 'part', color: '#9BE36B',
     blurb: 'Endless blocks. Build anything you can imagine.', freeText: 'Free to build', board: null },
-  { id: 'dash', name: 'Banana Dash', icon: '🏃', scene: 'dash', players: [1, 1], free: true, color: '#FFB35A',
+  { id: 'dash', place: "🏃 Dash Track", name: 'Banana Dash', icon: '🏃', scene: 'dash', players: [1, 1], free: true, color: '#FFB35A',
     blurb: 'Run through Banana Meadow, Lahore Bazaar, the Moon and Cubehaven. Switch lanes, jump, grab coins. How far can you go?', board: 'cab.dash.best' },
-  { id: 'blockpop', name: 'Block Pop', icon: '🧩', scene: 'blockpop', players: [1, 1], free: true, color: '#C9A7FF',
+  { id: 'blockpop', place: "🏠 My Home · games room", name: 'Block Pop', icon: '🧩', scene: 'blockpop', players: [1, 1], free: true, color: '#C9A7FF',
     blurb: 'Drag blocks onto the board and pop full lines. Pop 🍌 banana blocks for coins. A new puzzle every day.', board: 'cab.blockpop.best' },
-  { id: 'party', name: 'Party Pack', icon: '🎉', scene: 'party', players: [1, 4], free: 'part', color: '#FF8FB1',
+  { id: 'party', place: "🏠 My Home · games room", name: 'Party Pack', icon: '🎉', scene: 'party', players: [1, 4], free: 'part', color: '#FF8FB1',
     blurb: 'Up to 4 friends on one device. Sumo, surfing, star catching and more.', freeText: '2 games free', board: null },
-  { id: 'arcade', name: 'Minigame Arcade', icon: '🕹️', scene: 'arcade', players: [1, 1], free: true, color: '#7FE3D3',
+  { id: 'arcade', place: "🏠 My Home · arcade corner", name: 'Minigame Arcade', icon: '🕹️', scene: 'arcade', players: [1, 1], free: true, color: '#7FE3D3',
     blurb: 'Replay the story minigames and beat your best scores. New cabinets open as you play the story.', board: null },
-  { id: 'doodle', name: 'Doodle Lab', icon: '🎨', scene: 'doodle', players: [1, 1], free: 'part', color: '#FFE08A',
+  { id: 'doodle', place: "🏠 My Home · art studio", name: 'Doodle Lab', icon: '🎨', scene: 'doodle', players: [1, 1], free: 'part', color: '#FFE08A',
     blurb: 'Draw a car and drive it. Draw a hat and wear it.', freeText: 'Draw for free', board: null },
   // 🌴 Sunny Isle (across the bridge)
-  { id: 'garden', name: 'Banana Garden', icon: '🌱', scene: 'garden', players: [1, 1], free: true, color: '#9BE36B', isle: 2,
+  { id: 'garden', place: "🏠 My Home · garden", name: 'Banana Garden', icon: '🌱', scene: 'garden', players: [1, 1], free: true, color: '#9BE36B', isle: 2,
     blurb: 'Plant magic seeds and watch them grow, even while you are away. Rain, snow and rainbows make Wet, Frozen, Golden and Rainbow fruit!', board: 'cab.garden.sale' },
-  { id: 'bridge', name: 'Doodle Bridge', icon: '✏️', scene: 'bridge', players: [1, 1], free: 'part', color: '#8EC9FF', isle: 2,
+  { id: 'bridge', place: "🌴 Sunny Isle · the gaps", name: 'Doodle Bridge', icon: '✏️', scene: 'bridge', players: [1, 1], free: 'part', color: '#8EC9FF', isle: 2,
     blurb: 'Draw bridges, ramps and bouncy lines, press GO, and your hero walks on whatever you drew. 24 levels from the Meadow to the Moon!', freeText: 'First world free', board: 'cab.bridge.stars' },
-  { id: 'guess', name: 'Draw & Guess', icon: '🖍️', scene: 'guess', players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
+  { id: 'guess', place: "🏠 My Home · games room", name: 'Draw & Guess', icon: '🖍️', scene: 'guess', players: [2, 8], free: true, color: '#FF8FB1', isle: 2,
     blurb: 'A party for 2–8 on one device: the artist draws a secret word, everyone else shouts out guesses. Over 340 kid-friendly words!', freeText: 'Free', board: null },
-  { id: 'obby', name: 'Obby Maker', icon: '🏃', scene: 'obby', players: [1, 1], free: true, color: '#FFB35A', isle: 2,
+  { id: 'obby', place: "🌴 Sunny Isle · Obby Park", name: 'Obby Maker', icon: '🏃', scene: 'obby', players: [1, 1], free: true, color: '#FFB35A', isle: 2,
     blurb: 'Build your own obstacle course with bouncy blocks, ice, lava and lifts. Beat it, then swap it with friends using a code. Or race 6 starter courses!', freeText: 'Free', board: 'cab.obby.best' },
 ];
 
 // ✈️ Sky Port (the airport island)
 GAMES.push(
-  { id: 'airport', name: 'Sky Port Terminal', icon: '🛄', scene: 'airport', players: [1, 1], free: true, color: '#5BC0FF', isle: 3,
+  { id: 'airport', place: "✈️ Sky Port", name: 'Sky Port Terminal', icon: '🛄', scene: 'airport', players: [1, 1], free: true, color: '#5BC0FF', isle: 3,
     blurb: 'A whole airport to explore! Check in, scan bags at security, work in the café, shop, take a passport photo, find your bag, then board a real flight to another island.', freeText: 'Free', board: null },
-  { id: 'hangar', name: 'Plane Hangar', icon: '🛠️', scene: 'hangar', players: [1, 1], free: true, color: '#FFB35A', isle: 3,
+  { id: 'hangar', place: "✈️ Sky Port", name: 'Plane Hangar', icon: '🛠️', scene: 'hangar', players: [1, 1], free: true, color: '#FFB35A', isle: 3,
     blurb: 'Build your own plane from parts, paint it, add stickers and draw a picture for the tail. Then fly it from the Terminal!', freeText: 'Free', board: null },
-  { id: 'fly', name: 'Fly!', icon: '🛫', scene: 'fly', players: [1, 1], free: true, color: '#8EE3FF', isle: 3,
+  { id: 'fly', place: "✈️ Sky Port", name: 'Fly!', icon: '🛫', scene: 'fly', players: [1, 1], free: true, color: '#8EE3FF', isle: 3,
     blurb: 'Fly the plane you built to 6 places: through rings, past kites and over mountains, all the way to the Moon. Then land it gently!', freeText: 'Free', board: 'cab.fly.best' },
-  { id: 'tower', name: 'Control Tower', icon: '🗼', scene: 'tower', players: [1, 1], free: true, color: '#B79CFF', isle: 3,
+  { id: 'tower', place: "✈️ Sky Port", name: 'Control Tower', icon: '🗼', scene: 'tower', players: [1, 1], free: true, color: '#B79CFF', isle: 3,
     blurb: 'Be the controller! Land planes, send them to gates, load bags and fuel, then clear them for take-off. 8 shifts, from a calm first day to The Big Day.', freeText: 'Free', board: 'cab.tower.best' },
 );
 

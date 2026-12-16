@@ -13,6 +13,8 @@ import { openWardrobe } from '../ui/Wardrobe.js';
 import { openSettings } from '../ui/Settings.js';
 import { openPetDen } from '../ui/PetDen.js';
 import { openJournal } from '../ui/Journal.js';
+import { openPhone } from './Phone.js';
+import { World } from './World.js';
 import { Platform } from '../platform/Platform.js';
 import { GAMES, gameById, isleOf } from './GameRegistry.js';
 import { Stars, DECOR } from './Stars.js';
@@ -47,6 +49,7 @@ export class HubScene extends Scene {
     this.decor = Stars.decor();
     this.isle = ISLES[this.data?.isle] ? this.data.isle : ISLES[hubSave().isle] ? hubSave().isle : 1;
     if (hubSave().isle !== this.isle) { hubSave().isle = this.isle; Save.write(); }
+    this.stamp(this.isle);
     this.hx = HOME[0]; this.hy = HOME[1]; this.target = null; this.facing = 1;
     this.render();
     if (this.sync.gained > 0 && !this.sync.firstVisit) setTimeout(() => !this.exited && toast(`⭐ +${this.sync.gained} Banana Stars!`, 'gold'), 500);
@@ -70,7 +73,7 @@ export class HubScene extends Scene {
       <div class="map-top">
         <button class="hero-name who" data-a="players" aria-label="Change player"></button>
         <span class="pill">🪙 ${s.coins}</span><span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span><span class="grow"></span>
-        <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button><button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button>
+        <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       ${nodes}
       ${this.isle > 1 ? `<button class="isle-go left" data-a="isle" data-n="${this.isle - 1}" aria-label="Go to ${ISLES[this.isle - 1].name}">◀ ${ISLES[this.isle - 1].icon} ${ISLES[this.isle - 1].name} 🌉</button>` : ''}
@@ -88,6 +91,7 @@ export class HubScene extends Scene {
     Audio.sfx('boop');
     const a = b.dataset.a;
     if (a === 'players') openProfiles({ onSwitch: () => this.game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => this.game.go('select') });
+    if (a === 'phone') openPhone(this.game, { isle: this.isle });
     if (a === 'shop') openShop(() => this.game.go('hub'));
     if (a === 'wardrobe') openWardrobe();
     if (a === 'pets') openPetDen();
@@ -103,9 +107,15 @@ export class HubScene extends Scene {
     Audio.sfx('whoosh');
     const fromLeft = n > this.isle;
     this.isle = n; this.target = null;
+    this.stamp(n);
     this.hx = fromLeft ? 0.08 : 0.92; this.hy = HOME[1] - 0.04; this.facing = fromLeft ? 1 : -1;
     this.walkHome = true;
     this.render();
+  }
+
+  // 📒 first visit to an island stamps the passport
+  stamp(n) {
+    if (World.visitIsle(n) && n > 1) setTimeout(() => !this.exited && toast('📒 New passport stamp!', 'gold'), 700);
   }
 
   walkTo(g) {
@@ -127,6 +137,7 @@ export class HubScene extends Scene {
       <button class="close-x" aria-label="Close">✕</button>
       <div class="gc-icon">${g.icon}</div><h2>${esc(g.name)}</h2>
       <p>${esc(g.blurb)}</p>
+      ${g.place ? `<p class="gc-place">📍 ${esc(g.place)}</p>` : ''}
       <p class="muted">${players}${g.freeText ? ' · ' + esc(g.freeText) : ''}</p>
       ${g.scene ? '<button class="btn big green" data-play>▶ Play</button>' : '<p class="tag">🚧 Coming soon! The builders are working on it.</p>'}
     </div></div>`);
@@ -136,7 +147,7 @@ export class HubScene extends Scene {
       if (b.classList.contains('close-x')) { Audio.sfx('boop'); UI.close(node); return; }
       if (b.hasAttribute('data-play')) {
         Audio.sfx('chime'); Platform.haptic('medium');
-        Stars.played(g.id);
+        World.played(g.id);
         UI.close(node);
         this.game.go(g.scene, { from: 'hub' });
       }
