@@ -238,7 +238,7 @@ export class AirportScene {
     if (step === 'dest') {
       Audio.sfx('open');
       const node = this.panel(`<h2>🎫 Check-in</h2><p class="center muted">Where are you flying today, ${esc(Save.data.hero?.name || 'traveller')}?</p>
-        <div class="ap-dests">${A.DESTS.map(d => `<button class="ap-dest ${A.canVisit(d) ? '' : 'soon'}" data-d="${d.id}" style="--dc:${d.color}" ${A.canVisit(d) ? '' : 'disabled'}><span>${d.icon}</span><b>${esc(d.name)}</b><small>${A.canVisit(d) ? d.code : '🚧 with 🛫 Fly!'}</small></button>`).join('')}</div>`);
+        <div class="ap-dests">${A.DESTS.map(d => { const ok = A.canVisit(d, this.a); return `<button class="ap-dest ${ok ? '' : 'soon'}" data-d="${d.id}" style="--dc:${d.color}" ${ok ? '' : 'disabled'}><span>${d.icon}</span><b>${esc(d.name)}</b><small>${ok ? d.code : '🛫 Fly there first!'}</small></button>`; }).join('')}</div>`);
       node.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; Audio.sfx('click'); this.closePanel(node); this.openCheckin('seat', { dest: b.dataset.d }); });
     } else if (step === 'seat') {
       const node = this.panel(`<h2>💺 Pick your seat</h2><p class="center muted">🪟 = window seat</p>
@@ -435,6 +435,7 @@ export class AirportScene {
   }
   land() {
     const d = this.flight.d; this.phase = 'done';
+    if (!d.isle) return this.game.go('fly', { route: d.id, from: 'airport' });   // fly the real route there
     toast(`🛬 Welcome to ${d.icon} ${d.name}!`, 'good');
     this.game.go('hub', { isle: d.isle });
   }
@@ -447,6 +448,7 @@ export class AirportScene {
       <div class="ap-pp"><div class="ap-pp-id"><canvas class="ap-pp-photo"></canvas><div><small>NAME</small><b>${esc(s.hero?.name || 'Traveller')}</b><small>FROM</small><b>🏝️ Banana Island</b><small>FLIGHTS</small><b>✈️ ${a.flights}</b></div></div>
       <div class="ap-stamps">${A.STAMPS.map((st, i) => `<div class="ap-stamp ${a.stamps[st.id] ? 'got' : ''}" style="--r:${(i * 23) % 24 - 12}deg"><span>${a.stamps[st.id] ? st.icon : '?'}</span><small>${esc(st.name)}</small></div>`).join('')}</div>
       <p class="center muted">${A.stampCount(a)} of ${A.STAMPS.length} stamps · each new stamp 🪙 ${A.STAMP_COINS} · a full passport 🪙 ${A.ALL_STAMPS_COINS} more</p>
+      <h3>📮 Postcards</h3><div class="ap-shelf ap-cards">${a.fly.postcards.length ? a.fly.postcards.map(id => { const d = A.destById(id); return d ? `<span class="ap-pc" style="--dc:${d.color}" title="${esc(d.name)}">${d.icon}<small>${esc(d.name)}</small></span>` : ''; }).join('') : '<i>None yet! Fly somewhere in 🛫 Fly!</i>'}</div>
       <h3>🧸 Souvenir shelf</h3><div class="ap-shelf">${a.souvenirs.length ? a.souvenirs.map(id => { const v = A.SOUVENIRS.find(x => x.id === id); return v ? `<span title="${esc(v.name)}">${v.e}</span>` : ''; }).join('') : '<i>Empty! Visit 🛍️ Duty Free.</i>'}</div></div>`, 'ap-wide');
     const pv = previewCanvas(node.querySelector('.ap-pp-photo'));
     requestAnimationFrame(() => pv.draw((ctx, w, h) => { if (a.photo) { photoBg(ctx, w, h, a.photoBg, 0); if (s.hero) drawCharacter(ctx, s.hero, { x: w / 2, y: h * 0.95, scale: h / 150, t: 0, cos: s.cosmetics.equipped }); } else { ctx.fillStyle = '#E8E1D4'; ctx.fillRect(0, 0, w, h); ctx.font = `${w * 0.35}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('📸', w / 2, h / 2); } }));

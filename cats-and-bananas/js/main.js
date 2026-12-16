@@ -30,6 +30,7 @@ import { BridgeScene } from './games/bridge/BridgeScene.js';
 import { GuessScene } from './games/guess/GuessScene.js';
 import { AirportScene } from './games/airport/AirportScene.js';
 import { HangarScene } from './games/airport/HangarScene.js';
+import { FlyScene } from './games/airport/FlyScene.js';
 
 // Older browsers: tiny roundRect fallback
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -73,6 +74,7 @@ async function start() {
     guess: GuessScene,
     airport: AirportScene,
     hangar: HangarScene,
+    fly: FlyScene,
   });
   Input.init(game);
   bindTouchControls();

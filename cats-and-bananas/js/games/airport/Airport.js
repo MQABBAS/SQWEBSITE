@@ -1,6 +1,7 @@
 // ✈️ Sky Port: the airport's data and rules. Pure (no DOM), so it can be tested in Node.
 
 import { newHangar, fixHangar } from './Plane.js';
+import { newFly, fixFly } from './Fly.js';
 
 export const WORLD = 3400, FLOOR = 468;        // the terminal is a long room; the hero walks along the floor
 
@@ -14,7 +15,8 @@ export const DESTS = [
   { id: 'moon', name: 'The Moon', icon: '🌙', code: 'MUN', color: '#B79CFF' },
 ];
 export const destById = id => DESTS.find(d => d.id === id);
-export const canVisit = d => !!d?.isle;
+// islands are always open; other places open once you've flown there in 🛫 Fly!
+export const canVisit = (d, a) => !!d?.isle || !!a?.fly?.postcards?.includes(d?.id);
 
 // the stations along the terminal (x = where you stand to use it)
 export const STATIONS = [
@@ -51,9 +53,9 @@ export const STAMPS = [
 ];
 export const STAMP_COINS = 10, ALL_STAMPS_COINS = 50;
 
-export function newAirport() { return { stamps: {}, pass: null, souvenirs: [], chats: [], photoBg: 'clouds', flights: 0, hangar: newHangar() }; }
+export function newAirport() { return { stamps: {}, pass: null, souvenirs: [], chats: [], photoBg: 'clouds', flights: 0, hangar: newHangar(), fly: newFly() }; }
 export function fix(a) {
-  a.stamps ||= {}; a.souvenirs ||= []; a.chats ||= []; a.photoBg ||= 'clouds'; a.flights ||= 0; a.hangar = fixHangar(a.hangar);
+  a.stamps ||= {}; a.souvenirs ||= []; a.chats ||= []; a.photoBg ||= 'clouds'; a.flights ||= 0; a.hangar = fixHangar(a.hangar); a.fly = fixFly(a.fly);
   if (a.pass && !destById(a.pass.dest)) a.pass = null;
   return a;
 }
