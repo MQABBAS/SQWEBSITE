@@ -101,7 +101,7 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 ## 🏝️ Banana Island (the hub)
 **Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; 🏃 Obby Maker and a ✈️ Banana Airport are coming next.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge and 🖍️ Draw & Guess; Fly on to **✈️ Sky Port** to explore the 🛄 airport terminal. 🛠️ Hangar, 🛫 Fly! and 🗼 Control Tower are being built, then 🏃 Obby Maker.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -247,3 +247,19 @@ All the art is drawn in code, so there are no image files yet. Characters are bu
 1. Push this folder to a GitHub repository.
 2. In the repository, go to **Settings → Pages → Deploy from branch → main / root**.
 3. Your game is live at `https://<your-username>.github.io/<repo-name>/`. On a phone, use **Add to Home Screen** to play it like an app.
+
+## ✈️ Sky Port (island 3)
+
+Cross the bridges past Sunny Isle to reach the airport island. Planes take off from the runway all day.
+
+- **🛄 Sky Port Terminal**: walk around a big airport (tap where to go, or use the arrow keys), then:
+  - read the 🛫 departures board;
+  - 🎫 check in: pick where to go and your seat (window seats!), and get a boarding pass;
+  - 🛃 security: spot what's not allowed in each bag;
+  - 🛍️ duty free: buy souvenirs for your passport shelf;
+  - ☕ café: make the orders right to earn coins;
+  - 📸 photo booth; 🧳 baggage carousel: find your bag;
+  - chat with travellers, and wave at the planes outside;
+  - 🚪 board at the gate and fly to Banana Island or Sunny Isle.
+- Collect all 10 📘 passport stamps (🪙 10 each, plus 🪙 50 for a full passport). Each stamp is a ⭐ Banana Star.
+- Coming next on the island: 🛠️ Hangar (build and paint a plane), 🛫 Fly! (fly between islands) and 🗼 Control Tower (run the airport).

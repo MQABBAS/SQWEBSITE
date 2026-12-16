@@ -27,8 +27,11 @@ const SPOTS = {
   blockpop: [0.13, 0.78], arcade: [0.32, 0.7], doodle: [0.68, 0.7], party: [0.87, 0.78],
   // 🌴 Sunny Isle
   garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
+  // ✈️ Sky Port
+  airport: [0.5, 0.44], hangar: [0.2, 0.62], fly: [0.8, 0.62], tower: [0.83, 0.38],
 };
-const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' } };
+const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' }, 3: { name: 'Sky Port', icon: '✈️' } };
+const LAST = 3;
 const hubSave = () => (Save.data.games.hub ||= { bonus: 0, seen: 0, daily: {} });
 const HOME = [0.5, 0.86];
 
@@ -51,7 +54,6 @@ export class HubScene extends Scene {
   render() {
     const s = Save.data, mode = AgeMode.mode, daily = Stars.daily(), next = Stars.next();
     const here = GAMES.filter(g => isleOf(g) === this.isle);
-    const other = this.isle === 1 ? 2 : 1;
     const nodes = here.map(g => {
       const [x, y] = SPOTS[g.id] || [0.5, 0.5];
       const newbie = g.id === 'story' && !s.levelsDone.length;
@@ -69,7 +71,8 @@ export class HubScene extends Scene {
         <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button><button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button>
       </div>
       ${nodes}
-      <button class="isle-go ${this.isle === 1 ? 'right' : 'left'}" data-a="isle" aria-label="Go to ${ISLES[other].name}">${this.isle === 1 ? `🌉 ${ISLES[2].icon} ${ISLES[2].name} ▶` : `◀ ${ISLES[1].icon} ${ISLES[1].name} 🌉`}</button>
+      ${this.isle > 1 ? `<button class="isle-go left" data-a="isle" data-n="${this.isle - 1}" aria-label="Go to ${ISLES[this.isle - 1].name}">◀ ${ISLES[this.isle - 1].icon} ${ISLES[this.isle - 1].name} 🌉</button>` : ''}
+      ${this.isle < LAST ? `<button class="isle-go right" data-a="isle" data-n="${this.isle + 1}" aria-label="Go to ${ISLES[this.isle + 1].name}">🌉 ${ISLES[this.isle + 1].icon} ${ISLES[this.isle + 1].name} ▶</button>` : ''}
       <div class="hub-bottom"><div class="hub-daily">${dailyHtml}</div>${next ? `<div class="hub-next">Next on your island: <b>${esc(next.name)}</b> at ⭐ ${next.at}</div>` : ''}</div>
     </div>`);
     node.querySelector('.who').textContent = `${s.hero.type === 'chicken' ? '🐔' : '🐱'} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
@@ -89,15 +92,16 @@ export class HubScene extends Scene {
     if (a === 'journal') openJournal();
     if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
     if (a === 'claim') { const n = Stars.claim(); if (n) { Audio.sfx('fanfare'); Platform.haptic('success'); this.game.go('hub'); } }
-    if (a === 'isle') this.goIsle(this.isle === 1 ? 2 : 1);
+    if (a === 'isle') this.goIsle(+b.dataset.n);
     if (b.dataset.g) this.walkTo(gameById(b.dataset.g));
   }
 
   goIsle(n) {
     hubSave().isle = n; Save.write();
     Audio.sfx('whoosh');
+    const fromLeft = n > this.isle;
     this.isle = n; this.target = null;
-    this.hx = n === 2 ? 0.08 : 0.92; this.hy = HOME[1] - 0.04; this.facing = n === 2 ? 1 : -1;
+    this.hx = fromLeft ? 0.08 : 0.92; this.hy = HOME[1] - 0.04; this.facing = fromLeft ? 1 : -1;
     this.walkHome = true;
     this.render();
   }
@@ -172,23 +176,25 @@ export class HubScene extends Scene {
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 12, y - 6, x + 24, y); ctx.stroke();
     }
     // the island (Sunny Isle is sandier, with flowers)
-    const sunny = this.isle === 2;
-    // the bridge to the other side
-    bridge(ctx, sunny ? 0 : w * 0.9, h * 0.8, w * 0.1, sunny);
-    ctx.fillStyle = sunny ? '#FFE7A8' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.63, w * 0.49, h * 0.36); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = sunny ? '#A6E07A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.6, w * 0.45, h * 0.3); ctx.fill();
-    ctx.fillStyle = sunny ? '#93D66A' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.56, w * 0.36, h * 0.2); ctx.fill();
+    const sunny = this.isle === 2, sky = this.isle === 3;
+    // bridges to the islands either side
+    if (this.isle > 1) bridge(ctx, 0, h * 0.8, w * 0.1);
+    if (this.isle < LAST) bridge(ctx, w * 0.9, h * 0.8, w * 0.1);
+    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.63, w * 0.49, h * 0.36); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.6, w * 0.45, h * 0.3); ctx.fill();
+    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.56, w * 0.36, h * 0.2); ctx.fill();
+    if (sky) skyPort(ctx, w, h, t);
     if (sunny) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + (i % 7) * 0.035; ctx.fillStyle = ['#FF8FB1', '#FFE06B', '#fff', '#B79CFF'][i % 4]; ell(ctx, w * (0.5 + Math.cos(a) * r * 1.9), h * (0.6 + Math.sin(a) * r * 1.05), 4, 4); ctx.fill(); }
     // paths from home to each building
     ctx.strokeStyle = '#EED7A0'; ctx.lineWidth = 12; ctx.lineCap = 'round';
     for (const [x, y] of GAMES.filter(gm => isleOf(gm) === this.isle).map(gm => SPOTS[gm.id]).filter(Boolean)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
     ctx.lineCap = 'butt';
     // decorations (unlocked with stars)
-    if (D.has('palms') || sunny) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
-    if (sunny) { /* Sunny Isle keeps its own decorations simple */ }
+    if ((D.has('palms') || sunny) && !sky) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
+    if (sunny || sky) { /* the other islands keep their own decorations */ }
     else if (D.has('lighthouse')) lighthouse(ctx, w * 0.965, h * 0.42, t);
-    if (!sunny && D.has('fountain')) fountain(ctx, w * 0.5, h * 0.6, t);
-    if (!sunny && D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
+    if (this.isle === 1 && D.has('fountain')) fountain(ctx, w * 0.5, h * 0.6, t);
+    if (this.isle === 1 && D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
     if (D.has('balloon')) balloon(ctx, w * 0.2, h * 0.16 + Math.sin(t) * 6);
     // buildings, back to front
     const list = GAMES.filter(gm => isleOf(gm) === this.isle).map(gm => ({ gm, xy: SPOTS[gm.id] })).filter(o => o.xy).sort((a, b) => a.xy[1] - b.xy[1]);
@@ -232,7 +238,30 @@ function balloon(ctx, x, y) {
   ctx.fillStyle = '#A0703C'; rr(ctx, x - 9, y + 36, 18, 12, 3); ctx.fill(); ctx.stroke();
 }
 
-function bridge(ctx, x, y, bw, flip) {
+// ✈️ Sky Port: a runway across the island, with a plane taking off now and then
+function skyPort(ctx, w, h, t) {
+  ctx.save();
+  ctx.fillStyle = '#5F6B7A'; ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(w * 0.1, h * 0.8); ctx.lineTo(w * 0.9, h * 0.72); ctx.lineTo(w * 0.9, h * 0.77); ctx.lineTo(w * 0.1, h * 0.86); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.setLineDash([18, 14]);
+  ctx.beginPath(); ctx.moveTo(w * 0.12, h * 0.83); ctx.lineTo(w * 0.88, h * 0.745); ctx.stroke(); ctx.setLineDash([]);
+  // a plane rolling down the runway and lifting off, every 9 seconds
+  const k = (t % 9) / 9;
+  if (k < 0.7) {
+    const q = k / 0.7, x = w * (0.12 + q * 0.9), y = h * (0.82 - q * 0.09) - Math.max(0, q - 0.55) * h * 0.6;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.12 - Math.max(0, q - 0.55) * 0.8); ctx.scale(0.5, 0.5);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = OUT; ctx.lineWidth = 5; rr(ctx, -50, -12, 100, 20, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-24, 26); ctx.lineTo(-12, 26); ctx.lineTo(14, 0); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-40, -10); ctx.lineTo(-52, -34); ctx.lineTo(-42, -34); ctx.lineTo(-28, -10); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // windsock
+  ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * 0.07, h * 0.72); ctx.lineTo(w * 0.07, h * 0.6); ctx.stroke();
+  ctx.fillStyle = '#FF8A3D'; ctx.beginPath(); ctx.moveTo(w * 0.07, h * 0.6); ctx.lineTo(w * 0.07 + 26, h * 0.61 + Math.sin(t * 3) * 3); ctx.lineTo(w * 0.07 + 26, h * 0.63 + Math.sin(t * 3) * 3); ctx.lineTo(w * 0.07, h * 0.64); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function bridge(ctx, x, y, bw) {
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = '#C98B4F'; ctx.strokeStyle = OUT; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.rect(0, -10, bw, 20); ctx.fill(); ctx.stroke();
@@ -309,6 +338,28 @@ function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FF5A3C'; ctx.fillRect(-12, -48, 26, 5);
       ctx.beginPath(); ctx.moveTo(30, -70); ctx.lineTo(30, -104); ctx.stroke();
       ctx.fillStyle = '#7FD17A'; ctx.beginPath(); ctx.moveTo(30, -104); ctx.lineTo(48, -98 + Math.sin(t * 4) * 2); ctx.lineTo(30, -92); ctx.fill(); ctx.stroke();
+      break;
+    case 'airport': // the terminal: a long glass building with a curved roof
+      box(-62, -52, 124, 52, '#E9EEF5', 8);
+      ctx.fillStyle = 'rgba(140,210,255,.85)'; for (let i = 0; i < 5; i++) { rr(ctx, -54 + i * 22, -44, 18, 26, 3); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-70, -50); ctx.quadraticCurveTo(0, -86, 70, -50); ctx.closePath(); ctx.fill(); ctx.stroke();
+      door(); ctx.fillStyle = '#2B3A55'; rr(ctx, -30, -80, 60, 14, 4); ctx.fill(); ctx.fillStyle = '#FFE06B'; ctx.font = '700 10px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SKY PORT', 0, -73);
+      break;
+    case 'hangar': // a big round-roof hangar with its doors open
+      ctx.fillStyle = '#C9D3E0'; ctx.beginPath(); ctx.moveTo(-56, 0); ctx.lineTo(-56, -40); ctx.quadraticCurveTo(0, -96, 56, -40); ctx.lineTo(56, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2B3A55'; ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(-36, -36); ctx.quadraticCurveTo(0, -66, 36, -36); ctx.lineTo(36, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c; rr(ctx, -22, -18, 44, 10, 5); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-6, -14); ctx.lineTo(-14, -2); ctx.lineTo(4, -2); ctx.lineTo(8, -14); ctx.fill(); ctx.stroke();
+      break;
+    case 'fly': // a runway start with a plane ready to go
+      ctx.fillStyle = '#5F6B7A'; rr(ctx, -56, -12, 112, 12, 3); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(0, -30 - Math.abs(Math.sin(t * 2)) * 6); ctx.rotate(-0.15);
+      ctx.fillStyle = '#fff'; rr(ctx, -34, -8, 68, 16, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-16, 20); ctx.lineTo(-6, 20); ctx.lineTo(12, 0); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-28, -6); ctx.lineTo(-36, -24); ctx.lineTo(-28, -24); ctx.lineTo(-18, -6); ctx.fill(); ctx.stroke();
+      ctx.restore(); break;
+    case 'tower': // the control tower with a spinning radar
+      box(-10, -96, 20, 96, '#E9EEF5', 3); box(-28, -124, 56, 30, '#5BC0FF', 8); box(-32, -128, 64, 8, c, 3);
+      ctx.save(); ctx.translate(0, -136); ctx.scale(Math.cos(t * 2), 1); ctx.fillStyle = '#9FB3C8'; rr(ctx, -14, -4, 28, 8, 4); ctx.fill(); ctx.stroke(); ctx.restore();
       break;
     default:
       box(-36, -60, 72, 60, c); door();

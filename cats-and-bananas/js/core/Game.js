@@ -62,8 +62,9 @@ export class Game {
       this.ctx.setTransform(k, 0, 0, k, 0, 0);
       if (this.scene) {
         try {
-          this.scene.update(dt);
-          this.scene.draw(this.ctx);
+          const sc = this.scene;
+          sc.update(dt);
+          if (this.scene === sc) sc.draw(this.ctx);   // the scene may have changed during update
         } catch (e) { console.error(e); }
       }
       Input.endFrame();
