@@ -14,6 +14,7 @@ import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import { Track, PX_PER_M, themeAt, touching } from './Track.js';
+import { Quests } from '../../world/QuestLayer.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const LANE_Y = [322, 398, 474];
@@ -54,7 +55,8 @@ export class DashScene {
     this.dist = 0; this.lane = 1; this.laneF = 1; this.z = 0; this.vz = 0;
     this.lives = this.tune.lives; this.invuln = 0; this.stumble = 0;
     this.coins = 0; this.power = {}; this.bubble = false;
-    this.place = 'meadow'; this.parts = []; this.floats = [];
+    this.funrun = !!this.data?.funrun;
+    this.place = this.funrun ? 'lahore' : 'meadow'; this.parts = []; this.floats = [];
     this.count = FAST ? 0 : 2.4; this.state = 'count';
     this.buildHud();
     this.hint(this.little ? '▲ ▼ to change lanes · JUMP over little things!' : 'Swipe ↑ ↓ to change lanes · tap to jump', 3.5);
@@ -143,7 +145,7 @@ export class DashScene {
     if (this.power.jet > 0) { this.z += (100 - this.z) * Math.min(1, 6 * dt); this.vz = 0; }
     else if (this.z > 0 || this.vz > 0) { this.vz -= g * dt; this.z = Math.max(0, this.z + this.vz * dt); if (this.z === 0) this.vz = 0; }
     // new place?
-    const pl = themeAt(this.metres());
+    const pl = this.funrun ? 'lahore' : themeAt(this.metres());
     if (pl !== this.place) { this.place = pl; this.hint(`${PLACE[pl].icon} Welcome to ${PLACE[pl].name}!`); Audio.sfx('twinkle'); }
     // build the track ahead, forget what's behind
     const hx = this.dist + HX;
@@ -223,11 +225,12 @@ export class DashScene {
     const newBest = m > d.best;
     d.runs++; d.coins += this.coins; if (newBest) d.best = m;
     if (this.coins) Economy.add(this.coins);
+    if (this.funrun) { const L = ((Save.data.games ||= {}).lahore ||= {}); L.funrun = Math.max(L.funrun || 0, m); Quests.event({ type: 'game', id: 'funrun' }); }
     Save.write();
     if (newBest && AgeMode.id === 'pro') Platform.gameCenter.submitScore('cab.dash.best', m);
     Audio.sfx(newBest ? 'fanfare' : 'chime');
     const node = el(`<div class="screen overlay"><div class="panel center rally-results dash-results">
-      <h2>${reason === 'bonk' ? '💫 Bonk!' : '🏁 Run over'}</h2>
+      <h2>${this.funrun ? '🏃 Lahore Fun Run!' : reason === 'bonk' ? '💫 Bonk!' : '🏁 Run over'}</h2>${this.funrun ? '<p>The crowd cheers and a volunteer hands you a cup of pani (water). Shabash!</p>' : ''}
       <div class="r-big">${m} m</div>
       ${newBest ? '<div class="tag best">⭐ NEW BEST! ⭐</div>' : `<p class="muted">Your best: ${d.best} m</p>`}
       <p class="r-stats">🪙 +${this.coins} &nbsp; ${PLACE[this.place].icon} reached ${esc(PLACE[this.place].name)}</p>

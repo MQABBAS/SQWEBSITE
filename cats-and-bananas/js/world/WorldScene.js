@@ -53,7 +53,7 @@ const KITTEN = { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', seco
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const ART = { banana: BananaArt, lahore: LahoreArt };
 // minigames that live in a city (their scene names)
-const CITY_GAMES = { kabaddi: 'kabaddi', polo: 'polo', gilli: 'gilli', lantern: 'lantern', kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi',
+const CITY_GAMES = { funpark: 'funpark', hockey: 'hockey', garland: 'garland', school: 'school', talent: 'talent', mirrors: 'mirrors', funrun: 'dash', kabaddi: 'kabaddi', polo: 'polo', gilli: 'gilli', lantern: 'lantern', kite: 'kite', cricket: 'cricket', truckart: 'truckart', chai: 'chai', jalebi: 'jalebi',
   museum: 'museum', fountains: 'fountains', zoo: 'zoo', bargain: 'bargain', boats: 'boats', tonga: 'tonga', metro: 'metro', cook: 'cook' };
 
 const UMBRELLAS = ['#E84A5F', '#4FB6EC', '#7BC86C', '#B57BFF', '#FF9F43'];
@@ -315,6 +315,9 @@ export class WorldScene extends Scene {
       case 'shop': if (p.shop) openFood(p.shop, () => this.refreshCoins()); else openShop(() => this.refreshCoins()); break;
       case 'food': openFood('food', () => this.refreshCoins(), { onCook: dish => { this.saveState(door); this.playGame('cook', { dish }); } }); break;
       case 'pigeons': this.feedPigeons(); break;
+      case 'books': this.bookBazaar(); break;
+      case 'story': this.storyPanel(p.story); break;
+      case 'raja': this.metRaja(); break;
       case 'parrot': this.parrotFortune(); break;
       case 'goat': this.goatFriend(); break;
       case 'pets': openPetDen(() => {}); break;
@@ -337,6 +340,54 @@ export class WorldScene extends Scene {
     const st = lahoreSave(); st.pigeons = (st.pigeons || 0) + 1; Save.write(); postcardEvent({ type: 'pigeons' });
     toast(st.pigeons === 1 ? `🕊️ You scatter seeds… ${near.length} pigeons swoop down! “Gutar-goo!”` : `🕊️ ${near.length} hungry pigeons! Gutar-goo!`, 'good');
     if (st.pigeons === 1) setTimeout(() => toast('🕊️ One pigeon wears a blue ribbon… she flies off to a tall ladder near Ayesha’s lane. Follow her!', 'gold'), 2200);
+  }
+  // 📚 the old book bazaar: read a page of a few friendly books (each one is a sticker)
+  bookBazaar() {
+    const st = lahoreSave(); st.books ||= [];
+    const BOOKS = [['kites', '🪁', 'The Kite Who Wanted the Moon', 'A little red kite tugged and tugged at its string… until it saw the moon was just a big round kite too!'],
+      ['tiger', '🐯', 'Tiger and the Mango Tree', 'Tiger wanted all the mangoes, but they tasted best shared with Monkey and Parrot.'],
+      ['rickshaw', '🛺', 'Ricky the Rickshaw', 'Ricky the rickshaw was painted with a hundred flowers and beeped a happy tune at every corner.'],
+      ['comic', '🦸', 'Captain Chai (a comic!)', 'POW! Captain Chai pours a hot cup from VERY high and saves the sleepy city!']];
+    const draw = () => `<div class="panel has-close food-panel"><button class="close-x" aria-label="Close">✕</button><h2>📚 The old book bazaar</h2>
+      <p class="muted">Piles of old books and comics. The bookseller lets you read a page for free!</p>
+      <div class="food-list">${BOOKS.map(([id, ic, nm]) => `<button class="food-item ${st.books.includes(id) ? 'tasted' : ''}" data-bk="${id}"><span>${ic}</span><b>${esc(nm)}</b><small>${st.books.includes(id) ? '✓ read' : 'read a page'}</small></button>`).join('')}</div>
+      <p class="book-page muted"></p><p class="muted">Books read: ${st.books.length} of ${BOOKS.length}</p></div>`;
+    const node = el(`<div class="screen overlay">${draw()}</div>`);
+    node.addEventListener('click', e => {
+      if (e.target.closest('.close-x')) return UI.close(node);
+      const id = e.target.closest('[data-bk]')?.dataset.bk; if (!id) return;
+      const b = BOOKS.find(x => x[0] === id); if (!st.books.includes(id)) { st.books.push(id); Save.write(); Audio.sfx('chime'); } else Audio.sfx('boop');
+      node.innerHTML = draw(); node.querySelector('.book-page').textContent = `${b[1]} “${b[3]}”`; learnPhrase('ur', 'kahani', { quiet: true });
+    });
+    UI.overlay(node);
+  }
+  // 🐘 / 💡 little picture stories told in steps
+  storyPanel(id) {
+    const night = (this.world.clock % 1440) >= 18 * 60 || (this.world.clock % 1440) < 5 * 60;
+    const STORIES = {
+      elephant: ['🐘 These wide, low steps were built so that elephants could climb right up into the Fort!', '🐘 “Thump… thump… thump,” go the big feet. A royal elephant carries a tiny golden seat on its back.', '🐘 At the top, the elephant gets a huge bundle of sugar cane as a thank-you. Crunch crunch!', '🐘 Today people walk up the Elephant Steps. Can you take the big slow elephant steps too? Thump!'],
+      lightshow: ['💡 The lights go down… and coloured light paints the old Fort wall!', '💙 Blue for the river Ravi, flowing past the city for thousands of years.', '💚 Green for the gardens: Shalimar, with its long pools and fountains.', '💛 Gold for the people of Lahore: cooks, kite makers, painters, children like you!', '✨ The wall sparkles, and everyone claps. Wah!'],
+    };
+    if (id === 'lightshow' && !night) { Audio.sfx('boop'); return toast('💡 The light show starts in the evening, when it gets dark. Come back after sunset! (Nap at your hotel or haveli to skip ahead.)'); }
+    const steps = STORIES[id] || []; let k = 0;
+    const node = el(`<div class="screen overlay"><div class="panel look-panel story-panel"><p class="owl-txt"></p><div class="row"><button class="btn green" data-ok>▶ Next</button></div></div></div>`);
+    const show = () => { node.querySelector('.owl-txt').textContent = steps[k]; Audio.tone(440 + k * 80, 0.2, { type: 'triangle', vol: 0.08 }); if (k === steps.length - 1) node.querySelector('[data-ok]').textContent = '👏 Wah!'; };
+    node.querySelector('[data-ok]').onclick = () => { if (++k >= steps.length) { UI.close(node); const st = lahoreSave(); (st.stories2 ||= []).includes(id) || st.stories2.push(id); Save.write(); learnPhrase('ur', 'wah', { quiet: true }); return; } show(); };
+    show(); UI.overlay(node);
+  }
+  // 🦚 Raja, the wise old peacock who guards Lahore's piece of the Golden Banana Map
+  metRaja() {
+    const st = lahoreSave(); Audio.sfx('squawk');
+    if (st.mapPiece) return toast('🦚 Raja spreads his tail and bows. “Keep the map piece safe, friend. Five more cities to go!”', 'good');
+    if (!Quests.at('mappiece:3')) return toast('🦚 An old peacock with a shimmering tail looks at you wisely… (Bilal the kite maker knows a story about him.)');
+    const deeds = [[st.pigeons > 0, 'feed the pigeons'], [st.kitten, 'rescue the kitten on the bazaar awning'], [(st.family || []).length > 0, 'help Ayesha’s family']];
+    const left = deeds.filter(d => !d[0]).map(d => d[1]);
+    if (left.length) return toast(`🦚 Raja: “A map piece is for kind hearts. Show me three kind deeds… still to do: ${left.join(', ')}.”`);
+    st.mapPiece = true; Save.write();
+    Quests.event({ type: 'interact', id: 'raja' });
+    const node = el(`<div class="screen overlay"><div class="panel look-panel"><h2>🗺️ A piece of the Golden Banana Map!</h2><p>Raja spreads his beautiful tail. Hidden in the feathers is a corner of old paper with a golden banana drawn on it!</p><p>“You were kind to the pigeons, the kitten and the family. This piece is yours. Five more are hidden in the world’s great cities…”</p><p class="stamp-new">🗺️ Golden Banana Map: piece 1 of 6</p><div class="row"><button class="btn green" data-ok>🦚 Shukriya, Raja!</button></div></div></div>`);
+    node.querySelector('[data-ok]').onclick = () => { UI.close(node); learnPhrase('ur', 'shukriya', { quiet: true }); };
+    Audio.sfx('fanfare'); UI.overlay(node);
   }
   // 🦜 Mithu the parrot picks a card: a riddle that hints at a secret
   parrotFortune() {

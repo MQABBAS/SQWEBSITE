@@ -167,6 +167,17 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 - **🔍 Secrets:** a little glowing door by the Old Fort opens the 🏮 lantern trail, a warm tunnel maze with old coins to collect (8 coin stickers) and a treasure room. Feed the pigeons, then follow the one with the blue ribbon up a ladder to the 🌙 secret rooftop: the whole old city lit up at night, with its own calm music.
 - **📮 Daily Postcard:** 3 small things to do in Lahore each day (feed the pigeons, try a new dish, say "Shukriya" 3 times…). All three = 🪙 30 and a postcard. Missing a day is fine: tomorrow brings a new card. See 📱 Phone ▸ Missions.
 - **🗣️ More Urdu:** 50 phrases now, including the numbers 1–10, colours (at the tailor and the bangle stall), hot and cold, good morning and good night, and "Phir milenge!" when you fly home.
+- **🎠 Even more to do:**
+  - 🎡 the fun park, with a Ferris wheel view of the city (snap a photo at the very top), bumper cars and candyfloss;
+  - 🏑 a field-hockey shoot-out (Pakistan's national game);
+  - 🌺 garlands at the flower market (follow the colour pattern);
+  - 🏫 a school day with Ayesha (trace alif ا, bay ب and pay پ, a Lahore quiz, then lunch-box swaps);
+  - 🎤 talent night at the community hall (sing, tell a joke or show your drawing to the judges);
+  - 🏃 the Lahore Fun Run (Banana Dash through the bazaar);
+  - 📚 the old book bazaar;
+  - the 🐘 Elephant Steps story, and the 💡 Fort light show in the evenings.
+- **🏠 Your haveli room:** decorate it (fairy lights, a truck-art chest, cushions, a plant, a brass lantern) and the neighbours drop by with food. Your photo wall fills up with everything you've done in Lahore. 💬 Lahore friends also send ready-written messages to your 📱 Phone.
+- **🗺️ The Golden Banana Map:** Bilal's grandmother has a torn map. Follow the three clues (the lantern trail, the ✨ Sheesh Mahal mirror puzzle and the Shalimar fountain tune), then show Raja the old peacock three kind deeds to win Lahore's map piece (1 of 6).
 - **👨‍👩‍👧 Ayesha's family:** Nani's stories and kheer cooking, marbles with little Ali, and fixing Abbu's rickshaw (then his rides are free). Help the family twice and you're invited up to the roof for a sleepover under the stars, with a friendly owl "ghost" story and breakfast in the morning.
 - **📗 Urdu:** people teach you phrases as you chat (shown in Roman letters and Urdu script, spoken by the device voice when it has Urdu). Practise in the phrasebook: right answers grow 🌱 → 🌳 and come back days later.
 - **Respect:** the mosque is a calm, outside-only visit; kites fly in the open park only; teams and shops are made up.
