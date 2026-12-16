@@ -241,7 +241,7 @@ export class AirportScene {
     if (step === 'dest') {
       Audio.sfx('open');
       const node = this.panel(`<h2>🎫 Check-in</h2><p class="center muted">Where are you flying today, ${esc(Save.data.hero?.name || 'traveller')}?</p>
-        <p class="center ap-wallet">You have <b>🪙 ${T.fmt(Save.data.coins)}</b>. Island hops are cheap; world cities cost 🪙 10,000 (return ticket included).</p>
+        <p class="center ap-wallet">You have <b>🪙 ${T.fmt(Save.data.coins)}</b>. ${T.FREE_CITIES ? 'World cities are 🆓 FREE right now: fly to Lahore!' : 'Island hops are cheap; world cities cost 🪙 10,000 (return ticket included).'}</p>
         <div class="ap-dests">${A.DESTS.map(d => {
           const ok = A.canVisit(d, this.a), rich = T.canAfford(Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0), d);
           const sub = !ok ? '🛫 Fly there first!' : rich ? T.priceLabel(d) : `🔒 🪙 ${T.fmt(T.short(Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0), d))} more`;
@@ -452,7 +452,7 @@ export class AirportScene {
   }
   land() {
     const d = this.flight.d; this.phase = 'done';
-    if (d.city) { World.startTrip(d); toast(`🛂 Welcome to ${d.flag || d.icon} ${d.name}! Your visa lasts 3 days. Keep an eye on 📱 Phone.`, 'good'); }
+    if (d.city) { World.startTrip(d); toast(`🛂 Welcome to ${d.flag || d.icon} ${d.name}! ${T.FREE_CITIES ? 'Stay as long as you like!' : 'Your visa lasts 3 days. Keep an eye on 📱 Phone.'}`, 'good'); }
     if (!d.isle) return this.game.go('fly', { route: d.id, from: 'airport' });   // fly the real route there
     toast(`🛬 Welcome to ${d.icon} ${d.name}!`, 'good');
     this.game.go('hub', { isle: d.isle });

@@ -23,6 +23,7 @@ import { Nav } from '../hub/nav.js';
 import { ROOMS as HOME_ROOMS } from './data/rooms.js';
 import { ROOMS_LHR } from './data/rooms-lahore.js';
 import { MAPS } from './maps.js';
+import { FREE_CITIES } from './Travel.js';
 import { talkTo, learnPhrase } from './Talk.js';
 import { openFood, lahoreSave } from './FoodUI.js';
 import { openPhrasebook } from './PhraseUI.js';
@@ -47,6 +48,7 @@ export class InteriorScene extends Scene {
     this.mapId = this.room.map || 'banana'; this.M = MAPS[this.mapId];
     Nav.origin = 'town'; Nav.map = this.mapId;
     Nav.returnTo = { scene: 'interior', data: { room: this.roomId, x: 0 } };
+    if (this.room.map && this.room.map !== 'banana' && WorldApp.trip()?.dest !== this.room.map && FREE_CITIES && MAPS[this.room.map]) { const m = MAPS[this.room.map]; WorldApp.startTrip({ id: m.id, name: m.name, flag: m.flag }); }   // 🆓 free city
     if (this.room.map && this.room.map !== 'banana' && WorldApp.trip()?.dest !== this.room.map) { toast('🛂 Your trip has ended. Back to Sky Port!'); Nav.map = 'banana'; Nav.origin = 'hub'; this.game.go('airport', { from: 'hub' }); return; }
     UI.hud(false);
     Audio.music(this.room.music || 'home');
