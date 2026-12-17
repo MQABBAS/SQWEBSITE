@@ -7,7 +7,7 @@
 export const CAREERS = {
   police: { icon: '👮', name: 'Police', ranks: ['Cadet', 'Constable', 'Sergeant', 'Inspector', 'Chief'], open: () => true, hq: 'police', blurb: 'Help people, find lost things and catch the silly Velvet Paw Gang. No weapons ever: a whistle, a net and bubble-cuffs.' },
   detective: { icon: '🕵️', name: 'Detective', ranks: ['Junior Sleuth', 'Detective', 'Senior Detective', 'Master Detective', 'Smartest Detective'], open: s => policeRank(s) >= 1 || (s.solved || 0) >= 3, hq: 'detective', blurb: 'Clues, interviews and puzzles. Who did it, and why?' },
-  celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with bodyguards Bruno 🦍 and Bella 🐻‍❄️.' },
+  celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with a friendly human safety team.' },
   mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, plan city improvements with your secretary, and choose how your safety team travels.' },
 };
 export const FAME_STAR = 120;        // fame that opens the celebrity career
