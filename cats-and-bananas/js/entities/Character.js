@@ -65,10 +65,6 @@ export function drawCharacter(ctx, hero, o = {}) {
   else drawCat(ctx, hero, phase, moving, t, sleeping);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = OUT;
   drawCosmetics(ctx, hero.type, cos, t, sleeping);
-  if (hero.roleUniform) {
-    const badge = { police: '👮', detective: '🔎', celebrity: '⭐', journalist: '🎤', mayor: '🏛️' }[hero.roleUniform];
-    if (badge) { ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.roundRect(17, -51, 20, 20, 5); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(badge, 27, -41); }
-  }
   ctx.restore();
 }
 
@@ -303,6 +299,24 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
   if (cos.neck === 'tailorKurta') { const [nx, ny] = a.neck; drawKurtaFront(ctx, nx, ny + 2); }
+  // 👔 job uniforms (see world/Uniforms.js)
+  if (cos.neck === 'policeBadge' || cos.neck === 'detectiveCoat' || cos.neck === 'mayorTie' || cos.neck === 'pressVest') {
+    const [nx, ny] = a.neck; ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
+    if (cos.neck === 'policeBadge') {
+      ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 6.5, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(nx + 6 + Math.cos(an) * r, ny + 8 + Math.sin(an) * r); } ctx.closePath();
+      ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E8EEF8'; ctx.beginPath(); ctx.moveTo(nx - 7, ny - 2); ctx.lineTo(nx, ny + 4); ctx.lineTo(nx + 7, ny - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (cos.neck === 'detectiveCoat') {
+      ctx.fillStyle = '#9C6F45'; ctx.beginPath(); ctx.moveTo(nx - 10, ny - 3); ctx.lineTo(nx, ny + 8); ctx.lineTo(nx + 10, ny - 3); ctx.lineTo(nx + 12, ny + 4); ctx.lineTo(nx, ny + 14); ctx.lineTo(nx - 12, ny + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4A3B2A'; for (const by of [ny + 12, ny + 19]) { ell(ctx, nx + 3, by, 1.6, 1.6); ctx.fill(); }
+    } else if (cos.neck === 'mayorTie') {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(nx - 6, ny - 3); ctx.lineTo(nx, ny + 3); ctx.lineTo(nx + 6, ny - 3); ctx.lineTo(nx, ny + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C8323C'; ctx.beginPath(); ctx.moveTo(nx - 2.5, ny + 2); ctx.lineTo(nx + 2.5, ny + 2); ctx.lineTo(nx + 3.5, ny + 15); ctx.lineTo(nx, ny + 19); ctx.lineTo(nx - 3.5, ny + 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#3A86FF'; ctx.beginPath(); ctx.roundRect(nx - 10, ny + 2, 20, 13, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PRESS', nx, ny + 11);
+    }
+  }
   if (cos.neck === 'shellNecklace' || cos.neck === 'starCape' || cos.neck === 'bowTie' || cos.neck === 'heartNecklace') {
     const [nx, ny] = a.neck;
     ctx.strokeStyle = OUT; ctx.lineWidth = 2;
@@ -386,6 +400,17 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
         ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(5, -2); ctx.moveTo(-3, -15); ctx.lineTo(4, -12); ctx.stroke();
         ctx.strokeStyle = OUT; ctx.lineWidth = 2;
         ell(ctx, 0, -25, 4.5, 4.5); ctx.fillStyle = '#FF8FB1'; ctx.fill(); ctx.stroke();
+        break;
+      case 'policeCap':
+        ctx.beginPath(); ctx.ellipse(0, 0, 14, 11, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#1E2F55'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-14, -3, 28, 5, 2); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(6, 3, 12, 3.5, 0, 0, Math.PI); ctx.fillStyle = '#111A33'; ctx.fill(); ctx.stroke();
+        ell(ctx, 0, -6, 3, 3); ctx.fillStyle = '#FFD84D'; ctx.fill(); ctx.stroke();
+        break;
+      case 'detectiveHat':
+        ell(ctx, 0, 1, 18, 4.5); ctx.fillStyle = '#7A5A3A'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-11, 0); ctx.quadraticCurveTo(-11, -15, 0, -14); ctx.quadraticCurveTo(11, -15, 11, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3A2A1A'; ctx.fillRect(-11, -5, 22, 4);
         break;
       case 'topHat':
         ctx.beginPath(); ctx.roundRect(-10, -20, 20, 20, 3); ctx.fillStyle = '#3B2F4A'; ctx.fill(); ctx.stroke();

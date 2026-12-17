@@ -29,33 +29,46 @@ export class CricketScene extends MiniScene {
     this.hud.insertAdjacentHTML('beforeend', `<div class="ck-types hidden">${Object.entries(C.TYPES).map(([id, T]) => `<button class="btn" data-a="type" data-t="${id}">${T.icon} ${T.name}</button>`).join('')}</div>`);
     const lv = this.data.level;
     const n = lv >= 0 && lv < 10 ? lv + 1 : null;
-    if (n && (this.data.mission || C.unlocked(this.st.won, n))) this.begin(n);
+    if (n) this.begin(n);   // a career mission (or a chosen level) plays its match straight away
     else this.picker();
   }
   picker() {
     this.phase = 'pick';
     const node = el(`<div class="screen overlay"><div class="panel has-close ck-pick"><button class="close-x" aria-label="Close">✕</button>
-      <h2>🏏 Banana Cricket</h2><p class="muted">You play for the <b>Walled City Wonders</b>! Win a level to open the next one.</p>
-      <div class="row ck-practice"><button class="btn" data-practice="bat">🏏 Batting practice</button><button class="btn" data-practice="bowl">🎯 Bowling practice</button></div>
-      <p class="muted center">Practice either role, or choose a level below.</p>
-      <div class="ck-levels">${C.LEVELS.map(L => { const open = C.unlocked(this.st.won, L.n), b = this.st.best[L.n] || 0; return `<button class="ck-lv ${open ? '' : 'locked'} ${L.ground}" data-n="${L.n}" ${open ? '' : 'disabled'}><span>${C.GROUNDS[L.ground].icon}</span><b>${L.n}. ${esc(L.title)}</b><small>${open ? '⭐'.repeat(b) + '☆'.repeat(3 - b) : '🔒'}</small></button>`; }).join('')}</div></div></div>`);
+      <h2>🏏 Banana Cricket</h2><p class="muted">You play for the <b>Walled City Wonders</b>! Every level is open: play any one you like.</p>
+      <div class="ck-quick"><b>⚡ Quick play</b>
+        <button class="btn green" data-q="match">🪙 Match (you choose bat or bowl)</button>
+        <button class="btn" data-q="bat">🏏 Just bat</button><button class="btn" data-q="bowl">🎯 Just bowl</button></div>
+      <h3>🏆 Road to the Lahore Cup</h3>
+      <div class="ck-levels">${C.LEVELS.map(L => { const b = this.st.best[L.n] || 0; return `<button class="ck-lv ${L.ground}" data-n="${L.n}"><span>${C.GROUNDS[L.ground].icon}</span><b>${L.n}. ${esc(L.title)}</b><small>${'⭐'.repeat(b) + '☆'.repeat(3 - b)}</small></button>`; }).join('')}</div></div></div>`);
     node.addEventListener('click', e => {
       if (e.target.closest('.close-x')) { UI.close(node); return this.back(); }
-      const practice = e.target.closest('[data-practice]')?.dataset.practice;
-      if (practice === 'bat' || practice === 'bowl') { UI.close(node); this.begin(practice === 'bat' ? 1 : 3, practice); return; }
+      const q = e.target.closest('[data-q]')?.dataset.q;
+      if (q) { UI.close(node); Audio.sfx('chime'); const grounds = Object.keys(C.GROUNDS); return this.begin(0, C.quickLevel(q, grounds[Math.floor(Math.random() * grounds.length)], this.mode)); }
       const n = +e.target.closest('[data-n]')?.dataset.n; if (!n) return;
       UI.close(node); this.begin(n);
     });
     UI.overlay(node);
   }
-  begin(n, practice = null) {
-    this.n = n; this.practice = practice; this.L = C.levelFor(n, this.mode); this.G = C.GROUNDS[this.L.ground];
+  begin(n, quick = null) {
+    this.n = n; this.L = quick || C.levelFor(n, this.mode); this.G = C.GROUNDS[this.L.ground];
     this.them = C.TEAMS[this.L.vs]; this.themLook = player(TEAM_COL[this.L.vs]);
-    this.phases = practice ? [practice] : [this.L.bat && 'bat', this.L.bowl && 'bowl'].filter(Boolean);
-    this.bat = null; this.bowled = null;
-    this.title = `Level ${n}: ${this.L.title}`;
-    const goal = { score: `Score ${this.L.goal.runs} runs`, fours: `Hit ${this.L.goal.n} four${this.L.goal.n > 1 ? 's' : ''}`, sixes: `Hit ${this.L.goal.n} sixes`, defend: `Stop them scoring ${this.L.goal.runs}`, match: 'Bat, then bowl: score more than them!' }[this.L.goal.type];
-    this.intro(`${this.G.icon} ${this.G.name}`, `Walled City Wonders vs ${this.them}`, `🎯 ${goal}${this.L.note ? ` · ${this.L.note}` : ''}`, () => this.nextPhase());
+    this.phases = [this.L.bat && 'bat', this.L.bowl && 'bowl'].filter(Boolean);
+    this.bat = null; this.bowled = null; this.done = false; this.b = null;
+    this.title = n ? `Level ${n}: ${this.L.title}` : this.L.title;
+    const goal = { score: `Score ${this.L.goal.runs} runs`, fours: `Hit ${this.L.goal.n} four${this.L.goal.n > 1 ? 's' : ''}`, sixes: `Hit ${this.L.goal.n} sixes`, defend: `Stop them scoring ${this.L.goal.runs}`, match: 'Score more runs than them!' }[this.L.goal.type];
+    const go = () => this.intro(`${this.G.icon} ${this.G.name}`, `Walled City Wonders vs ${this.them}`, `🎯 ${goal}${this.L.note ? ` · ${this.L.note}` : ''}`, () => this.nextPhase());
+    if (this.phases.length < 2) return go();
+    // 🪙 the toss: you call it, and you choose to bat or bowl first
+    this.phase = 'toss';
+    const node = el(`<div class="screen overlay"><div class="panel center ck-intro"><h2>🪙 The toss!</h2><p>The captain of the ${esc(this.them)} flips a coin… <b>you won the toss!</b></p><p>What do you want to do first?</p>
+      <div class="row" style="justify-content:center;gap:10px"><button class="btn big green" data-f="bat">🏏 Bat first</button><button class="btn big" data-f="bowl">🎯 Bowl first</button></div></div></div>`);
+    node.addEventListener('click', e => {
+      const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
+      UI.close(node); Audio.sfx('coin'); this.phases = f === 'bat' ? ['bat', 'bowl'] : ['bowl', 'bat'];
+      toast(f === 'bat' ? '🏏 You bat first. Set a big score!' : '🎯 You bowl first. Keep their score low!', 'good'); go();
+    });
+    UI.overlay(node);
   }
   intro(a, b, c, then) {
     this.phase = 'intro';
@@ -66,11 +79,14 @@ export class CricketScene extends MiniScene {
   nextPhase() {
     const ph = this.phases.shift();
     if (!ph) return this.end();
-    if (ph === 'bat') { this.inn = this.bat = C.innings({ ...this.L.bat, target: this.L.goal.type === 'score' ? this.L.goal.runs : null }); this.phase = 'bat'; this.tip(this.little ? 'Tap when the ball reaches you!' : 'Tap when the ball reaches you. Swipe to aim, swipe UP for a six!'); }
-    else {
-      const target = C.bowlTarget(this.L, this.bat?.runs || 0);
+    const target = C.targetFor(this.L, ph, this.bat, this.bowled), second = !!(this.bat || this.bowled);
+    if (ph === 'bat') {
+      this.inn = this.bat = C.innings({ ...this.L.bat, target }); this.phase = 'bat';
+      if (second) { this.phase = 'wait'; return this.intro('🏏 Now you bat!', `You need ${target} to win`, 'Tap when the ball reaches you. Swipe to aim, swipe UP for a six!', () => { this.phase = 'bat'; this.newBall(); }); }
+      this.tip(this.little ? 'Tap when the ball reaches you!' : 'Tap when the ball reaches you. Swipe to aim, swipe UP for a six!');
+    } else {
       this.inn = this.bowled = C.innings({ ...this.L.bowl, target }); this.phase = 'bowl'; this.lastType = null;
-      if (this.bat) { this.phase = 'wait'; return this.intro('🎯 Now you bowl!', `${this.them} need ${target} to win`, 'Pick a ball, then tap for the line and tap for the length. Hit the glowing zone!', () => { this.phase = 'bowl'; this.newBall(); }); }
+      if (second) { this.phase = 'wait'; return this.intro('🎯 Now you bowl!', `${this.them} need ${target} to win`, 'Pick a ball, then tap for the line and tap for the length. Hit the glowing zone!', () => { this.phase = 'bowl'; this.newBall(); }); }
       this.tip('Pick a ball type, then tap twice: line, then length!');
     }
     this.newBall();
@@ -131,6 +147,14 @@ export class CricketScene extends MiniScene {
     else if (r.out) { Audio.sfx(batting ? 'oops' : 'fanfare'); Voice.say(batting ? 'Out!' : 'Howzat! Out!', CALLER); if (!batting) { this.crowd(0.8); learnPhrase('ur', 'shabash'); } }
     else if (r.runs) Audio.sfx('pop');
     else if (r.kind === 'dot' && !batting) Voice.say('Shabash!', CALLER);
+    // 💪 a friendly word after every ball, so you always know how you are doing
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const good = batting ? r.runs >= 4 || (r.runs > 0 && Math.random() < 0.5) : r.out || r.kind === 'dot';
+    this.tip(batting
+      ? (r.out ? pick(['Unlucky! Watch the white ring: swing when the ball reaches the green circle.', 'Out! Shake it off, the next one is yours! 💪', 'So close! Tap a tiny bit earlier.']) : r.runs >= 4 ? pick(['WOW! What a shot! 🔥', 'Shabash! You are a natural! 🌟', 'The crowd LOVES you! 📣']) : r.runs ? pick(['Nice and steady! 👍', 'Good running! Keep going!']) : pick(['Watch it all the way onto the bat 👀', 'Try swiping UP for a big six!']))
+      : (good ? pick(['Brilliant bowling! 🎯', 'Shabash! They can’t touch you!', 'Great line and length! 🔥']) : pick(['Aim for the glowing green zone 💚', 'Try a 🌀 spin ball to trick them!', 'Keep going, you’ve got this! 💪'])));
+    if (good) this.streak = (this.streak || 0) + 1; else this.streak = 0;
+    if (this.streak === 3) { this.pops.add('🔥 ON FIRE! 🔥', this.game.view.w / 2, this.game.view.h * 0.2, '#FFB36B', 36); this.crowd(0.6); }
   }
   crowd(v) { Audio.noise(1.4, { vol: 0.25 * v, freq: 900, q: 0.6, filter: 'bandpass' }); for (let i = 0; i < 6; i++) Audio.tone(95, 0.18, { vol: 0.3 * v, slide: 0.6, delay: i * 0.16 }); }
 
@@ -165,17 +189,16 @@ export class CricketScene extends MiniScene {
     this.phase = 'end';
     const r = C.result(this.L, this.bat, this.bowled);
     const st = this.st;
-    if (!this.practice && r.won) { st.best[this.n] = Math.max(st.best[this.n] || 0, r.stars); if (!st.won.includes(this.n)) st.won.push(this.n); }
+    if (r.won && this.n) { st.best[this.n] = Math.max(st.best[this.n] || 0, r.stars); if (!st.won.includes(this.n)) st.won.push(this.n); }
     Save.write();
-    if (!this.practice) Quests.event({ type: 'game', id: 'cricket' });
-    if (!this.practice && r.won && st.won.length >= 3) Quests.event({ type: 'game', id: 'cricket3' });
-    if (!this.practice && r.won && this.n === 10) { Quests.event({ type: 'game', id: 'cricket10' }); setTimeout(() => toast('🗞️ Banana News: “LOCAL STAR WINS LAHORE CUP!” 🏆', 'gold'), 1200); }
+    Quests.event({ type: 'game', id: 'cricket' });
+    if (r.won && st.won.length >= 3) Quests.event({ type: 'game', id: 'cricket3' });
+    if (r.won && this.n === 10 && !this.L.quick) { Quests.event({ type: 'game', id: 'cricket10' }); setTimeout(() => toast('🗞️ Banana News: “LOCAL STAR WINS LAHORE CUP!” 🏆', 'gold'), 1200); }
     const lines = [];
     if (this.bat) lines.push(`🏏 You scored ${this.bat.runs}/${this.bat.wkts} (${this.bat.fours} fours, ${this.bat.sixes} sixes)`);
     if (this.bowled) lines.push(`🎯 ${this.them} scored ${this.bowled.runs}/${this.bowled.wkts}`);
-    lines.push(this.practice ? (r.won ? `Great ${this.practice === 'bat' ? 'batting' : 'bowling'}! You can try the other role whenever you like.` : 'Nice practice! Every ball helps you improve. Give it another go!')
-      : r.won ? (this.n === 10 ? '🏆 The Lahore Cup is yours! It goes on your hotel trophy shelf.' : this.n < 10 ? `Level ${this.n + 1} is open!` : '') : r.tie ? 'A tie! So close. Try again!' : 'Not this time. Shabash for trying: play again!');
-    this.finish({ stars: this.practice || !r.won ? 0 : r.stars, coins: this.practice ? 0 : r.won ? 10 + r.stars * 5 + (this.n === 10 ? 50 : 0) : 3, title: this.practice ? '🏏 Practice complete!' : r.won ? (this.n === 10 ? '🏆 CHAMPIONS!' : '🏏 You won!') : r.tie ? '🤝 A tie!' : '🏏 Good game!', lines,
+    lines.push(r.won ? (this.n === 10 ? '🏆 The Lahore Cup is yours! It goes on your hotel trophy shelf.' : this.n && this.n < 10 ? `Next up: level ${this.n + 1}!` : '') : r.tie ? 'A tie! So close. Try again!' : 'Not this time. Shabash for trying: play again!');
+    this.finish({ stars: r.won ? r.stars : 0, coins: r.won ? 10 + r.stars * 5 + (this.n === 10 ? 50 : 0) : 3, title: r.won ? (this.n === 10 ? '🏆 CHAMPIONS!' : '🏏 You won!') : r.tie ? '🤝 A tie!' : '🏏 Good game!', lines,
       extra: '<p><button class="btn small ghost" data-lv>📋 All levels</button></p>' });
     const panel = document.querySelector('.lh-done [data-lv]');
     if (panel) panel.onclick = () => { UI.close(panel.closest('.overlay')); this.done = false; this.picker(); };
@@ -208,9 +231,9 @@ export class CricketScene extends MiniScene {
     if (b) this.ball(ctx, b, t, bowling);
     // near end: you
     this.stumps(ctx, 1, !bowling && b?.res?.kind === 'bowled' && b.stage === 'after' ? b.t : 0);
-    const me = this.proj(bowling ? 0.5 : -1.05, 1.02);
-    drawCharacter(ctx, Save.data.hero, { x: me.x, y: me.y + 20, scale: 1.05, t, anim: 'idle', facing: 1, cos: Save.data.cosmetics.equipped });
-    if (!bowling) this.bat2(ctx, me.x + 34, me.y - 34, 1.1, b?.swing != null ? Math.min(1, (b.t - b.ball.time - b.swing + 0.05) * 6) : 0);
+    const me = this.proj(bowling ? 0.75 : -0.62, 0.97), hs = Math.min(0.9, h / 600);
+    drawCharacter(ctx, Save.data.hero, { x: me.x, y: me.y, scale: hs, t, anim: bowling && b?.stage === 'flight' ? 'walk' : 'idle', facing: 1, cos: Save.data.cosmetics.equipped });
+    if (!bowling) this.bat2(ctx, me.x + 30 * hs, me.y - 38 * hs, hs, b?.swing != null ? Math.min(1, (b.t - b.ball.time - b.swing + 0.05) * 6) : 0);
     // bowling markers
     if (bowling && b && (b.stage === 'line' || b.stage === 'length')) {
       const lx = b.stage === 'line' ? b.line : b.lineV, len = b.stage === 'length' ? b.len : null;

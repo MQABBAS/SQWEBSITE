@@ -19,6 +19,7 @@ import { Platform } from '../platform/Platform.js';
 import { gameById } from '../hub/GameRegistry.js';
 import { World as WorldApp } from '../hub/World.js';
 import { openPhone } from '../hub/Phone.js';
+import { dressed } from './Uniforms.js';
 import { Nav } from '../hub/nav.js';
 import { ROOMS as HOME_ROOMS } from './data/rooms.js';
 import { ROOMS_LHR } from './data/rooms-lahore.js';
@@ -80,7 +81,7 @@ export class InteriorScene extends Scene {
         <button class="btn small" data-a="out" aria-label="Go outside">🚪 Outside</button>
         <span class="pill">${this.room.icon} ${esc(this.room.name)}</span><span class="pill room-zone"></span>
         <span class="grow"></span><span class="pill town-coins">🪙 ${Save.data.coins}</span>
-        <button class="btn small" data-a="help" aria-label="Room controls help">❔ Help</button><button class="btn small" data-a="help" aria-label="Help exploring this place">❔ Help</button><button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
+        <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       <div class="town-quest hidden"></div>
       <div class="joy" aria-label="Walk stick"><div class="joy-knob"></div></div>
@@ -92,20 +93,10 @@ export class InteriorScene extends Scene {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a === 'out') this.leave();
       else if (a === 'phone') openPhone(this.game, { isle: 1 });
-      else if (a === 'help') this.roomHelp();
-      else if (a === 'help') this.roomHelp();
       else if (a === 'use') this.use();
       else if (a === 'skip') { Quests.skipWelcome(); Save.data.myWorld.passport = true; toast('🛂 You got the Banana Passport!', 'gold'); }
     });
     UI.show(node);
-  }
-  roomHelp() {
-    const node = el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>🏠 Exploring this place</h2><p>Tap an open spot to walk there, or use the joystick. When you are close to something, tap the action button to talk, play or look around.</p><p>Your location is shown at the top. Use <b>Outside</b> whenever you are ready to return to the city.</p><div class="row"><button class="btn green" data-ok>Got it!</button></div></div></div>`);
-    node.addEventListener('click', e => { if (e.target.closest('[data-ok], [data-x]')) UI.close(node); }); UI.overlay(node);
-  }
-  roomHelp() {
-    const node = el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>🏠 Exploring this place</h2><p>Tap an open spot to walk there, or use the joystick. When you are close to something, tap the action button to talk, play or look around.</p><p>Your location is shown at the top. Use <b>Outside</b> whenever you are ready to return to the city.</p><div class="row"><button class="btn green" data-ok>Got it!</button></div></div></div>`);
-    node.addEventListener('click', e => { if (e.target.closest('[data-ok], [data-x]')) UI.close(node); }); UI.overlay(node);
   }
   renderTracker() {
     const box = this.hud?.querySelector('.town-quest'); if (!box) return;
@@ -401,7 +392,7 @@ export class InteriorScene extends Scene {
       drawPet(ctx, s.pets.active, px, floorY + 26, t, { facing: p.x >= px ? 1 : -1, scale: 0.8, anim: p.moving ? 'walk' : 'idle' });
       if (this.love > 0) heart(ctx, px + Math.sin(t * 5) * 6, floorY - 20 - (2 - this.love) * 30, 8, '#FF6B8B');
     }
-    drawCharacter(ctx, s.hero, { x: p.x, y: floorY + 30, scale: 1.05, t, anim: p.moving ? 'walk' : 'idle', facing: p.facing, cos: s.cosmetics.equipped });
+    const D = dressed(s.hero, s.cosmetics.equipped); drawCharacter(ctx, D.hero, { x: p.x, y: floorY + 30, scale: 1.05, t, anim: p.moving ? 'walk' : 'idle', facing: p.facing, cos: D.cos });
     ctx.restore();
   }
 }

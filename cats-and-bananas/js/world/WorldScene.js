@@ -22,6 +22,7 @@ import { Platform } from '../platform/Platform.js';
 import { gameById } from '../hub/GameRegistry.js';
 import { World as WorldApp } from '../hub/World.js';
 import { openPhone } from '../hub/Phone.js';
+import { dressed } from './Uniforms.js';
 import { Nav } from '../hub/nav.js';
 import { AgeMode } from '../hub/AgeMode.js';
 import { MAPS, getMap } from './maps.js';
@@ -47,7 +48,7 @@ import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
-import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, drawOfficialCar, officialCarActive, openCareers, openMayorOffice, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
+import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
@@ -73,7 +74,9 @@ export class WorldScene extends Scene {
     Nav.origin = 'town'; Nav.returnTo = null; Nav.map = this.mapId;
     if (this.mapId === 'lahore' && !this.data.quiet) postcardHello();
     this.wantUse = false;
-    this._key = e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)) this.wantUse = true; };
+    // speech shows as a bubble over the person talking (the bar only for questions with answers)
+    Dialogue.anchor = who => this.speakerAt(who);
+    this._key = e => { if (Dialogue.active || Dialogue.justClosed || this.blocked) return; if (!e.repeat && (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)) this.wantUse = true; };
     window.addEventListener('keydown', this._key);
     UI.hud(false);
     Audio.music(M.song);
@@ -101,7 +104,7 @@ export class WorldScene extends Scene {
     this.unq = Quests.on(() => { this.syncQuestItems(); this.renderTracker(); });
     this.guards = guardsFor();
     this.unc = onCareer(() => { this.guards = guardsFor(); this.renderTracker(); this.setGps('quest'); this.newsSoon(); });
-    if (M.city) setTimeout(async () => { if (this.exited) return; await flushNews(); if ((this.data.at || this.data.quiet) && !this.exited) await paparazzi(); }, 900);
+    if (M.city) setTimeout(async () => { if (this.exited) return; await flushNews(); if ((this.data.at || this.data.quiet) && !this.exited) await paparazzi(); if (!this.exited) this.careerContinue(); }, 900);
     // 🍌 the welcome tour starts the first time you come to Banana Island town
     if (this.mapId === 'banana' && !s.myWorld.onboard.started) {
       s.myWorld.onboard.started = true;
@@ -117,6 +120,7 @@ export class WorldScene extends Scene {
 
   exit() {
     if (this._key) window.removeEventListener('keydown', this._key);
+    Dialogue.anchor = null;
     if (this.world) this.saveState();
     this.unq?.(); this.unc?.();
     Dialogue.cancel();
@@ -211,7 +215,36 @@ export class WorldScene extends Scene {
   setGps(g) { this.gps = g; this.gpsPath = null; this.gpsT = 0; }
 
   // ---------- doing things ----------
-  use() { if (!this.blocked) this.host.send({ type: 'interact', player: 'me' }); }
+  use() {
+    if (this.blocked) return;
+    if (this.knock && !this.world.nearby('me')) {   // knock knock! they open the door and chat
+      const id = this.knock; this.knock = null;
+      const hs = this.town.houses.find(h => h.id === this.world.npcs.find(n => n.id === id)?.home); if (hs) this.doorTalk = { id, x: hs.door.x, y: hs.door.y };
+      Audio.sfx('thunk'); setTimeout(() => Audio.sfx('thunk'), 180);
+      toast('🚪 Knock knock!');
+      setTimeout(() => !this.exited && this.onTalk(id), 650);
+      return;
+    }
+    const near = this.world.nearby('me');
+    if (near?.kind === 'npc' && this.crowd?.length >= 2) return this.openCrowd(this.crowd);
+    this.host.send({ type: 'interact', player: 'me' });
+  }
+  // 👥 pick who to talk to (people nearest you first; the one you need for a mission is starred)
+  openCrowd(ids) {
+    Audio.sfx('boop');
+    const want = careerTarget()?.npc || Quests.tracked(this.mapId)?.step?.npc;
+    const ppl = ids.map(id => ({ id, n: this.world.npcs.find(o => o.id === id), def: this.M.people.find(o => o.id === id) })).filter(o => o.def)
+      .sort((a, b) => (b.id === want) - (a.id === want) || Math.hypot(a.n.x - this.me.x, a.n.y - this.me.y) - Math.hypot(b.n.x - this.me.x, b.n.y - this.me.y));
+    const node = el(`<div class="screen overlay"><div class="panel has-close crowd-panel"><button class="close-x" aria-label="Close">✕</button>
+      <h2>👥 Who do you want to talk to?</h2>
+      <div class="crowd-list">${ppl.map(o => `<button class="btn crowd-go ${o.id === want ? 'gold' : ''}" data-p="${o.id}"><span>${o.def.face || '🙂'}</span><b>${esc(o.def.name)}</b>${o.id === want ? '<small>⭐ for your mission</small>' : o.def.job ? `<small>${esc(o.def.job)}</small>` : ''}</button>`).join('')}</div></div></div>`);
+    node.addEventListener('click', e => {
+      if (e.target === node || e.target.closest('.close-x')) return UI.close(node);
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      UI.close(node); setTimeout(() => !this.exited && this.onTalk(b.dataset.p), 200);
+    });
+    UI.overlay(node);
+  }
 
   async onEvent(ev) {
     if (ev.player && ev.player !== 'me') return;
@@ -230,7 +263,7 @@ export class WorldScene extends Scene {
     if (res.some(r => r.quest === 'welcome' && r.step === 5)) { Save.data.myWorld.passport = true; Save.write(); Audio.sfx('fanfare'); toast('🛂 You got the Banana Passport!', 'gold'); }
     if (res.some(r => r.quest === 'welcome' && r.step === 2)) toast('🌳 Look up in the Story Tree…');
     if (res.some(r => r.quest === 'lahore' && r.completed)) toast(`🏡 ${this.town.placeById.ayesha?.name || 'A new home'} is open to you now!`, 'gold');
-    this.busy = false;
+    this.busy = false; this.doorTalk = null;
     if (play) this.playGame(play.game, { level: play.level });
   }
 
@@ -320,17 +353,12 @@ export class WorldScene extends Scene {
     Audio.sfx('open'); Platform.haptic('medium');
     const door = { x: p.door.x, y: p.door.y + 34 };
     if (p.locked && !Quests.done(p.locked)) { Audio.sfx('oops'); toast('🚪 Knock knock… nobody is home yet. Maybe after the Welcome to Lahore tour?'); return; }
-    if (p.access === 'gardenHeights' && !lahoreSave().gardenHeights) { Audio.sfx('oops'); toast('🚧 Please check in at the Garden Heights gate first. No personal details needed.'); return; }
     Quests.event({ type: 'enter', door: id });
     this.stampFor(p.kind === 'metro' ? 'metro' : id);
     if (this.M.city && this.careerAt(id, door)) return;
-    if (p.kind === 'hq') {
-      if (id === 'townhall' && (careerSave().careers?.mayor?.rank || 0) >= 1) { openMayorOffice({ onTask: () => { this.renderTracker(); this.setGps('quest'); }, onCareers: () => openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }) }); return; }
-      openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return;
-    }
+    if (p.kind === 'hq') { openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return; }
     switch (p.kind) {
       case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
-      case 'gate': this.checkGardenGate(); break;
       case 'game': this.saveState(door); this.playGame(p.game, p.data); break;
       case 'secret': if (!(lahoreSave().pigeons > 0)) { Audio.sfx('boop'); toast('🪜 A tall old ladder… but where does it go? (Mithu the parrot says: “Follow the pigeons!”)'); break; } this.saveState(door); toast('🕊️ The pigeon with the blue ribbon flutters up the ladder… you follow her!', 'good'); this.game.go('interior', { room: p.room }); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
@@ -353,25 +381,6 @@ export class WorldScene extends Scene {
         break;
     }
   }
-  async checkGardenGate() {
-    if (this.busy) return;
-    const mayor = (careerSave().careers?.mayor?.rank || 0) >= 1;
-    const officialCar = securitySettings().travel === 'official';
-    if (mayor && officialCar) {
-      lahoreSave().gardenHeights = true; Save.write(); Audio.sfx('chime');
-      toast('🚘 The gates open for the Mayor’s official car. The fictional ceremonial welcome team offers a friendly salute.', 'good');
-      return;
-    }
-    this.busy = true;
-    const picks = await Dlg.say([{ who: 'checkpoint', text: 'Welcome to Garden Heights. This is a pretend visitor checkpoint. Please choose how to check in; never share real names, addresses or private details in a game.', choices: [
-      { text: 'Use a pretend visitor pass' }, { text: 'Ask the host to confirm the visit' },
-    ] }], { checkpoint: { name: 'Gate team', face: '🛡️', voice: { pitch: 1, speed: 1, flavour: 'soft' } } });
-    this.busy = false;
-    if (picks[0] >= 0) {
-      lahoreSave().gardenHeights = true; Save.write(); Audio.sfx('open');
-      toast('✅ Visit confirmed. The gates open. Welcome to Garden Heights!', 'good');
-    }
-  }
   // 🕊️ scatter seeds: every pigeon in the square swoops down around you
   // 📺 show a waiting Banana News flash once nothing else is on screen
   newsSoon(n = 0) { setTimeout(() => { if (this.exited || n > 20) return; if (this.busy || Dialogue.active || document.querySelector('#screens .overlay')) return this.newsSoon(n + 1); flushNews(); }, 1400); }
@@ -383,8 +392,19 @@ export class WorldScene extends Scene {
     if (st.kind === 'goto' && st.place === id) { careerEvent({ type: 'enter', door: id }); this.careerPlay(id, door); return true; }
     return this.careerPlay(id, door);
   }
+  // back from a mission game: if the next step is at the same place, carry straight on
+  // (no walking out and back in again to get the next part)
+  careerContinue() {
+    const id = Nav.careerPlace; Nav.careerPlace = null;
+    if (!id || this.busy || Dialogue.active) return;
+    const c = careerNow(); if (!c) return;
+    const st = c.step, p = this.town.placeById[id]; if (!p) return;
+    const door = { x: p.door.x, y: p.door.y + 34 };
+    if ((st.kind === 'talk' && st.at === id) || careerHere(id)) { toast(`💼 Next: ${st.text}`, 'good'); setTimeout(() => !this.exited && this.careerAt(id, door), 1200); }
+  }
   careerPlay(id, door) {
     const st = careerHere(id); if (!st) return false;
+    Nav.careerPlace = id;
     if (this.launching) return true;
     const { scene, data } = missionGame(st);
     this.busy = true; this.launching = true;
@@ -394,10 +414,7 @@ export class WorldScene extends Scene {
   async careerSay(npc, door) {
     const st = careerTalk(npc); if (!st) return;
     const def = this.M.people.find(o => o.id === npc); this.busy = true;
-    if (st.say) {
-      const picks = await Dlg.say([{ who: npc, text: st.say, choices: st.choices }], { [npc]: { name: def?.name || 'Mayor’s Secretary', face: def?.face || '👩‍💼', voice: def?.voice } });
-      if (st.choices?.length && picks[0] >= 0) { const chosen = st.choices[picks[0]]; securitySettings().travel = chosen.escort; const settings = securitySettings(); settings.followers = Math.max(1, settings.followers); Save.write(); }
-    }
+    if (st.say) await Dlg.say([{ who: npc, text: st.say }], { [npc]: { name: def.name, face: def.face, voice: def.voice } });
     this.busy = false;
     careerEvent({ type: 'talk', npc });
     const here = careerHere(st.at); if (here && st.at) setTimeout(() => !this.exited && this.careerPlay(st.at, door || this.town.placeById[st.at] && { x: this.town.placeById[st.at].door.x, y: this.town.placeById[st.at].door.y + 34 }), 600);
@@ -514,6 +531,15 @@ export class WorldScene extends Scene {
     UI.overlay(node);
   }
 
+  // every rickshaw stop: the popular ones, then every place on the map (dropped at its door)
+  rideList() {
+    const T = this.town.T;
+    const main = (T.rides || []).filter(r => r.id !== 'ayesha' || Quests.done('lahore')).map(r => ({ ...r, main: true }));
+    const all = this.town.places.filter(p => p.door && p.kind !== 'isle' && p.kind !== 'ferry' && (p.id !== 'ayesha' || Quests.done('lahore')) && !main.some(r => r.id === p.id))
+      .map(p => ({ id: p.id, name: p.name, icon: p.icon || '📍', x: p.door.x, y: p.door.y + 50, ox: p.door.x, oy: p.door.y + 34 }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return [...main, ...all];
+  }
   // 🛺 call a rickshaw: pick where to go, pay a small fare (free in Little mode), off you go
   openRide() {
     if (this.me.ride || this.blocked) return;
@@ -522,13 +548,21 @@ export class WorldScene extends Scene {
     const st = lahoreSave();
     const knows = !!Save.data.mine.phrases?.ur?.kitnay;
     const fare = r => little || st.freeRides ? 0 : Math.max(5, Math.min(15, 5 + Math.round(Math.hypot(r.x - this.me.x, r.y - this.me.y) / 500))) - (this.haggled ? 3 : 0);
-    const rides = T.rides.filter(r => r.id !== 'ayesha' || Quests.done('lahore'));
+    const rides = this.rideList();
+    const btn = r => `<button class="btn ride-go" data-r="${r.id}" data-n="${esc(r.name.toLowerCase())}">${r.icon} ${esc(r.name)}<small>${little || fare(r) <= 0 ? 'free' : `🪙 ${fare(r)}`}</small></button>`;
     const draw = () => `<div class="panel has-close ride-panel"><button class="close-x" aria-label="Close">✕</button>
-      <h2>🛺 Where to?</h2><p class="muted">The driver smiles: “Kahan jana hai?” (Where to?)</p>
-      <div class="ride-list">${rides.map(r => `<button class="btn ride-go" data-r="${r.id}">${r.icon} ${esc(r.name)}<small>${little || fare(r) <= 0 ? 'free' : `🪙 ${fare(r)}`}</small></button>`).join('')}</div>
+      <h2>🛺 Where to?</h2><p class="muted">The driver smiles: “Kahan jana hai?” (Where to?) Every place in ${esc(this.M.name)} is on the list.</p>
+      <input class="ride-find" type="search" placeholder="🔎 Find a place…" aria-label="Find a place">
+      <h3 class="ride-h">⭐ Popular stops</h3><div class="ride-list">${rides.filter(r => r.main).map(btn).join('')}</div>
+      <h3 class="ride-h">🗺️ Every place, A to Z</h3><div class="ride-list">${rides.filter(r => !r.main).map(btn).join('')}</div>
       ${little ? '' : `<div class="row"><button class="btn small ghost" data-a="haggle" ${this.haggled ? 'disabled' : ''}>🗣️ “Kitnay ka hai?” (How much?)</button></div>`}
       ${st.rides ? `<p class="muted">Rides so far: ${st.rides}</p>` : ''}</div>`;
     const node = el(`<div class="screen overlay">${draw()}</div>`);
+    node.addEventListener('input', e => {
+      if (!e.target.matches('.ride-find')) return;
+      const q = e.target.value.trim().toLowerCase();
+      node.querySelectorAll('.ride-go').forEach(b => { b.style.display = !q || b.dataset.n.includes(q) ? '' : 'none'; });
+    });
     node.addEventListener('click', e => {
       if (e.target.closest('.close-x')) return UI.close(node);
       const a = e.target.closest('[data-a]')?.dataset.a, rid = e.target.closest('[data-r]')?.dataset.r;
@@ -553,7 +587,7 @@ export class WorldScene extends Scene {
   }
   onRideEnd(ev) {
     Audio.sfx('pop'); Platform.haptic('light');
-    const r = this.town.T.rides.find(o => o.id === ev.id);
+    const r = this.rideList().find(o => o.id === ev.id);
     toast(`🛺 “Chalo! We’re here!” ${r ? `${r.icon} ${r.name}` : ''}`, 'good');
     Voice.say('Chalo! Pohanch gaye!', { pitch: 0.85, speed: 1.05, flavour: 'deep' });
     Quests.event({ type: 'ride', id: ev.id });
@@ -575,6 +609,7 @@ export class WorldScene extends Scene {
       this.host.send({ type: 'move', player: 'me', dx, dy }); this.sent = { dx, dy };
       if (dx || dy) this.pendingUse = null;
     }
+    if (!overlay && Dialogue.justClosed) { this.wantUse = false; Input.taps.length = 0; }   // the tap/key that closed a chat must not start it again
     if (!overlay) {
       Input.consume('jump'); Input.consume('eat');
       if (this.wantUse) { if (this.me.ride) this.host.send({ type: 'rideSkip', player: 'me' }); else this.use(); }
@@ -587,12 +622,24 @@ export class WorldScene extends Scene {
     // walked up to something you tapped: use it
     if (this.pendingUse) {
       const near = this.world.nearby('me');
-      if (near && near.id === this.pendingUse) { this.pendingUse = null; this.use(); }
+      if (near && near.id === this.pendingUse) { this.pendingUse = null; if (near.kind === 'npc' && !this.blocked) this.host.send({ type: 'interact', player: 'me' }); else this.use(); }   // you tapped that person: talk to them
       else if (!this.me.path && !this.me.moving) this.pendingUse = null;
     }
     this.updateHud(dt);
     this.updateSound(dt);
     this.updateLife(dt);
+  }
+
+  // where a speaker's head is on screen (CSS px), for speech bubbles
+  speakerAt(who) {
+    if (!this.world || this.exited) return null;
+    let n = who === 'hero' || who === 'me' ? this.me : this.world.npcs.find(o => o.id === who && !o.inside);
+    if (!n && this.doorTalk?.id === who) n = this.doorTalk;   // answering the door
+    if (!n) return null;
+    const { w, h, scale } = this.game.view;
+    const x = (n.x - this.cam.x + w / 2) * scale, y = (n.y - 62 - this.cam.y + h / 2) * scale;
+    if (x < 0 || y < 0 || x > w * scale || y > h * scale) return null;
+    return { x, y };
   }
 
   tapAt(tp) {
@@ -615,8 +662,20 @@ export class WorldScene extends Scene {
     let txt = '';
     if (this.me.ride) txt = '⏩ Hurry, please!';
     else if (near?.kind === 'door') { const p = this.town.placeById[near.id]; txt = `${p.icon} ${{ isle: 'Go', ferry: 'Go', look: 'Visit', stand: 'Ride', food: 'Eat', shop: 'Shop', metro: '🚇 Ride' }[p.kind] || 'Enter'}: ${p.name}`; }
-    else if (near?.kind === 'npc') txt = `💬 Talk to ${this.M.people.find(o => o.id === near.id).name}`;
+    else if (near?.kind === 'npc') {
+      // 👥 in a crowd: one button opens a list of everyone close by, so you can pick who to talk to
+      this.crowd = this.world.npcs.filter(n => !n.inside && Math.hypot(n.x - this.me.x, n.y - this.me.y) < 120).map(n => n.id);
+      txt = this.crowd.length >= 2 ? `💬 Talk… (${this.crowd.length} people here)` : `💬 Talk to ${this.M.people.find(o => o.id === near.id).name}`;
+    }
     else if (near?.kind === 'item') txt = near.id === 'kitten' ? '🐱 Rescue the kitten!' : near.id === 'kite' ? '🪁 Catch the kite!' : '✋ Pick it up';
+    // 🚪 standing at a house door with someone at home: knock and they come to the door
+    this.knock = null; if (near?.kind !== 'npc') this.crowd = null;
+    if (!txt && !this.blocked && !this.me.ride) {
+      const hs = this.town.houses.find(h => h.door && Math.hypot(h.door.x - this.me.x, h.door.y - this.me.y) < 70);
+      const who = hs && this.world.npcs.find(n => n.inside && n.home === hs.id);
+      const def = who && this.M.people.find(o => o.id === who.id);
+      if (def) { this.knock = who.id; txt = `🚪 Knock: ${def.name}`; }
+    }
     if (btn.dataset.txt !== txt) { btn.dataset.txt = txt; btn.textContent = txt; btn.classList.toggle('hidden', !txt); }
     if (this.hudT <= 0) {
       this.hudT = 0.5;
@@ -766,8 +825,7 @@ export class WorldScene extends Scene {
     else {
       if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
       this.guards.forEach((g, i) => { const k = Math.max(0, this.trail.length - 1 - (10 + (i >> 1) * 14)), tp = this.trail[k] || me, side = i % 2 ? 1 : -1; const gx = tp.x + side * (36 + (i >> 1) * 34), gy = tp.y + 6 - (i >> 1) * 14; list.push([gy, () => drawGuard(ctx, g, gx, gy, t, this.me.moving)]); });
-      if (officialCarActive()) { const tp = this.trail[Math.max(0, this.trail.length - 14)] || me; list.push([tp.y + 3, () => drawOfficialCar(ctx, tp.x + 64, tp.y + 5, t)]); }
-      list.push([me.y, () => { drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
+      list.push([me.y, () => { const D = dressed(s.hero, s.cosmetics.equipped); drawCharacter(ctx, D.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: D.cos }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
     }
     list.sort((a, b) => a[0] - b[0]);
     for (const [, f] of list) f();
@@ -819,7 +877,7 @@ export class WorldScene extends Scene {
     LahoreArt.rickshaw(ctx, this.rideColor || '#3FAE5A', bob, t, r.wait > 0);
     ctx.restore();
     // you, sitting in the back, peeking out
-    drawCharacter(ctx, Save.data.hero, { x: me.x - 8 * f, y: me.y - 16, scale: 0.55, t, anim: 'idle', facing: f, cos: Save.data.cosmetics.equipped, shadow: false });
+    const D = dressed(Save.data.hero, Save.data.cosmetics.equipped); drawCharacter(ctx, D.hero, { x: me.x - 8 * f, y: me.y - 16, scale: 0.55, t, anim: 'idle', facing: f, cos: D.cos, shadow: false });
     ctx.save(); ctx.translate(me.x, me.y); ctx.scale(f, 1); ctx.fillStyle = this.rideColor || '#3FAE5A'; ctx.strokeStyle = OUT; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-36, -10 + bob); ctx.lineTo(-36, -24 + bob); ctx.lineTo(10, -24 + bob); ctx.lineTo(10, -10 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#FFD84D'; ctx.fillRect(-35, -22 + bob, 44, 4);
@@ -850,6 +908,7 @@ export class WorldScene extends Scene {
     const tgt = this.gps === 'quest' ? this.questTarget() : this.gps;
     if (!tgt) return;
     if ((this.gpsT -= dt) <= 0 || !this.gpsPath) { this.gpsT = 0.5; this.gpsPath = findPath(this.town.grid, this.me.x, this.me.y, tgt.x, tgt.y, { maxNodes: 40000 }); }
+    this.drawCheckpoint(ctx, tgt);
     if (!this.gpsPath?.length) return;
     // dots along the path
     const pts = [{ x: this.me.x, y: this.me.y }, ...this.gpsPath];
@@ -861,8 +920,22 @@ export class WorldScene extends Scene {
       carry = (carry - L) % 26; if (carry < 0) carry += 26;
     }
     const end = pts[pts.length - 1];
-    ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📍', end.x, end.y - 8 + Math.sin(this.t * 4) * 3);
     if (Math.hypot(end.x - this.me.x, end.y - this.me.y) < 50 && this.gps !== 'quest') this.gps = null;
+  }
+
+  // 🎯 a big, easy-to-see checkpoint where you need to go: a glowing ring, a light beam and a pin
+  drawCheckpoint(ctx, tgt) {
+    const t = this.t, k = (t * 0.9) % 1;
+    ctx.save();
+    const g = ctx.createLinearGradient(0, tgt.y - 150, 0, tgt.y);
+    g.addColorStop(0, 'rgba(255,216,77,0)'); g.addColorStop(1, 'rgba(255,216,77,.45)');
+    ctx.fillStyle = g; ctx.fillRect(tgt.x - 14, tgt.y - 150, 28, 150);
+    ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,216,77,${0.9 - k * 0.8})`;
+    ell(ctx, tgt.x, tgt.y, 22 + k * 30, (22 + k * 30) * 0.45); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#FFD84D'; ctx.fillStyle = 'rgba(255,216,77,.25)';
+    ell(ctx, tgt.x, tgt.y, 24, 11); ctx.fill(); ctx.stroke();
+    ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📍', tgt.x, tgt.y - 24 + Math.sin(t * 4) * 4);
+    ctx.restore();
   }
 
   drawEdgeArrow(ctx, w, h, ox, oy, t) {

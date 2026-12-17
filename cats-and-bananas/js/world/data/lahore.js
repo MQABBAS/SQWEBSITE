@@ -8,7 +8,7 @@ export const LAHORE = {
   id: 'lahore',
   seed: 'lahore-1',
   shape: 'rect',
-  W: 6656, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty)
+  W: 5632, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty)
   home: 'hotel',                     // where you start when you've never been here
   river: { y: 250 },                 // the Ravi runs along the top edge
   // 🧱 the old Walled City: a wall all round with three gates you walk through
@@ -35,9 +35,6 @@ export const LAHORE = {
     { id: 'park', name: 'Park Road', x1: 2760, y1: 820, x2: 2760, y2: 2620, w: 90 },
     { id: 'east', name: 'Canal Road', x1: 3840, y1: 820, x2: 3840, y2: 2620, w: 90 },
     { id: 'gt', name: 'Shalimar Road', x1: 5480, y1: 820, x2: 5480, y2: 2620, w: 90 },
-    { id: 'dha-east', name: 'Garden Heights Avenue', x1: 5480, y1: 1960, x2: 6500, y2: 1960, w: 90 },
-    { id: 'dha-north', name: 'Garden Heights North', x1: 6100, y1: 820, x2: 6100, y2: 1960, w: 90 },
-    { id: 'dha-south', name: 'Garden Heights South', x1: 6100, y1: 1960, x2: 6100, y2: 2620, w: 90 },
   ],
   // the loops the traffic drives round (corners of the road grid)
   loops: [
@@ -46,14 +43,12 @@ export const LAHORE = {
     [[360, 1960], [1980, 1960], [1980, 2620], [360, 2620]],
     [[3840, 820], [5480, 820], [5480, 1960], [3840, 1960]],
     [[3840, 1960], [5480, 1960], [5480, 2620], [3840, 2620]],
-    [[5480, 820], [6100, 820], [6100, 1960], [5480, 1960]],
-    [[5480, 1960], [6100, 1960], [6100, 2620], [5480, 2620]],
   ],
   // every place you can walk into. cx = middle, by = the ground line in front.
   // kind: room (a side-view inside), game (a minigame), look (visit outside, quietly),
   // food (Food Street: eat and drink), shop (a stall panel), airport (fly home), stand (rickshaws)
   places: [
-    { id: 'airport', kind: 'room', room: 'lhe', name: 'Lahore Airport', icon: '✈️', cx: 2048, by: 2930, w: 560, h: 210, tall: 280, color: '#E9F3FF' },
+    { id: 'airport', kind: 'room', room: 'lhe', name: 'Lahore Airport', icon: '✈️', cx: 2048, by: 2930, w: 460, h: 150, color: '#E9F3FF' },
     { id: 'stand', kind: 'stand', name: 'Rickshaw stand', icon: '🛺', cx: 2380, by: 2760, w: 60, h: 30, color: '#3FAE5A', sign: true },
     { id: 'hotel', kind: 'room', room: 'hotel', name: 'Mall Road Hotel', icon: '🏨', cx: 2420, by: 1880, w: 250, h: 160, color: '#F6E2C0' },
     { id: 'museum', kind: 'game', game: 'museum', name: 'Lahore Museum', icon: '🏛️', cx: 3180, by: 2280, w: 300, h: 150, color: '#E9B6A0' },
@@ -96,26 +91,17 @@ export const LAHORE = {
     { id: 'flowers', kind: 'game', game: 'garland', name: 'Flower market', icon: '🌺', cx: 2560, by: 1560, w: 60, h: 30, color: '#FF9F1C', sign: true },
     { id: 'school', kind: 'game', game: 'school', name: 'Ayesha’s school', icon: '🏫', cx: 600, by: 1520, w: 60, h: 30, color: '#BFE3FF', sign: true, locked: 'lahore' },
     { id: 'talent', kind: 'game', game: 'talent', name: 'Community hall (talent night)', icon: '🎤', cx: 2700, by: 1980, w: 60, h: 30, color: '#B57BFF', sign: true },
-    { id: 'funrun', kind: 'game', game: 'funpark', name: 'Lahore Fun Park', icon: '🎡', cx: 3420, by: 2050, w: 60, h: 30, color: '#FFD84D', sign: true },
+    { id: 'funrun', kind: 'game', game: 'funrun', data: { funrun: true }, name: 'Lahore Fun Run start', icon: '🏃', cx: 3420, by: 2050, w: 60, h: 30, color: '#FFD84D', sign: true },
     { id: 'books', kind: 'books', name: 'The old book bazaar', icon: '📚', cx: 2250, by: 1950, w: 60, h: 30, color: '#C9A27A', sign: true },
     { id: 'sheesh', kind: 'game', game: 'mirrors', name: 'Sheesh Mahal (mirror palace)', icon: '✨', cx: 1980, by: 780, w: 60, h: 30, color: '#BFE3FF', sign: true },
     { id: 'elephant', kind: 'story', story: 'elephant', name: 'The Elephant Steps', icon: '🐘', cx: 2450, by: 790, w: 60, h: 30, color: '#E3B27A', sign: true },
     { id: 'lightshow', kind: 'story', story: 'lightshow', name: 'Fort light show (evenings)', icon: '💡', cx: 2150, by: 800, w: 60, h: 30, color: '#7A5CFF', sign: true },
     { id: 'raja', kind: 'raja', name: 'Raja the old peacock', icon: '🦚', cx: 4500, by: 1640, w: 60, h: 30, color: '#2E9E9E', sign: true },
-    { id: 'police', kind: 'hq', name: 'Police Station', icon: '👮', cx: 650, by: 2300, w: 330, h: 190, tall: 250, color: '#BFD3F0' },
-    { id: 'detective', kind: 'hq', name: 'Detective Office', icon: '🕵️', cx: 1020, by: 2300, w: 260, h: 170, tall: 220, color: '#D9C7A8' },
-    { id: 'studio', kind: 'hq', name: 'Banana TV Studio', icon: '📺', cx: 1360, by: 2300, w: 300, h: 180, tall: 230, color: '#F4D6E8' },
-    { id: 'pressroom', kind: 'hq', name: 'Banana News Pressroom', icon: '🗞️', cx: 1360, by: 2100, w: 320, h: 180, tall: 220, color: '#F4D6E8' },
-    { id: 'townhall', kind: 'hq', name: 'Town Hall', icon: '🏛️', cx: 1760, by: 2300, w: 330, h: 190, tall: 250, color: '#F6E2C0' },
-    { id: 'dha_gate', kind: 'gate', name: 'Garden Heights Checkpoint', icon: '🚧', cx: 5650, by: 2010, w: 220, h: 150, color: '#CBD5E1' },
-    { id: 'dha_forum', kind: 'game', game: 'interview', data: { case: 'debate' }, name: 'Lahore Council Forum', icon: '🏛️', cx: 6150, by: 1750, w: 360, h: 180, color: '#D9E8F5', access: 'gardenHeights' },
-    { id: 'justice', kind: 'room', room: 'justiceCentre', name: 'Lahore Justice & Community Centre', icon: '⚖️', cx: 960, by: 2510, w: 440, h: 240, tall: 320, color: '#D8E1E8' },
-    { id: 'dha_mansion', kind: 'room', room: 'gardenMansion', name: 'Garden Heights Mansion', icon: '🏡', cx: 6350, by: 2300, w: 340, h: 200, tall: 250, color: '#E7D8C5', access: 'gardenHeights' },
-    { id: 'dha_offices', kind: 'room', room: 'councilOffice', name: 'Council Offices', icon: '🏢', cx: 6200, by: 980, w: 380, h: 210, tall: 280, color: '#BFD3F0', access: 'gardenHeights' },
-    { id: 'm_dha', kind: 'metro', name: 'Garden Heights Station', icon: '🚇', cx: 6440, by: 2190, w: 170, h: 90, color: '#FF8A3D', access: 'gardenHeights' },
+    { id: 'police', kind: 'hq', name: 'Police Station', icon: '👮', cx: 650, by: 2300, w: 260, h: 150, color: '#BFD3F0' },
+    { id: 'detective', kind: 'hq', name: 'Detective Office', icon: '🕵️', cx: 1020, by: 2300, w: 200, h: 130, color: '#D9C7A8' },
+    { id: 'studio', kind: 'hq', name: 'Banana TV Studio', icon: '📺', cx: 1360, by: 2300, w: 240, h: 140, color: '#F4D6E8' },
+    { id: 'townhall', kind: 'hq', name: 'Town Hall', icon: '🏛️', cx: 1760, by: 2300, w: 260, h: 160, color: '#F6E2C0' },
     { id: 'haveli', kind: 'room', room: 'myHaveli', name: 'Your haveli room', icon: '🏠', cx: 1450, by: 1100, w: 60, h: 30, color: '#E9B98C', sign: true },
-    { id: 'gardenMarket', kind: 'shop', shop: 'bangles', name: 'Garden Arcade', icon: '🏬', cx: 5900, by: 2350, w: 270, h: 150, tall: 210, color: '#F2D8B8', access: 'gardenHeights' },
-    { id: 'rescuepad', kind: 'game', game: 'helicopter', name: 'Community Rescue Helipad', icon: '🚁', cx: 3680, by: 1150, w: 72, h: 34, color: '#CFE8F3', sign: true },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
   // spots people walk to (no door). r = how big the spot is.
@@ -133,12 +119,6 @@ export const LAHORE = {
     shalimar: { x: 4710, y: 1380, r: 160 },
     zoo: { x: 4320, y: 2390, r: 90 },
     liberty: { x: 5200, y: 2400, r: 90 },
-    dha: { x: 6100, y: 1900, r: 180 },
-    justice: { x: 960, y: 2470, r: 110 },
-    studio: { x: 1360, y: 2300, r: 80 },
-    pressroom: { x: 1360, y: 2100, r: 80 },
-    bazaar: { x: 2400, y: 1420, r: 100 },
-    dha_forum: { x: 6150, y: 1800, r: 100 },
   },
   plaza: { x: 1180, y: 1460, r: 150, fountain: 0 },   // the Chowk (no fountain: pigeons instead!)
   cars: [
@@ -167,8 +147,6 @@ export const LAHORE = {
     { id: 'shalimar', name: 'Shalimar Gardens', icon: '🌸', x: 4710, y: 1960, ox: 4710, oy: 1950 },
     { id: 'zoo', name: 'Lahore Zoo', icon: '🦒', x: 4320, y: 2620, ox: 4320, oy: 2572 },
     { id: 'liberty', name: 'Liberty Market', icon: '🛍️', x: 5200, y: 2620, ox: 5200, oy: 2572 },
-    { id: 'dha_gate', name: 'Garden Heights Checkpoint', icon: '🚘', x: 5650, y: 1960, ox: 5650, oy: 1910 },
-    { id: 'dha_forum', name: 'Lahore Council Forum', icon: '🏛️', x: 6150, y: 1960, ox: 6150, oy: 1910 },
     { id: 'stadium', name: 'Cricket Stadium', icon: '🏟️', x: 4790, y: 2620, ox: 4790, oy: 2580 },
   ],
   items: [
@@ -181,17 +159,6 @@ export const LAHORE = {
 // 👫 Lahoris. look = how they're drawn. day = where they are each hour.
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 export const PEOPLE_LHR = [
-  { id: 'mangobot', name: 'Mayor Mango Bot', face: '🤖', look: P('#E0AC69', '#F0A52B', '#40546A', '#33475B', { size: 'grown', outfit: 'suit', glasses: true }), voice: { pitch: 1.15, speed: 1.0, flavour: 'bubbly' }, day: [[0, 'home'], [7, 'townhall'], [19, 'townhall']] },
-  { id: 'felix', name: 'Felix, the flip-flop campaigner', face: '🎭', look: P('#C68642', '#E25C5C', '#2E2A33', '#5B4B61', { size: 'grown', outfit: 'kameez' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'bubbly' }, day: [[0, 'home'], [8, 'chowk'], [18, 'home']] },
-  { id: 'whiskers', name: 'Mr Whiskers (learning to make amends)', face: '🐱', look: P('#C68642', '#6C4B78', '#2E2A33', '#3E3547', { size: 'grown', outfit: 'kameez' }), voice: { pitch: 0.85, speed: 1.0, flavour: 'deep' }, day: [[0, 'home'], [8, 'bazaar'], [18, 'home']] },
-  { id: 'agentzuzu', name: 'Agent Zuzu, puzzle spy', face: '🕵️‍♀️', look: P('#E0AC69', '#416B7A', '#2E2A33', '#293F50', { size: 'grown', outfit: 'suit' }), voice: { pitch: 1.15, speed: 1.1, flavour: 'soft' }, day: [[0, 'home'], [9, 'books'], [18, 'home']] },
-  { id: 'crinkle', name: 'Councillor Crinkle (fictional)', face: '🎩', look: P('#A86B3C', '#7A4E2D', '#2E2A33', '#49392E', { size: 'grown', outfit: 'suit', glasses: true }), voice: { pitch: 0.85, speed: 0.95, flavour: 'deep' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
-  { id: 'penny', name: 'Penny Peel, Banana News editor', face: '🎤', look: P('#E0AC69', '#E25C5C', '#2E2A33', '#3B4557', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.15, speed: 1.05, flavour: 'bubbly' }, day: [[0, 'home'], [8, 'pressroom'], [18, 'home']] },
-  { id: 'beep3', name: 'BEEP-3, Banana News critic', face: '🤖', look: P('#C68642', '#6B5BD6', '#2E2A33', '#3C4560', { size: 'grown', outfit: 'suit' }), voice: { pitch: 1.35, speed: 1.1, flavour: 'bubbly' }, day: [[0, 'home'], [8, 'studio'], [18, 'home']] },
-  { id: 'counsellor', name: 'Counsellor Sana', face: '🧑‍⚕️', look: P('#8D5524', '#5BC0FF', '#2E2A33', '#EAF4F7', { size: 'grown', outfit: 'suit' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'soft' }, day: [[0, 'home'], [8, 'justice'], [18, 'home']] },
-  { id: 'rehan', name: 'Auditor Rehan', face: '🧾', look: P('#A86B3C', '#426B77', '#2E2A33', '#304A54', { size: 'grown', outfit: 'suit', glasses: true }), voice: { pitch: 0.9, speed: 1.0, flavour: 'deep' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
-  { id: 'amina', name: 'Dr. Amina Rahman, Council Host', face: '👩‍💼', look: P('#C68642', '#6B4E8A', '#2E2A33', '#4E3B63', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 0.95, flavour: 'soft' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
-  { id: 'samira', name: 'Samira, Mayor’s Secretary', face: '👩‍💼', look: P('#8D5524', '#34445F', '#2E2A33', '#26334B', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'soft' }, day: [[0, 'home'], [8, 'townhall'], [19, 'home']] },
   { id: 'akram', name: 'Chacha Akram', face: '☕', look: P('#C68642', '#FFF8EA', '#DDDDDD', '#FFF8EA', { headwear: 'topi', waistcoat: '#7A4E2D', beard: '#E8E8E8' }),
     voice: { pitch: 0.75, speed: 0.85, flavour: 'deep' }, day: [[0, 'home'], [6, 'dhaba'], [22, 'home']] },
   { id: 'ayesha', name: 'Ayesha', face: '🧕', look: { type: 'person', colors: { main: '#7FD17A', second: '#2E2A33', third: '#7FD17A' }, look: { skin: '#8D5524', hair: 'long', headwear: 'hijab', hijabColor: '#FF8FB1', size: 'kid', outfit: 'kameez' } },
@@ -236,17 +203,6 @@ export const PEOPLE_LHR = [
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
 export const TALKS_LHR = {
-  mangobot: { start: 'a', nodes: { a: { text: 'I am Mayor Mango Bot. While you explore another career, I keep routine public-service reminders moving. When you switch roles, the outgoing team hands over and your new career starts with a fresh mission.', end: true } } },
-  felix: { start: 'a', nodes: { a: { text: 'I gave a big speech about keeping the Chowk clean, then dropped my own wrapper. That was hypocritical. I’m sorry, and I’ll help with the tidy-up and keep my promise this time.', end: true } } },
-  whiskers: { start: 'a', nodes: { a: { text: 'I took a box of festival ribbons because I thought no one needed it. That was wrong. I returned it, apologised, and now I help the stall keep track of its supplies.', end: true } } },
-  agentzuzu: { start: 'a', nodes: { a: { text: 'Agent Zuzu here! My spy work is pretend puzzle-solving. I never follow people or collect private information. Can you crack my public clue?', end: true } } },
-  crinkle: { start: 'a', nodes: { a: { text: 'I hid a festival donation receipt because I wanted to look important. The independent review found it. I am returning the money and helping publish a clear report.', end: true } } },
-  penny: { start: 'a', nodes: { a: { text: 'Welcome to Banana News! Ask a fair question, check the public facts, and remember to include the people affected by the story.', end: true } } },
-  beep3: { start: 'a', nodes: { a: { text: 'BEEP-3 here. My review says the Mayor’s park plan is too slow! I can be blunt, but I will listen to your reply and publish a correction if I got a fact wrong.', end: true } } },
-  counsellor: { start: 'a', nodes: { a: { text: 'This centre helps people talk through harm, return things, make amends, and get a fair review. Everyone deserves to be heard.', end: true } } },
-  rehan: { start: 'a', nodes: { a: { text: 'I’m Auditor Rehan. We check the records carefully, keep people’s details private, and let an independent reviewer handle concerns.', end: true } } },
-  amina: { start: 'a', nodes: { a: { text: 'Welcome to the Lahore Council Forum. I’m Dr. Amina, a fictional council host. Let’s hear the community, check the facts, and agree on a fair plan together.', end: true } } },
-  samira: { start: 'a', nodes: { a: { text: 'Hello, Mayor! I’m Samira, your secretary. Your phone has mission updates and your safety team settings. I’ll let you know when the city needs your help.', end: true } } },
   akram: { start: 'a', nodes: {
     a: { text: 'Assalam-o-Alaikum, {name}! Chai? The best chai in Lahore, they say. Well, I say!', choices: [{ text: 'Wa-Alaikum-Assalam!', next: 'b', learn: 'salaam' }, { text: 'Yes please!', next: 'c' }] },
     b: { text: 'Wah! Your Urdu is very good. Come inside, I will teach you to pour it from up high.', end: true },

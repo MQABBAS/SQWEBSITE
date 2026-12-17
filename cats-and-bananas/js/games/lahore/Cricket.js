@@ -127,3 +127,20 @@ export function result(L, bat, bowled) {
   return { won, tie, stars };
 }
 export const unlocked = (won, n) => n === 1 || won.includes(n - 1);
+
+// ⚡ a quick match on any ground: 'match' (a full match, you pick bat or bowl first),
+// 'bat' (batting practice: score 12) or 'bowl' (bowling practice: defend 12)
+export function quickLevel(kind = 'match', ground = 'park', mode = 'explorer') {
+  const L = { n: 0, quick: kind, ground, title: { match: 'Quick match', bat: 'Batting practice', bowl: 'Bowling practice' }[kind], vs: 1 + Math.floor(Math.random() * 3),
+    bowler: { pace: 1, spin: 0.3 }, batter: { skill: 0.45 } };
+  if (kind !== 'bowl') L.bat = { balls: mode === 'little' ? 6 : 12, wkts: 3 };
+  if (kind !== 'bat') L.bowl = { balls: mode === 'little' ? 6 : 12, wkts: 3 };
+  L.goal = kind === 'bat' ? { type: 'score', runs: mode === 'little' ? 6 : 12 } : kind === 'bowl' ? { type: 'defend', runs: mode === 'little' ? 8 : 12 } : { type: 'match' };
+  if (mode === 'pro') L.bowler = { pace: 1.2, spin: 0.4, swing: 0.3 };
+  return L;
+}
+// the target for an innings, given what is already played (you can bat first OR bowl first)
+export function targetFor(L, phase, bat, bowled) {
+  if (phase === 'bat') return L.goal.type === 'score' ? L.goal.runs : bowled ? bowled.runs + 1 : null;
+  return L.goal.type === 'defend' ? L.goal.runs : bat ? bat.runs + 1 : null;
+}

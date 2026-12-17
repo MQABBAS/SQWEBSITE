@@ -70,7 +70,10 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
     }).join('');
     const dc = dailyChallenge();
     node.querySelector('.g-daily').innerHTML = `📅 <b>Today:</b> ${dc.done ? '✅ Done! Come back tomorrow' : `drive ${dc.m} m in ${RALLY.worlds.find(w => w.id === dc.world).icon} with the ${vehicleDef(dc.vehicle).icon} for 🪙 ${dc.coins}`}`;
-    node.querySelector('.g-go').disabled = !owns(def.id) || !worldOpen(S.world);
+    node.querySelector('.g-go').disabled = !owns(S.vehicle) || !worldOpen(S.world);
+    // the big button always says which car you will really drive (no surprises)
+    const cur = vehicleDef(S.vehicle);
+    node.querySelector('.g-go').innerHTML = `🏁 DRIVE the ${cur.icon} ${esc(cur.name)}!` + (def.id !== S.vehicle ? `<small style="display:block;font-size:12px">${own ? 'Tap “Drive this car” to switch' : `The ${esc(def.name)} isn’t yours yet`}</small>` : '');
   };
 
   node.addEventListener('click', e => {
@@ -100,13 +103,9 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
       }
     }
     if (a === 'go') {
-      const selected = vehicles()[vi];
-      if (!owns(selected.id)) { toast('Choose a car you own, or buy this one first!'); return; }
-      if (!worldOpen(S.world)) { toast('Pick an open world first!'); return; }
-      // Pass the car shown in the preview, so a stale saved selection can never launch another car.
-      S.vehicle = selected.id; Save.write();
+      if (!owns(S.vehicle)) { toast('Pick a car you own first!'); return; }
       running = false; Audio.sfx('chime'); UI.close(node);
-      onDrive?.({ world: S.world, vehicle: selected.id });
+      onDrive?.({ world: S.world, vehicle: S.vehicle });
       return;
     }
     render();

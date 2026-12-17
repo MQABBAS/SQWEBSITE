@@ -82,7 +82,11 @@ export function buildCity(T) {
 
   // spaces to keep clear
   const keep = [];
-  for (const p of places) { keep.push({ ...p.box, m: 40 }); keep.push({ x: p.cx - 70, y: p.by, w: 140, h: 110, m: 0 }); }
+  for (const p of places) {
+    // a wide, clear path to every door (stations, the police and the town hall get the widest)
+    const big = ['hq', 'metro', 'stand', 'room', 'game'].includes(p.kind);
+    keep.push({ ...p.box, m: big ? 70 : 40 }); keep.push({ x: p.cx - (big ? 120 : 80), y: p.by, w: big ? 240 : 160, h: big ? 200 : 130, m: 0 });
+  }
   for (const b of roadBoxes) keep.push({ ...b, m: 26 });
   for (const b of wall.boxes) keep.push({ ...b, m: 34 });
   for (const g of wall.gates) keep.push(g.horiz ? { x: g.x - g.w / 2 - 10, y: g.y - 130, w: g.w + 20, h: 260, m: 0 } : { x: g.x - 130, y: g.y - g.w / 2 - 10, w: 260, h: g.w + 20, m: 0 });

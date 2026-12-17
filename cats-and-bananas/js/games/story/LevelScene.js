@@ -147,6 +147,7 @@ export class LevelScene extends Scene {
   }
 
   exit() {
+    Dialogue.anchor = null;
     super.exit();
     this.exited = true;
     Dialogue.cancel();
@@ -219,7 +220,17 @@ export class LevelScene extends Scene {
       .replaceAll('{pet}', this.pet ? petDef(this.pet.petId)?.name.split(' ')[0] : 'pet');
   }
 
+  // 💬 a speech bubble over whoever is talking (you or your buddy); others use the bar
+  speakerAt(who) {
+    if (this.exited || this.mini?.fullscreen || this.event) return null;
+    const e = who === 'hero' ? this.player : who === 'buddy' ? this.buddy : null;
+    if (!e || e.x == null) return null;
+    const sc = this.game.view.scale, x = (e.x - this.camera.x) * sc, y = (e.y - 120) * sc;
+    if (x < 0 || x > this.game.view.w * sc || y < 0) return null;
+    return { x, y };
+  }
   say(lines) {
+    Dialogue.anchor = who => this.speakerAt(who);
     return Dialogue.say(lines.map(l => ({ ...l, text: this.fill(l.text) })), this.speakers);
   }
 

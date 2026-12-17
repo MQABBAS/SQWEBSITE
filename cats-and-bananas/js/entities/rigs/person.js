@@ -8,7 +8,7 @@ export const ANCH = { hat: [9, -92], eyes: [[4, -76], [15, -76]], cheeks: [[1, -
 export const SKINS = ['#FFDBB4', '#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#5C3A1E'];
 export const HAIRS = ['short', 'long', 'curly', 'bun', 'buzz', 'puffs'];
 export const HEADWEAR = ['none', 'hijab', 'turban', 'cap', 'topi'];
-export const OUTFITS = ['tee', 'kameez', 'blazer', 'uniform', 'press', 'stage'];
+export const OUTFITS = ['tee', 'kameez'];
 export const sizeOf = h => ({ kid: 1, teen: 1.06, grown: 1.14 }[h.look?.size] || 1);
 
 export function draw(ctx, h, { phase, moving, t, sleeping }) {
@@ -42,14 +42,6 @@ export function draw(ctx, h, { phase, moving, t, sleeping }) {
     ctx.strokeStyle = shade(main, -0.25); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(8, -56); ctx.lineTo(8, -42); ctx.stroke();
     ctx.fillStyle = L.trim || '#FFD84D'; for (let i = 0; i < 4; i++) { ell(ctx, -6 + i * 10.5, -17, 2, 2); ctx.fill(); }
     ctx.strokeStyle = OUT; ctx.lineWidth = 3;
-  }
-  if (['blazer', 'uniform', 'press', 'stage'].includes(L.outfit)) {
-    const jacket = L.jacket || '#34445F';
-    ctx.fillStyle = jacket; ctx.beginPath(); ctx.moveTo(-8, -56); ctx.lineTo(-13, -38); ctx.lineTo(-10, -25); ctx.lineTo(8, -34); ctx.lineTo(24, -25); ctx.lineTo(28, -38); ctx.lineTo(24, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = L.shirt || '#FFF8EA'; ctx.beginPath(); ctx.moveTo(2, -55); ctx.lineTo(9, -48); ctx.lineTo(16, -55); ctx.lineTo(12, -35); ctx.lineTo(7, -35); ctx.closePath(); ctx.fill(); ctx.stroke();
-    if (L.tie) { ctx.fillStyle = L.tie; ctx.beginPath(); ctx.moveTo(7, -49); ctx.lineTo(12, -49); ctx.lineTo(13, -35); ctx.lineTo(9, -31); ctx.lineTo(6, -35); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    if (L.badge) { ctx.fillStyle = L.badgeColor || '#FFD84D'; ctx.beginPath(); ctx.moveTo(-5, -49); ctx.lineTo(-2, -45); ctx.lineTo(2, -44); ctx.lineTo(-1, -41); ctx.lineTo(-2, -37); ctx.lineTo(-5, -40); ctx.lineTo(-9, -39); ctx.lineTo(-8, -43); ctx.lineTo(-10, -47); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    if (L.outfit === 'stage') { ctx.fillStyle = '#FFE06B'; ell(ctx, 21, -52, 2.5, 2.5); ctx.fill(); ell(ctx, -5, -32, 2.5, 2.5); ctx.fill(); }
   }
   if (L.waistcoat) { ctx.fillStyle = L.waistcoat; ctx.beginPath(); ctx.moveTo(-7, -55); ctx.lineTo(4, -55); ctx.lineTo(8, -30); ctx.lineTo(-7, -30); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(23, -55); ctx.lineTo(13, -55); ctx.lineTo(9, -30); ctx.lineTo(23, -30); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   if (L.sash) { ctx.save(); ctx.beginPath(); ctx.roundRect(-8, -58, 32, 32, [12, 12, 6, 6]); ctx.clip(); ctx.strokeStyle = '#FFD84D'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-8, -58); ctx.lineTo(24, -26); ctx.stroke(); ctx.restore(); ctx.strokeStyle = OUT; ctx.lineWidth = 3; }
