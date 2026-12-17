@@ -177,6 +177,7 @@ export const LAHORE = {
 // 👫 Lahoris. look = how they're drawn. day = where they are each hour.
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 export const PEOPLE_LHR = [
+  { id: 'felix', name: 'Felix, the flip-flop campaigner', face: '🎭', look: P('#C68642', '#E25C5C', '#2E2A33', '#5B4B61', { size: 'grown', outfit: 'kameez' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'bubbly' }, day: [[0, 'home'], [8, 'chowk'], [18, 'home']] },
   { id: 'whiskers', name: 'Mr Whiskers (learning to make amends)', face: '🐱', look: P('#C68642', '#6C4B78', '#2E2A33', '#3E3547', { size: 'grown', outfit: 'kameez' }), voice: { pitch: 0.85, speed: 1.0, flavour: 'deep' }, day: [[0, 'home'], [8, 'bazaar'], [18, 'home']] },
   { id: 'agentzuzu', name: 'Agent Zuzu, puzzle spy', face: '🕵️‍♀️', look: P('#E0AC69', '#416B7A', '#2E2A33', '#293F50', { size: 'grown', outfit: 'suit' }), voice: { pitch: 1.15, speed: 1.1, flavour: 'soft' }, day: [[0, 'home'], [9, 'books'], [18, 'home']] },
   { id: 'crinkle', name: 'Councillor Crinkle (fictional)', face: '🎩', look: P('#A86B3C', '#7A4E2D', '#2E2A33', '#49392E', { size: 'grown', outfit: 'suit', glasses: true }), voice: { pitch: 0.85, speed: 0.95, flavour: 'deep' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
@@ -229,6 +230,7 @@ export const PEOPLE_LHR = [
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
 export const TALKS_LHR = {
+  felix: { start: 'a', nodes: { a: { text: 'I gave a big speech about keeping the Chowk clean, then dropped my own wrapper. That was hypocritical. I’m sorry, and I’ll help with the tidy-up and keep my promise this time.', end: true } } },
   whiskers: { start: 'a', nodes: { a: { text: 'I took a box of festival ribbons because I thought no one needed it. That was wrong. I returned it, apologised, and now I help the stall keep track of its supplies.', end: true } } },
   agentzuzu: { start: 'a', nodes: { a: { text: 'Agent Zuzu here! My spy work is pretend puzzle-solving. I never follow people or collect private information. Can you crack my public clue?', end: true } } },
   crinkle: { start: 'a', nodes: { a: { text: 'I hid a festival donation receipt because I wanted to look important. The independent review found it. I am returning the money and helping publish a clear report.', end: true } } },
