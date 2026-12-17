@@ -21,8 +21,8 @@ export function careerNow() {
   const a = activeMission(careerSave()); if (!a) return null;
   const m = MISSIONS[a.id]; return { id: a.id, m, step: m.steps[a.step], n: a.step };
 }
-export const HQ = { police: 'police', detective: 'detective', celebrity: 'studio', journalist: 'pressroom', mayor: 'townhall' };
-const HQ_NAME = { police: '👮 Police Station', detective: '🕵️ Detective Office', celebrity: '📺 TV Studio', journalist: '🗞️ Banana News Pressroom', mayor: '🏛️ Town Hall' };
+export const HQ = { police: 'police', detective: 'detective', celebrity: 'studio', journalist: 'pressroom', mayor: 'townhall', citizen: 'townhall' };
+const HQ_NAME = { police: '👮 Police Station', detective: '🕵️ Detective Office', celebrity: '📺 TV Studio', journalist: '🗞️ Banana News Pressroom', mayor: '🏛️ Town Hall', citizen: '🏛️ Town Hall' };
 export const PLAY_KINDS = ['game', 'chase', 'interview', 'search'];
 
 // 🗞️ what Banana News says when a mission is done ({name} = your hero)
@@ -302,7 +302,8 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
     if (b.dataset.start) {
       if (!start(s, b.dataset.start)) return;
       const m = MISSIONS[b.dataset.start]; Save.write(); Audio.sfx('chime'); Platform.haptic('medium');
-      toast(`${m.icon} Mission: ${m.title}`, 'gold');
+      const handover = s.previousRole && s.previousRole !== m.career ? ` Power handover: ${CAREERS[s.previousRole]?.name || 'the previous team'} wraps up; Mayor Mango Bot keeps routine council work moving. You’re starting ${CAREERS[m.career].name} from the beginning.` : '';
+      toast(`${m.icon} Mission: ${m.title}${handover}`, 'gold');
       UI.close(node); for (const fn of listeners) fn({ started: b.dataset.start });
       onStart?.(b.dataset.start);
       return;
