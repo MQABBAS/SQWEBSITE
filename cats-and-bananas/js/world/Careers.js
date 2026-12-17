@@ -150,7 +150,7 @@ export const MISSIONS = {
     steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'A phone call asks for a public information campaign', say: 'Officer Hina has reported confusing messages going around. We will remind everyone to pause, keep private details private, and ask a trusted grown-up for help.' },
       { kind: 'game', scene: 'sign', data: {}, text: 'Make a friendly public safety sign', where: 'townhall' }] },
 };
-export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m }));
+export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.rank - b.rank);
 
 export function careerState(s) { s.careers ||= {}; for (const id of Object.keys(CAREERS)) s.careers[id] ||= { rank: 0, done: [], active: null }; s.fame ||= 0; s.love ||= {}; return s; }
 export const isOpen = (s, id, city) => CAREERS[id].open(careerState(s), city);
