@@ -43,6 +43,9 @@ const NEWS = {
   m_election: ['🏛️', '{name} IS THE NEW MAYOR OF LAHORE!', 'Mr Mango says: “Mubarak ho! Let’s make Lahore happier together.”'],
   m_green: ['🌳', 'SHADY TREES ALONG THE CANAL!', 'Mayor {name} plants a greener, cooler Lahore.'],
   m_market: ['🏮', 'NIGHT MARKET OPENS ON FOOD STREET!', 'Lights, bins and happy stallholders, planned by Mayor {name}.'],
+  m_parliament: ['🏛️', 'LAHORE SHARES ITS IDEAS!', 'Mayor {name} joined a friendly round-table and let the community choose what comes next.'],
+  m_schoolroads: ['🚸', 'SAFER SCHOOL JOURNEYS!', 'Families and Mayor {name} planned a calmer crossing together.'],
+  m_kindmessages: ['📱', 'A KINDER, SAFER PHONE CAMPAIGN!', 'Mayor {name} shared a simple reminder to pause and ask a trusted grown-up.'],
 };
 export const careerNews = () => (Save.data?.games?.careers?.news || []).slice().reverse();
 
@@ -107,7 +110,7 @@ export function paparazzi(force = false) {
     node.addEventListener('click', e => {
       const c = e.target.closest('[data-c]'); if (!c) return;
       addFame(careerSave(), 2); Save.write();
-      node.querySelector('.news-q').textContent = `🎤 “Wonderful!” ${star ? 'Bruno 🦍 and Bella 🐻‍❄️' : 'Rocco 🐘 and Nina 🐆'} politely say “That’s all for today!” and clear the way. (⭐ +2 fame)`;
+      node.querySelector('.news-q').textContent = `🎤 “Wonderful!” ${star ? 'Alex 🧑‍💼 and Samira 👩‍💼' : 'Rafi 🧑‍✈️ and Noor 👩‍✈️'} politely say “That’s all for today!” and clear the way. (⭐ +2 fame)`;
       node.querySelector('.row').innerHTML = '<button class="btn green" data-ok>😎 Thanks, team!</button>';
       node.querySelector('[data-ok]').onclick = () => { UI.close(node); res(true); };
     });
@@ -115,13 +118,29 @@ export function paparazzi(force = false) {
   });
 }
 
-// 🦍🐻‍❄️ / 🐘🐆 who walks with you: bodyguards for a star, guards for the mayor
+// Human safety team: four named people, with at most two following at once.
+export function securitySettings() {
+  const s = careerSave();
+  s.security ||= { followers: 2, travel: 'walking' };
+  s.security.followers = Math.max(0, Math.min(2, Number(s.security.followers) || 0));
+  if (!['walking', 'official'].includes(s.security.travel)) s.security.travel = 'walking';
+  return s.security;
+}
+export function setSecurity(key, value) {
+  const settings = securitySettings();
+  if (key === 'followers') settings.followers = Math.max(0, Math.min(2, Number(value) || 0));
+  if (key === 'travel' && ['walking', 'official'].includes(value)) settings.travel = value;
+  Save.write(); for (const fn of listeners) fn({ security: true });
+}
 export function guardsFor() {
   const s = Save.data?.games?.careers; if (!s) return [];
-  const out = [];
-  if ((s.careers?.celebrity?.done || []).length) out.push({ face: '🦍', name: 'Bruno', suit: '#2E2A33' }, { face: '🐻‍❄️', name: 'Bella', suit: '#2E2A33' });
-  if ((s.careers?.mayor?.rank || 0) >= 1) out.push({ face: '🐘', name: 'Rocco', suit: '#2B3A55' }, { face: '🐆', name: 'Nina', suit: '#2B3A55' });
-  return out;
+  const star = (s.careers?.celebrity?.done || []).length > 0, mayor = (s.careers?.mayor?.rank || 0) >= 1;
+  if (!star && !mayor) return [];
+  const team = mayor
+    ? [{ face: '🧑‍💼', name: 'Samira, secretary', suit: '#34445F' }, { face: '👩‍💼', name: 'Noor', suit: '#355B78' }, { face: '🧑‍✈️', name: 'Rafi', suit: '#2B5FAF' }, { face: '👩‍✈️', name: 'Alex', suit: '#2B5FAF' }]
+    : [{ face: '🧑‍💼', name: 'Alex', suit: '#2E2A33' }, { face: '👩‍💼', name: 'Samira', suit: '#2E2A33' }, { face: '🧑‍✈️', name: 'Rafi', suit: '#39475C' }, { face: '👩‍✈️', name: 'Noor', suit: '#39475C' }];
+  const followers = securitySettings().followers;
+  return team.slice(0, followers);
 }
 export function drawGuard(ctx, g, x, y, t, moving) {
   const bob = moving ? -Math.abs(Math.sin(t * 10 + x)) * 3 : 0;
@@ -129,14 +148,13 @@ export function drawGuard(ctx, g, x, y, t, moving) {
   ctx.save(); ctx.translate(x, y + bob); ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
   ctx.fillStyle = g.suit; rr(ctx, -15, -40, 30, 38, 9); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-5, -40); ctx.lineTo(0, -28); ctx.lineTo(5, -40); ctx.closePath(); ctx.fill();
-  ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.face, 0, -58);
-  ctx.fillStyle = '#111'; rr(ctx, -13, -64, 11, 6, 2); ctx.fill(); rr(ctx, 2, -64, 11, 6, 2); ctx.fill(); ctx.fillRect(-2, -62, 4, 2);
+  ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.face, 0, -58);
   ctx.restore();
 }
 
 // 🏢 the career desk: at an HQ (hq = 'police' | 'detective' | 'studio' | 'townhall') or from the phone
 export function openCareers({ hq = null, onStart, onClose } = {}) {
-  const s = careerSave(), focus = Object.keys(HQ).find(k => HQ[k] === hq);
+  const s = careerSave(), focus = Object.keys(HQ).find(k => HQ[k] === hq), security = securitySettings();
   const lock = id => ({ detective: 'Finish 2 police missions (become a Constable) or solve 3 mysteries to open the Detective Office.',
     celebrity: `Fame ⭐ ${s.fame} of ${FAME_STAR}. Help people and finish missions, and Banana News will notice you!`,
     mayor: `Lahore love 💛 ${s.love.lahore || 0} of ${LOVE_MAYOR}. Help the people of Lahore and you can stand for mayor.` }[id] || '');
@@ -157,6 +175,7 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
       <p class="cr-stats">⭐ Fame ${s.fame} · 💛 Lahore love ${s.love.lahore || 0}${s.starStyle ? ` · star style: ${{ kind: '💛 kind', funny: '😂 funny', mysterious: '🕶️ mysterious' }[s.starStyle]}` : ''}</p>
       ${a ? `<div class="cr-active"><b>${a.m.icon} ${esc(a.m.title)}</b><small>Step ${a.n + 1} of ${a.m.steps.length}: ${esc(a.step.text)}</small><button class="btn small ghost" data-quit>✖ Stop</button></div>` : ''}
       ${order.map(card).join('')}
+       ${isOpen(s, 'mayor', 'lahore') ? `<div class="cr-card"><h3>🛡️ Mayor’s safety team</h3><p class="ph-note">Samira is your personal secretary and part of a four-person safety team. Choose up to two people to walk with you.</p><div class="row wrap"><button class="btn small ${security.followers === 0 ? 'pink' : ''}" data-follow="0">No followers</button><button class="btn small ${security.followers === 1 ? 'green' : ''}" data-follow="1">1 follows</button><button class="btn small ${security.followers === 2 ? 'green' : ''}" data-follow="2">2 follow</button><button class="btn small" data-recall>📞 Call the team back</button></div><p class="ph-note">${security.followers === 0 ? 'The team says: “We recommend keeping someone nearby. You can call us back any time.”' : 'Choose how to travel to the Parliament round-table.'}</p><div class="row wrap"><button class="btn small ${security.travel === 'official' ? 'green' : ''}" data-travel="official">🚘 Official black car</button><button class="btn small ${security.travel === 'walking' ? 'green' : ''}" data-travel="walking">🚶 Walk with neighbours</button></div></div>` : ''}
       <p class="ph-note">No weapons, ever: officers use a whistle, a net and bubble-cuffs. The Velvet Paw Gang are silly, and always say sorry.</p></div>`;
   };
   const node = el(`<div class="screen overlay">${render()}</div>`);
@@ -172,6 +191,9 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
       onStart?.(b.dataset.start);
       return;
     }
+    if (b.dataset.follow != null) { setSecurity('followers', b.dataset.follow); Audio.sfx('boop'); refresh(); return; }
+    if (b.dataset.recall != null) { setSecurity('followers', 2); Audio.sfx('chime'); toast('📞 Your safety team is back with you.'); refresh(); return; }
+    if (b.dataset.travel) { setSecurity('travel', b.dataset.travel); Audio.sfx('boop'); refresh(); return; }
     if (b.dataset.quit != null) { quit(s); Save.write(); Audio.sfx('boop'); for (const fn of listeners) fn({ quit: true }); refresh(); }
   });
   UI.overlay(node);
