@@ -184,6 +184,37 @@ export function openPublicCameras() {
   });
   UI.overlay(node); return node;
 }
+const ROLE_UNIFORMS = {
+  police: { name: 'Community Police', colors: { main: '#2B5FAF', third: '#243246' }, look: { outfit: 'uniform', jacket: '#2B5FAF', shirt: '#EAF4FF', tie: '#FFD84D', badge: true, badgeColor: '#FFD84D', headwear: 'cap', hijabColor: '#2B3A55', trim: '#FFD84D' } },
+  detective: { name: 'Detective', colors: { main: '#665548', third: '#343039' }, look: { outfit: 'blazer', jacket: '#665548', shirt: '#F4E7D4', tie: '#B07A38', headwear: 'none' } },
+  celebrity: { name: 'Stage Style', colors: { main: '#6B4CC5', third: '#382955' }, look: { outfit: 'stage', jacket: '#6B4CC5', shirt: '#FFF8EA', tie: '#FFD84D', headwear: 'none' } },
+  journalist: { name: 'Pressroom Reporter', colors: { main: '#277A82', third: '#304A54' }, look: { outfit: 'press', jacket: '#277A82', shirt: '#F5FAF7', badge: true, badgeColor: '#FFD84D', headwear: 'none' } },
+  mayor: { name: 'Mayor’s Suit', colors: { main: '#303849', third: '#202734' }, look: { outfit: 'blazer', jacket: '#303849', shirt: '#FFF8EA', tie: '#D7B55A', sash: true, headwear: 'none' } },
+};
+export function openRoleUniform(role = 'mayor') {
+  const preset = ROLE_UNIFORMS[role]; if (!preset) return null;
+  if (Save.data.hero?.type !== 'person') {
+    const node=el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>👔 Role outfit</h2><p>These uniform styles are for person characters. You can choose a person in the 📱 Phone → Character Studio; your pet character can keep its own look.</p><button class="btn green" data-ok>Got it</button></div></div>`);
+    node.addEventListener('click',e=>{if(e.target.closest('[data-x],[data-ok]'))UI.close(node);});UI.overlay(node);return node;
+  }
+  const s=careerSave(), uniforms=s.uniforms ||= {};
+  const node=el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>${CAREERS[role].icon} Choose your ${esc(CAREERS[role].name)} outfit</h2><p>Pick a role look for your person character. Hair, skin tone and identity stay yours.</p><div class="row wrap"><button class="btn green" data-wear>${esc(preset.name)}</button><button class="btn ghost" data-everyday>Restore everyday look</button></div></div></div>`);
+  node.addEventListener('click',e=>{
+    if(e.target.closest('[data-x]')){UI.close(node);return;}
+    if(e.target.closest('[data-wear]')){
+      if(!uniforms.original)uniforms.original={colors:{...Save.data.hero.colors},look:{...(Save.data.hero.look||{})}};
+      Save.data.hero.colors={...Save.data.hero.colors,...preset.colors};
+      Save.data.hero.look={...Save.data.hero.look,...preset.look};
+      uniforms.active=role; Save.write(); Audio.sfx('chime'); toast(`👔 ${CAREERS[role].name} outfit ready!`,'good'); UI.close(node); return;
+    }
+    if(e.target.closest('[data-everyday]')){
+      if(uniforms.original){Save.data.hero.colors={...uniforms.original.colors};Save.data.hero.look={...uniforms.original.look};delete uniforms.active;Save.write();}
+      Audio.sfx('boop');UI.close(node);
+    }
+  });
+  UI.overlay(node);return node;
+}
+
 export function openMayorOffice({ onTask, onCareers } = {}) {
   const s = careerSave();
   if ((s.careers?.mayor?.rank || 0) < 1) { toast('🏛️ Complete the friendly election to open the Mayor’s Office.'); return null; }
@@ -204,7 +235,7 @@ export function openMayorOffice({ onTask, onCareers } = {}) {
   const render = () => {
     const tabs = [['overview','🏛️ Briefing'],['cameras','📹 Cameras'],['news','🍌 News'],['computer','💻 Computer'],['tasks','📋 Tasks']];
     let page = '';
-    if (tab === 'overview') page = `<div class="mayor-advice"><b>👩‍💼 Samira, your secretary</b><p>${esc(advice())}</p></div><div class="mayor-office-grid"><button class="mayor-office-tile" data-tab="cameras"><span>📹</span><b>Public cameras</b><small>Six public landmarks</small></button><button class="mayor-office-tile" data-tab="news"><span>🍌</span><b>Banana News</b><small>City updates and headlines</small></button><button class="mayor-office-tile" data-tab="computer"><span>💻</span><b>Mayor’s computer</b><small>Public project briefs</small></button><button class="mayor-office-tile" data-tab="tasks"><span>📋</span><b>Important tasks</b><small>Mission progress and next steps</small></button></div><div class="mayor-advice"><b>🎯 Current priority</b><p>${esc(s.policyPriority || 'Choose a public project on the computer, or ask Samira for advice.')}</p></div>`;
+    if (tab === 'overview') page = `<div class="mayor-advice"><b>👩‍💼 Samira, your secretary</b><p>${esc(advice())}</p><small>🛡️ Your safety team is waiting just outside. They’ll join you when you ask.</small><div class="row"><button class="btn small" data-uniform="mayor">👔 Choose mayor outfit</button></div></div><div class="mayor-office-grid"><button class="mayor-office-tile" data-tab="cameras"><span>📹</span><b>Public cameras</b><small>Six public landmarks</small></button><button class="mayor-office-tile" data-tab="news"><span>🍌</span><b>Banana News</b><small>City updates and headlines</small></button><button class="mayor-office-tile" data-tab="computer"><span>💻</span><b>Mayor’s computer</b><small>Public project briefs</small></button><button class="mayor-office-tile" data-tab="tasks"><span>📋</span><b>Important tasks</b><small>Mission progress and next steps</small></button></div><div class="mayor-advice"><b>🎯 Current priority</b><p>${esc(s.policyPriority || 'Choose a public project on the computer, or ask Samira for advice.')}</p></div>`;
     if (tab === 'cameras') page = cameraCards();
     if (tab === 'news') page = `${news()}<p class="ph-note">Journalists may ask the Mayor a question in public. Choose a kind, clear answer; corrections are welcome.</p>`;
     if (tab === 'computer') page = `<div class="mayor-advice"><b>💻 City project briefs</b><p>These are fictional public service summaries, not private minister or citizen files.</p></div><div class="mayor-docs"><button class="ph-row" data-priority="Safer school crossings"><span>🚸</span><div><b>Safer school crossings</b><small>Review routes with families and the police team.</small></div></button><button class="ph-row" data-priority="Cooler streets and trees"><span>🌳</span><div><b>Cooler streets and trees</b><small>Plan shade and water stops with neighbourhoods.</small></div></button><button class="ph-row" data-priority="Police community support"><span>👮</span><div><b>Police community support</b><small>Set fair priorities and give officers time to help.</small></div></button><button class="ph-row" data-priority="Clear public records"><span>🧾</span><div><b>Clear public records</b><small>Publish budgets and invite an independent review.</small></div></button></div><p class="ph-note">Selected: <b>${esc(s.policyPriority || 'No priority chosen')}</b></p>`;
@@ -217,6 +248,7 @@ export function openMayorOffice({ onTask, onCareers } = {}) {
     if(e.target.closest('[data-x]')){UI.close(node);return;}
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.tab){tab=b.dataset.tab;refresh();return;}
+    if(b.dataset.uniform){openRoleUniform(b.dataset.uniform);return;}
     if(b.dataset.cam){const cam=PUBLIC_CAMERAS.find(c=>c.id===b.dataset.cam);if(cam){const view=el(`<div class="screen overlay"><div class="panel center"><button class="close-x" data-x aria-label="Close">✕</button><h2>${cam.icon} ${esc(cam.name)}</h2><div class="mayor-camera-view"><span>${cam.icon}</span><b>PUBLIC PLACE VIEW</b><small>${esc(cam.note)}</small></div><p class="ph-note">Fictional illustration · no recording · no private areas</p><button class="btn green" data-ok>Back to office</button></div></div>`);view.addEventListener('click',ev=>{if(ev.target.closest('[data-x], [data-ok]'))UI.close(view);});UI.overlay(view);}return;}
     if(b.dataset.priority){s.policyPriority=b.dataset.priority;Save.write();refresh();return;}
     if(b.hasAttribute('data-careers')){UI.close(node);onCareers?.();return;}
@@ -240,7 +272,7 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
   const card = id => {
     const C = CAREERS[id], c = s.careers[id], open = isOpen(s, id, 'lahore'), list = missionsFor(id, 'lahore');
     return `<div class="cr-card ${focus === id ? 'focus' : ''} ${open ? '' : 'locked'}"><h3>${C.icon} ${C.name} <small>${open ? `${esc(C.ranks[c.rank])} · ${c.done.length}/${list.length} in Lahore` : '🔒'}</small></h3>
-      <p class="ph-note">${esc(open ? C.blurb : lock(id))}</p>${open ? list.map(m => row(id, m.id)).join('') : ''}</div>`;
+      <p class="ph-note">${esc(open ? C.blurb : lock(id))}</p>${open ? list.map(m => row(id, m.id)).join('') + (ROLE_UNIFORMS[id] ? `<button class="btn small" data-uniform="${id}">👔 Choose role outfit</button>` : '') : ''}</div>`;
   };
   const render = () => {
     const a = careerNow(), order = focus ? [focus, ...Object.keys(CAREERS).filter(k => k !== focus)] : Object.keys(CAREERS);
