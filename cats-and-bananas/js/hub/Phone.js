@@ -21,6 +21,7 @@ import { VISA, timeLeft } from '../world/Visa.js';
 import { Nav } from './nav.js';
 import { postcardToday, postcardDone } from '../world/PostcardUI.js';
 import { LAHORE_STAMPS } from '../world/data/lahore.js';
+import { careersPhoneHtml, openCareers } from '../world/CareerUI.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
@@ -174,8 +175,9 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
             + (done ? `<button class="btn small gold" data-claim>Claim ⭐ +${d.reward}</button>` : `<small>Both done = ⭐ +${d.reward}</small>`)}
         </div>
         ${lahorePostcard()}
-        <h4>💼 Careers (open in the World Tour)</h4>
-        ${CAREERS.map(c => `<div class="ph-row static"><span>${c.icon}</span><div><b>${c.name} · ${c.missions} missions</b><small>${esc(c.blurb)}</small></div><em>🔒</em></div>`).join('')}`;
+        ${careersPhoneHtml()}
+        <h4>🌍 Coming with the next cities</h4>
+        ${CAREERS.map(c => `<div class="ph-row static"><span>${c.icon}</span><div><b>${c.name} · ${c.missions} missions in all</b><small>${esc(c.blurb)}</small></div><em>🌍</em></div>`).join('')}`;
     },
     friends() {
       const profiles = Save.profiles();
@@ -232,6 +234,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       if (ext) { close(); ext(); } else show(d.app);
       return;
     }
+    if (d.careers != null) { close(); openCareers(); return; }
     if (d.play) { play(gameById(d.play)); return; }
     if (d.go === 'lahore') { go('town', { map: 'lahore' }); return; }
     if (d.go === 'town') { go('town', { map: 'banana' }); return; }

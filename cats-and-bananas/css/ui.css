@@ -675,3 +675,17 @@ p { margin: 6px 0; }
 .ph-photo img { width: 100%; border-radius: 6px; display: block; }
 .ph-photo figcaption { font-size: 12px; font-weight: 700; display: flex; gap: 4px; align-items: center; justify-content: space-between; padding-top: 3px; }
 .ph-photo a, .ph-del { text-decoration: none; background: none; border: 0; cursor: pointer; font-size: 15px; }
+
+/* 💼 the career desk (police station, detective office, TV studio, town hall) */
+.career-panel { max-width: 620px; width: min(94vw, 620px); max-height: 88vh; overflow-y: auto; position: relative; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.career-panel h2 { text-align: center; margin: 0; }
+.career-panel .close-x { position: absolute; top: 8px; right: 8px; }
+.cr-stats { text-align: center; margin: 0; font-weight: 600; color: var(--brown); }
+.cr-active { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: #FFF2A8; border: 3px solid var(--brown); border-radius: 14px; padding: 8px 12px; }
+.cr-active small { flex: 1 1 260px; }
+.cr-card { background: #fff; border: 3px solid var(--brown); border-radius: 16px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.cr-card.focus { border-color: #3FAE5A; box-shadow: 0 0 0 3px #BFF0B0; }
+.cr-card.locked { opacity: .75; background: #F4EDE0; }
+.cr-card h3 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cr-card h3 small { font-size: 13px; font-weight: 600; }
+.cr-row em { font-style: normal; white-space: nowrap; }

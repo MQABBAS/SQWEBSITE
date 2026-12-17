@@ -12,6 +12,7 @@ import { AgeMode } from '../../hub/AgeMode.js';
 import { Nav, backLabel } from '../../hub/nav.js';
 import { Quests } from '../../world/QuestLayer.js';
 import { lahoreSave } from '../../world/FoodUI.js';
+import { careerEvent } from '../../world/CareerUI.js';
 import { OUTLINE as OUT, rr } from '../../core/Renderer.js';
 
 export class MiniScene extends Scene {
@@ -82,6 +83,7 @@ export class MiniScene extends Scene {
     if (coins > 0) Economy.add(coins);
     const st = lahoreSave(); (st.best ||= {})[this.gameId] = Math.max(st.best[this.gameId] || 0, stars); Save.write();
     if (quest) Quests.event({ type: 'game', id: quest });
+    if (this.data?.mission && stars > 0) careerEvent({ type: 'mission', ...this.data.mission });   // 💼 a career mission step
     Audio.sfx(stars >= 2 ? 'fanfare' : 'chime'); Platform.haptic('success');
     const node = el(`<div class="screen overlay"><div class="panel center lh-done">
       <h2>${esc(title)}</h2><div class="fl-stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">⭐</span>`).join('')}</div>

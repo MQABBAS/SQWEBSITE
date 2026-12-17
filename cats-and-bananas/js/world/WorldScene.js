@@ -47,6 +47,8 @@ import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
+import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS } from './CareerUI.js';
+import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
 const KITTEN = { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', second: '#F4A340', third: '#2E2A33' } };
@@ -97,6 +99,9 @@ export class WorldScene extends Scene {
     if (this.mapId === 'banana') WorldApp.visitIsle?.(1);
     this.render();
     this.unq = Quests.on(() => { this.syncQuestItems(); this.renderTracker(); });
+    this.guards = guardsFor();
+    this.unc = onCareer(() => { this.guards = guardsFor(); this.renderTracker(); this.setGps('quest'); this.newsSoon(); });
+    if (M.city) setTimeout(async () => { if (this.exited) return; await flushNews(); if ((this.data.at || this.data.quiet) && !this.exited) await paparazzi(); }, 900);
     // 🍌 the welcome tour starts the first time you come to Banana Island town
     if (this.mapId === 'banana' && !s.myWorld.onboard.started) {
       s.myWorld.onboard.started = true;
@@ -113,7 +118,7 @@ export class WorldScene extends Scene {
   exit() {
     if (this._key) window.removeEventListener('keydown', this._key);
     if (this.world) this.saveState();
-    this.unq?.();
+    this.unq?.(); this.unc?.();
     Dialogue.cancel();
     Ambience.set({ rain: 0 });
     Ambience.stop();
@@ -162,6 +167,7 @@ export class WorldScene extends Scene {
       else if (a === 'phone') { Audio.sfx('boop'); openPhone(this.game, { isle: 1 }); }
       else if (a === 'ride') this.openRide();
       else if (a === 'use') { if (this.me.ride) this.host.send({ type: 'rideSkip', player: 'me' }); else this.use(); }
+      else if (a === 'careers') { Audio.sfx('boop'); openCareers({ onStart: () => this.renderTracker() }); }
       else if (a === 'skip') { Quests.skipWelcome(); Save.data.myWorld.passport = true; toast('🛂 You got the Banana Passport!', 'gold'); }
     });
     UI.show(node);
@@ -169,6 +175,8 @@ export class WorldScene extends Scene {
 
   renderTracker() {
     const box = this.hud?.querySelector('.town-quest'); if (!box) return;
+    const c = this.M.city ? careerNow() : null;
+    if (c) { box.classList.remove('hidden'); box.innerHTML = `<span class="tq-ico">${c.m.icon}</span><span class="tq-text"><b>${esc(c.m.title)} · ${c.n + 1}/${c.m.steps.length}</b>${esc(c.step.text)}</span><button class="btn small ghost" data-a="careers">💼</button>`; if (!this.gps) this.gps = 'quest'; return; }
     const tr = Quests.tracked(this.mapId);
     box.classList.toggle('hidden', !tr || !tr.step);
     if (!tr?.step) return;
@@ -183,6 +191,12 @@ export class WorldScene extends Scene {
 
   // where the tracked quest wants you to go
   questTarget() {
+    const ct = this.M.city && careerTarget(), P0 = this.town.placeById;
+    if (ct) {
+      const n = ct.npc && this.world.npcs.find(o => o.id === ct.npc && !o.inside);
+      const pt = n && (!ct.place || Math.hypot(n.x - this.me.x, n.y - this.me.y) < Math.hypot(P0[ct.place]?.door.x - this.me.x, P0[ct.place]?.door.y - this.me.y)) ? n : P0[ct.place]?.door;
+      if (pt) return { x: pt.x, y: pt.y, text: careerNow().step.text };
+    }
     const tr = Quests.tracked(this.mapId); if (!tr?.step) return null;
     const st = tr.step, P = this.town.placeById;
     let pt = null;
@@ -210,6 +224,7 @@ export class WorldScene extends Scene {
   }
 
   async onTalk(npc) {
+    if (this.M.city && careerTalk(npc)) return this.careerSay(npc);
     this.busy = true;
     const { res = [], play } = await talkTo(npc, this.mapId, { host: this.host });
     if (res.some(r => r.quest === 'welcome' && r.step === 5)) { Save.data.myWorld.passport = true; Save.write(); Audio.sfx('fanfare'); toast('🛂 You got the Banana Passport!', 'gold'); }
@@ -307,6 +322,8 @@ export class WorldScene extends Scene {
     if (p.locked && !Quests.done(p.locked)) { Audio.sfx('oops'); toast('🚪 Knock knock… nobody is home yet. Maybe after the Welcome to Lahore tour?'); return; }
     Quests.event({ type: 'enter', door: id });
     this.stampFor(p.kind === 'metro' ? 'metro' : id);
+    if (this.M.city && this.careerAt(id, door)) return;
+    if (p.kind === 'hq') { openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return; }
     switch (p.kind) {
       case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
       case 'game': this.saveState(door); this.playGame(p.game, p.data); break;
@@ -332,6 +349,33 @@ export class WorldScene extends Scene {
     }
   }
   // 🕊️ scatter seeds: every pigeon in the square swoops down around you
+  // 📺 show a waiting Banana News flash once nothing else is on screen
+  newsSoon(n = 0) { setTimeout(() => { if (this.exited || n > 20) return; if (this.busy || Dialogue.active || document.querySelector('#screens .overlay')) return this.newsSoon(n + 1); flushNews(); }, 1400); }
+  // 💼 a mission step that happens here: someone to report to, a place to reach, or a game to play
+  careerAt(id, door) {
+    const c = careerNow(); if (!c) return false;
+    const st = c.step;
+    if (st.kind === 'talk' && st.at === id) { this.careerSay(st.npc, door); return true; }
+    if (st.kind === 'goto' && st.place === id) { careerEvent({ type: 'enter', door: id }); this.careerPlay(id, door); return true; }
+    return this.careerPlay(id, door);
+  }
+  careerPlay(id, door) {
+    const st = careerHere(id); if (!st) return false;
+    if (this.launching) return true;
+    const { scene, data } = missionGame(st);
+    this.busy = true; this.launching = true;
+    setTimeout(() => { this.busy = false; this.launching = false; if (this.exited) return; this.saveState(door); Audio.sfx('chime'); this.game.go(scene, { from: 'hub', ...data }); }, 900);
+    return true;
+  }
+  async careerSay(npc, door) {
+    const st = careerTalk(npc); if (!st) return;
+    const def = this.M.people.find(o => o.id === npc); this.busy = true;
+    if (st.say) await Dlg.say([{ who: npc, text: st.say }], { [npc]: { name: def.name, face: def.face, voice: def.voice } });
+    this.busy = false;
+    careerEvent({ type: 'talk', npc });
+    const here = careerHere(st.at); if (here && st.at) setTimeout(() => !this.exited && this.careerPlay(st.at, door || this.town.placeById[st.at] && { x: this.town.placeById[st.at].door.x, y: this.town.placeById[st.at].door.y + 34 }), 600);
+  }
+
   feedPigeons() {
     Audio.sfx('whoosh'); Platform.haptic('light');
     const near = this.pigeons.filter(b => Math.hypot(b.hx - this.me.x, b.hy - this.me.y) < 700);
@@ -694,6 +738,7 @@ export class WorldScene extends Scene {
     if (this.me.ride) list.push([me.y, () => this.drawRiding(ctx, me, t)]);
     else {
       if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
+      this.guards.forEach((g, i) => { const k = Math.max(0, this.trail.length - 1 - (10 + (i >> 1) * 14)), tp = this.trail[k] || me, side = i % 2 ? 1 : -1; const gx = tp.x + side * (36 + (i >> 1) * 34), gy = tp.y + 6 - (i >> 1) * 14; list.push([gy, () => drawGuard(ctx, g, gx, gy, t, this.me.moving)]); });
       list.push([me.y, () => { drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
     }
     list.sort((a, b) => a[0] - b[0]);

@@ -428,6 +428,51 @@ const PLACES = {
     });
   },
 
+  // 💼 the career buildings on the south side of Mall Road
+  police(ctx, p, t) {
+    stamp(ctx, 'police', p.cx, p.by, { l: -145, t: -220, w: 290, h: 240 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 140, 12); g.fill();
+      box(g, -130, -150, 260, 150, '#E9EEF5', 4);
+      g.fillStyle = '#2B5FAF'; g.fillRect(-130, -150, 260, 22); g.strokeRect(-130, -150, 260, 22);
+      for (let i = 0; i < 4; i++) { if (i === 1 || i === 2) continue; g.fillStyle = '#9ED8FF'; rr(g, -110 + i * 62, -110, 40, 40, 4); g.fill(); g.stroke(); }
+      box(g, -34, -70, 68, 70, '#2B5FAF', [10, 10, 0, 0]);
+      sign(g, '👮 CITY POLICE · پولیس', 0, -170, 170, '#FFF8EA', 11);
+      g.fillStyle = '#7A4E2D'; g.fillRect(118, -190, 4, 60); g.fillStyle = '#3FAE5A'; g.fillRect(122, -190, 30, 18); g.strokeRect(122, -190, 30, 18);
+    });
+    ctx.fillStyle = Math.sin(t * 6) > 0 ? '#E25C5C' : '#5BC0FF'; ell(ctx, p.cx, p.by - 158, 7, 7); ctx.fill();
+  },
+  detective(ctx, p) {
+    stamp(ctx, 'detective', p.cx, p.by, { l: -115, t: -200, w: 230, h: 220 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 105, 10); g.fill();
+      box(g, -100, -130, 200, 130, '#C9A878', 4);
+      g.fillStyle = '#6B4A2E'; g.beginPath(); g.moveTo(-110, -128); g.lineTo(0, -170); g.lineTo(110, -128); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#FFE9A8'; rr(g, -80, -100, 44, 40, 4); g.fill(); g.stroke(); rr(g, 36, -100, 44, 40, 4); g.fill(); g.stroke();
+      box(g, -26, -64, 52, 64, '#5E3A1A', [8, 8, 0, 0]);
+      g.lineWidth = 4; g.beginPath(); g.arc(58, -80, 12, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(66, -72); g.lineTo(78, -60); g.stroke(); S(g, OUT, 3);
+      sign(g, '🕵️ DETECTIVE OFFICE', 0, -140, 150, '#FFF8EA', 11);
+    });
+  },
+  studio(ctx, p, t) {
+    stamp(ctx, 'studio', p.cx, p.by, { l: -135, t: -210, w: 270, h: 230 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 125, 12); g.fill();
+      box(g, -120, -140, 240, 140, '#5B3A7A', 6);
+      g.fillStyle = '#FFD84D'; for (let i = 0; i < 9; i++) { ell(g, -105 + i * 26, -132, 5, 5); g.fill(); }
+      box(g, -40, -76, 80, 76, '#E25C5C', [12, 12, 0, 0]);
+      sign(g, '📺 BANANA TV STUDIO', 0, -156, 160, '#FFD84D', 11);
+      g.fillStyle = '#C2477A'; g.fillRect(-60, -6, 120, 8);
+    });
+    for (const dx of [-90, 90]) { ctx.fillStyle = `rgba(255,240,180,${0.25 + Math.sin(t * 3 + dx) * 0.1})`; ctx.beginPath(); ctx.moveTo(p.cx + dx, p.by - 140); ctx.lineTo(p.cx + dx - 30, p.by - 260); ctx.lineTo(p.cx + dx + 30, p.by - 260); ctx.closePath(); ctx.fill(); }
+  },
+  townhall(ctx, p) {
+    stamp(ctx, 'townhall', p.cx, p.by, { l: -150, t: -260, w: 300, h: 280 }, g => {
+      S(g, OUT, 3); g.fillStyle = 'rgba(40,20,0,.18)'; ell(g, 0, 4, 140, 12); g.fill();
+      box(g, -130, -160, 260, 160, '#F6E2C0', 4);
+      for (let i = 0; i < 5; i++) arch(g, -100 + i * 50, -14, 30, 80, '#E9C79A');
+      g.fillStyle = '#FFF8EA'; for (let i = 0; i < 6; i++) { g.fillRect(-115 + i * 46, -150, 10, 130); g.strokeRect(-115 + i * 46, -150, 10, 130); }
+      onion(g, 0, -160, 36, '#FFF8EA', '#FFD84D');
+      sign(g, '🏛️ TOWN HALL', 0, -178, 120, '#3FAE5A', 11);
+    });
+  },
   kitefield(ctx, p) { signpost(ctx, p, '🪁 Kite Field', '#FFE08A'); },
   kabaddi(ctx, p) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ell(ctx, p.cx, p.by + 40, 90, 34); ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.cx, p.by + 6); ctx.lineTo(p.cx, p.by + 74); ctx.stroke(); signpost(ctx, p, '🤼 Kabaddi', '#E6C48E'); },
   kitecup(ctx, p, t) { for (let i = 0; i < 5; i++) { ctx.fillStyle = ['#E25C5C', '#FFD84D', '#3FAE5A', '#5BC0FF', '#FF8A3D'][i]; ctx.fillRect(p.cx - 70 + i * 30, p.by - 96 + Math.sin(t * 2 + i) * 3, 22, 14); } signpost(ctx, p, '🏆 Kite Cup', '#FFD84D'); },
