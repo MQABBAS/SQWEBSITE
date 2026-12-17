@@ -8,7 +8,7 @@ export const LAHORE = {
   id: 'lahore',
   seed: 'lahore-1',
   shape: 'rect',
-  W: 5632, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty)
+  W: 6656, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty)
   home: 'hotel',                     // where you start when you've never been here
   river: { y: 250 },                 // the Ravi runs along the top edge
   // 🧱 the old Walled City: a wall all round with three gates you walk through
@@ -35,6 +35,9 @@ export const LAHORE = {
     { id: 'park', name: 'Park Road', x1: 2760, y1: 820, x2: 2760, y2: 2620, w: 90 },
     { id: 'east', name: 'Canal Road', x1: 3840, y1: 820, x2: 3840, y2: 2620, w: 90 },
     { id: 'gt', name: 'Shalimar Road', x1: 5480, y1: 820, x2: 5480, y2: 2620, w: 90 },
+    { id: 'dha-east', name: 'Garden Heights Avenue', x1: 5480, y1: 1960, x2: 6500, y2: 1960, w: 90 },
+    { id: 'dha-north', name: 'Garden Heights North', x1: 6100, y1: 820, x2: 6100, y2: 1960, w: 90 },
+    { id: 'dha-south', name: 'Garden Heights South', x1: 6100, y1: 1960, x2: 6100, y2: 2620, w: 90 },
   ],
   // the loops the traffic drives round (corners of the road grid)
   loops: [
@@ -43,6 +46,8 @@ export const LAHORE = {
     [[360, 1960], [1980, 1960], [1980, 2620], [360, 2620]],
     [[3840, 820], [5480, 820], [5480, 1960], [3840, 1960]],
     [[3840, 1960], [5480, 1960], [5480, 2620], [3840, 2620]],
+    [[5480, 820], [6100, 820], [6100, 1960], [5480, 1960]],
+    [[5480, 1960], [6100, 1960], [6100, 2620], [5480, 2620]],
   ],
   // every place you can walk into. cx = middle, by = the ground line in front.
   // kind: room (a side-view inside), game (a minigame), look (visit outside, quietly),
@@ -101,6 +106,11 @@ export const LAHORE = {
     { id: 'detective', kind: 'hq', name: 'Detective Office', icon: '🕵️', cx: 1020, by: 2300, w: 200, h: 130, color: '#D9C7A8' },
     { id: 'studio', kind: 'hq', name: 'Banana TV Studio', icon: '📺', cx: 1360, by: 2300, w: 240, h: 140, color: '#F4D6E8' },
     { id: 'townhall', kind: 'hq', name: 'Town Hall', icon: '🏛️', cx: 1760, by: 2300, w: 260, h: 160, color: '#F6E2C0' },
+    { id: 'dha_gate', kind: 'gate', name: 'Garden Heights Checkpoint', icon: '🚧', cx: 5650, by: 2010, w: 220, h: 150, color: '#CBD5E1' },
+    { id: 'dha_forum', kind: 'game', game: 'interview', data: { case: 'debate' }, name: 'Lahore Council Forum', icon: '🏛️', cx: 6150, by: 1750, w: 360, h: 180, color: '#D9E8F5', access: 'gardenHeights' },
+    { id: 'dha_mansion', kind: 'room', room: 'hotel', name: 'Garden Heights Mansion', icon: '🏡', cx: 6350, by: 2300, w: 280, h: 180, color: '#E7D8C5', access: 'gardenHeights' },
+    { id: 'dha_offices', kind: 'room', room: 'hotel', name: 'Council Offices', icon: '🏢', cx: 6200, by: 980, w: 320, h: 180, color: '#BFD3F0', access: 'gardenHeights' },
+    { id: 'm_dha', kind: 'metro', name: 'Garden Heights Station', icon: '🚇', cx: 6440, by: 2190, w: 170, h: 90, color: '#FF8A3D', access: 'gardenHeights' },
     { id: 'haveli', kind: 'room', room: 'myHaveli', name: 'Your haveli room', icon: '🏠', cx: 1450, by: 1100, w: 60, h: 30, color: '#E9B98C', sign: true },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
@@ -119,6 +129,7 @@ export const LAHORE = {
     shalimar: { x: 4710, y: 1380, r: 160 },
     zoo: { x: 4320, y: 2390, r: 90 },
     liberty: { x: 5200, y: 2400, r: 90 },
+    dha: { x: 6100, y: 1900, r: 180 },
   },
   plaza: { x: 1180, y: 1460, r: 150, fountain: 0 },   // the Chowk (no fountain: pigeons instead!)
   cars: [
@@ -147,6 +158,8 @@ export const LAHORE = {
     { id: 'shalimar', name: 'Shalimar Gardens', icon: '🌸', x: 4710, y: 1960, ox: 4710, oy: 1950 },
     { id: 'zoo', name: 'Lahore Zoo', icon: '🦒', x: 4320, y: 2620, ox: 4320, oy: 2572 },
     { id: 'liberty', name: 'Liberty Market', icon: '🛍️', x: 5200, y: 2620, ox: 5200, oy: 2572 },
+    { id: 'dha_gate', name: 'Garden Heights Checkpoint', icon: '🚘', x: 5650, y: 1960, ox: 5650, oy: 1910 },
+    { id: 'dha_forum', name: 'Lahore Council Forum', icon: '🏛️', x: 6150, y: 1960, ox: 6150, oy: 1910 },
     { id: 'stadium', name: 'Cricket Stadium', icon: '🏟️', x: 4790, y: 2620, ox: 4790, oy: 2580 },
   ],
   items: [
@@ -159,6 +172,7 @@ export const LAHORE = {
 // 👫 Lahoris. look = how they're drawn. day = where they are each hour.
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 export const PEOPLE_LHR = [
+  { id: 'amina', name: 'Dr. Amina Rahman, Council Host', face: '👩‍💼', look: P('#C68642', '#6B4E8A', '#2E2A33', '#4E3B63', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 0.95, flavour: 'soft' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
   { id: 'samira', name: 'Samira, Mayor’s Secretary', face: '👩‍💼', look: P('#8D5524', '#34445F', '#2E2A33', '#26334B', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'soft' }, day: [[0, 'home'], [8, 'townhall'], [19, 'home']] },
   { id: 'akram', name: 'Chacha Akram', face: '☕', look: P('#C68642', '#FFF8EA', '#DDDDDD', '#FFF8EA', { headwear: 'topi', waistcoat: '#7A4E2D', beard: '#E8E8E8' }),
     voice: { pitch: 0.75, speed: 0.85, flavour: 'deep' }, day: [[0, 'home'], [6, 'dhaba'], [22, 'home']] },
@@ -204,6 +218,7 @@ export const PEOPLE_LHR = [
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
 export const TALKS_LHR = {
+  amina: { start: 'a', nodes: { a: { text: 'Welcome to the Lahore Council Forum. I’m Dr. Amina, a fictional council host. Let’s hear the community, check the facts, and agree on a fair plan together.', end: true } } },
   samira: { start: 'a', nodes: { a: { text: 'Hello, Mayor! I’m Samira, your secretary. Your phone has mission updates and your safety team settings. I’ll let you know when the city needs your help.', end: true } } },
   akram: { start: 'a', nodes: {
     a: { text: 'Assalam-o-Alaikum, {name}! Chai? The best chai in Lahore, they say. Well, I say!', choices: [{ text: 'Wa-Alaikum-Assalam!', next: 'b', learn: 'salaam' }, { text: 'Yes please!', next: 'c' }] },
