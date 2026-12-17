@@ -142,6 +142,15 @@ export function guardsFor() {
   const followers = securitySettings().followers;
   return team.slice(0, followers);
 }
+export function officialCarActive() { const s = Save.data?.games?.careers; return (s?.careers?.mayor?.rank || 0) >= 1 && securitySettings().travel === 'official'; }
+export function drawOfficialCar(ctx, x, y, t) {
+  const bob = Math.sin(t * 3) * 1.2; ctx.save(); ctx.translate(x, y + bob);
+  ctx.fillStyle = 'rgba(20,20,25,.18)'; ell(ctx, 0, 2, 34, 7); ctx.fill();
+  ctx.fillStyle = '#171B22'; ctx.strokeStyle = OUT; ctx.lineWidth = 2; rr(ctx, -34, -22, 68, 21, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#B8D8E8'; ctx.beginPath(); ctx.moveTo(-18,-21); ctx.lineTo(-11,-32); ctx.lineTo(12,-32); ctx.lineTo(22,-21); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#222'; for (const wx of [-20,20]) { ell(ctx, wx,-1,7,7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#FFD84D'; ctx.fillRect(27,-17,5,4); ctx.fillRect(-32,-17,5,4); ctx.restore();
+}
 export function drawGuard(ctx, g, x, y, t, moving) {
   const bob = moving ? -Math.abs(Math.sin(t * 10 + x)) * 3 : 0;
   ctx.fillStyle = 'rgba(40,20,0,.16)'; ell(ctx, x, y + 2, 20, 5); ctx.fill();
