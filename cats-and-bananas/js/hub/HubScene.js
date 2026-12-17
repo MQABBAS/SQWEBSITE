@@ -97,6 +97,7 @@ export class HubScene extends Scene {
     if (a === 'players') openProfiles({ onSwitch: () => this.game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => this.game.go('select') });
     if (a === 'phone') openPhone(this.game, { isle: this.isle });
     if (a === 'walk') { Audio.sfx('chime'); this.game.go('town'); }
+    if (a === 'airport') { Audio.sfx('whoosh'); this.game.go('airport', { from: 'hub' }); }
     if (a === 'shop') openShop(() => this.game.go('hub'));
     if (a === 'wardrobe') openWardrobe();
     if (a === 'pets') openPetDen();
