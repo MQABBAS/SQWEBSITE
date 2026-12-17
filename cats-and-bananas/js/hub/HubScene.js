@@ -30,7 +30,7 @@ const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.searc
 // where each game's building stands (fractions of the screen; y = the building's base)
 const SPOTS = {
   story: [0.19, 0.5], rally: [0.37, 0.4], build: [0.63, 0.4], dash: [0.81, 0.5],
-  blockpop: [0.13, 0.78], arcade: [0.32, 0.7], doodle: [0.68, 0.7], party: [0.87, 0.78],
+  blockpop: [0.13, 0.78], arcade: [0.32, 0.7], doodle: [0.68, 0.7], party: [0.87, 0.78], meowmix: [0.5, 0.68],
   // 🌴 Sunny Isle
   garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
   // ✈️ Sky Port
@@ -381,6 +381,14 @@ export function building(ctx, g, x, y, t) {
       box(-10, -96, 20, 96, '#E9EEF5', 3); box(-28, -124, 56, 30, '#5BC0FF', 8); box(-32, -128, 64, 8, c, 3);
       ctx.save(); ctx.translate(0, -136); ctx.scale(Math.cos(t * 2), 1); ctx.fillStyle = '#9FB3C8'; rr(ctx, -14, -4, 28, 8, 4); ctx.fill(); ctx.stroke(); ctx.restore();
       break;
+    case 'meowmix': // a tiny studio for the island's animal band
+      box(-48, -52, 96, 52, '#FFF1C6', 8); box(-54, -62, 108, 14, c, 7);
+      box(-34, -44, 68, 26, '#34425E', 4);
+      ['#FF8FB1', '#FFD84D', '#8EC9FF'].forEach((col, i) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(-18 + i * 18, -34, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-14 + i * 18, -48, 3, 15);
+      });
+      door(); break;
     default:
       box(-36, -60, 72, 60, c); door();
   }
