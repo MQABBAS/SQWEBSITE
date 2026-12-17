@@ -24,6 +24,18 @@ export function careerNow() {
 export const HQ = { police: 'police', detective: 'detective', celebrity: 'studio', journalist: 'pressroom', mayor: 'townhall', citizen: 'townhall' };
 const HQ_NAME = { police: '👮 Police Station', detective: '🕵️ Detective Office', celebrity: '📺 TV Studio', journalist: '🗞️ Banana News Pressroom', mayor: '🏛️ Town Hall', citizen: '🏛️ Town Hall' };
 export const PLAY_KINDS = ['game', 'chase', 'interview', 'search'];
+const CITY_ARCS = [
+  { title: 'Act 1 · A city for everyone', icon: '🌱', missions: ['p_first', 'j_first', 'm_election', 'c_safejourney'], note: 'Meet the community, choose your first role, and learn how to keep journeys safe.' },
+  { title: 'Act 2 · Follow the facts', icon: '🔎', missions: ['d_councilledger', 'j_correction', 'm_publicrecords', 'm_kindmessages'], note: 'Police, reporters, auditors and the Mayor compare public information and correct mistakes fairly.' },
+  { title: 'Act 3 · Build a better Lahore', icon: '🏙️', missions: ['p_community', 'm_schoolroads', 'c_rooftoprescue', 'm_citybudget', 'm_parliament', 'c_news'], note: 'City teams and public voices work together on safer streets, rescue support and community priorities.' },
+];
+function cityStoryHtml(s) {
+  const done = new Set(Object.values(s.careers || {}).flatMap(c => c.done || []));
+  const total = CITY_ARCS.reduce((n, a) => n + a.missions.length, 0);
+  const count = CITY_ARCS.reduce((n, a) => n + a.missions.filter(id => done.has(id)).length, 0);
+  const arcs = CITY_ARCS.map(a => { const n = a.missions.filter(id => done.has(id)).length; return '<section><b>' + a.icon + ' ' + esc(a.title) + '</b><small>' + n + '/' + a.missions.length + ' missions</small><p>' + esc(a.note) + '</p></section>'; }).join('');
+  return '<details class="cr-story"><summary>📖 Shared Lahore story <small>' + count + '/' + total + ' linked missions</small></summary><p class="ph-note">The careers share one city story. Play the roles in any order; completed missions stay saved.</p><div class="cr-story-arcs">' + arcs + '</div></details>';
+}
 
 // 🗞️ what Banana News says when a mission is done ({name} = your hero)
 const NEWS = {
@@ -289,6 +301,7 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
       <h2>${focus ? HQ_NAME[focus] : '💼 Careers in Lahore'}</h2>
       <p class="cr-stats">⭐ Fame ${s.fame} · 💛 Lahore love ${s.love.lahore || 0}${s.starStyle ? ` · star style: ${{ kind: '💛 kind', funny: '😂 funny', mysterious: '🕶️ mysterious' }[s.starStyle]}` : ''}</p>
        ${focus === 'police' ? '<button class="btn small" data-cameras>📹 Open public camera desk</button>' : ''}
+      ${cityStoryHtml(s)}
       ${a ? `<div class="cr-active"><b>${a.m.icon} ${esc(a.m.title)}</b><small>Step ${a.n + 1} of ${a.m.steps.length}: ${esc(a.step.text)}</small><button class="btn small ghost" data-quit>✖ Stop</button></div>` : ''}
       ${order.map(card).join('')}
        ${isOpen(s, 'mayor', 'lahore') ? `<div class="cr-card"><h3>🛡️ Mayor’s safety team</h3><p class="ph-note">Samira is your personal secretary and part of a four-person safety team. Choose up to two people to walk with you.</p><div class="row wrap"><button class="btn small ${security.followers === 0 ? 'pink' : ''}" data-follow="0">No followers</button><button class="btn small ${security.followers === 1 ? 'green' : ''}" data-follow="1">1 follows</button><button class="btn small ${security.followers === 2 ? 'green' : ''}" data-follow="2">2 follow</button><button class="btn small" data-recall>📞 Call the team back</button></div><p class="ph-note">${security.followers === 0 ? 'The team says: “We recommend keeping someone nearby. You can call us back any time.”' : 'Choose how to travel to the Parliament round-table.'}</p><div class="row wrap"><button class="btn small ${security.travel === 'official' ? 'green' : ''}" data-travel="official">🚘 Official black car</button><button class="btn small ${security.travel === 'walking' ? 'green' : ''}" data-travel="walking">🚶 Walk with neighbours</button></div></div>` : ''}
