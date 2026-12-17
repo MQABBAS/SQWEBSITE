@@ -320,12 +320,14 @@ export class WorldScene extends Scene {
     Audio.sfx('open'); Platform.haptic('medium');
     const door = { x: p.door.x, y: p.door.y + 34 };
     if (p.locked && !Quests.done(p.locked)) { Audio.sfx('oops'); toast('🚪 Knock knock… nobody is home yet. Maybe after the Welcome to Lahore tour?'); return; }
+    if (p.access === 'gardenHeights' && !lahoreSave().gardenHeights) { Audio.sfx('oops'); toast('🚧 Please check in at the Garden Heights gate first. No personal details needed.'); return; }
     Quests.event({ type: 'enter', door: id });
     this.stampFor(p.kind === 'metro' ? 'metro' : id);
     if (this.M.city && this.careerAt(id, door)) return;
     if (p.kind === 'hq') { openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return; }
     switch (p.kind) {
       case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
+      case 'gate': this.checkGardenGate(); break;
       case 'game': this.saveState(door); this.playGame(p.game, p.data); break;
       case 'secret': if (!(lahoreSave().pigeons > 0)) { Audio.sfx('boop'); toast('🪜 A tall old ladder… but where does it go? (Mithu the parrot says: “Follow the pigeons!”)'); break; } this.saveState(door); toast('🕊️ The pigeon with the blue ribbon flutters up the ladder… you follow her!', 'good'); this.game.go('interior', { room: p.room }); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
@@ -346,6 +348,25 @@ export class WorldScene extends Scene {
         toast('⛴️ All aboard for Sky Port!');
         this.game.go('airport', { from: 'hub' });
         break;
+    }
+  }
+  async checkGardenGate() {
+    if (this.busy) return;
+    const mayor = (careerSave().careers?.mayor?.rank || 0) >= 1;
+    const officialCar = securitySettings().travel === 'official';
+    if (mayor && officialCar) {
+      lahoreSave().gardenHeights = true; Save.write(); Audio.sfx('chime');
+      toast('🚘 The gates open for the Mayor’s official car. The fictional ceremonial welcome team offers a friendly salute.', 'good');
+      return;
+    }
+    this.busy = true;
+    const picks = await Dlg.say([{ who: 'checkpoint', text: 'Welcome to Garden Heights. This is a pretend visitor checkpoint. Please choose how to check in; never share real names, addresses or private details in a game.', choices: [
+      { text: 'Use a pretend visitor pass' }, { text: 'Ask the host to confirm the visit' },
+    ] }], { checkpoint: { name: 'Gate team', face: '🛡️', voice: { pitch: 1, speed: 1, flavour: 'soft' } } });
+    this.busy = false;
+    if (picks[0] >= 0) {
+      lahoreSave().gardenHeights = true; Save.write(); Audio.sfx('open');
+      toast('✅ Visit confirmed. The gates open. Welcome to Garden Heights!', 'good');
     }
   }
   // 🕊️ scatter seeds: every pigeon in the square swoops down around you
