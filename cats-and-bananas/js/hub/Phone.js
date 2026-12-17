@@ -236,6 +236,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return;
     }
     if (d.careers != null) { close(); openCareers(); return; }
+    if (b.hasAttribute('data-mayor-office')) { close(); openMayorOffice({ onTask: () => game.go('town', { map: 'lahore' }), onCareers: () => openCareers({ hq: 'townhall' }) }); return; }
     if (d.play) { play(gameById(d.play)); return; }
     if (d.go === 'lahore') { go('town', { map: 'lahore' }); return; }
     if (d.go === 'town') { go('town', { map: 'banana' }); return; }
