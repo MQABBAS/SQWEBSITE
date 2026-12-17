@@ -182,6 +182,12 @@ export class HubScene extends Scene {
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#FFE680'; ell(ctx, w * 0.9, h * 0.09, 34, 34); ctx.fill();
     for (let i = 0; i < 5; i++) cloud(ctx, ((i * 300 + t * 10) % (w + 300)) - 150, 34 + (i % 2) * 34, 0.8);
+    if (this.isle === 1) {
+      const px = ((t * 58) % (w + 520)) - 260, py = h * 0.19;
+      ctx.save(); ctx.translate(px, py); ctx.fillStyle = '#FFF8EA'; rr(ctx, -270, -15, 236, 30, 8); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#3A2A1A'; ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Visit Sky Port · worlds & careers', -152, 0);
+      ctx.font = '28px sans-serif'; ctx.fillText('✈️', -8, 0); ctx.restore();
+    }
     if (D.has('rainbow')) {
       ctx.lineWidth = 10;
       ['#FF6B6B', '#FFB35A', '#FFE06B', '#7FD17A', '#6BB8FF', '#B48CFF'].forEach((c, i) => { ctx.strokeStyle = c; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.36, w * 0.36 - i * 10, Math.PI, 0); ctx.stroke(); });
