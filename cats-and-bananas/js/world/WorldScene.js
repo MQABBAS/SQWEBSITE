@@ -47,7 +47,7 @@ import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
-import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS } from './CareerUI.js';
+import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
@@ -370,7 +370,10 @@ export class WorldScene extends Scene {
   async careerSay(npc, door) {
     const st = careerTalk(npc); if (!st) return;
     const def = this.M.people.find(o => o.id === npc); this.busy = true;
-    if (st.say) await Dlg.say([{ who: npc, text: st.say }], { [npc]: { name: def.name, face: def.face, voice: def.voice } });
+    if (st.say) {
+      const picks = await Dlg.say([{ who: npc, text: st.say, choices: st.choices }], { [npc]: { name: def?.name || 'Mayor’s Secretary', face: def?.face || '👩‍💼', voice: def?.voice } });
+      if (st.choices?.length && picks[0] >= 0) { const chosen = st.choices[picks[0]]; securitySettings().travel = chosen.escort; const settings = securitySettings(); settings.followers = Math.max(1, settings.followers); Save.write(); }
+    }
     this.busy = false;
     careerEvent({ type: 'talk', npc });
     const here = careerHere(st.at); if (here && st.at) setTimeout(() => !this.exited && this.careerPlay(st.at, door || this.town.placeById[st.at] && { x: this.town.placeById[st.at].door.x, y: this.town.placeById[st.at].door.y + 34 }), 600);
