@@ -80,7 +80,7 @@ export class InteriorScene extends Scene {
         <button class="btn small" data-a="out" aria-label="Go outside">🚪 Outside</button>
         <span class="pill">${this.room.icon} ${esc(this.room.name)}</span><span class="pill room-zone"></span>
         <span class="grow"></span><span class="pill town-coins">🪙 ${Save.data.coins}</span>
-        <button class="btn small" data-a="help" aria-label="Room controls help">❔ Help</button><button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
+        <button class="btn small" data-a="help" aria-label="Room controls help">❔ Help</button><button class="btn small" data-a="help" aria-label="Help exploring this place">❔ Help</button><button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       <div class="town-quest hidden"></div>
       <div class="joy" aria-label="Walk stick"><div class="joy-knob"></div></div>
@@ -93,10 +93,15 @@ export class InteriorScene extends Scene {
       if (a === 'out') this.leave();
       else if (a === 'phone') openPhone(this.game, { isle: 1 });
       else if (a === 'help') this.roomHelp();
+      else if (a === 'help') this.roomHelp();
       else if (a === 'use') this.use();
       else if (a === 'skip') { Quests.skipWelcome(); Save.data.myWorld.passport = true; toast('🛂 You got the Banana Passport!', 'gold'); }
     });
     UI.show(node);
+  }
+  roomHelp() {
+    const node = el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>🏠 Exploring this place</h2><p>Tap an open spot to walk there, or use the joystick. When you are close to something, tap the action button to talk, play or look around.</p><p>Your location is shown at the top. Use <b>Outside</b> whenever you are ready to return to the city.</p><div class="row"><button class="btn green" data-ok>Got it!</button></div></div></div>`);
+    node.addEventListener('click', e => { if (e.target.closest('[data-ok], [data-x]')) UI.close(node); }); UI.overlay(node);
   }
   roomHelp() {
     const node = el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>🏠 Exploring this place</h2><p>Tap an open spot to walk there, or use the joystick. When you are close to something, tap the action button to talk, play or look around.</p><p>Your location is shown at the top. Use <b>Outside</b> whenever you are ready to return to the city.</p><div class="row"><button class="btn green" data-ok>Got it!</button></div></div></div>`);
