@@ -8,6 +8,7 @@ export const CAREERS = {
   police: { icon: '👮', name: 'Police', ranks: ['Cadet', 'Constable', 'Sergeant', 'Inspector', 'Chief'], open: () => true, hq: 'police', blurb: 'Help people, find lost things and catch the silly Velvet Paw Gang. No weapons ever: a whistle, a net and bubble-cuffs.' },
   detective: { icon: '🕵️', name: 'Detective', ranks: ['Junior Sleuth', 'Detective', 'Senior Detective', 'Master Detective', 'Smartest Detective'], open: s => policeRank(s) >= 1 || (s.solved || 0) >= 3, hq: 'detective', blurb: 'Clues, interviews and puzzles. Who did it, and why?' },
   celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with a friendly human safety team.' },
+  citizen: { icon: '🚗', name: 'Community Driver', ranks: ['Learner', 'Careful Driver', 'Road-Safety Helper'], open: () => true, hq: 'townhall', blurb: 'Explore the city by car, follow signs, yield at crossings and practise safe stops. Calm driving earns trust.' },
   journalist: { icon: '🗞️', name: 'Banana Journalist', ranks: ['Cub Reporter', 'Field Reporter', 'News Presenter', 'Senior Journalist', 'Editor'], open: s => (s.fame || 0) >= 80, hq: 'pressroom', blurb: 'Ask fair questions, check public facts, and tell the whole story kindly.' },
   mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, plan city improvements with your secretary, and choose how your safety team travels.' },
 };
@@ -137,6 +138,10 @@ export const MISSIONS = {
   m_schoolroads: { career: 'mayor', city: 'lahore', title: 'Safer school journeys', icon: '🚸', rank: 1, fame: 25, love: 15, coins: 120,
     steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'Hear a request from families', say: 'Families asked for safer crossings near school. Let’s listen, plan together and make a route everyone can use.' },
       { kind: 'game', scene: 'traffic', data: {}, text: 'Plan a calmer crossing for families', where: 'townhall' }] },
+  c_safejourney: { career: 'citizen', city: 'lahore', title: 'A safer trip across town', icon: '🚗', rank: 0, fame: 15, love: 8, coins: 60,
+    steps: [{ kind: 'talk', npc: 'mangobot', at: 'townhall', text: 'Get your community-driver route from Mayor Mango Bot', say: 'Welcome, Community Driver! Choose a route, watch the signs and give people space at crossings. I’ll keep routine council work moving while you practise.' },
+      { kind: 'game', scene: 'traffic', data: { lesson: 'safe-crossing' }, text: 'Practise letting one road go at a time', where: 'townhall' },
+      { kind: 'talk', npc: 'mangobot', at: 'townhall', text: 'Report back to Mayor Mango Bot and review the safe route', say: 'Great careful driving! Remember: slow down near people, obey signs and pull over somewhere safe when an officer signals. A safe stop is always the right choice.' }] },
   m_kindmessages: { career: 'mayor', city: 'lahore', title: 'Kind messages, safer phones', icon: '📱', rank: 1, fame: 25, love: 15, coins: 120,
     steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'A phone call asks for a public information campaign', say: 'Officer Hina has reported confusing messages going around. We will remind everyone to pause, keep private details private, and ask a trusted grown-up for help.' },
       { kind: 'game', scene: 'sign', data: {}, text: 'Make a friendly public safety sign', where: 'townhall' }] },
@@ -152,7 +157,7 @@ export function canStart(s, mid) {
   return isOpen(s, m.career, m.city) && c.rank >= m.rank && !c.done.includes(mid) && !activeMission(s);
 }
 export const activeMission = s => { careerState(s); for (const [id, c] of Object.entries(s.careers)) if (c.active) return { career: id, ...c.active }; return null; };
-export function start(s, mid) { if (!canStart(s, mid)) return false; s.careers[MISSIONS[mid].career].active = { id: mid, step: 0 }; return true; }
+export function start(s, mid) { if (!canStart(s, mid)) return false; const role = MISSIONS[mid].career; s.previousRole = s.activeRole || null; s.activeRole = role; s.careers[role].active = { id: mid, step: 0 }; return true; }
 export function quit(s) { const a = activeMission(s); if (a) s.careers[a.career].active = null; return !!a; }
 export const currentStep = s => { const a = activeMission(s); return a ? MISSIONS[a.id].steps[a.step] : null; };
 
