@@ -18,7 +18,8 @@ export class RescueScene extends MiniScene {
     this.pops = new Pops();
     this.rescued = 0;
     this.target = { x: 0.28, y: 0.46 };
-    this.heli = { x: 0.12, y: 0.25 };
+    const { w, h } = this.game.view;
+    this.heli = { x: w * 0.12, y: h * 0.25 };
     this.pets = [
       { x: 0.28, y: 0.47, icon: '🐱', roof: '#D78361', saved: false },
       { x: 0.50, y: 0.37, icon: '🐶', roof: '#B77D5B', saved: false },
