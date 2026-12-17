@@ -47,7 +47,7 @@ import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
-import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS } from './CareerUI.js';
+import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, drawOfficialCar, officialCarActive, openCareers, openMayorOffice, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
@@ -320,12 +320,17 @@ export class WorldScene extends Scene {
     Audio.sfx('open'); Platform.haptic('medium');
     const door = { x: p.door.x, y: p.door.y + 34 };
     if (p.locked && !Quests.done(p.locked)) { Audio.sfx('oops'); toast('🚪 Knock knock… nobody is home yet. Maybe after the Welcome to Lahore tour?'); return; }
+    if (p.access === 'gardenHeights' && !lahoreSave().gardenHeights) { Audio.sfx('oops'); toast('🚧 Please check in at the Garden Heights gate first. No personal details needed.'); return; }
     Quests.event({ type: 'enter', door: id });
     this.stampFor(p.kind === 'metro' ? 'metro' : id);
     if (this.M.city && this.careerAt(id, door)) return;
-    if (p.kind === 'hq') { openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return; }
+    if (p.kind === 'hq') {
+      if (id === 'townhall' && (careerSave().careers?.mayor?.rank || 0) >= 1) { openMayorOffice({ onTask: () => { this.renderTracker(); this.setGps('quest'); }, onCareers: () => openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }) }); return; }
+      openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return;
+    }
     switch (p.kind) {
       case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
+      case 'gate': this.checkGardenGate(); break;
       case 'game': this.saveState(door); this.playGame(p.game, p.data); break;
       case 'secret': if (!(lahoreSave().pigeons > 0)) { Audio.sfx('boop'); toast('🪜 A tall old ladder… but where does it go? (Mithu the parrot says: “Follow the pigeons!”)'); break; } this.saveState(door); toast('🕊️ The pigeon with the blue ribbon flutters up the ladder… you follow her!', 'good'); this.game.go('interior', { room: p.room }); break;
       case 'room': this.saveState(door); this.game.go('interior', { room: p.room }); break;
@@ -346,6 +351,25 @@ export class WorldScene extends Scene {
         toast('⛴️ All aboard for Sky Port!');
         this.game.go('airport', { from: 'hub' });
         break;
+    }
+  }
+  async checkGardenGate() {
+    if (this.busy) return;
+    const mayor = (careerSave().careers?.mayor?.rank || 0) >= 1;
+    const officialCar = securitySettings().travel === 'official';
+    if (mayor && officialCar) {
+      lahoreSave().gardenHeights = true; Save.write(); Audio.sfx('chime');
+      toast('🚘 The gates open for the Mayor’s official car. The fictional ceremonial welcome team offers a friendly salute.', 'good');
+      return;
+    }
+    this.busy = true;
+    const picks = await Dlg.say([{ who: 'checkpoint', text: 'Welcome to Garden Heights. This is a pretend visitor checkpoint. Please choose how to check in; never share real names, addresses or private details in a game.', choices: [
+      { text: 'Use a pretend visitor pass' }, { text: 'Ask the host to confirm the visit' },
+    ] }], { checkpoint: { name: 'Gate team', face: '🛡️', voice: { pitch: 1, speed: 1, flavour: 'soft' } } });
+    this.busy = false;
+    if (picks[0] >= 0) {
+      lahoreSave().gardenHeights = true; Save.write(); Audio.sfx('open');
+      toast('✅ Visit confirmed. The gates open. Welcome to Garden Heights!', 'good');
     }
   }
   // 🕊️ scatter seeds: every pigeon in the square swoops down around you
@@ -370,7 +394,10 @@ export class WorldScene extends Scene {
   async careerSay(npc, door) {
     const st = careerTalk(npc); if (!st) return;
     const def = this.M.people.find(o => o.id === npc); this.busy = true;
-    if (st.say) await Dlg.say([{ who: npc, text: st.say }], { [npc]: { name: def.name, face: def.face, voice: def.voice } });
+    if (st.say) {
+      const picks = await Dlg.say([{ who: npc, text: st.say, choices: st.choices }], { [npc]: { name: def?.name || 'Mayor’s Secretary', face: def?.face || '👩‍💼', voice: def?.voice } });
+      if (st.choices?.length && picks[0] >= 0) { const chosen = st.choices[picks[0]]; securitySettings().travel = chosen.escort; const settings = securitySettings(); settings.followers = Math.max(1, settings.followers); Save.write(); }
+    }
     this.busy = false;
     careerEvent({ type: 'talk', npc });
     const here = careerHere(st.at); if (here && st.at) setTimeout(() => !this.exited && this.careerPlay(st.at, door || this.town.placeById[st.at] && { x: this.town.placeById[st.at].door.x, y: this.town.placeById[st.at].door.y + 34 }), 600);
@@ -739,6 +766,7 @@ export class WorldScene extends Scene {
     else {
       if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
       this.guards.forEach((g, i) => { const k = Math.max(0, this.trail.length - 1 - (10 + (i >> 1) * 14)), tp = this.trail[k] || me, side = i % 2 ? 1 : -1; const gx = tp.x + side * (36 + (i >> 1) * 34), gy = tp.y + 6 - (i >> 1) * 14; list.push([gy, () => drawGuard(ctx, g, gx, gy, t, this.me.moving)]); });
+      if (officialCarActive()) { const tp = this.trail[Math.max(0, this.trail.length - 14)] || me; list.push([tp.y + 3, () => drawOfficialCar(ctx, tp.x + 64, tp.y + 5, t)]); }
       list.push([me.y, () => { drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
     }
     list.sort((a, b) => a[0] - b[0]);

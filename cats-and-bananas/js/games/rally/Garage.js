@@ -70,7 +70,7 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
     }).join('');
     const dc = dailyChallenge();
     node.querySelector('.g-daily').innerHTML = `📅 <b>Today:</b> ${dc.done ? '✅ Done! Come back tomorrow' : `drive ${dc.m} m in ${RALLY.worlds.find(w => w.id === dc.world).icon} with the ${vehicleDef(dc.vehicle).icon} for 🪙 ${dc.coins}`}`;
-    node.querySelector('.g-go').disabled = !owns(S.vehicle) || !worldOpen(S.world);
+    node.querySelector('.g-go').disabled = !owns(def.id) || !worldOpen(S.world);
   };
 
   node.addEventListener('click', e => {
@@ -100,9 +100,13 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
       }
     }
     if (a === 'go') {
-      if (!owns(S.vehicle)) { toast('Pick a car you own first!'); return; }
+      const selected = vehicles()[vi];
+      if (!owns(selected.id)) { toast('Choose a car you own, or buy this one first!'); return; }
+      if (!worldOpen(S.world)) { toast('Pick an open world first!'); return; }
+      // Pass the car shown in the preview, so a stale saved selection can never launch another car.
+      S.vehicle = selected.id; Save.write();
       running = false; Audio.sfx('chime'); UI.close(node);
-      onDrive?.({ world: S.world, vehicle: S.vehicle });
+      onDrive?.({ world: S.world, vehicle: selected.id });
       return;
     }
     render();

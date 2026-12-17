@@ -21,7 +21,7 @@ import { VISA, timeLeft } from '../world/Visa.js';
 import { Nav } from './nav.js';
 import { postcardToday, postcardDone } from '../world/PostcardUI.js';
 import { LAHORE_STAMPS } from '../world/data/lahore.js';
-import { careersPhoneHtml, openCareers } from '../world/CareerUI.js';
+import { careersPhoneHtml, openCareers, openMayorOffice } from '../world/CareerUI.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
@@ -81,7 +81,7 @@ export function onVisaEvents(game, events) {
 
 const APPS = [
   ['map', '🗺️', 'Map'], ['games', '🎮', 'Games'], ['news', '🗞️', 'Banana News'], ['passport', '📒', 'Passport'],
-  ['missions', '📋', 'Missions'], ['friends', '👫', 'Friends'], ['wardrobe', '👗', 'Wardrobe'], ['pets', '🐾', 'Pets'],
+  ['missions', '📋', 'Missions'], ['mayor', '🏛️', 'Mayor Office'], ['friends', '👫', 'Friends'], ['wardrobe', '👗', 'Wardrobe'], ['pets', '🐾', 'Pets'],
   ['shop', '🛒', 'Shop'], ['journal', '📖', 'Journal'], ['photos', '📷', 'Photos'], ['settings', '⚙️', 'Settings'], ['parents', '👪', 'Parents'],
 ];
 
@@ -131,8 +131,9 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return `<div class="ph-hello">Hi ${esc(s.hero?.name || '')}! <span>🪙 ${s.coins} · ⭐ ${s.bananaStars || 0}</span></div>
         ${tripCard()}
         ${last ? `<button class="ph-continue" data-play="${last.id}">▶ Keep playing: ${last.icon} ${esc(last.name)}</button>` : ''}
-        <div class="ph-grid">${APPS.map(([id, ic, nm]) => `<button class="ph-app" data-app="${id}"><span>${ic}</span>${nm}</button>`).join('')}</div>`;
+        <div class="ph-grid">${APPS.filter(a => a[0] !== 'mayor' || (Save.data.games?.careers?.careers?.mayor?.rank || 0) >= 1).map(([id, ic, nm]) => `<button class="ph-app" data-app="${id}"><span>${ic}</span>${nm}</button>`).join('')}</div>`;
     },
+    mayor() { return `<div class="mayor-advice"><b>👩‍💼 Samira</b><p>Your city briefing, public camera views, Banana News and current tasks are ready. I’ll help you choose a fair next step.</p></div><button class="ph-continue" data-mayor-office>🏛️ Open the Mayor’s Office</button><p class="ph-note">Use the office computer to choose a public project and the task list to find your next mission.</p>`; },
     map() {
       const w = worldSave();
       return `<p class="ph-note">Banana World has three rings: your home, your islands, and the big world.</p>
@@ -235,6 +236,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return;
     }
     if (d.careers != null) { close(); openCareers(); return; }
+    if (b.hasAttribute('data-mayor-office')) { close(); openMayorOffice({ onTask: () => game.go('town', { map: 'lahore' }), onCareers: () => openCareers({ hq: 'townhall' }) }); return; }
     if (d.play) { play(gameById(d.play)); return; }
     if (d.go === 'lahore') { go('town', { map: 'lahore' }); return; }
     if (d.go === 'town') { go('town', { map: 'banana' }); return; }

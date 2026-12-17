@@ -8,12 +8,14 @@ const OPTIONS = [
   ['sfx', '🔊 Sound effects'],
   ['vibration', '📳 Vibration'],
   ['bigButtons', '🔘 Big buttons'],
+  ['depthView', '🌄 Depth view (2.5D layered map)'],
   ['calmMode', '🌙 Calm mode (slower hunger & thirst, gentler alien)'],
   ['aliens', '👽 Alien invasions (Levels 2–3)'],
 ];
 
 export function applySettings() {
   document.body.classList.toggle('big-buttons', !!Save.data.settings.bigButtons);
+  document.body.classList.toggle('depth-view', !!Save.data.settings.depthView);
   Audio.apply();
 }
 

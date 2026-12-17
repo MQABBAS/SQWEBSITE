@@ -7,8 +7,10 @@
 export const CAREERS = {
   police: { icon: '👮', name: 'Police', ranks: ['Cadet', 'Constable', 'Sergeant', 'Inspector', 'Chief'], open: () => true, hq: 'police', blurb: 'Help people, find lost things and catch the silly Velvet Paw Gang. No weapons ever: a whistle, a net and bubble-cuffs.' },
   detective: { icon: '🕵️', name: 'Detective', ranks: ['Junior Sleuth', 'Detective', 'Senior Detective', 'Master Detective', 'Smartest Detective'], open: s => policeRank(s) >= 1 || (s.solved || 0) >= 3, hq: 'detective', blurb: 'Clues, interviews and puzzles. Who did it, and why?' },
-  celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with bodyguards Bruno 🦍 and Bella 🐻‍❄️.' },
-  mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, then make the city happier, with guards Rocco 🐘 and Nina 🐆.' },
+  celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with a friendly human safety team.' },
+  citizen: { icon: '🚗', name: 'Community Driver', ranks: ['Learner', 'Careful Driver', 'Road-Safety Helper'], open: () => true, hq: 'townhall', blurb: 'Explore the city by car, follow signs, yield at crossings and practise safe stops. Calm driving earns trust.' },
+  journalist: { icon: '🗞️', name: 'Banana Journalist', ranks: ['Cub Reporter', 'Field Reporter', 'News Presenter', 'Senior Journalist', 'Editor'], open: s => (s.fame || 0) >= 80, hq: 'pressroom', blurb: 'Ask fair questions, check public facts, and tell the whole story kindly.' },
+  mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, plan city improvements with your secretary, and choose how your safety team travels.' },
 };
 export const FAME_STAR = 120;        // fame that opens the celebrity career
 export const LOVE_MAYOR = 60;        // city love that lets you stand for mayor
@@ -19,6 +21,10 @@ const policeRank = s => s.careers?.police?.rank || 0;
 // each step has text (shown in the tracker) and optional say (a line when it starts)
 export const MISSIONS = {
   // 👮 police
+  p_community: { career: 'police', city: 'lahore', title: 'A neighbourhood needs help', icon: '🤝', rank: 1, fame: 25, love: 12, coins: 80,
+    steps: [{ kind: 'talk', npc: 'hina', at: 'police', text: 'Officer Hina asks you to help a stretched neighbourhood team', say: 'We have too many calls and not enough time. Help us listen to residents, check what is urgent, and make a fair plan with the Mayor.' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Listen to residents and agree priorities with the Mayor', where: 'townhall' },
+      { kind: 'game', scene: 'votes', data: {}, text: 'Let the community choose the first helpful service', where: 'townhall' }] },
   p_first: { career: 'police', city: 'lahore', title: 'First day at the station', icon: '👮', rank: 0, fame: 10, love: 5, coins: 40,
     steps: [{ kind: 'talk', npc: 'hina', at: 'police', text: 'Report to Officer Hina at the police station 👮', say: 'Welcome to the station, Cadet! Here is your cap and your whistle. No weapons here, ever: we help people. First job: the lost-and-found box is overflowing!' },
       { kind: 'game', scene: 'search', data: { set: 'lostfound' }, text: 'Sort the lost-and-found box', where: 'police' },
@@ -47,6 +53,14 @@ export const MISSIONS = {
       { kind: 'search', data: { set: 'printer' }, text: 'Find the toy printing press in the old storeroom', where: 'food' },
       { kind: 'talk', npc: 'hina', at: 'police', text: 'Report to Officer Hina at the station: case closed!', say: 'Toy money from a toy press! The Velvet Paw Gang are so silly. Great police work!' }] },
   // 🕵️ detective
+  d_councilledger: { career: 'detective', city: 'lahore', title: 'The puzzling festival ledger', icon: '🧾', rank: 0, fame: 25, love: 12, coins: 80,
+    steps: [{ kind: 'talk', npc: 'rehan', at: 'dha_forum', text: 'Auditor Rehan has spotted a mismatch in a public festival ledger', say: 'A total does not match the receipts. No one should be blamed from a guess. Can you compare the public records and help request an independent review?' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Compare the records and ask fair questions', where: 'dha_forum' },
+      { kind: 'talk', npc: 'rehan', at: 'dha_forum', text: 'Share the verified result with Auditor Rehan', say: 'Great work. The review found a bookkeeping mix-up, and the organisers have corrected the public report. Careful questions helped everyone.' }] },
+  d_agentzuzu: { career: 'detective', city: 'lahore', title: 'The public puzzle signal', icon: '🕵️', rank: 0, fame: 20, love: 10, coins: 70,
+    steps: [{ kind: 'talk', npc: 'agentzuzu', at: 'books', text: 'Agent Zuzu left a public puzzle clue at the book bazaar', say: 'A pretend spy puzzle has appeared! Decode the clue from the noticeboard. Remember, good detectives solve puzzles without following or tracking people.' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Compare the clue with public information', where: 'books' },
+      { kind: 'talk', npc: 'agentzuzu', at: 'books', text: 'Tell Agent Zuzu how you solved the puzzle', say: 'Brilliant detective work. You used clues that everyone could see and kept people’s private details safe.' }] },
   d_fountains: { career: 'detective', city: 'lahore', title: 'The Shalimar fountains run dry', icon: '⛲', rank: 0, fame: 25, love: 10, coins: 70,
     steps: [{ kind: 'goto', place: 'shalimar', text: 'The fountains have stopped! Go to Shalimar' },
       { kind: 'game', scene: 'pipes', data: {}, text: 'Follow the old pipes and fix the leak', where: 'shalimar' },
@@ -63,7 +77,20 @@ export const MISSIONS = {
     steps: [{ kind: 'goto', place: 'sheesh', text: 'A riddle note was left in the mirror palace' },
       { kind: 'game', scene: 'mirrors', data: {}, text: 'Bounce the light to read the hidden message', where: 'sheesh' },
       { kind: 'talk', npc: 'dada', at: 'books', text: 'Ask Dada Ji at the book bazaar what “Professor Puzzlepaws” means', say: 'Puzzlepaws! A riddle-maker who leaves puzzles in every great city. You will meet those clues again, young detective…' }] },
+  // 🗞️ Banana Journalist
+  j_first: { career: 'journalist', city: 'lahore', title: 'First day at Banana News', icon: '🗞️', rank: 0, fame: 20, love: 5, coins: 60,
+    steps: [{ kind: 'talk', npc: 'penny', at: 'pressroom', text: 'Meet Penny Peel in the Banana News pressroom', say: 'Welcome to the newsroom! A good reporter checks the facts, asks kindly, and lets people answer. Ready to try your first story?' },
+      { kind: 'interview', data: { case: 'press' }, text: 'Interview a guest and check the details', where: 'pressroom' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Write a clear, kind headline', where: 'pressroom' }] },
+  j_correction: { career: 'journalist', city: 'lahore', title: 'The helpful correction', icon: '✅', rank: 0, fame: 25, love: 8, coins: 70,
+    steps: [{ kind: 'talk', npc: 'beep3', at: 'studio', text: 'BEEP-3 spotted a mistake in yesterday’s story', say: 'One number in my report was wrong. Let’s check the public notice, ask the council host, then publish a clear correction.' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Check the public facts with the council host', where: 'dha_forum' },
+      { kind: 'talk', npc: 'penny', at: 'pressroom', text: 'Give Penny the verified correction', say: 'That is careful reporting. A quick, clear correction helps everyone trust the news.' }] },
   // 🌟 celebrity
+  c_criticreply: { career: 'celebrity', city: 'lahore', title: 'The critic and the camera', icon: '🤖', rank: 0, fame: 25, love: 8, coins: 80,
+    steps: [{ kind: 'talk', npc: 'beep3', at: 'studio', text: 'BEEP-3 has criticised your charity film on Banana News', say: 'Your film was too sugary, says my review! I might be wrong about one fact. How will you reply: kindly, with evidence, and without insulting anyone?' },
+      { kind: 'interview', data: { case: 'press' }, text: 'Give a calm, thoughtful reply on air', where: 'studio' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Make a positive message for the next broadcast', where: 'studio' }] },
   c_news: { career: 'celebrity', city: 'lahore', title: 'Overnight star', icon: '🗞️', rank: 0, fame: 20, love: 5, coins: 60,
     steps: [{ kind: 'goto', place: 'studio', text: 'Banana News wants to interview you! Go to the TV studio' },
       { kind: 'interview', data: { case: 'press' }, text: 'Answer Penny Peel’s questions (be kind, funny or mysterious)', where: 'studio' }] },
@@ -88,8 +115,42 @@ export const MISSIONS = {
   m_market: { career: 'mayor', city: 'lahore', title: 'The night food market', icon: '🏮', rank: 1, fame: 30, love: 15, coins: 100,
     steps: [{ kind: 'goto', place: 'food', text: 'Plan a night market on Food Street' },
       { kind: 'game', scene: 'market', data: {}, text: 'Place the stalls, lights and bins', where: 'food' }] },
+  m_parliament: { career: 'mayor', city: 'lahore', title: 'A call from Parliament', icon: '🏛️', rank: 1, fame: 40, love: 20, coins: 160,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'Your secretary has news from the Prime Minister', say: 'Mayor, the Prime Minister’s office has invited you to a friendly Parliament round-table about Lahore. How would you like to travel?', choices: [
+        { text: 'Take the official black car with the city safety team', escort: 'official' },
+        { text: 'Walk with neighbours and the safety team', escort: 'walking' },
+      ] },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Share your ideas with the Prime Minister’s team', where: 'townhall' },
+      { kind: 'game', scene: 'votes', data: {}, text: 'Let Lahore choose its first improvement', where: 'townhall' }] },
+  m_citybudget: { career: 'mayor', city: 'lahore', title: 'A fair plan for Lahore', icon: '📊', rank: 1, fame: 35, love: 20, coins: 150,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'Your secretary has arranged a council meeting', say: 'The police and community teams are stretched. At the Council Forum, listen to residents, review the public ledger, and decide which services need support first.' },
+      { kind: 'goto', place: 'dha_forum', text: 'Travel to the Garden Heights Council Forum and meet Dr. Amina' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Hear different views and explain your funding priorities', where: 'dha_forum' },
+      { kind: 'game', scene: 'votes', data: {}, text: 'Let the community vote on the first improvement', where: 'dha_forum' }] },
+  m_publicrecords: { career: 'mayor', city: 'lahore', title: 'The missing festival funds', icon: '🧾', rank: 1, fame: 30, love: 18, coins: 130,
+    steps: [{ kind: 'goto', place: 'dha_offices', text: 'Visit the council records office with an auditor' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Compare the public ledger and ask for an independent review', where: 'dha_forum' },
+      { kind: 'talk', npc: 'crinkle', at: 'dha_forum', text: 'Ask fictional Councillor Crinkle about the verified mismatch', say: 'I hid the receipt to look important. That was wrong. The independent review caught it, I’m returning the money, and I’ll help publish the full record.' },
+      { kind: 'talk', npc: 'samira', at: 'townhall', text: 'Report the verified findings to Samira', say: 'Thank you for checking the records carefully. We will publish the findings and let an independent team decide what happened. Everyone deserves a fair hearing.' }] },
+  m_keepyourword: { career: 'mayor', city: 'lahore', title: 'Say it, do it', icon: '🎭', rank: 1, fame: 20, love: 12, coins: 90,
+    steps: [{ kind: 'talk', npc: 'felix', at: 'chowk', text: 'Felix says his actions did not match his promise to keep the square clean', say: 'I asked everyone to keep the Chowk tidy, but I dropped a wrapper myself. I’m sorry. Help me make a friendly reminder and organise a community tidy-up?' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Create a kind reminder everyone can follow', where: 'townhall' }] },
+  m_schoolroads: { career: 'mayor', city: 'lahore', title: 'Safer school journeys', icon: '🚸', rank: 1, fame: 25, love: 15, coins: 120,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'Hear a request from families', say: 'Families asked for safer crossings near school. Let’s listen, plan together and make a route everyone can use.' },
+      { kind: 'game', scene: 'traffic', data: {}, text: 'Plan a calmer crossing for families', where: 'townhall' }] },
+  c_safejourney: { career: 'citizen', city: 'lahore', title: 'A safer trip across town', icon: '🚗', rank: 0, fame: 15, love: 8, coins: 60,
+    steps: [{ kind: 'talk', npc: 'mangobot', at: 'townhall', text: 'Get your community-driver route from Mayor Mango Bot', say: 'Welcome, Community Driver! Choose a route, watch the signs and give people space at crossings. I’ll keep routine council work moving while you practise.' },
+      { kind: 'game', scene: 'traffic', data: { lesson: 'safe-crossing' }, text: 'Practise letting one road go at a time', where: 'townhall' },
+      { kind: 'talk', npc: 'mangobot', at: 'townhall', text: 'Report back to Mayor Mango Bot and review the safe route', say: 'Great careful driving! Remember: slow down near people, obey signs and pull over somewhere safe when an officer signals. A safe stop is always the right choice.' }] },
+  c_rooftoprescue: { career: 'citizen', city: 'lahore', title: 'Rooftop rescue team', icon: '🚁', rank: 0, fame: 20, love: 10, coins: 75,
+    steps: [{ kind: 'talk', npc: 'mangobot', at: 'townhall', text: 'Brief Mayor Mango Bot before the rescue flight', say: 'The community rescue helicopter is ready for a friendly rooftop pickup. Follow the marked route, collect everyone calmly and return to the helipad.' },
+      { kind: 'game', scene: 'helicopter', data: {}, text: 'Fly the calm rooftop rescue route', where: 'rescuepad' },
+      { kind: 'talk', npc: 'mangobot', at: 'townhall', text: 'Report all neighbours safely back to the community desk', say: 'Everyone is safe! The rescue crew thanks you for a careful flight and a gentle landing.' }] },
+  m_kindmessages: { career: 'mayor', city: 'lahore', title: 'Kind messages, safer phones', icon: '📱', rank: 1, fame: 25, love: 15, coins: 120,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'A phone call asks for a public information campaign', say: 'Officer Hina has reported confusing messages going around. We will remind everyone to pause, keep private details private, and ask a trusted grown-up for help.' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Make a friendly public safety sign', where: 'townhall' }] },
 };
-export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m }));
+export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.rank - b.rank);
 
 export function careerState(s) { s.careers ||= {}; for (const id of Object.keys(CAREERS)) s.careers[id] ||= { rank: 0, done: [], active: null }; s.fame ||= 0; s.love ||= {}; return s; }
 export const isOpen = (s, id, city) => CAREERS[id].open(careerState(s), city);
@@ -100,7 +161,7 @@ export function canStart(s, mid) {
   return isOpen(s, m.career, m.city) && c.rank >= m.rank && !c.done.includes(mid) && !activeMission(s);
 }
 export const activeMission = s => { careerState(s); for (const [id, c] of Object.entries(s.careers)) if (c.active) return { career: id, ...c.active }; return null; };
-export function start(s, mid) { if (!canStart(s, mid)) return false; s.careers[MISSIONS[mid].career].active = { id: mid, step: 0 }; return true; }
+export function start(s, mid) { if (!canStart(s, mid)) return false; const role = MISSIONS[mid].career; s.previousRole = s.activeRole || null; s.activeRole = role; s.careers[role].active = { id: mid, step: 0 }; return true; }
 export function quit(s) { const a = activeMission(s); if (a) s.careers[a.career].active = null; return !!a; }
 export const currentStep = s => { const a = activeMission(s); return a ? MISSIONS[a.id].steps[a.step] : null; };
 
