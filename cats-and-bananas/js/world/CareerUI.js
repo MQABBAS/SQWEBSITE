@@ -4,6 +4,7 @@
 // The rules live in Careers.js (pure); this file only shows things and keeps the save.
 import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
+import { Voice } from '../core/Voice.js';
 import { toast } from '../ui/Toast.js';
 import { UI, el, esc } from '../ui/UIManager.js';
 import { Economy } from '../systems/EconomySystem.js';
@@ -236,7 +237,8 @@ export function openMayorOffice({ onTask, onCareers } = {}) {
   }).join('');
   const news = () => {
     const headlines = (s.news || []).slice(-4).reverse();
-    return `<div class="ph-news-top">🍌 <b>BANANA NEWS</b> <small>fictional city bulletin</small></div>${headlines.length ? headlines.map(n => `<div class="ph-story"><span>${n.icon}</span><div><b>${esc(n.head)}</b><small>${esc(n.sub)}</small></div></div>`).join('') : '<div class="ph-story"><span>🎤</span><div><b>Banana News is live</b><small>Penny Peel is reporting on community projects and city events.</small></div></div>'}`;
+    const latest = headlines[0] || { icon: '🎤', head: 'Banana News is live', sub: 'Penny Peel is reporting on community projects and city events.' };
+    return `<div class="ph-news-top">🍌 <b>BANANA NEWS</b> <small>fictional city bulletin</small></div><div class="mayor-camera-view"><span>🎤</span><b>LIVE WITH PENNY PEEL</b><small>${esc(latest.head)} · ${esc(latest.sub)}</small><button class="btn small" data-readnews>▶ Hear the report</button></div>${headlines.length ? headlines.map(n => `<div class="ph-story"><span>${n.icon}</span><div><b>${esc(n.head)}</b><small>${esc(n.sub)}</small></div></div>`).join('') : ''}`;
   };
   const render = () => {
     const tabs = [['overview','🏛️ Briefing'],['cameras','📹 Cameras'],['news','🍌 News'],['computer','💻 Computer'],['tasks','📋 Tasks']];
@@ -256,6 +258,7 @@ export function openMayorOffice({ onTask, onCareers } = {}) {
     if(b.dataset.tab){Audio.sfx('click');tab=b.dataset.tab;refresh();return;}
     if(b.dataset.uniform){openRoleUniform(b.dataset.uniform);return;}
     if(b.dataset.cam){Audio.sfx('click');const cam=PUBLIC_CAMERAS.find(c=>c.id===b.dataset.cam);if(cam){const view=el(`<div class="screen overlay"><div class="panel center"><button class="close-x" data-x aria-label="Close">✕</button><h2>${cam.icon} ${esc(cam.name)}</h2><div class="mayor-camera-view"><span>${cam.icon}</span><b>PUBLIC PLACE VIEW</b><small>${esc(cam.note)}</small></div><p class="ph-note">Fictional illustration · no recording · no private areas</p><button class="btn green" data-ok>Back to office</button></div></div>`);view.addEventListener('click',ev=>{if(ev.target.closest('[data-x], [data-ok]'))UI.close(view);});UI.overlay(view);}return;}
+    if(b.hasAttribute('data-readnews')){const n=(s.news||[]).slice(-1)[0];Voice.say(n ? `${n.head}. ${n.sub}` : 'Hello, this is Penny Peel with Banana News. Today we are reporting on helpful community projects around the city.',{pitch:1.2,speed:1,flavour:'bubbly'});Audio.sfx('click');return;}
     if(b.dataset.priority){s.policyPriority=b.dataset.priority;Save.write();Audio.sfx('chime');toast('✅ Priority saved to the public plan.','good');refresh();return;}
     if(b.hasAttribute('data-careers')){UI.close(node);onCareers?.();return;}
     if(b.hasAttribute('data-task')){Audio.sfx('whoosh');UI.close(node);onTask?.();return;}
