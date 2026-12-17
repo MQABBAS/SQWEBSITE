@@ -30,7 +30,7 @@ export class CricketScene extends MiniScene {
     const lv = this.data.level;
     const n = lv >= 0 && lv < 10 ? lv + 1 : null;
     if (n && (this.data.mission || C.unlocked(this.st.won, n))) this.begin(n);
-    else this.picker(); else this.picker();
+    else this.picker();
   }
   picker() {
     this.phase = 'pick';
