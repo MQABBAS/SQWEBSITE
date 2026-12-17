@@ -96,7 +96,7 @@ export const LAHORE = {
     { id: 'flowers', kind: 'game', game: 'garland', name: 'Flower market', icon: '🌺', cx: 2560, by: 1560, w: 60, h: 30, color: '#FF9F1C', sign: true },
     { id: 'school', kind: 'game', game: 'school', name: 'Ayesha’s school', icon: '🏫', cx: 600, by: 1520, w: 60, h: 30, color: '#BFE3FF', sign: true, locked: 'lahore' },
     { id: 'talent', kind: 'game', game: 'talent', name: 'Community hall (talent night)', icon: '🎤', cx: 2700, by: 1980, w: 60, h: 30, color: '#B57BFF', sign: true },
-    { id: 'funrun', kind: 'game', game: 'funrun', data: { funrun: true }, name: 'Lahore Fun Run start', icon: '🏃', cx: 3420, by: 2050, w: 60, h: 30, color: '#FFD84D', sign: true },
+    { id: 'funrun', kind: 'game', game: 'funpark', name: 'Lahore Fun Park', icon: '🎡', cx: 3420, by: 2050, w: 60, h: 30, color: '#FFD84D', sign: true },
     { id: 'books', kind: 'books', name: 'The old book bazaar', icon: '📚', cx: 2250, by: 1950, w: 60, h: 30, color: '#C9A27A', sign: true },
     { id: 'sheesh', kind: 'game', game: 'mirrors', name: 'Sheesh Mahal (mirror palace)', icon: '✨', cx: 1980, by: 780, w: 60, h: 30, color: '#BFE3FF', sign: true },
     { id: 'elephant', kind: 'story', story: 'elephant', name: 'The Elephant Steps', icon: '🐘', cx: 2450, by: 790, w: 60, h: 30, color: '#E3B27A', sign: true },
