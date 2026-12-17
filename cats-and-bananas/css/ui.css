@@ -713,3 +713,8 @@ p { margin: 6px 0; }
 .hub-flight-plane { display:inline-block; animation:flight-banner 5s ease-in-out infinite; }
 @keyframes flight-banner { 0%,100% { transform:translateX(-2px) rotate(-4deg); } 50% { transform:translateX(9px) rotate(4deg); } }
 @media (max-width:600px) { .mayor-office { width:96vw; max-height:92vh; padding:14px; } .mayor-office-grid,.mayor-camera-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hub-flight-banner { font-size:13px; } }
+
+/* Optional 2.5D depth styling adds foreground layering to the island map. */
+body.depth-view .hub-node { filter: drop-shadow(0 8px 5px rgba(48,66,83,.22)); transform: translate(-50%,-100%); }
+body.depth-view .hub-flight-banner { box-shadow: 0 8px 0 rgba(74,59,42,.18), 0 14px 24px rgba(48,66,83,.12); }
+body.depth-view .hub-bottom { filter: drop-shadow(0 4px 4px rgba(48,66,83,.12)); }
