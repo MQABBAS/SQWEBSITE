@@ -65,6 +65,10 @@ export function drawCharacter(ctx, hero, o = {}) {
   else drawCat(ctx, hero, phase, moving, t, sleeping);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = OUT;
   drawCosmetics(ctx, hero.type, cos, t, sleeping);
+  if (hero.roleUniform) {
+    const badge = { police: '👮', detective: '🔎', celebrity: '⭐', journalist: '🎤', mayor: '🏛️' }[hero.roleUniform];
+    if (badge) { ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.roundRect(17, -51, 20, 20, 5); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(badge, 27, -41); }
+  }
   ctx.restore();
 }
 
