@@ -144,4 +144,14 @@ export const ROOMS_LHR = {
       { id: 'records', x: 1120, art: 'book', icon: '🧾', label: 'Learn about fair record checks', do: 'view', say: 'Public records are checked by trained reviewers. A question is not proof, and everyone gets a fair hearing.' },
     ],
   },
+  justiceCentre: {
+    name: 'Justice & Community Centre', icon: '⚖️', map: 'lahore', door: 'justice', music: 'lahoreIn', style: 'lahore', width: 1800, floor: '#BCC6CC', trim: '#355B78',
+    zones: [{ x: 0, w: 900, name: 'Welcome & support desk', wall: '#EAF1F6' }, { x: 900, w: 900, name: 'Restorative meeting room', wall: '#F2ECE2' }],
+    spots: [
+      { id: 'exit', x: 90, art: 'door', icon: '🚪', label: 'Return to the city', do: 'exit' },
+      { id: 'counsellor', x: 480, art: 'npc', npc: 'counsellor', icon: '💬', label: 'Talk with Counsellor Sana', do: 'talk' },
+      { id: 'support', x: 1120, art: 'sofa', icon: '🫶', label: 'Learn about making amends', do: 'view', say: 'People can repair harm by telling the truth, returning what was taken, apologising, and agreeing on a safe way forward.' },
+      { id: 'visit', x: 1510, art: 'table', icon: '👋', label: 'Family and community visit room', do: 'view', say: 'A calm room for family visits and conversations with trained helpers.' },
+    ],
+  },
 };
