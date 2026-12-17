@@ -8,6 +8,7 @@ export const CAREERS = {
   police: { icon: '👮', name: 'Police', ranks: ['Cadet', 'Constable', 'Sergeant', 'Inspector', 'Chief'], open: () => true, hq: 'police', blurb: 'Help people, find lost things and catch the silly Velvet Paw Gang. No weapons ever: a whistle, a net and bubble-cuffs.' },
   detective: { icon: '🕵️', name: 'Detective', ranks: ['Junior Sleuth', 'Detective', 'Senior Detective', 'Master Detective', 'Smartest Detective'], open: s => policeRank(s) >= 1 || (s.solved || 0) >= 3, hq: 'detective', blurb: 'Clues, interviews and puzzles. Who did it, and why?' },
   celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with a friendly human safety team.' },
+  journalist: { icon: '🗞️', name: 'Banana Journalist', ranks: ['Cub Reporter', 'Field Reporter', 'News Presenter', 'Senior Journalist', 'Editor'], open: s => (s.fame || 0) >= 80, hq: 'pressroom', blurb: 'Ask fair questions, check public facts, and tell the whole story kindly.' },
   mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, plan city improvements with your secretary, and choose how your safety team travels.' },
 };
 export const FAME_STAR = 120;        // fame that opens the celebrity career
@@ -75,6 +76,15 @@ export const MISSIONS = {
     steps: [{ kind: 'goto', place: 'sheesh', text: 'A riddle note was left in the mirror palace' },
       { kind: 'game', scene: 'mirrors', data: {}, text: 'Bounce the light to read the hidden message', where: 'sheesh' },
       { kind: 'talk', npc: 'dada', at: 'books', text: 'Ask Dada Ji at the book bazaar what “Professor Puzzlepaws” means', say: 'Puzzlepaws! A riddle-maker who leaves puzzles in every great city. You will meet those clues again, young detective…' }] },
+  // 🗞️ Banana Journalist
+  j_first: { career: 'journalist', city: 'lahore', title: 'First day at Banana News', icon: '🗞️', rank: 0, fame: 20, love: 5, coins: 60,
+    steps: [{ kind: 'talk', npc: 'penny', at: 'pressroom', text: 'Meet Penny Peel in the Banana News pressroom', say: 'Welcome to the newsroom! A good reporter checks the facts, asks kindly, and lets people answer. Ready to try your first story?' },
+      { kind: 'interview', data: { case: 'press' }, text: 'Interview a guest and check the details', where: 'pressroom' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Write a clear, kind headline', where: 'pressroom' }] },
+  j_correction: { career: 'journalist', city: 'lahore', title: 'The helpful correction', icon: '✅', rank: 0, fame: 25, love: 8, coins: 70,
+    steps: [{ kind: 'talk', npc: 'beep3', at: 'studio', text: 'BEEP-3 spotted a mistake in yesterday’s story', say: 'One number in my report was wrong. Let’s check the public notice, ask the council host, then publish a clear correction.' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Check the public facts with the council host', where: 'dha_forum' },
+      { kind: 'talk', npc: 'penny', at: 'pressroom', text: 'Give Penny the verified correction', say: 'That is careful reporting. A quick, clear correction helps everyone trust the news.' }] },
   // 🌟 celebrity
   c_criticreply: { career: 'celebrity', city: 'lahore', title: 'The critic and the camera', icon: '🤖', rank: 0, fame: 25, love: 8, coins: 80,
     steps: [{ kind: 'talk', npc: 'beep3', at: 'studio', text: 'BEEP-3 has criticised your charity film on Banana News', say: 'Your film was too sugary, says my review! I might be wrong about one fact. How will you reply: kindly, with evidence, and without insulting anyone?' },
