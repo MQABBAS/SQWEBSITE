@@ -16,6 +16,7 @@ export const STATIONS = [
   { id: 'm_anarkali', name: 'Anarkali', urdu: 'انارکلی' },
   { id: 'm_minar', name: 'Minar-e-Pakistan', urdu: 'مینارِ پاکستان' },
   { id: 'm_shalimar', name: 'Shalimar', urdu: 'شالامار' },
+  { id: 'm_dha', name: 'Garden Heights', urdu: 'گارڈن ہائٹس' },
 ];
 const CHATS = [
   { who: '👵', voice: { pitch: 1.25, speed: 0.9, flavour: 'soft' }, say: 'Assalam-o-Alaikum, beta! Going somewhere nice?', opts: [['Wa-Alaikum-Assalam! 😊', 'Such good manners! Here, a sweet for you. 🍬', 'walaikum'], ['Yes, exploring Lahore!', 'Wah! Visit the Shalimar fountains!']] },
@@ -35,7 +36,9 @@ export class MetroScene extends MiniScene {
   pickMenu() {
     const { w, h } = this.game.view;
     const list = STATIONS.map((s, i) => ({ s, i })).filter(o => o.i !== this.at);
-    this.btns = list.map((o, k) => ({ x: w / 2 - list.length * 120 + k * 240 + 10, y: h * 0.42, w: 220, h: 70, label: `🚇 ${o.s.name}`, size: 18, col: '#FFE0C2', fn: () => this.go(o.i) }));
+    const gap = 12, bw = Math.max(120, Math.min(220, (w - 32 - gap * (list.length - 1)) / list.length));
+    const total = list.length * bw + (list.length - 1) * gap, left = (w - total) / 2;
+    this.btns = list.map((o, k) => ({ x: left + k * (bw + gap), y: h * 0.43, w: bw, h: 66, label: `🚇 ${o.s.name}`, size: bw < 160 ? 14 : 17, col: '#FFE0C2', fn: () => this.go(o.i) }));
   }
   go(i) {
     this.to = i; this.btns = []; this.state = 'ride'; this.dist = 0; this.need = Math.abs(i - this.at) * 900;
@@ -114,7 +117,7 @@ export class MetroScene extends MiniScene {
     const mx0 = w / 2 - 200; ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(mx0, h * 0.95); ctx.lineTo(mx0 + 400, h * 0.95); ctx.stroke();
     STATIONS.forEach((s, i) => { const x = mx0 + i * 133; ctx.fillStyle = i === this.at ? '#7FD17A' : i === this.to ? '#FFD84D' : '#fff'; ctx.strokeStyle = OUT; ctx.lineWidth = 2; ell(ctx, x, h * 0.95, 8, 8); ctx.fill(); ctx.stroke(); text(ctx, s.name, x, h * 0.95 - 18, { size: 12, color: '#3A2A1A', stroke: null }); });
     if (this.state === 'ride') { const p = Math.min(1, this.dist / this.need), x = mx0 + (this.at + (this.to - this.at) * p) * 133; text(ctx, '🚇', x, h * 0.95, { size: 18, stroke: null }); }
-    if (this.state === 'pick') text(ctx, 'Where to? 🚇', w / 2, h * 0.34, { size: 28 });
+    if (this.state === 'pick') { text(ctx, 'Choose a destination', w / 2, h * 0.32, { size: 28 }); text(ctx, `${STATIONS[this.at].name} · Tap a station to plan your ride`, w / 2, h * 0.37, { size: 15, color: '#5A6470', stroke: null }); }
     this.drawBtns(ctx, text);
     this.pops.draw(ctx, 1 / 60, text);
   }
