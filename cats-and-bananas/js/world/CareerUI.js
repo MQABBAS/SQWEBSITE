@@ -161,6 +161,70 @@ export function drawGuard(ctx, g, x, y, t, moving) {
   ctx.restore();
 }
 
+// Public-place camera simulator: fixed landmarks only, fictional snapshots, never homes or players.
+const PUBLIC_CAMERAS = [
+  { id: 'chowk', name: 'Old City Chowk', icon: '🕊️', note: 'The square is busy; the pigeons are having a meeting.' },
+  { id: 'anarkali', name: 'Anarkali Bazaar', icon: '🛍️', note: 'Stallholders are setting up for the afternoon.' },
+  { id: 'airport', name: 'Airport arrivals', icon: '✈️', note: 'Travellers are finding their signs and baggage.' },
+  { id: 'canal', name: 'Canal Road crossing', icon: '🚸', note: 'Traffic is moving slowly near the school route.' },
+  { id: 'garden-gate', name: 'Garden Heights gate', icon: '🚧', note: 'The visitor lane is open and the welcome team is ready.' },
+  { id: 'station', name: 'Orange Line station', icon: '🚇', note: 'The next train is arriving. Please keep the walkway clear.' },
+];
+function cameraCards() {
+  return `<p class="ph-note">Illustrated public-place camera previews. They are fictional, not recorded, and do not show homes or individual players.</p>
+    <div class="mayor-camera-grid">${PUBLIC_CAMERAS.map(cam => `<button class="mayor-camera" data-cam="${cam.id}"><span>${cam.icon}</span><b>${esc(cam.name)}</b><small>Open public view</small></button>`).join('')}</div>`;
+}
+export function openPublicCameras() {
+  const node = el(`<div class="screen overlay"><div class="panel mayor-office"><button class="close-x" data-x aria-label="Close">✕</button><h2>📹 Public Place Cameras</h2>${cameraCards()}</div></div>`);
+  node.addEventListener('click', e => {
+    if (e.target.closest('[data-x]')) { UI.close(node); return; }
+    const id = e.target.closest('[data-cam]')?.dataset.cam, cam = PUBLIC_CAMERAS.find(c => c.id === id); if (!cam) return;
+    const view = el(`<div class="screen overlay"><div class="panel center"><button class="close-x" data-x aria-label="Close">✕</button><h2>${cam.icon} ${esc(cam.name)}</h2><div class="mayor-camera-view"><span>${cam.icon}</span><b>PUBLIC PLACE VIEW</b><small>${esc(cam.note)}</small></div><p class="ph-note">Fictional illustration · no recording · no private areas</p><button class="btn green" data-ok>Back to cameras</button></div></div>`);
+    view.addEventListener('click', ev => { if (ev.target.closest('[data-x], [data-ok]')) UI.close(view); }); UI.overlay(view);
+  });
+  UI.overlay(node); return node;
+}
+export function openMayorOffice({ onTask, onCareers } = {}) {
+  const s = careerSave();
+  if ((s.careers?.mayor?.rank || 0) < 1) { toast('🏛️ Complete the friendly election to open the Mayor’s Office.'); return null; }
+  let tab = 'overview';
+  const advice = () => {
+    const a = careerNow();
+    if (a) return `Samira says: “Your next step is ${a.step.text} Let’s listen, check the facts, and help people fairly.”`;
+    return 'Samira says: “Start with the neighbourhood’s most urgent need, hear more than one view, and share your decision clearly.”';
+  };
+  const tasks = () => missionsFor('mayor', 'lahore').map(m => {
+    const st = s.careers.mayor, active = st.active?.id === m.id, done = st.done.includes(m.id);
+    return `<div class="ph-row static"><span>${m.icon}</span><div><b>${esc(m.title)}</b><small>${done ? 'Completed' : active ? 'In progress' : `${m.steps.length} steps · ${m.steps[0].text}`}</small></div><em>${done ? '✅' : active ? '▶' : '📋'}</em></div>`;
+  }).join('');
+  const news = () => {
+    const headlines = (s.news || []).slice(-4).reverse();
+    return `<div class="ph-news-top">🍌 <b>BANANA NEWS</b> <small>fictional city bulletin</small></div>${headlines.length ? headlines.map(n => `<div class="ph-story"><span>${n.icon}</span><div><b>${esc(n.head)}</b><small>${esc(n.sub)}</small></div></div>`).join('') : '<div class="ph-story"><span>🎤</span><div><b>Banana News is live</b><small>Penny Peel is reporting on community projects and city events.</small></div></div>'}`;
+  };
+  const render = () => {
+    const tabs = [['overview','🏛️ Briefing'],['cameras','📹 Cameras'],['news','🍌 News'],['computer','💻 Computer'],['tasks','📋 Tasks']];
+    let page = '';
+    if (tab === 'overview') page = `<div class="mayor-advice"><b>👩‍💼 Samira, your secretary</b><p>${esc(advice())}</p></div><div class="mayor-office-grid"><button class="mayor-office-tile" data-tab="cameras"><span>📹</span><b>Public cameras</b><small>Six public landmarks</small></button><button class="mayor-office-tile" data-tab="news"><span>🍌</span><b>Banana News</b><small>City updates and headlines</small></button><button class="mayor-office-tile" data-tab="computer"><span>💻</span><b>Mayor’s computer</b><small>Public project briefs</small></button><button class="mayor-office-tile" data-tab="tasks"><span>📋</span><b>Important tasks</b><small>Mission progress and next steps</small></button></div><div class="mayor-advice"><b>🎯 Current priority</b><p>${esc(s.policyPriority || 'Choose a public project on the computer, or ask Samira for advice.')}</p></div>`;
+    if (tab === 'cameras') page = cameraCards();
+    if (tab === 'news') page = `${news()}<p class="ph-note">Journalists may ask the Mayor a question in public. Choose a kind, clear answer; corrections are welcome.</p>`;
+    if (tab === 'computer') page = `<div class="mayor-advice"><b>💻 City project briefs</b><p>These are fictional public service summaries, not private minister or citizen files.</p></div><div class="mayor-docs"><button class="ph-row" data-priority="Safer school crossings"><span>🚸</span><div><b>Safer school crossings</b><small>Review routes with families and the police team.</small></div></button><button class="ph-row" data-priority="Cooler streets and trees"><span>🌳</span><div><b>Cooler streets and trees</b><small>Plan shade and water stops with neighbourhoods.</small></div></button><button class="ph-row" data-priority="Police community support"><span>👮</span><div><b>Police community support</b><small>Set fair priorities and give officers time to help.</small></div></button><button class="ph-row" data-priority="Clear public records"><span>🧾</span><div><b>Clear public records</b><small>Publish budgets and invite an independent review.</small></div></button></div><p class="ph-note">Selected: <b>${esc(s.policyPriority || 'No priority chosen')}</b></p>`;
+    if (tab === 'tasks') page = `<div class="mayor-advice"><b>Samira’s advice</b><p>${esc(advice())}</p></div><div class="mayor-task-list">${tasks()}</div><div class="row"><button class="btn green" data-careers>Open mission desk</button>${careerNow() ? '<button class="btn" data-task>Go to current step</button>' : ''}</div>`;
+    return `<div class="panel mayor-office"><button class="close-x" data-x aria-label="Close">✕</button><h2>🏛️ Mayor’s Office</h2><p class="ph-note">City briefing · Public information · Community first</p><div class="mayor-tabs">${tabs.map(([id,label]) => `<button class="btn small ${tab===id?'green':''}" data-tab="${id}">${label}</button>`).join('')}</div><div class="mayor-page">${page}</div><p class="ph-note">🔒 Camera previews are fictional and limited to public landmarks. No home feeds, recordings, or player tracking.</p></div>`;
+  };
+  const node=el(`<div class="screen overlay">${render()}</div>`);
+  const refresh=()=>{node.innerHTML=render();};
+  node.addEventListener('click',e=>{
+    if(e.target.closest('[data-x]')){UI.close(node);return;}
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.tab){tab=b.dataset.tab;refresh();return;}
+    if(b.dataset.cam){const cam=PUBLIC_CAMERAS.find(c=>c.id===b.dataset.cam);if(cam){const view=el(`<div class="screen overlay"><div class="panel center"><button class="close-x" data-x aria-label="Close">✕</button><h2>${cam.icon} ${esc(cam.name)}</h2><div class="mayor-camera-view"><span>${cam.icon}</span><b>PUBLIC PLACE VIEW</b><small>${esc(cam.note)}</small></div><p class="ph-note">Fictional illustration · no recording · no private areas</p><button class="btn green" data-ok>Back to office</button></div></div>`);view.addEventListener('click',ev=>{if(ev.target.closest('[data-x], [data-ok]'))UI.close(view);});UI.overlay(view);}return;}
+    if(b.dataset.priority){s.policyPriority=b.dataset.priority;Save.write();refresh();return;}
+    if(b.hasAttribute('data-careers')){UI.close(node);onCareers?.();return;}
+    if(b.hasAttribute('data-task')){UI.close(node);onTask?.();return;}
+  });
+  UI.overlay(node);return node;
+}
+
 // 🏢 the career desk: at an HQ (hq = 'police' | 'detective' | 'studio' | 'townhall') or from the phone
 export function openCareers({ hq = null, onStart, onClose } = {}) {
   const s = careerSave(), focus = Object.keys(HQ).find(k => HQ[k] === hq), security = securitySettings();
