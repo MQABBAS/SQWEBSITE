@@ -38,9 +38,9 @@ export class MetroScene extends MiniScene {
     const mayorCar = (Save.data?.games?.careers?.careers?.mayor?.rank || 0) >= 1 && Save.data?.games?.careers?.security?.travel === 'official';
     const hasVisitPass = !!lahoreSave().gardenHeights || mayorCar;
     const list = STATIONS.map((s, i) => ({ s, i })).filter(o => o.i !== this.at && (o.s.id !== 'm_dha' || hasVisitPass));
-    const gap = 12, bw = Math.max(120, Math.min(220, (w - 32 - gap * (list.length - 1)) / list.length));
-    const total = list.length * bw + (list.length - 1) * gap, left = (w - total) / 2;
-    this.btns = list.map((o, k) => ({ x: left + k * (bw + gap), y: h * 0.43, w: bw, h: 66, label: `🚇 ${o.s.name}`, size: bw < 160 ? 14 : 17, col: '#FFE0C2', fn: () => this.go(o.i) }));
+    const gap = 12, cols = w < 620 ? 2 : list.length, bw = Math.min(220, (w - 32 - gap * (cols - 1)) / cols);
+    const total = cols * bw + (cols - 1) * gap, left = (w - total) / 2;
+    this.btns = list.map((o, k) => ({ x: left + (k % cols) * (bw + gap), y: h * 0.41 + Math.floor(k / cols) * 76, w: bw, h: 66, label: `🚇 ${o.s.name}`, size: bw < 160 ? 13 : 17, col: '#FFE0C2', fn: () => this.go(o.i) }));
   }
   go(i) {
     this.to = i; this.btns = []; this.state = 'ride'; this.dist = 0; this.need = Math.abs(i - this.at) * 900;
