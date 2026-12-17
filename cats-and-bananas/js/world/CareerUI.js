@@ -200,8 +200,8 @@ const ROLE_UNIFORMS = {
 export function openRoleUniform(role = 'mayor') {
   const preset = ROLE_UNIFORMS[role]; if (!preset) return null;
   if (Save.data.hero?.type !== 'person') {
-    const node=el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>👔 Role outfit</h2><p>These uniform styles are for person characters. You can choose a person in the 📱 Phone → Character Studio; your pet character can keep its own look.</p><button class="btn green" data-ok>Got it</button></div></div>`);
-    node.addEventListener('click',e=>{if(e.target.closest('[data-x],[data-ok]'))UI.close(node);});UI.overlay(node);return node;
+    const node=el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>🎖️ Career badge</h2><p>Your pet keeps its own look and can wear a small role badge. Person characters can choose the full uniform outfit.</p><div class="row"><button class="btn green" data-badge>Wear ${CAREERS[role].icon} badge</button><button class="btn ghost" data-remove>Remove badge</button></div></div></div>`);
+    node.addEventListener('click',e=>{if(e.target.closest('[data-x]')){UI.close(node);return;}if(e.target.closest('[data-badge]')){Save.data.hero.roleUniform=role;Save.write();Audio.sfx('chime');toast('🎖️ Career badge equipped!','good');UI.close(node);}if(e.target.closest('[data-remove]')){delete Save.data.hero.roleUniform;Save.write();UI.close(node);}});UI.overlay(node);return node;
   }
   const s=careerSave(), uniforms=s.uniforms ||= {};
   const node=el(`<div class="screen overlay"><div class="panel"><button class="close-x" data-x aria-label="Close">✕</button><h2>${CAREERS[role].icon} Choose your ${esc(CAREERS[role].name)} outfit</h2><p>Pick a role look for your person character. Hair, skin tone and identity stay yours.</p><div class="row wrap"><button class="btn green" data-wear>${esc(preset.name)}</button><button class="btn ghost" data-everyday>Restore everyday look</button></div></div></div>`);
@@ -211,10 +211,10 @@ export function openRoleUniform(role = 'mayor') {
       if(!uniforms.original)uniforms.original={colors:{...Save.data.hero.colors},look:{...(Save.data.hero.look||{})}};
       Save.data.hero.colors={...Save.data.hero.colors,...preset.colors};
       Save.data.hero.look={...Save.data.hero.look,...preset.look};
-      uniforms.active=role; Save.write(); Audio.sfx('chime'); toast(`👔 ${CAREERS[role].name} outfit ready!`,'good'); UI.close(node); return;
+      uniforms.active=role; Save.data.hero.roleUniform=role; Save.write(); Audio.sfx('chime'); toast(`👔 ${CAREERS[role].name} outfit ready!`,'good'); UI.close(node); return;
     }
     if(e.target.closest('[data-everyday]')){
-      if(uniforms.original){Save.data.hero.colors={...uniforms.original.colors};Save.data.hero.look={...uniforms.original.look};delete uniforms.active;Save.write();}
+      if(uniforms.original){Save.data.hero.colors={...uniforms.original.colors};Save.data.hero.look={...uniforms.original.look};delete uniforms.active;}delete Save.data.hero.roleUniform;Save.write();
       Audio.sfx('boop');UI.close(node);
     }
   });
