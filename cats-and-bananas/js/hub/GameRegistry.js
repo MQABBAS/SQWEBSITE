@@ -24,6 +24,8 @@ export const GAMES = [
     blurb: 'Replay the story minigames and beat your best scores. New cabinets open as you play the story.', board: null },
   { id: 'doodle', place: "🏠 My Home · art studio", name: 'Doodle Lab', icon: '🎨', scene: 'doodle', players: [1, 1], free: 'part', color: '#FFE08A',
     blurb: 'Draw a car and drive it. Draw a hat and wear it.', freeText: 'Draw for free', board: null },
+  { id: 'meowmix', place: '🏠 My Home · music corner', name: 'Meow Melody Mixer', icon: '🎵', scene: 'meowmix', players: [1, 1], free: true, color: '#B79CFF',
+    blurb: 'Make a happy song with a cat, a banana, a puppy and a unicorn. Save your music on this device.', freeText: 'Free', board: null },
   // 🌴 Sunny Isle (across the bridge)
   { id: 'garden', place: "🏠 My Home · garden", name: 'Banana Garden', icon: '🌱', scene: 'garden', players: [1, 1], free: true, color: '#9BE36B', isle: 2,
     blurb: 'Plant magic seeds and watch them grow, even while you are away. Rain, snow and rainbows make Wet, Frozen, Golden and Rainbow fruit!', board: 'cab.garden.sale' },

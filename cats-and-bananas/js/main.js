@@ -37,6 +37,7 @@ import { HangarScene } from './games/airport/HangarScene.js';
 import { FlyScene } from './games/airport/FlyScene.js';
 import { TowerScene } from './games/airport/TowerScene.js';
 import { ObbyScene } from './games/obby/ObbyScene.js';
+import { MelodyScene } from './games/melody/MelodyScene.js';
 import { WorldScene } from './world/WorldScene.js';
 import { InteriorScene } from './world/InteriorScene.js';
 import { StudioScene } from './scenes/StudioScene.js';
@@ -106,6 +107,7 @@ async function start() {
     garden: GardenScene,
     bridge: BridgeScene,
     guess: GuessScene,
+    meowmix: MelodyScene,
     airport: AirportScene,
     hangar: HangarScene,
     fly: FlyScene,
