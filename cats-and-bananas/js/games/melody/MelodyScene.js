@@ -57,7 +57,7 @@ export class MelodyScene {
     const rows = TRACKS.map((track, r) => `
       <div style="display:grid;grid-template-columns:minmax(112px,1.3fr) repeat(8,minmax(30px,1fr));gap:5px;align-items:center;margin:8px 0">
         <b style="text-align:left;color:#4A3B2A;font-size:clamp(12px,2vw,17px)">${track.icon} ${esc(track.name)}</b>
-        ${this.song[r].map((on, c) => `<button type="button" data-cell="${r},${c}" aria-label="${esc(track.name)}, beat ${c + 1}, ${on ? 'on' : 'off'}" aria-pressed="${on}" style="height:clamp(34px,7vh,52px);border:3px solid #4A3B2A;border-radius:12px;background:${on ? track.color : '#FFF9EA'};box-shadow:0 3px 0 #D6C9AA;font-size:20px;cursor:pointer">${on ? track.icon : '·'}</button>`).join('')}
+        ${this.song[r].map((on, c) => `<button type="button" data-cell="${r},${c}" data-step="${c}" aria-label="${esc(track.name)}, beat ${c + 1}, ${on ? 'on' : 'off'}" aria-pressed="${on}" style="height:clamp(34px,7vh,52px);border:3px solid #4A3B2A;border-radius:12px;background:${on ? track.color : '#FFF9EA'};box-shadow:0 3px 0 #D6C9AA;font-size:20px;cursor:pointer">${on ? track.icon : '·'}</button>`).join('')}
       </div>`).join('');
 
     this.node = el(`<div class="screen overlay"><section class="panel center" style="width:min(760px,96vw);max-height:92vh;overflow:auto;padding:clamp(14px,3vw,28px)">
@@ -99,6 +99,20 @@ export class MelodyScene {
       }
     });
     UI.show(this.node);
+    this.syncPlayhead();
+  }
+
+  syncPlayhead() {
+    if (!this.node) return;
+    for (const button of this.node.querySelectorAll("[data-step]")) {
+      const active = this.playing && Number(button.dataset.step) === this.step;
+      button.style.outline = active ? "4px solid #4A3B2A" : "none";
+      button.style.transform = active ? "translateY(-3px) scale(1.04)" : "";
+    }
+    const live = this.node.querySelector("[aria-live]");
+    if (live) live.textContent = this.playing ? `Now playing beat ${this.step + 1} of 8` : "Your song is yours to change whenever you like.";
+    const play = this.node.querySelector("[data-a=play]");
+    if (play) play.textContent = this.playing ? "⏹ Stop" : "▶ Listen";
   }
 
   togglePlay() {
@@ -111,7 +125,7 @@ export class MelodyScene {
 
   playBeat() {
     for (let r = 0; r < TRACKS.length; r++) if (this.song[r][this.step]) Audio.sfx(TRACKS[r].sound);
-    this.render();
+    this.syncPlayhead();
   }
 
   update(dt) {
