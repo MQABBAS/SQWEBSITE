@@ -166,6 +166,41 @@ export function drawPlace(ctx, p, t, town) {
       if (p.id === 'ferry') ferryBoat(ctx, 0, 110, t);
       break;
     }
+    default: {
+      // A complete façade for every mapped room, office, station and checkpoint.
+      const bw = Math.max(100, p.w || 180), bh = Math.max(78, p.tall || p.h || 120);
+      const civic = ['hq', 'gate', 'metro'].includes(p.kind);
+      const wall = p.color || '#D8E1E8', trim = p.kind === 'hq' ? '#355B78' : p.kind === 'gate' ? '#D59C43' : '#60758A';
+      box(-bw / 2, -bh, bw, bh, wall, 8);
+      box(-bw / 2 - 10, -bh, bw + 20, 16, trim, 5);
+      box(-bw / 2 - 5, -12, bw + 10, 12, shade(wall, -0.12), 3);
+      const floors = Math.max(1, Math.min(5, Math.floor(bh / 66)));
+      const cols = Math.max(2, Math.min(8, Math.floor(bw / 62)));
+      for (let row = 0; row < floors; row++) for (let col = 0; col < cols; col++) {
+        const wx = -bw / 2 + (col + 0.5) * bw / cols - 13, wy = -bh + 34 + row * (bh - 64) / floors;
+        win(wx, wy, Math.min(26, bw / cols - 12), 24);
+      }
+      // Clear front entrance and name plate keep large buildings readable at a glance.
+      door(civic ? '#4D6880' : '#8C5E3A', Math.min(42, bw * 0.18), Math.min(58, bh * 0.3));
+      box(-Math.min(105, bw * 0.32), -bh + 4, Math.min(210, bw * 0.64), 25, '#FFF8EA', 5);
+      ctx.fillStyle = OUT; ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(p.name || p.icon || 'Welcome').slice(0, 20), 0, -bh + 17);
+      if (p.id === 'airport') {
+        box(bw * 0.28, -bh - 64, 46, 64, '#DCEAF4', 5);
+        win(bw * 0.28 + 9, -bh - 54, 28, 20); win(bw * 0.28 + 9, -bh - 26, 28, 16);
+        box(-bw / 2 - 14, -bh + 20, bw + 28, 10, '#5BC0FF', 4);
+        ctx.font = '32px sans-serif'; ctx.fillText('✈️', 0, -bh - 20);
+      } else if (p.id === 'police' || p.id === 'detective') {
+        ctx.font = '28px sans-serif'; ctx.fillText(p.id === 'police' ? '👮' : '🕵️', 0, -bh - 24);
+      } else if (p.kind === 'gate') {
+        ctx.strokeStyle = '#D54C4C'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(-bw * 0.45, -8); ctx.lineTo(-bw * 0.08, -64); ctx.moveTo(bw * 0.45, -8); ctx.lineTo(bw * 0.08, -64); ctx.stroke();
+        ctx.font = '24px sans-serif'; ctx.fillText('🛡️', 0, -bh - 18);
+      } else if (civic) {
+        ctx.font = '26px sans-serif'; ctx.fillText(p.icon || '🏛️', 0, -bh - 20);
+      }
+      break;
+    }
   }
   ctx.restore();
 }
