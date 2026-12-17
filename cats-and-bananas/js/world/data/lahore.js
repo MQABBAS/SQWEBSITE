@@ -114,6 +114,7 @@ export const LAHORE = {
     { id: 'dha_offices', kind: 'room', room: 'councilOffice', name: 'Council Offices', icon: '🏢', cx: 6200, by: 980, w: 380, h: 210, tall: 280, color: '#BFD3F0', access: 'gardenHeights' },
     { id: 'm_dha', kind: 'metro', name: 'Garden Heights Station', icon: '🚇', cx: 6440, by: 2190, w: 170, h: 90, color: '#FF8A3D', access: 'gardenHeights' },
     { id: 'haveli', kind: 'room', room: 'myHaveli', name: 'Your haveli room', icon: '🏠', cx: 1450, by: 1100, w: 60, h: 30, color: '#E9B98C', sign: true },
+    { id: 'gardenMarket', kind: 'shop', shop: 'bangles', name: 'Garden Arcade', icon: '🏬', cx: 5900, by: 2350, w: 270, h: 150, tall: 210, color: '#F2D8B8', access: 'gardenHeights' },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
   // spots people walk to (no door). r = how big the spot is.
@@ -179,6 +180,7 @@ export const LAHORE = {
 // 👫 Lahoris. look = how they're drawn. day = where they are each hour.
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 export const PEOPLE_LHR = [
+  { id: 'mangobot', name: 'Mayor Mango Bot', face: '🤖', look: P('#E0AC69', '#F0A52B', '#40546A', '#33475B', { size: 'grown', outfit: 'suit', glasses: true }), voice: { pitch: 1.15, speed: 1.0, flavour: 'bubbly' }, day: [[0, 'home'], [7, 'townhall'], [19, 'townhall']] },
   { id: 'felix', name: 'Felix, the flip-flop campaigner', face: '🎭', look: P('#C68642', '#E25C5C', '#2E2A33', '#5B4B61', { size: 'grown', outfit: 'kameez' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'bubbly' }, day: [[0, 'home'], [8, 'chowk'], [18, 'home']] },
   { id: 'whiskers', name: 'Mr Whiskers (learning to make amends)', face: '🐱', look: P('#C68642', '#6C4B78', '#2E2A33', '#3E3547', { size: 'grown', outfit: 'kameez' }), voice: { pitch: 0.85, speed: 1.0, flavour: 'deep' }, day: [[0, 'home'], [8, 'bazaar'], [18, 'home']] },
   { id: 'agentzuzu', name: 'Agent Zuzu, puzzle spy', face: '🕵️‍♀️', look: P('#E0AC69', '#416B7A', '#2E2A33', '#293F50', { size: 'grown', outfit: 'suit' }), voice: { pitch: 1.15, speed: 1.1, flavour: 'soft' }, day: [[0, 'home'], [9, 'books'], [18, 'home']] },
@@ -233,6 +235,7 @@ export const PEOPLE_LHR = [
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
 export const TALKS_LHR = {
+  mangobot: { start: 'a', nodes: { a: { text: 'I am Mayor Mango Bot. While you explore another career, I keep routine public-service reminders moving. When you switch roles, the outgoing team hands over and your new career starts with a fresh mission.', end: true } } },
   felix: { start: 'a', nodes: { a: { text: 'I gave a big speech about keeping the Chowk clean, then dropped my own wrapper. That was hypocritical. I’m sorry, and I’ll help with the tidy-up and keep my promise this time.', end: true } } },
   whiskers: { start: 'a', nodes: { a: { text: 'I took a box of festival ribbons because I thought no one needed it. That was wrong. I returned it, apologised, and now I help the stall keep track of its supplies.', end: true } } },
   agentzuzu: { start: 'a', nodes: { a: { text: 'Agent Zuzu here! My spy work is pretend puzzle-solving. I never follow people or collect private information. Can you crack my public clue?', end: true } } },
