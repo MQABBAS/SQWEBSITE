@@ -115,6 +115,7 @@ export const LAHORE = {
     { id: 'm_dha', kind: 'metro', name: 'Garden Heights Station', icon: '🚇', cx: 6440, by: 2190, w: 170, h: 90, color: '#FF8A3D', access: 'gardenHeights' },
     { id: 'haveli', kind: 'room', room: 'myHaveli', name: 'Your haveli room', icon: '🏠', cx: 1450, by: 1100, w: 60, h: 30, color: '#E9B98C', sign: true },
     { id: 'gardenMarket', kind: 'shop', shop: 'bangles', name: 'Garden Arcade', icon: '🏬', cx: 5900, by: 2350, w: 270, h: 150, tall: 210, color: '#F2D8B8', access: 'gardenHeights' },
+    { id: 'rescuepad', kind: 'game', game: 'helicopter', name: 'Community Rescue Helipad', icon: '🚁', cx: 3680, by: 1150, w: 72, h: 34, color: '#CFE8F3', sign: true },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
   ],
   // spots people walk to (no door). r = how big the spot is.
