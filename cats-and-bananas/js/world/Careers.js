@@ -88,6 +88,19 @@ export const MISSIONS = {
   m_market: { career: 'mayor', city: 'lahore', title: 'The night food market', icon: '🏮', rank: 1, fame: 30, love: 15, coins: 100,
     steps: [{ kind: 'goto', place: 'food', text: 'Plan a night market on Food Street' },
       { kind: 'game', scene: 'market', data: {}, text: 'Place the stalls, lights and bins', where: 'food' }] },
+  m_parliament: { career: 'mayor', city: 'lahore', title: 'A call from Parliament', icon: '🏛️', rank: 1, fame: 40, love: 20, coins: 160,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'Your secretary has news from the Prime Minister', say: 'Mayor, the Prime Minister’s office has invited you to a friendly Parliament round-table about Lahore. How would you like to travel?', choices: [
+        { text: 'Take the official black car with the city safety team', escort: 'official' },
+        { text: 'Walk with neighbours and the safety team', escort: 'walking' },
+      ] },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Share your ideas with the Prime Minister’s team', where: 'townhall' },
+      { kind: 'game', scene: 'votes', data: {}, text: 'Let Lahore choose its first improvement', where: 'townhall' }] },
+  m_schoolroads: { career: 'mayor', city: 'lahore', title: 'Safer school journeys', icon: '🚸', rank: 1, fame: 25, love: 15, coins: 120,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'Hear a request from families', say: 'Families asked for safer crossings near school. Let’s listen, plan together and make a route everyone can use.' },
+      { kind: 'game', scene: 'traffic', data: {}, text: 'Plan a calmer crossing for families', where: 'townhall' }] },
+  m_kindmessages: { career: 'mayor', city: 'lahore', title: 'Kind messages, safer phones', icon: '📱', rank: 1, fame: 25, love: 15, coins: 120,
+    steps: [{ kind: 'talk', npc: 'samira', at: 'townhall', text: 'A phone call asks for a public information campaign', say: 'Officer Hina has reported confusing messages going around. We will remind everyone to pause, keep private details private, and ask a trusted grown-up for help.' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Make a friendly public safety sign', where: 'townhall' }] },
 };
 export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m }));
 
