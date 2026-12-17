@@ -29,24 +29,29 @@ export class CricketScene extends MiniScene {
     this.hud.insertAdjacentHTML('beforeend', `<div class="ck-types hidden">${Object.entries(C.TYPES).map(([id, T]) => `<button class="btn" data-a="type" data-t="${id}">${T.icon} ${T.name}</button>`).join('')}</div>`);
     const lv = this.data.level;
     const n = lv >= 0 && lv < 10 ? lv + 1 : null;
-    if (n && (this.data.mission || C.unlocked(this.st.won, n))) this.begin(n);   // a career mission plays its match straight away else this.picker();
+    if (n && (this.data.mission || C.unlocked(this.st.won, n))) this.begin(n);
+    else this.picker(); else this.picker();
   }
   picker() {
     this.phase = 'pick';
     const node = el(`<div class="screen overlay"><div class="panel has-close ck-pick"><button class="close-x" aria-label="Close">✕</button>
       <h2>🏏 Banana Cricket</h2><p class="muted">You play for the <b>Walled City Wonders</b>! Win a level to open the next one.</p>
+      <div class="row ck-practice"><button class="btn" data-practice="bat">🏏 Batting practice</button><button class="btn" data-practice="bowl">🎯 Bowling practice</button></div>
+      <p class="muted center">Practice either role, or choose a level below.</p>
       <div class="ck-levels">${C.LEVELS.map(L => { const open = C.unlocked(this.st.won, L.n), b = this.st.best[L.n] || 0; return `<button class="ck-lv ${open ? '' : 'locked'} ${L.ground}" data-n="${L.n}" ${open ? '' : 'disabled'}><span>${C.GROUNDS[L.ground].icon}</span><b>${L.n}. ${esc(L.title)}</b><small>${open ? '⭐'.repeat(b) + '☆'.repeat(3 - b) : '🔒'}</small></button>`; }).join('')}</div></div></div>`);
     node.addEventListener('click', e => {
       if (e.target.closest('.close-x')) { UI.close(node); return this.back(); }
+      const practice = e.target.closest('[data-practice]')?.dataset.practice;
+      if (practice === 'bat' || practice === 'bowl') { UI.close(node); this.begin(practice === 'bat' ? 1 : 3, practice); return; }
       const n = +e.target.closest('[data-n]')?.dataset.n; if (!n) return;
       UI.close(node); this.begin(n);
     });
     UI.overlay(node);
   }
-  begin(n) {
-    this.n = n; this.L = C.levelFor(n, this.mode); this.G = C.GROUNDS[this.L.ground];
+  begin(n, practice = null) {
+    this.n = n; this.practice = practice; this.L = C.levelFor(n, this.mode); this.G = C.GROUNDS[this.L.ground];
     this.them = C.TEAMS[this.L.vs]; this.themLook = player(TEAM_COL[this.L.vs]);
-    this.phases = [this.L.bat && 'bat', this.L.bowl && 'bowl'].filter(Boolean);
+    this.phases = practice ? [practice] : [this.L.bat && 'bat', this.L.bowl && 'bowl'].filter(Boolean);
     this.bat = null; this.bowled = null;
     this.title = `Level ${n}: ${this.L.title}`;
     const goal = { score: `Score ${this.L.goal.runs} runs`, fours: `Hit ${this.L.goal.n} four${this.L.goal.n > 1 ? 's' : ''}`, sixes: `Hit ${this.L.goal.n} sixes`, defend: `Stop them scoring ${this.L.goal.runs}`, match: 'Bat, then bowl: score more than them!' }[this.L.goal.type];
@@ -160,16 +165,17 @@ export class CricketScene extends MiniScene {
     this.phase = 'end';
     const r = C.result(this.L, this.bat, this.bowled);
     const st = this.st;
-    if (r.won) { st.best[this.n] = Math.max(st.best[this.n] || 0, r.stars); if (!st.won.includes(this.n)) st.won.push(this.n); }
+    if (!this.practice && r.won) { st.best[this.n] = Math.max(st.best[this.n] || 0, r.stars); if (!st.won.includes(this.n)) st.won.push(this.n); }
     Save.write();
-    Quests.event({ type: 'game', id: 'cricket' });
-    if (r.won && st.won.length >= 3) Quests.event({ type: 'game', id: 'cricket3' });
-    if (r.won && this.n === 10) { Quests.event({ type: 'game', id: 'cricket10' }); setTimeout(() => toast('🗞️ Banana News: “LOCAL STAR WINS LAHORE CUP!” 🏆', 'gold'), 1200); }
+    if (!this.practice) Quests.event({ type: 'game', id: 'cricket' });
+    if (!this.practice && r.won && st.won.length >= 3) Quests.event({ type: 'game', id: 'cricket3' });
+    if (!this.practice && r.won && this.n === 10) { Quests.event({ type: 'game', id: 'cricket10' }); setTimeout(() => toast('🗞️ Banana News: “LOCAL STAR WINS LAHORE CUP!” 🏆', 'gold'), 1200); }
     const lines = [];
     if (this.bat) lines.push(`🏏 You scored ${this.bat.runs}/${this.bat.wkts} (${this.bat.fours} fours, ${this.bat.sixes} sixes)`);
     if (this.bowled) lines.push(`🎯 ${this.them} scored ${this.bowled.runs}/${this.bowled.wkts}`);
-    lines.push(r.won ? (this.n === 10 ? '🏆 The Lahore Cup is yours! It goes on your hotel trophy shelf.' : this.n < 10 ? `Level ${this.n + 1} is open!` : '') : r.tie ? 'A tie! So close. Try again!' : 'Not this time. Shabash for trying: play again!');
-    this.finish({ stars: r.won ? r.stars : 0, coins: r.won ? 10 + r.stars * 5 + (this.n === 10 ? 50 : 0) : 3, title: r.won ? (this.n === 10 ? '🏆 CHAMPIONS!' : '🏏 You won!') : r.tie ? '🤝 A tie!' : '🏏 Good game!', lines,
+    lines.push(this.practice ? (r.won ? `Great ${this.practice === 'bat' ? 'batting' : 'bowling'}! You can try the other role whenever you like.` : 'Nice practice! Every ball helps you improve. Give it another go!')
+      : r.won ? (this.n === 10 ? '🏆 The Lahore Cup is yours! It goes on your hotel trophy shelf.' : this.n < 10 ? `Level ${this.n + 1} is open!` : '') : r.tie ? 'A tie! So close. Try again!' : 'Not this time. Shabash for trying: play again!');
+    this.finish({ stars: this.practice || !r.won ? 0 : r.stars, coins: this.practice ? 0 : r.won ? 10 + r.stars * 5 + (this.n === 10 ? 50 : 0) : 3, title: this.practice ? '🏏 Practice complete!' : r.won ? (this.n === 10 ? '🏆 CHAMPIONS!' : '🏏 You won!') : r.tie ? '🤝 A tie!' : '🏏 Good game!', lines,
       extra: '<p><button class="btn small ghost" data-lv>📋 All levels</button></p>' });
     const panel = document.querySelector('.lh-done [data-lv]');
     if (panel) panel.onclick = () => { UI.close(panel.closest('.overlay')); this.done = false; this.picker(); };
