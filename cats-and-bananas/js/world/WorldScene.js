@@ -47,7 +47,7 @@ import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
-import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, drawOfficialCar, officialCarActive, openCareers, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
+import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, drawOfficialCar, officialCarActive, openCareers, openMayorOffice, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
@@ -324,7 +324,10 @@ export class WorldScene extends Scene {
     Quests.event({ type: 'enter', door: id });
     this.stampFor(p.kind === 'metro' ? 'metro' : id);
     if (this.M.city && this.careerAt(id, door)) return;
-    if (p.kind === 'hq') { openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return; }
+    if (p.kind === 'hq') {
+      if (id === 'townhall' && (careerSave().careers?.mayor?.rank || 0) >= 1) { openMayorOffice({ onTask: () => { this.renderTracker(); this.setGps('quest'); }, onCareers: () => openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }) }); return; }
+      openCareers({ hq: id, onStart: () => { this.renderTracker(); this.careerAt(id, door); } }); return;
+    }
     switch (p.kind) {
       case 'metro': this.saveState(door); this.game.go('metro', { from: id }); break;
       case 'gate': this.checkGardenGate(); break;
