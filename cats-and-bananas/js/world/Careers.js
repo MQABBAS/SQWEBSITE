@@ -47,6 +47,10 @@ export const MISSIONS = {
       { kind: 'search', data: { set: 'printer' }, text: 'Find the toy printing press in the old storeroom', where: 'food' },
       { kind: 'talk', npc: 'hina', at: 'police', text: 'Report to Officer Hina at the station: case closed!', say: 'Toy money from a toy press! The Velvet Paw Gang are so silly. Great police work!' }] },
   // 🕵️ detective
+  d_councilledger: { career: 'detective', city: 'lahore', title: 'The puzzling festival ledger', icon: '🧾', rank: 0, fame: 25, love: 12, coins: 80,
+    steps: [{ kind: 'talk', npc: 'rehan', at: 'dha_forum', text: 'Auditor Rehan has spotted a mismatch in a public festival ledger', say: 'A total does not match the receipts. No one should be blamed from a guess. Can you compare the public records and help request an independent review?' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Compare the records and ask fair questions', where: 'dha_forum' },
+      { kind: 'talk', npc: 'rehan', at: 'dha_forum', text: 'Share the verified result with Auditor Rehan', say: 'Great work. The review found a bookkeeping mix-up, and the organisers have corrected the public report. Careful questions helped everyone.' }] },
   d_fountains: { career: 'detective', city: 'lahore', title: 'The Shalimar fountains run dry', icon: '⛲', rank: 0, fame: 25, love: 10, coins: 70,
     steps: [{ kind: 'goto', place: 'shalimar', text: 'The fountains have stopped! Go to Shalimar' },
       { kind: 'game', scene: 'pipes', data: {}, text: 'Follow the old pipes and fix the leak', where: 'shalimar' },
