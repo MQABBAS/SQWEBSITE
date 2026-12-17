@@ -47,7 +47,7 @@ import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
 import { LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
-import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
+import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, drawOfficialCar, officialCarActive, openCareers, PLAY_KINDS, careerSave, securitySettings } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
@@ -763,6 +763,7 @@ export class WorldScene extends Scene {
     else {
       if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
       this.guards.forEach((g, i) => { const k = Math.max(0, this.trail.length - 1 - (10 + (i >> 1) * 14)), tp = this.trail[k] || me, side = i % 2 ? 1 : -1; const gx = tp.x + side * (36 + (i >> 1) * 34), gy = tp.y + 6 - (i >> 1) * 14; list.push([gy, () => drawGuard(ctx, g, gx, gy, t, this.me.moving)]); });
+      if (officialCarActive()) { const tp = this.trail[Math.max(0, this.trail.length - 14)] || me; list.push([tp.y + 3, () => drawOfficialCar(ctx, tp.x + 64, tp.y + 5, t)]); }
       list.push([me.y, () => { drawCharacter(ctx, s.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: s.cosmetics.equipped }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
     }
     list.sort((a, b) => a[0] - b[0]);
