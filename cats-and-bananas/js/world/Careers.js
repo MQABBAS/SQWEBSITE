@@ -1,0 +1,131 @@
+// 💼 Careers: 👮 police, 🕵️ detective, 🌟 celebrity and 🏛️ mayor. Each career has ranks and a list
+// of missions; a mission is a short list of steps that reuse the city (talk to someone, go to a
+// place, play a minigame, chase, interview, search). Fame comes from helping and missions and
+// opens the celebrity career; City Love opens the mayor's office. Pure: tested in Node.
+// state = { fame, love: { <city>: n }, careers: { <id>: { rank, done: [missionId], active: { id, step } } } }
+
+export const CAREERS = {
+  police: { icon: '👮', name: 'Police', ranks: ['Cadet', 'Constable', 'Sergeant', 'Inspector', 'Chief'], open: () => true, hq: 'police', blurb: 'Help people, find lost things and catch the silly Velvet Paw Gang. No weapons ever: a whistle, a net and bubble-cuffs.' },
+  detective: { icon: '🕵️', name: 'Detective', ranks: ['Junior Sleuth', 'Detective', 'Senior Detective', 'Master Detective', 'Smartest Detective'], open: s => policeRank(s) >= 1 || (s.solved || 0) >= 3, hq: 'detective', blurb: 'Clues, interviews and puzzles. Who did it, and why?' },
+  celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with bodyguards Bruno 🦍 and Bella 🐻‍❄️.' },
+  mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, then make the city happier, with guards Rocco 🐘 and Nina 🐆.' },
+};
+export const FAME_STAR = 120;        // fame that opens the celebrity career
+export const LOVE_MAYOR = 60;        // city love that lets you stand for mayor
+const policeRank = s => s.careers?.police?.rank || 0;
+
+// ── the Lahore missions ─────────────────────────────────────────────────────────────────────────
+// step kinds: talk {npc, at: a place where they can be found too, say} · goto {place} · game {scene, data} · chase {data} · interview {data} · search {data}
+// each step has text (shown in the tracker) and optional say (a line when it starts)
+export const MISSIONS = {
+  // 👮 police
+  p_first: { career: 'police', city: 'lahore', title: 'First day at the station', icon: '👮', rank: 0, fame: 10, love: 5, coins: 40,
+    steps: [{ kind: 'talk', npc: 'hina', at: 'police', text: 'Report to Officer Hina at the police station 👮', say: 'Welcome to the station, Cadet! Here is your cap and your whistle. No weapons here, ever: we help people. First job: the lost-and-found box is overflowing!' },
+      { kind: 'game', scene: 'search', data: { set: 'lostfound' }, text: 'Sort the lost-and-found box', where: 'police' },
+      { kind: 'goto', place: 'kitefield', text: 'Walk your first patrol to the Kite Field 🚶' }] },
+  p_bangle: { career: 'police', city: 'lahore', title: 'The bazaar bangle theft', icon: '💍', rank: 0, fame: 20, love: 8, coins: 60,
+    steps: [{ kind: 'talk', npc: 'rukhsana', at: 'bangles', text: 'Auntie Rukhsana’s bangle box is gone! Ask her at the bangle stall', say: 'Officer! My best box of glass bangles vanished while I was making chai! I only saw a swishy velvet tail…' },
+      { kind: 'interview', data: { case: 'bangle' }, text: 'Ask the stallholders who saw something', where: 'bangles' },
+      { kind: 'chase', data: { by: 'rickshaw', who: 'Mr Whiskers of the Velvet Paw Gang' }, text: 'Chase the thief by rickshaw through Anarkali! 🛺', where: 'bangles' },
+      { kind: 'talk', npc: 'rukhsana', at: 'bangles', text: 'Bring the bangles back to Auntie Rukhsana', say: 'My bangles! Every one! Shukriya, Officer! You are the pride of Anarkali!' }] },
+  p_lost: { career: 'police', city: 'lahore', title: 'Lost at Anarkali', icon: '🧒', rank: 1, fame: 20, love: 10, coins: 60,
+    steps: [{ kind: 'talk', npc: 'shazia', at: 'bangles', text: 'Auntie Shazia has lost her little boy, Bilu! Find her near the bangle stalls', say: 'Please help! Bilu is five. He has a yellow cap, a red shirt and a green balloon. He loves looking at kites!' },
+      { kind: 'search', data: { set: 'crowd' }, text: 'Find Bilu in the busy bazaar crowd', where: 'bangles' },
+      { kind: 'talk', npc: 'shazia', at: 'bangles', text: 'Bring Bilu back to his mum', say: 'Bilu! Never wander off again, jaan! Officer, Allah bless you. Shukriya!' }] },
+  p_kites: { career: 'police', city: 'lahore', title: 'Kite string chaos', icon: '🪁', rank: 1, fame: 20, love: 10, coins: 60,
+    steps: [{ kind: 'goto', place: 'minar', text: 'Kites are tangled over Mall Road! Go to the Minar' },
+      { kind: 'game', scene: 'traffic', data: {}, text: 'Blow your whistle and direct the traffic while the kites come down', where: 'minar' },
+      { kind: 'talk', npc: 'bilal', at: 'kites', text: 'Tell Bilal at the kite shop: cotton string, open park, never over roads', say: 'You’re right, Officer. Kites belong in the open park, with cotton string. I’ll put a sign in my shop!' }] },
+  p_stadium: { career: 'police', city: 'lahore', title: 'Stadium security', icon: '🏟️', rank: 2, fame: 30, love: 12, coins: 80,
+    steps: [{ kind: 'goto', place: 'stadium', text: 'Keep the cricket final safe: go to the stadium' },
+      { kind: 'search', data: { set: 'stadium' }, text: 'The trophy is missing! Search the stands', where: 'stadium' },
+      { kind: 'chase', data: { by: 'foot', who: 'Lady Pawline of the Velvet Paw Gang' }, text: 'Catch the trophy thief on foot!', where: 'stadium' },
+      { kind: 'talk', npc: 'tariq', at: 'stadium', text: 'Give the trophy back to Coach Tariq at the stadium', say: 'The trophy! Now the final can have a happy ending. Shabash, Officer!' }] },
+  p_fakes: { career: 'police', city: 'lahore', title: 'Food Street fakes', icon: '💵', rank: 2, fame: 30, love: 12, coins: 80,
+    steps: [{ kind: 'goto', place: 'food', text: 'Someone is paying with funny pretend money on Food Street' },
+      { kind: 'interview', data: { case: 'fakes' }, text: 'Ask the cooks who paid with the funny notes', where: 'food' },
+      { kind: 'search', data: { set: 'printer' }, text: 'Find the toy printing press in the old storeroom', where: 'food' },
+      { kind: 'talk', npc: 'hina', at: 'police', text: 'Report to Officer Hina at the station: case closed!', say: 'Toy money from a toy press! The Velvet Paw Gang are so silly. Great police work!' }] },
+  // 🕵️ detective
+  d_fountains: { career: 'detective', city: 'lahore', title: 'The Shalimar fountains run dry', icon: '⛲', rank: 0, fame: 25, love: 10, coins: 70,
+    steps: [{ kind: 'goto', place: 'shalimar', text: 'The fountains have stopped! Go to Shalimar' },
+      { kind: 'game', scene: 'pipes', data: {}, text: 'Follow the old pipes and fix the leak', where: 'shalimar' },
+      { kind: 'interview', data: { case: 'fountains' }, text: 'Who closed the valve? Ask the gardeners', where: 'shalimar' }] },
+  d_truckart: { career: 'detective', city: 'lahore', title: 'The copied truck art', icon: '🎨', rank: 0, fame: 25, love: 10, coins: 70,
+    steps: [{ kind: 'talk', npc: 'sana', at: 'truckart', text: 'Sana says someone copied her best design. Visit her workshop', say: 'My peacock design is on another painter’s rickshaw… but with little changes! Can a detective find out which one is the copy?' },
+      { kind: 'search', data: { set: 'truckart' }, text: 'Spot the differences between the two paintings', where: 'truckart' },
+      { kind: 'interview', data: { case: 'truckart' }, text: 'Which painter is telling the truth?', where: 'truckart' }] },
+  d_biryani: { career: 'detective', city: 'lahore', title: 'The secret biryani recipe', icon: '🍛', rank: 1, fame: 30, love: 12, coins: 80,
+    steps: [{ kind: 'goto', place: 'food', text: 'The famous biryani recipe card is missing! Go to Food Street' },
+      { kind: 'interview', data: { case: 'biryani' }, text: 'Interview the four cooks', where: 'food' },
+      { kind: 'talk', npc: 'akram', at: 'dhaba', text: 'Ask Chacha Akram at the chai dhaba what he smelled', say: 'Cardamom and rose water, beta! Only one cook uses rose water… and the recipe card was just borrowed to copy for her grandson. Mystery solved!' }] },
+  d_mirrors: { career: 'detective', city: 'lahore', title: 'The Sheesh Mahal light riddle', icon: '✨', rank: 1, fame: 30, love: 12, coins: 80,
+    steps: [{ kind: 'goto', place: 'sheesh', text: 'A riddle note was left in the mirror palace' },
+      { kind: 'game', scene: 'mirrors', data: {}, text: 'Bounce the light to read the hidden message', where: 'sheesh' },
+      { kind: 'talk', npc: 'dada', at: 'books', text: 'Ask Dada Ji at the book bazaar what “Professor Puzzlepaws” means', say: 'Puzzlepaws! A riddle-maker who leaves puzzles in every great city. You will meet those clues again, young detective…' }] },
+  // 🌟 celebrity
+  c_news: { career: 'celebrity', city: 'lahore', title: 'Overnight star', icon: '🗞️', rank: 0, fame: 20, love: 5, coins: 60,
+    steps: [{ kind: 'goto', place: 'studio', text: 'Banana News wants to interview you! Go to the TV studio' },
+      { kind: 'interview', data: { case: 'press' }, text: 'Answer Penny Peel’s questions (be kind, funny or mysterious)', where: 'studio' }] },
+  c_dance: { career: 'celebrity', city: 'lahore', title: 'Film City dance number', icon: '💃', rank: 0, fame: 30, love: 8, coins: 80,
+    steps: [{ kind: 'goto', place: 'studio', text: 'Shoot the big dance scene at the studio' },
+      { kind: 'game', scene: 'dance', data: {}, text: 'Dance to the dhol beat!', where: 'studio' }] },
+  c_cooking: { career: 'celebrity', city: 'lahore', title: 'TV cooking show', icon: '📺', rank: 1, fame: 30, love: 10, coins: 80,
+    steps: [{ kind: 'goto', place: 'studio', text: 'You’re a guest on the cooking show!' },
+      { kind: 'game', scene: 'cook', data: { dish: 'chaat' }, text: 'Make chaat live on TV', where: 'studio' }] },
+  c_cricket: { career: 'celebrity', city: 'lahore', title: 'Celebrity cricket for charity', icon: '🏏', rank: 1, fame: 40, love: 12, coins: 100,
+    steps: [{ kind: 'goto', place: 'stadium', text: 'Play in the charity match at the stadium' },
+      { kind: 'game', scene: 'cricket', data: { level: 4 }, text: 'Play the charity match', where: 'stadium' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Sign autographs for the fans', where: 'stadium' }] },
+  // 🏛️ mayor
+  m_election: { career: 'mayor', city: 'lahore', title: 'Election day', icon: '🗳️', rank: 0, fame: 30, love: 10, coins: 100,
+    steps: [{ kind: 'goto', place: 'townhall', text: 'Go to the town hall to stand for mayor' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'The friendly city quiz debate', where: 'townhall' },
+      { kind: 'game', scene: 'votes', data: {}, text: 'Count the votes!', where: 'townhall' }] },
+  m_green: { career: 'mayor', city: 'lahore', title: 'Green Lahore', icon: '🌳', rank: 1, fame: 30, love: 15, coins: 100,
+    steps: [{ kind: 'goto', place: 'canal', text: 'Summer is hot! Go to Canal Road' },
+      { kind: 'game', scene: 'plant', data: {}, text: 'Plant shady trees along the canal', where: 'canal' }] },
+  m_market: { career: 'mayor', city: 'lahore', title: 'The night food market', icon: '🏮', rank: 1, fame: 30, love: 15, coins: 100,
+    steps: [{ kind: 'goto', place: 'food', text: 'Plan a night market on Food Street' },
+      { kind: 'game', scene: 'market', data: {}, text: 'Place the stalls, lights and bins', where: 'food' }] },
+};
+export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m }));
+
+export function careerState(s) { s.careers ||= {}; for (const id of Object.keys(CAREERS)) s.careers[id] ||= { rank: 0, done: [], active: null }; s.fame ||= 0; s.love ||= {}; return s; }
+export const isOpen = (s, id, city) => CAREERS[id].open(careerState(s), city);
+// a mission can start if its career is open, its rank is reached, it isn't done, and nothing else is running
+export function canStart(s, mid) {
+  const m = MISSIONS[mid]; if (!m) return false; careerState(s);
+  const c = s.careers[m.career];
+  return isOpen(s, m.career, m.city) && c.rank >= m.rank && !c.done.includes(mid) && !activeMission(s);
+}
+export const activeMission = s => { careerState(s); for (const [id, c] of Object.entries(s.careers)) if (c.active) return { career: id, ...c.active }; return null; };
+export function start(s, mid) { if (!canStart(s, mid)) return false; s.careers[MISSIONS[mid].career].active = { id: mid, step: 0 }; return true; }
+export function quit(s) { const a = activeMission(s); if (a) s.careers[a.career].active = null; return !!a; }
+export const currentStep = s => { const a = activeMission(s); return a ? MISSIONS[a.id].steps[a.step] : null; };
+
+// something happened in the world: { type: 'talk', npc } | { type: 'enter', door } | { type: 'mission', kind, id? }
+// returns null, or { advanced, done, mission, rankUp } when the active mission moved on
+export function onEvent(s, ev) {
+  const a = activeMission(s); if (!a) return null;
+  const m = MISSIONS[a.id], st = m.steps[a.step];
+  const hit = (st.kind === 'talk' && ev.type === 'talk' && ev.npc === st.npc)
+    || (st.kind === 'talk' && st.at && ev.type === 'enter' && ev.door === st.at)
+    || (st.kind === 'goto' && ev.type === 'enter' && ev.door === st.place)
+    || (st.kind === 'goto' && ev.type === 'near' && ev.place === st.place)
+    || (['game', 'chase', 'interview', 'search'].includes(st.kind) && ev.type === 'mission' && ev.kind === st.kind && (!ev.scene || !st.scene || ev.scene === st.scene));
+  if (!hit) return null;
+  const c = s.careers[a.career];
+  if (a.step + 1 < m.steps.length) { c.active.step++; return { advanced: true, done: false, mission: a.id, next: m.steps[a.step + 1] }; }
+  // finished: rewards and maybe a promotion
+  c.active = null; c.done.push(a.id);
+  s.fame += m.fame || 0; s.love[m.city] = (s.love[m.city] || 0) + (m.love || 0);
+  if (a.career === 'detective') s.solved = (s.solved || 0) + 1;
+  const before = c.rank, ranks = CAREERS[a.career].ranks.length;
+  c.rank = Math.min(ranks - 1, Math.max(c.rank, rankFor(a.career, c.done.length)));
+  return { advanced: true, done: true, mission: a.id, rankUp: c.rank > before ? CAREERS[a.career].ranks[c.rank] : null, coins: m.coins || 0, fame: m.fame || 0 };
+}
+// promotions: police and detective every 2 missions, celebrity every 2, mayor straight after the election
+export function rankFor(career, done) { return career === 'mayor' ? (done >= 1 ? 1 : 0) : Math.floor(done / 2); }
+export const addFame = (s, n) => { careerState(s); s.fame += n; return s.fame; };
+export const addLove = (s, city, n) => { careerState(s); s.love[city] = (s.love[city] || 0) + n; return s.love[city]; };

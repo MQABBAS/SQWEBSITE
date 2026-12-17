@@ -68,6 +68,7 @@ export const World = {
   news() {
     const s = Save.data, name = s.hero?.name || 'Our hero', g = s.games, src = Stars.bySource(), out = [];
     const add = (icon, head, sub) => out.push({ icon, head, sub });
+    for (const c of (g.careers?.news || []).slice(-5).reverse()) add(c.icon, c.head, c.sub);   // 💼 career headlines first
     const n = (v) => Number(v || 0).toLocaleString('en-GB');
     if (s.levelsDone?.length) add('📖', `${name} escapes the lab!`, `${s.levelsDone.length} story levels done so far.`);
     if (g.dash?.best) add('🏃', `${name} dashes ${n(g.dash.best)} m!`, 'Runners all over Banana Island are trying to beat it.');

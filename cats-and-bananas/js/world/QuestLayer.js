@@ -7,6 +7,7 @@ import { Economy } from '../systems/EconomySystem.js';
 import { ALL_QUESTS as QUESTS, ALL_QUEST_TALKS as QUEST_TALKS, questMap } from './maps.js';
 import { startQuest, handleEvent, currentStep, atStep } from '../sim/Quests.js';
 import { postcardEvent } from './PostcardUI.js';
+import { careerBoost } from './CareerUI.js';
 
 const listeners = new Set();
 
@@ -57,6 +58,7 @@ export const Quests = {
     if (r.coins) Economy.add(r.coins);
     if (r.passport) Save.data.myWorld.passport = true;
     if (q.onboarding) Save.data.myWorld.onboard.done = true;
+    careerBoost(questMap(id) === 'lahore' ? 'lahore' : null);   // ⭐ helping makes you a bit famous (and loved)
     Audio.sfx('fanfare');
     toast(`${q.icon} ${q.title}: done!${r.coins ? ` 🪙 +${r.coins}` : ''}`, 'gold');
   },

@@ -29,7 +29,7 @@ export class CricketScene extends MiniScene {
     this.hud.insertAdjacentHTML('beforeend', `<div class="ck-types hidden">${Object.entries(C.TYPES).map(([id, T]) => `<button class="btn" data-a="type" data-t="${id}">${T.icon} ${T.name}</button>`).join('')}</div>`);
     const lv = this.data.level;
     const n = lv >= 0 && lv < 10 ? lv + 1 : null;
-    if (n && C.unlocked(this.st.won, n)) this.begin(n); else this.picker();
+    if (n && (this.data.mission || C.unlocked(this.st.won, n))) this.begin(n);   // a career mission plays its match straight away else this.picker();
   }
   picker() {
     this.phase = 'pick';
