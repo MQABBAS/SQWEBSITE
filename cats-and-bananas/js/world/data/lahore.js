@@ -159,6 +159,7 @@ export const LAHORE = {
 // 👫 Lahoris. look = how they're drawn. day = where they are each hour.
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 export const PEOPLE_LHR = [
+  { id: 'samira', name: 'Samira, Mayor’s Secretary', face: '👩‍💼', look: P('#8D5524', '#34445F', '#2E2A33', '#26334B', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'soft' }, day: [[0, 'home'], [8, 'townhall'], [19, 'home']] },
   { id: 'akram', name: 'Chacha Akram', face: '☕', look: P('#C68642', '#FFF8EA', '#DDDDDD', '#FFF8EA', { headwear: 'topi', waistcoat: '#7A4E2D', beard: '#E8E8E8' }),
     voice: { pitch: 0.75, speed: 0.85, flavour: 'deep' }, day: [[0, 'home'], [6, 'dhaba'], [22, 'home']] },
   { id: 'ayesha', name: 'Ayesha', face: '🧕', look: { type: 'person', colors: { main: '#7FD17A', second: '#2E2A33', third: '#7FD17A' }, look: { skin: '#8D5524', hair: 'long', headwear: 'hijab', hijabColor: '#FF8FB1', size: 'kid', outfit: 'kameez' } },
@@ -203,6 +204,7 @@ export const PEOPLE_LHR = [
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
 export const TALKS_LHR = {
+  samira: { start: 'a', nodes: { a: { text: 'Hello, Mayor! I’m Samira, your secretary. Your phone has mission updates and your safety team settings. I’ll let you know when the city needs your help.', end: true } } },
   akram: { start: 'a', nodes: {
     a: { text: 'Assalam-o-Alaikum, {name}! Chai? The best chai in Lahore, they say. Well, I say!', choices: [{ text: 'Wa-Alaikum-Assalam!', next: 'b', learn: 'salaam' }, { text: 'Yes please!', next: 'c' }] },
     b: { text: 'Wah! Your Urdu is very good. Come inside, I will teach you to pour it from up high.', end: true },
