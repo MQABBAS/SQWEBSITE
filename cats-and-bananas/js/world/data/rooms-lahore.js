@@ -126,32 +126,4 @@ export const ROOMS_LHR = {
       { id: 'mehndi', x: 920, art: 'emoji', big: '✋', icon: '🌿', label: 'Mehndi designer', do: 'play', game: 'paint', data: { mode: 'mehndi' } },
     ],
   },
-  gardenMansion: {
-    name: 'Garden Heights Mansion', icon: '🏡', map: 'lahore', door: 'dha_mansion', music: 'lahoreIn', style: 'lahore', width: 1600, floor: '#D7C9B4', trim: '#5B7BD6',
-    zones: [{ x: 0, w: 800, name: 'Sunlit courtyard', wall: '#F5F0E7' }, { x: 800, w: 800, name: 'Family sitting room', wall: '#E8F4FF' }],
-    spots: [
-      { id: 'exit', x: 90, art: 'door', icon: '🚪', label: 'Return to Garden Heights', do: 'exit' },
-      { id: 'courtyard', x: 440, art: 'emoji', big: '🌿', icon: '🌿', label: 'Rest in the courtyard', do: 'view', say: 'A shady courtyard with flowers and a fountain. The family welcomes visitors kindly.' },
-      { id: 'tea', x: 1120, art: 'table', icon: '☕', label: 'Share a cup of tea', do: 'view', say: 'A warm cup of tea and a friendly conversation make a lovely welcome.' },
-    ],
-  },
-  councilOffice: {
-    name: 'Lahore Council Offices', icon: '🏢', map: 'lahore', door: 'dha_offices', music: 'lahoreIn', style: 'lahore', width: 1600, floor: '#9DAAB8', trim: '#355B78',
-    zones: [{ x: 0, w: 800, name: 'Public information desk', wall: '#EAF1F6' }, { x: 800, w: 800, name: 'Community records room', wall: '#F3EFE6' }],
-    spots: [
-      { id: 'exit', x: 90, art: 'door', icon: '🚪', label: 'Return to Garden Heights', do: 'exit' },
-      { id: 'notice', x: 520, art: 'poster', icon: '📋', label: 'Read the public noticeboard', do: 'view', say: 'Council plans and spending summaries are posted here for everyone to read.' },
-      { id: 'records', x: 1120, art: 'book', icon: '🧾', label: 'Learn about fair record checks', do: 'view', say: 'Public records are checked by trained reviewers. A question is not proof, and everyone gets a fair hearing.' },
-    ],
-  },
-  justiceCentre: {
-    name: 'Justice & Community Centre', icon: '⚖️', map: 'lahore', door: 'justice', music: 'lahoreIn', style: 'lahore', width: 1800, floor: '#BCC6CC', trim: '#355B78',
-    zones: [{ x: 0, w: 900, name: 'Welcome & support desk', wall: '#EAF1F6' }, { x: 900, w: 900, name: 'Restorative meeting room', wall: '#F2ECE2' }],
-    spots: [
-      { id: 'exit', x: 90, art: 'door', icon: '🚪', label: 'Return to the city', do: 'exit' },
-      { id: 'counsellor', x: 480, art: 'npc', npc: 'counsellor', icon: '💬', label: 'Talk with Counsellor Sana', do: 'talk' },
-      { id: 'support', x: 1120, art: 'sofa', icon: '🫶', label: 'Learn about making amends', do: 'view', say: 'People can repair harm by telling the truth, returning what was taken, apologising, and agreeing on a safe way forward.' },
-      { id: 'visit', x: 1510, art: 'table', icon: '👋', label: 'Family and community visit room', do: 'view', say: 'A calm room for family visits and conversations with trained helpers.' },
-    ],
-  },
 };

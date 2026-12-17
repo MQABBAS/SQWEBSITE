@@ -74,11 +74,11 @@ export class WorldMapScene extends Scene {
     if (!s.hero) { this.game.go('title'); return; }
     if (s.levelsDone.includes(5) && s.levelUnlocked < 6) { s.levelUnlocked = 6; Save.write(); }
     if (s.levelsDone.includes(8) && s.levelUnlocked < 9) { s.levelUnlocked = 9; Save.write(); }
-    // Every story chapter and playable level is available from the map. Completion still
-    // controls rewards and story flags, but never blocks a player from choosing what to play.
-    const ch2 = true, ch3 = true;
-    const maxCh = 3;
-    this.ch = Math.max(1, Math.min(maxCh, +(this.data.chapter || s.mapChapter || maxCh)));
+    // 🔓 for now every chapter and every level is open to everyone (play in any order)
+    const ALL_OPEN = true;
+    const ch2 = ALL_OPEN || s.levelUnlocked >= 6, ch3 = ALL_OPEN || s.levelUnlocked >= 9;
+    const maxCh = ch3 ? 3 : ch2 ? 2 : 1;
+    this.ch = Math.min(maxCh, this.data.chapter || (s.mapChapter ?? maxCh));
     s.mapChapter = this.ch;
     this.levels = LEVELS.filter(L => chap(L.n) === this.ch);
     if (this.ch === 2) Audio.music('space');
@@ -86,7 +86,7 @@ export class WorldMapScene extends Scene {
     const storyId = { 2: 'intro', 3: 'ch3intro' }[this.ch];
     const nodes = this.levels.map(L => {
       const done = s.levelsDone.includes(L.n);
-      const open = !!L.playable;
+      const open = L.playable && (ALL_OPEN || L.n <= s.levelUnlocked);
       return `<button class="map-node ${done ? 'done' : ''} ${open ? 'open' : 'locked'}" data-n="${L.n}" style="left:${L.pos[0] * 100}%;top:${L.pos[1] * 100}%">
         <span class="bubble" style="position:relative">${open || done ? L.icon : '🔒'}</span><span class="label">${L.n}. ${esc(L.name)}</span><span class="stars">${[1, 2, 3].map(k => `<i class="${(s.stars?.[L.n] || 0) >= k ? '' : 'dim'}">⭐</i>`).join('')}</span></button>`;
     }).join('');

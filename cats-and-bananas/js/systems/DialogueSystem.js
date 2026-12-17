@@ -9,6 +9,11 @@ import { el, esc } from '../ui/UIManager.js';
 // little graph of lines: { start, nodes: { id: { who, text, next | choices:[{text, next, set}] | end } } }.
 export const Dialogue = {
   active: false,
+  closedAt: 0,
+  // a scene can set anchor = who => {x, y} (screen px) or null. Then the words show as a speech
+  // bubble over that person instead of the bar along the bottom (smaller, and you still see the street)
+  anchor: null,
+  get justClosed() { return performance.now() - this.closedAt < 450; },
 
   // show one line; resolves with the chosen choice index (or -1)
   _line(box, L, speakers) {
@@ -18,6 +23,7 @@ export const Dialogue = {
       box.querySelector('.face').textContent = sp.face || '💬';
       box.querySelector('.name').textContent = sp.name || '';
       box.querySelector('.who').style.display = sp.name || sp.face ? '' : 'none';
+      this._who = L.who; this._place();
       const full = L.text; let shown = 0, timer = null;
       box.classList.remove('done', 'asking');
       chEl.innerHTML = '';
@@ -67,13 +73,31 @@ export const Dialogue = {
     Input.releaseAll();
     root.innerHTML = '';
     root.classList.add('open');
+    this._who = null;
+    const tick = () => { if (!this.active) return; this._place(); this._raf = requestAnimationFrame(tick); };
+    this._raf = requestAnimationFrame(tick);
     const box = el(`<div class="dialogue-box"><div class="who"><span class="face"></span><span class="name"></span></div><p class="text"></p><div class="choices"></div><div class="next">▶</div></div>`);
     root.appendChild(box);
     return box;
   },
+  // follow the speaker with a bubble when the scene gave an anchor; otherwise the bottom bar
+  _place() {
+    const root = document.getElementById('dialogue'); if (!root) return;
+    let a = null;
+    try { a = this.anchor && this._who ? this.anchor(this._who) : null; } catch { a = null; }
+    const big = root.querySelector('.choices button');   // questions with answers stay big and easy to tap
+    if (!a || big) { if (root.classList.contains('bubble')) { root.classList.remove('bubble', 'below'); root.style.left = root.style.top = ''; } return; }
+    const W = innerWidth, H = innerHeight, bw = Math.min(380, W * 0.7);
+    const x = Math.max(bw / 2 + 8, Math.min(W - bw / 2 - 8, a.x));
+    const below = a.y < 170;
+    root.classList.add('bubble'); root.classList.toggle('below', below);
+    root.style.left = x + 'px'; root.style.top = Math.max(8, Math.min(H - 8, below ? a.y + 40 : a.y)) + 'px';
+    root.style.setProperty('--tail', `${Math.max(16, Math.min(bw - 16, a.x - (x - bw / 2)))}px`);
+  },
   _close() {
     const root = document.getElementById('dialogue');
-    root.classList.remove('open'); root.innerHTML = '';
+    cancelAnimationFrame(this._raf); this.closedAt = performance.now();
+    root.classList.remove('open', 'bubble', 'below'); root.style.left = root.style.top = ''; root.innerHTML = '';
     this.active = false; this._finish = null;
     Voice.stop();
     Input.releaseAll();

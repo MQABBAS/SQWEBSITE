@@ -97,7 +97,6 @@ export class AirportScene {
       <div class="gd-top">
         <button class="gd-b round" data-a="back" aria-label="${esc(backLabel(this.data.from || 'hub', 'Back to the '))}">⬅</button>
         <span class="gd-pill">✈️ Sky Port</span>
-        <button class="gd-b ap-help" data-a="help" aria-label="How to play">❔</button>
         <span class="gd-pill gd-coins">🪙 <b></b></span>
         <div class="ap-map"></div>
         <button class="gd-b ap-pass-b" data-a="ticket" hidden>🎫 <b></b></button>
@@ -112,7 +111,6 @@ export class AirportScene {
       if (a === 'back') return this.back();
       if (a === 'passport') return this.openPassport();
       if (a === 'ticket') return this.showPass();
-      if (a === 'help') return this.openHelp();
       if (a === 'act') { const s = this.near(); if (s) this.use(s); }
       if (b.dataset.go) this.walkTo(+b.dataset.go, A.stationById(b.dataset.s));
     });
@@ -122,21 +120,6 @@ export class AirportScene {
     this.refreshHud();
     requestAnimationFrame(() => this.hudNode?.classList.add('in'));
   }
-  openHelp() {
-    const node = el(`<div class="screen overlay"><div class="panel center" style="width:min(520px,94vw);max-height:88vh;overflow:auto">
-      <h2>✈️ Your Airport Adventure</h2>
-      <p>Tap a place on the little map to walk there, or tap anywhere in the airport to explore.</p>
-      <div class="ph-row static"><span>🎫</span><div><b>Check in</b><small>Choose a destination and seat to get your boarding pass.</small></div></div>
-      <div class="ph-row static"><span>🧳</span><div><b>Security and bags</b><small>Sort the bags carefully, then collect your suitcase at arrivals.</small></div></div>
-      <div class="ph-row static"><span>☕</span><div><b>Explore and help</b><small>Visit the café, shops, passport photo desk and friendly travellers.</small></div></div>
-      <div class="ph-row static"><span>🛫</span><div><b>Board your flight</b><small>Follow the map to your gate. You need a boarding pass before you can board.</small></div></div>
-      <p class="muted">Keyboard: use the arrow keys to walk, Enter to use a nearby place, and Esc to go back.</p>
-      <button class="btn big green" data-close>Got it! Let’s explore</button>
-    </div></div>`);
-    node.querySelector('[data-close]').onclick = () => { Audio.sfx('boop'); UI.close(node); };
-    UI.overlay(node);
-  }
-
   refreshHud() {
     if (!this.$) return;
     const a = this.a;

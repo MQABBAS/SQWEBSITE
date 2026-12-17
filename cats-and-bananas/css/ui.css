@@ -224,6 +224,15 @@ p { margin: 6px 0; }
 .dialogue-box .text { font-size: clamp(16px, 3.4vmin, 22px); font-weight: 800; margin: 4px 0 0; min-height: 2.5em; line-height: 1.3; }
 .dialogue-box .next { position: absolute; right: 16px; bottom: 6px; font-size: 18px; opacity: 0; transition: opacity .2s; }
 .dialogue-box.done .next { opacity: 1; animation: nudge .8s ease-in-out 3; }
+/* speech bubble over the person talking (streets): small, with a tail pointing at them */
+#dialogue.bubble { bottom: auto; width: min(380px, 70vw); transform: translate(-50%, calc(-100% - 70px)); transition: left .12s linear, top .12s linear; }
+#dialogue.bubble.below { transform: translate(-50%, 0); }
+#dialogue.bubble .dialogue-box { padding: 12px 14px 10px; border-radius: 18px; border-width: 3px; animation: popIn .22s cubic-bezier(.3, 1.6, .5, 1); }
+#dialogue.bubble .dialogue-box::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -14px; margin-left: -10px; border: 10px solid transparent; border-top: 14px solid var(--brown); border-bottom: 0; }
+#dialogue.bubble.below .dialogue-box::after { bottom: auto; top: -14px; border-top: 0; border-bottom: 14px solid var(--brown); }
+#dialogue.bubble .dialogue-box .text { font-size: clamp(14px, 2.9vmin, 18px); min-height: 0; }
+#dialogue.bubble .dialogue-box .who { top: -16px; font-size: 14px; padding: 1px 10px 1px 6px; }
+#dialogue.bubble .dialogue-box .face { font-size: 17px; }
 
 /* ---------- Toasts ---------- */
 #toasts { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 70px); left: 50%; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: 92vw; }
@@ -690,39 +699,13 @@ p { margin: 6px 0; }
 .cr-card h3 small { font-size: 13px; font-weight: 600; }
 .cr-row em { font-style: normal; white-space: nowrap; }
 
-/* 🏛️ Mayor control room: clear tabs, readable public feeds, and responsive cards. */
-.mayor-office { width:min(94vw,900px); max-height:90vh; overflow:auto; position:relative; display:flex; flex-direction:column; gap:10px; text-align:left; }
-.mayor-office h2 { margin:0; text-align:center; }
-.mayor-tabs { display:flex; gap:6px; overflow-x:auto; padding:3px 1px 7px; }
-.mayor-tabs .btn { flex:0 0 auto; }
-.mayor-page { min-height:180px; }
-.mayor-advice { background:#FFF4C6; border:2px solid var(--brown); border-radius:14px; padding:12px 14px; }
-.mayor-advice p { margin:5px 0 0; }
-.mayor-office-grid,.mayor-camera-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-.mayor-office-tile,.mayor-camera { min-height:112px; background:#fff; color:var(--brown); border:3px solid var(--brown); border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; text-align:left; cursor:pointer; box-shadow:0 3px 0 rgba(74,59,42,.18); }
-.mayor-office-tile span,.mayor-camera span { font-size:28px; }
-.mayor-office-tile small,.mayor-camera small { color:#5f6570; }
-.mayor-camera-view { min-height:220px; border:4px solid #263548; border-radius:18px; background:linear-gradient(180deg,#BFE9FF 0%,#EAF4F7 55%,#8ED66B 56%,#5DBB63 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#263548; margin:12px 0; }
-.mayor-camera-view span { font-size:72px; filter:drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
-.mayor-camera-view small { max-width:460px; padding:0 12px; }
-.mayor-docs,.mayor-task-list { display:flex; flex-direction:column; gap:7px; }
-.mayor-office .close-x { position:absolute; top:8px; right:8px; z-index:1; }
-.hub-flight-banner { position:relative; overflow:hidden; display:flex; align-items:center; gap:9px; width:min(94vw,480px); margin:7px auto; padding:8px 13px; border:3px solid var(--brown); border-radius:16px; color:var(--brown); background:linear-gradient(110deg,#EAF6FF,#FFF2C6); box-shadow:0 3px 0 rgba(74,59,42,.18); cursor:pointer; text-align:left; }
-.hub-flight-banner .flight-copy { display:flex; flex-direction:column; flex:1; }
-.hub-flight-banner small { font-size:12px; }
-.hub-flight-plane { display:inline-block; animation:flight-banner 5s ease-in-out infinite; }
-@keyframes flight-banner { 0%,100% { transform:translateX(-2px) rotate(-4deg); } 50% { transform:translateX(9px) rotate(4deg); } }
-@media (max-width:600px) { .mayor-office { width:96vw; max-height:92vh; padding:14px; } .mayor-office-grid,.mayor-camera-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hub-flight-banner { font-size:13px; } }
-
-/* Optional 2.5D depth styling adds foreground layering to the island map. */
-body.depth-view .hub-node { filter: drop-shadow(0 8px 5px rgba(48,66,83,.22)); transform: translate(-50%,-100%); }
-body.depth-view .hub-flight-banner { box-shadow: 0 8px 0 rgba(74,59,42,.18), 0 14px 24px rgba(48,66,83,.12); }
-body.depth-view .hub-bottom { filter: drop-shadow(0 4px 4px rgba(48,66,83,.12)); }
-
-.cr-story { padding:10px 12px; border:2px solid #C8B38B; border-radius:14px; background:#FFF9EC; text-align:left; }
-.cr-story summary { cursor:pointer; font-weight:800; display:flex; justify-content:space-between; gap:10px; }
-.cr-story summary small { font-weight:600; color:#637080; }
-.cr-story-arcs { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; margin-top:9px; }
-.cr-story-arcs section { background:#fff; border:1px solid #E2D5B8; border-radius:10px; padding:9px; }
-.cr-story-arcs small { display:block; color:#536271; margin:4px 0; }
-.cr-story-arcs p { margin:0; font-size:13px; }
+.cr-uniform { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.cr-uniform b { margin-right: 4px; }
+.ride-find { width: 100%; padding: 8px 12px; border-radius: 999px; border: 3px solid var(--brown); font: inherit; font-weight: 700; margin: 4px 0 6px; }
+.ride-h { font-size: 15px; margin: 8px 0 4px; }
+.crowd-panel { width: min(520px, 94vw); max-height: 90vh; overflow-y: auto; }
+.crowd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+.crowd-go { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; }
+.crowd-go span { font-size: 30px; } .crowd-go small { font-size: 11px; opacity: .85; }
+.ck-quick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(255,216,77,.18); border-radius: 16px; padding: 10px; margin: 8px 0; }
+.ck-quick b { width: 100%; }

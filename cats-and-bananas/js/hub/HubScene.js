@@ -82,7 +82,7 @@ export class HubScene extends Scene {
       ${nodes}
       ${this.isle > 1 ? `<button class="isle-go left" data-a="isle" data-n="${this.isle - 1}" aria-label="Go to ${ISLES[this.isle - 1].name}">◀ ${ISLES[this.isle - 1].icon} ${ISLES[this.isle - 1].name} 🌉</button>` : ''}
       ${this.isle < LAST ? `<button class="isle-go right" data-a="isle" data-n="${this.isle + 1}" aria-label="Go to ${ISLES[this.isle + 1].name}">🌉 ${ISLES[this.isle + 1].icon} ${ISLES[this.isle + 1].name} ▶</button>` : ''}
-      <div class="hub-bottom">${this.isle === 1 ? '<button class="hub-flight-banner" data-a="airport"><span class="hub-flight-plane">✈️</span><span class="flight-copy"><b>World Tour starts at Sky Port</b><small>Visit new places, try careers and discover more activities</small></span><span>🗺️</span></button>' : ''}<div class="hub-daily">${dailyHtml}</div>${next ? `<div class="hub-next">Next on your island: <b>${esc(next.name)}</b> at ⭐ ${next.at}</div>` : ''}</div>
+      <div class="hub-bottom"><div class="hub-daily">${dailyHtml}</div>${next ? `<div class="hub-next">Next on your island: <b>${esc(next.name)}</b> at ⭐ ${next.at}</div>` : ''}</div>
     </div>`);
     node.querySelector('.who').textContent = `${heroIcon(s.hero)} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
     node.addEventListener('click', e => this.onClick(e));
@@ -97,7 +97,6 @@ export class HubScene extends Scene {
     if (a === 'players') openProfiles({ onSwitch: () => this.game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => this.game.go('select') });
     if (a === 'phone') openPhone(this.game, { isle: this.isle });
     if (a === 'walk') { Audio.sfx('chime'); this.game.go('town'); }
-    if (a === 'airport') { Audio.sfx('whoosh'); this.game.go('airport', { from: 'hub' }); }
     if (a === 'shop') openShop(() => this.game.go('hub'));
     if (a === 'wardrobe') openWardrobe();
     if (a === 'pets') openPetDen();
@@ -182,12 +181,6 @@ export class HubScene extends Scene {
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#FFE680'; ell(ctx, w * 0.9, h * 0.09, 34, 34); ctx.fill();
     for (let i = 0; i < 5; i++) cloud(ctx, ((i * 300 + t * 10) % (w + 300)) - 150, 34 + (i % 2) * 34, 0.8);
-    if (this.isle === 1) {
-      const px = ((t * 58) % (w + 520)) - 260, py = h * 0.19;
-      ctx.save(); ctx.translate(px, py); ctx.fillStyle = '#FFF8EA'; rr(ctx, -270, -15, 236, 30, 8); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#3A2A1A'; ctx.font = '700 12px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Visit Sky Port · worlds & careers', -152, 0);
-      ctx.font = '28px sans-serif'; ctx.fillText('✈️', -8, 0); ctx.restore();
-    }
     if (D.has('rainbow')) {
       ctx.lineWidth = 10;
       ['#FF6B6B', '#FFB35A', '#FFE06B', '#7FD17A', '#6BB8FF', '#B48CFF'].forEach((c, i) => { ctx.strokeStyle = c; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.36, w * 0.36 - i * 10, Math.PI, 0); ctx.stroke(); });
