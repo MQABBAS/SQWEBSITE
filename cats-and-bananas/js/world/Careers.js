@@ -19,6 +19,10 @@ const policeRank = s => s.careers?.police?.rank || 0;
 // each step has text (shown in the tracker) and optional say (a line when it starts)
 export const MISSIONS = {
   // 👮 police
+  p_community: { career: 'police', city: 'lahore', title: 'A neighbourhood needs help', icon: '🤝', rank: 1, fame: 25, love: 12, coins: 80,
+    steps: [{ kind: 'talk', npc: 'hina', at: 'police', text: 'Officer Hina asks you to help a stretched neighbourhood team', say: 'We have too many calls and not enough time. Help us listen to residents, check what is urgent, and make a fair plan with the Mayor.' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Listen to residents and agree priorities with the Mayor', where: 'townhall' },
+      { kind: 'game', scene: 'votes', data: {}, text: 'Let the community choose the first helpful service', where: 'townhall' }] },
   p_first: { career: 'police', city: 'lahore', title: 'First day at the station', icon: '👮', rank: 0, fame: 10, love: 5, coins: 40,
     steps: [{ kind: 'talk', npc: 'hina', at: 'police', text: 'Report to Officer Hina at the police station 👮', say: 'Welcome to the station, Cadet! Here is your cap and your whistle. No weapons here, ever: we help people. First job: the lost-and-found box is overflowing!' },
       { kind: 'game', scene: 'search', data: { set: 'lostfound' }, text: 'Sort the lost-and-found box', where: 'police' },
@@ -51,6 +55,10 @@ export const MISSIONS = {
     steps: [{ kind: 'talk', npc: 'rehan', at: 'dha_forum', text: 'Auditor Rehan has spotted a mismatch in a public festival ledger', say: 'A total does not match the receipts. No one should be blamed from a guess. Can you compare the public records and help request an independent review?' },
       { kind: 'interview', data: { case: 'debate' }, text: 'Compare the records and ask fair questions', where: 'dha_forum' },
       { kind: 'talk', npc: 'rehan', at: 'dha_forum', text: 'Share the verified result with Auditor Rehan', say: 'Great work. The review found a bookkeeping mix-up, and the organisers have corrected the public report. Careful questions helped everyone.' }] },
+  d_agentzuzu: { career: 'detective', city: 'lahore', title: 'The public puzzle signal', icon: '🕵️', rank: 0, fame: 20, love: 10, coins: 70,
+    steps: [{ kind: 'talk', npc: 'agentzuzu', at: 'books', text: 'Agent Zuzu left a public puzzle clue at the book bazaar', say: 'A pretend spy puzzle has appeared! Decode the clue from the noticeboard. Remember, good detectives solve puzzles without following or tracking people.' },
+      { kind: 'interview', data: { case: 'debate' }, text: 'Compare the clue with public information', where: 'books' },
+      { kind: 'talk', npc: 'agentzuzu', at: 'books', text: 'Tell Agent Zuzu how you solved the puzzle', say: 'Brilliant detective work. You used clues that everyone could see and kept people’s private details safe.' }] },
   d_fountains: { career: 'detective', city: 'lahore', title: 'The Shalimar fountains run dry', icon: '⛲', rank: 0, fame: 25, love: 10, coins: 70,
     steps: [{ kind: 'goto', place: 'shalimar', text: 'The fountains have stopped! Go to Shalimar' },
       { kind: 'game', scene: 'pipes', data: {}, text: 'Follow the old pipes and fix the leak', where: 'shalimar' },
@@ -68,6 +76,10 @@ export const MISSIONS = {
       { kind: 'game', scene: 'mirrors', data: {}, text: 'Bounce the light to read the hidden message', where: 'sheesh' },
       { kind: 'talk', npc: 'dada', at: 'books', text: 'Ask Dada Ji at the book bazaar what “Professor Puzzlepaws” means', say: 'Puzzlepaws! A riddle-maker who leaves puzzles in every great city. You will meet those clues again, young detective…' }] },
   // 🌟 celebrity
+  c_criticreply: { career: 'celebrity', city: 'lahore', title: 'The critic and the camera', icon: '🤖', rank: 0, fame: 25, love: 8, coins: 80,
+    steps: [{ kind: 'talk', npc: 'beep3', at: 'studio', text: 'BEEP-3 has criticised your charity film on Banana News', say: 'Your film was too sugary, says my review! I might be wrong about one fact. How will you reply: kindly, with evidence, and without insulting anyone?' },
+      { kind: 'interview', data: { case: 'press' }, text: 'Give a calm, thoughtful reply on air', where: 'studio' },
+      { kind: 'game', scene: 'sign', data: {}, text: 'Make a positive message for the next broadcast', where: 'studio' }] },
   c_news: { career: 'celebrity', city: 'lahore', title: 'Overnight star', icon: '🗞️', rank: 0, fame: 20, love: 5, coins: 60,
     steps: [{ kind: 'goto', place: 'studio', text: 'Banana News wants to interview you! Go to the TV studio' },
       { kind: 'interview', data: { case: 'press' }, text: 'Answer Penny Peel’s questions (be kind, funny or mysterious)', where: 'studio' }] },
