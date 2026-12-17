@@ -718,3 +718,11 @@ p { margin: 6px 0; }
 body.depth-view .hub-node { filter: drop-shadow(0 8px 5px rgba(48,66,83,.22)); transform: translate(-50%,-100%); }
 body.depth-view .hub-flight-banner { box-shadow: 0 8px 0 rgba(74,59,42,.18), 0 14px 24px rgba(48,66,83,.12); }
 body.depth-view .hub-bottom { filter: drop-shadow(0 4px 4px rgba(48,66,83,.12)); }
+
+.cr-story { padding:10px 12px; border:2px solid #C8B38B; border-radius:14px; background:#FFF9EC; text-align:left; }
+.cr-story summary { cursor:pointer; font-weight:800; display:flex; justify-content:space-between; gap:10px; }
+.cr-story summary small { font-weight:600; color:#637080; }
+.cr-story-arcs { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; margin-top:9px; }
+.cr-story-arcs section { background:#fff; border:1px solid #E2D5B8; border-radius:10px; padding:9px; }
+.cr-story-arcs small { display:block; color:#536271; margin:4px 0; }
+.cr-story-arcs p { margin:0; font-size:13px; }
