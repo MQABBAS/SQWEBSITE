@@ -130,6 +130,7 @@ export const LAHORE = {
     zoo: { x: 4320, y: 2390, r: 90 },
     liberty: { x: 5200, y: 2400, r: 90 },
     dha: { x: 6100, y: 1900, r: 180 },
+    dha_forum: { x: 6150, y: 1800, r: 100 },
   },
   plaza: { x: 1180, y: 1460, r: 150, fountain: 0 },   // the Chowk (no fountain: pigeons instead!)
   cars: [
@@ -172,6 +173,7 @@ export const LAHORE = {
 // 👫 Lahoris. look = how they're drawn. day = where they are each hour.
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 export const PEOPLE_LHR = [
+  { id: 'rehan', name: 'Auditor Rehan', face: '🧾', look: P('#A86B3C', '#426B77', '#2E2A33', '#304A54', { size: 'grown', outfit: 'suit', glasses: true }), voice: { pitch: 0.9, speed: 1.0, flavour: 'deep' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
   { id: 'amina', name: 'Dr. Amina Rahman, Council Host', face: '👩‍💼', look: P('#C68642', '#6B4E8A', '#2E2A33', '#4E3B63', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 0.95, flavour: 'soft' }, day: [[0, 'home'], [8, 'dha_forum'], [18, 'home']] },
   { id: 'samira', name: 'Samira, Mayor’s Secretary', face: '👩‍💼', look: P('#8D5524', '#34445F', '#2E2A33', '#26334B', { size: 'grown', outfit: 'suit', hair: 'bun' }), voice: { pitch: 1.0, speed: 1.0, flavour: 'soft' }, day: [[0, 'home'], [8, 'townhall'], [19, 'home']] },
   { id: 'akram', name: 'Chacha Akram', face: '☕', look: P('#C68642', '#FFF8EA', '#DDDDDD', '#FFF8EA', { headwear: 'topi', waistcoat: '#7A4E2D', beard: '#E8E8E8' }),
@@ -218,6 +220,7 @@ export const PEOPLE_LHR = [
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
 export const TALKS_LHR = {
+  rehan: { start: 'a', nodes: { a: { text: 'I’m Auditor Rehan. We check the records carefully, keep people’s details private, and let an independent reviewer handle concerns.', end: true } } },
   amina: { start: 'a', nodes: { a: { text: 'Welcome to the Lahore Council Forum. I’m Dr. Amina, a fictional council host. Let’s hear the community, check the facts, and agree on a fair plan together.', end: true } } },
   samira: { start: 'a', nodes: { a: { text: 'Hello, Mayor! I’m Samira, your secretary. Your phone has mission updates and your safety team settings. I’ll let you know when the city needs your help.', end: true } } },
   akram: { start: 'a', nodes: {
