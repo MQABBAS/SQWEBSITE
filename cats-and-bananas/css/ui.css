@@ -689,3 +689,27 @@ p { margin: 6px 0; }
 .cr-card h3 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cr-card h3 small { font-size: 13px; font-weight: 600; }
 .cr-row em { font-style: normal; white-space: nowrap; }
+
+/* 🏛️ Mayor control room: clear tabs, readable public feeds, and responsive cards. */
+.mayor-office { width:min(94vw,900px); max-height:90vh; overflow:auto; position:relative; display:flex; flex-direction:column; gap:10px; text-align:left; }
+.mayor-office h2 { margin:0; text-align:center; }
+.mayor-tabs { display:flex; gap:6px; overflow-x:auto; padding:3px 1px 7px; }
+.mayor-tabs .btn { flex:0 0 auto; }
+.mayor-page { min-height:180px; }
+.mayor-advice { background:#FFF4C6; border:2px solid var(--brown); border-radius:14px; padding:12px 14px; }
+.mayor-advice p { margin:5px 0 0; }
+.mayor-office-grid,.mayor-camera-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+.mayor-office-tile,.mayor-camera { min-height:112px; background:#fff; color:var(--brown); border:3px solid var(--brown); border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; text-align:left; cursor:pointer; box-shadow:0 3px 0 rgba(74,59,42,.18); }
+.mayor-office-tile span,.mayor-camera span { font-size:28px; }
+.mayor-office-tile small,.mayor-camera small { color:#5f6570; }
+.mayor-camera-view { min-height:220px; border:4px solid #263548; border-radius:18px; background:linear-gradient(180deg,#BFE9FF 0%,#EAF4F7 55%,#8ED66B 56%,#5DBB63 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#263548; margin:12px 0; }
+.mayor-camera-view span { font-size:72px; filter:drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
+.mayor-camera-view small { max-width:460px; padding:0 12px; }
+.mayor-docs,.mayor-task-list { display:flex; flex-direction:column; gap:7px; }
+.mayor-office .close-x { position:absolute; top:8px; right:8px; z-index:1; }
+.hub-flight-banner { position:relative; overflow:hidden; display:flex; align-items:center; gap:9px; width:min(94vw,480px); margin:7px auto; padding:8px 13px; border:3px solid var(--brown); border-radius:16px; color:var(--brown); background:linear-gradient(110deg,#EAF6FF,#FFF2C6); box-shadow:0 3px 0 rgba(74,59,42,.18); cursor:pointer; text-align:left; }
+.hub-flight-banner .flight-copy { display:flex; flex-direction:column; flex:1; }
+.hub-flight-banner small { font-size:12px; }
+.hub-flight-plane { display:inline-block; animation:flight-banner 5s ease-in-out infinite; }
+@keyframes flight-banner { 0%,100% { transform:translateX(-2px) rotate(-4deg); } 50% { transform:translateX(9px) rotate(4deg); } }
+@media (max-width:600px) { .mayor-office { width:96vw; max-height:92vh; padding:14px; } .mayor-office-grid,.mayor-camera-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hub-flight-banner { font-size:13px; } }
