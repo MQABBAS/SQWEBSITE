@@ -20,8 +20,8 @@ export function careerNow() {
   const a = activeMission(careerSave()); if (!a) return null;
   const m = MISSIONS[a.id]; return { id: a.id, m, step: m.steps[a.step], n: a.step };
 }
-export const HQ = { police: 'police', detective: 'detective', celebrity: 'studio', mayor: 'townhall' };
-const HQ_NAME = { police: '👮 Police Station', detective: '🕵️ Detective Office', celebrity: '📺 TV Studio', mayor: '🏛️ Town Hall' };
+export const HQ = { police: 'police', detective: 'detective', celebrity: 'studio', journalist: 'pressroom', mayor: 'townhall' };
+const HQ_NAME = { police: '👮 Police Station', detective: '🕵️ Detective Office', celebrity: '📺 TV Studio', journalist: '🗞️ Banana News Pressroom', mayor: '🏛️ Town Hall' };
 export const PLAY_KINDS = ['game', 'chase', 'interview', 'search'];
 
 // 🗞️ what Banana News says when a mission is done ({name} = your hero)
@@ -230,6 +230,7 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
   const s = careerSave(), focus = Object.keys(HQ).find(k => HQ[k] === hq), security = securitySettings();
   const lock = id => ({ detective: 'Finish 2 police missions (become a Constable) or solve 3 mysteries to open the Detective Office.',
     celebrity: `Fame ⭐ ${s.fame} of ${FAME_STAR}. Help people and finish missions, and Banana News will notice you!`,
+    journalist: `Fame ⭐ ${s.fame} of 80. Build trust by helping people and checking facts.`,
     mayor: `Lahore love 💛 ${s.love.lahore || 0} of ${LOVE_MAYOR}. Help the people of Lahore and you can stand for mayor.` }[id] || '');
   const row = (id, mid) => {
     const m = MISSIONS[mid], c = s.careers[id], done = c.done.includes(mid), act = c.active?.id === mid;
