@@ -5,12 +5,13 @@
 import { OUTLINE as OUT, ell, rr, shade, star } from '../../core/Renderer.js';
 import { palm } from '../../hub/HubScene.js';
 import { riverEdge } from '../gen/City.js';
+import { paintEnclaveGround, ENCLAVE_ART, drawPoshHouse } from './enclave.js';
 
 const K = 1.5;          // cache resolution
 const cache = new Map();
 const mk = (w, h) => typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(Math.ceil(w * K), Math.ceil(h * K)) : Object.assign(document.createElement('canvas'), { width: Math.ceil(w * K), height: Math.ceil(h * K) });
 // paint fn(ctx) once with (0,0) at the object's base point; box = {l, t, w, h} around it
-function stamp(ctx, key, x, y, box, fn) {
+export function stamp(ctx, key, x, y, box, fn) {
   let c = cache.get(key);
   if (!c) {
     const cv = mk(box.w, box.h), g = cv.getContext('2d');
@@ -23,14 +24,14 @@ function stamp(ctx, key, x, y, box, fn) {
 }
 
 // little helpers
-const S = (ctx, c, w = 3) => { ctx.strokeStyle = c; ctx.lineWidth = w; };
-function box(ctx, x, y, w, h, col, r = 4) { ctx.fillStyle = col; rr(ctx, x, y, w, h, r); ctx.fill(); ctx.stroke(); }
-function arch(ctx, x, y, w, h, col) {   // a pointed Mughal arch, base at y
+export const S = (ctx, c, w = 3) => { ctx.strokeStyle = c; ctx.lineWidth = w; };
+export function box(ctx, x, y, w, h, col, r = 4) { ctx.fillStyle = col; rr(ctx, x, y, w, h, r); ctx.fill(); ctx.stroke(); }
+export function arch(ctx, x, y, w, h, col) {   // a pointed Mughal arch, base at y
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x - w / 2, y - h * 0.6);
   ctx.quadraticCurveTo(x - w / 2, y - h * 0.92, x, y - h); ctx.quadraticCurveTo(x + w / 2, y - h * 0.92, x + w / 2, y - h * 0.6);
   ctx.lineTo(x + w / 2, y); ctx.closePath(); ctx.fill(); ctx.stroke();
 }
-function onion(ctx, x, y, r, col, tip = '#FFD84D') {   // an onion dome sitting on y
+export function onion(ctx, x, y, r, col, tip = '#FFD84D') {   // an onion dome sitting on y
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - r * 0.75, y);
   ctx.bezierCurveTo(x - r * 1.25, y - r * 0.9, x - r * 0.35, y - r * 1.35, x, y - r * 1.75);
   ctx.bezierCurveTo(x + r * 0.35, y - r * 1.35, x + r * 1.25, y - r * 0.9, x + r * 0.75, y);
@@ -61,7 +62,7 @@ function tiles(ctx, x, y, w, h) {                       // a band of blue kashi 
   S(ctx, OUT, 2); ctx.strokeRect(x, y, w, h); S(ctx, OUT, 3);
 }
 function urdu(ctx, txt, x, y, size = 14, col = OUT) { ctx.fillStyle = col; ctx.font = `700 ${size}px "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y); }
-function sign(ctx, txt, x, y, w, bg = '#FFE08A', size = 12) {
+export function sign(ctx, txt, x, y, w, bg = '#FFE08A', size = 12) {
   box(ctx, x - w / 2, y - 11, w, 22, bg, 5);
   ctx.fillStyle = OUT; ctx.font = `700 ${size}px Fredoka, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 1);
 }
@@ -158,6 +159,7 @@ export function paintGround(ctx, town, x0, y0, S0) {
     ctx.strokeStyle = '#8A6A44'; ctx.lineWidth = 3; for (const px of [Z.x + 30, Z.x + 290]) { for (let x = px; x <= px + 200; x += 20) { ctx.beginPath(); ctx.moveTo(x, Z.y + 180); ctx.lineTo(x, Z.y + 166); ctx.stroke(); } }
     S(ctx, OUT, 3);
   }
+  if (T.enclave) paintEnclaveGround(ctx, town, x0, y0, S0);
   // footpaths from the road to every door
   ctx.strokeStyle = '#EAD9B6'; ctx.lineCap = 'round';
   for (const p of town.places) { if (p.sign) continue; ctx.lineWidth = Math.min(60, p.w * 0.25); ctx.beginPath(); ctx.moveTo(p.door.x, p.door.y - 6); ctx.lineTo(p.door.x, p.door.y + 34); ctx.stroke(); }
@@ -187,7 +189,7 @@ export function paintGround(ctx, town, x0, y0, S0) {
 
 // ---------- landmarks and shops ----------
 export function drawPlace(ctx, p, t) {
-  const fn = PLACES[p.id];
+  const fn = PLACES[p.id] || ENCLAVE_ART[p.id];
   if (fn) fn(ctx, p, t);
 }
 
@@ -610,7 +612,7 @@ export function drawJet(ctx, x, y, t, k) {
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - hgt); ctx.stroke();
   ctx.fillStyle = 'rgba(220,240,255,.8)'; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.5, r = ((t * 1.6 + i * 0.2 + k) % 1); ell(ctx, x + Math.cos(a) * 12 * r, y - hgt + 4 + r * r * hgt * 0.9, 2.2, 2.2); ctx.fill(); }
 }
-function signpost(ctx, p, txt, col) {
+export function signpost(ctx, p, txt, col) {
   ctx.save(); ctx.translate(p.cx, p.by); S(ctx, OUT, 5);
   ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(-40, -70); ctx.stroke(); S(ctx, OUT, 3);
   sign(ctx, txt, -40, -78, 112, col, 12);
@@ -638,10 +640,12 @@ function truckPanel(g, x, y, w, h) {   // a little truck-art painting: a flower,
 
 // ---------- houses, stalls, walls and gates ----------
 export function drawHouse(ctx, h, t, lit) {
-  stamp(ctx, (lit ? 'L' : 'D') + h.id + h.cx, h.cx, h.by, { l: -h.w / 2 - 14, t: -h.h - 70, w: h.w + 28, h: h.h + 80 }, g => {
+  const up = h.kind === 'tower' ? 240 : 70;
+  stamp(ctx, (lit ? 'L' : 'D') + h.id + h.cx, h.cx, h.by, { l: -h.w / 2 - (h.kind === 'villa' ? 60 : 14), t: -h.h - up, w: h.w + (h.kind === 'villa' ? 120 : 28), h: h.h + up + 10 }, g => {
     S(g, OUT, 3);
     g.fillStyle = 'rgba(40,20,0,.16)'; ell(g, 0, 3, h.w * 0.55, 9); g.fill();
     if (h.kind === 'bungalow') return bungalow(g, h, lit);
+    if (h.kind === 'villa' || h.kind === 'tower') return drawPoshHouse(g, h, lit);
     // a haveli: tall plaster walls, a parapet, coloured window frames, a wooden balcony
     box(g, -h.w / 2, -h.h, h.w, h.h, h.wall, 3);
     g.fillStyle = shade(h.wall, -0.12); g.fillRect(-h.w / 2 + 2, -h.h + 2, h.w - 4, 8);

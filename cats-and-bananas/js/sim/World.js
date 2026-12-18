@@ -23,7 +23,9 @@ export class SimWorld {
     this.diff = { taken: {}, flags: {}, ...structuredClone(diff) };
     this.events = [];
     this.npcs = people.map((p, i) => {
-      const home = town.houses[i % Math.max(1, town.houses.length)];
+      // posh neighbours live in their own villas and towers; everyone else round the city
+      const own = p.homeKind ? town.houses.filter(h => h.kind === p.homeKind) : null;
+      const home = own?.length ? own[i % own.length] : town.houses[i % Math.max(1, town.houses.length)];
       const at = home ? home.door : { x: town.T.plaza.x, y: town.T.plaza.y + 120 };
       return { id: p.id, def: p, home: home?.id || null, x: at.x, y: at.y, path: null, goal: null, inside: false, facing: 1, moving: false, talkTo: null, talkT: 0, waitT: 0 };
     });

@@ -11,6 +11,8 @@ const HAVELI_COLS = ['#E9C9A0', '#E3B98F', '#F0D9B5', '#D9A982', '#EBCBA8', '#F4
 const TRIM_COLS = ['#5BC0FF', '#3FAE5A', '#E25C5C', '#FFD84D', '#7FE3D3', '#FF8FB1', '#2B5FAF'];
 const BUNGALOW_COLS = ['#FFF4D6', '#F6E2C0', '#E9F3FF', '#F2E6FF', '#E8FFE3'];
 const GOODS = ['cloth', 'bangles', 'shoes', 'fruit', 'spices', 'toys', 'lamps', 'books'];
+const VILLA_COLS = ['#FFFFFF', '#F4F1EA', '#EDE6DA', '#F2F6FA', '#FFF6E8'];
+const TOWER_COLS = ['#9CC9E8', '#A9D8D8', '#B9C7E8', '#8FB8D8'];
 const AWNINGS = ['#E25C5C', '#3FAE5A', '#FFD84D', '#5BC0FF', '#FF8FB1', '#FF8A3D', '#B79CFF'];
 
 const hit = (a, b, m = 0) => a.x - m < b.x + b.w && a.x + a.w + m > b.x && a.y - m < b.y + b.h && a.y + a.h + m > b.y;
@@ -79,6 +81,8 @@ export function buildCity(T) {
   const places = T.places.map(p => ({ ...p, box: footprint(p), door: doorOf(p) }));
   const roadBoxes = T.roads.map(roadBox);
   const V = T.walled, wall = V ? wallBoxes(V) : { boxes: [], gates: [] };
+  const E = T.enclave, fence = E ? wallBoxes(E) : { boxes: [], gates: [] };   // 🌴 Jasmine Hills' smart white wall
+  const lake = T.jlake || null;
 
   // spaces to keep clear
   const keep = [];
@@ -89,6 +93,9 @@ export function buildCity(T) {
   }
   for (const b of roadBoxes) keep.push({ ...b, m: 26 });
   for (const b of wall.boxes) keep.push({ ...b, m: 34 });
+  for (const b of fence.boxes) keep.push({ ...b, m: 30 });
+  for (const g of fence.gates) keep.push(g.horiz ? { x: g.x - g.w / 2 - 10, y: g.y - 130, w: g.w + 20, h: 260, m: 0 } : { x: g.x - 130, y: g.y - g.w / 2 - 10, w: 260, h: g.w + 20, m: 0 });
+  if (lake) keep.push({ ...lake, m: 40 });
   for (const g of wall.gates) keep.push(g.horiz ? { x: g.x - g.w / 2 - 10, y: g.y - 130, w: g.w + 20, h: 260, m: 0 } : { x: g.x - 130, y: g.y - g.w / 2 - 10, w: 260, h: g.w + 20, m: 0 });
   for (const s of Object.values(T.spots)) keep.push({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2, m: 0 });
   // L1.5: the gardens, the zoo and the canal stay clear of filler buildings
@@ -100,12 +107,16 @@ export function buildCity(T) {
 
   // 🏠 houses: havelis packed into the old city (narrow lanes between), bungalows south of Mall Road
   const houses = [];
-  const addHouses = (area, n, { wmin, wmax, hmin, hmax, gap, kind, cols: palette }) => {
-    for (let tries = 0, got = 0; tries < n * 60 && got < n; tries++) {
+  const addHouses = (area, n, { wmin, wmax, hmin, hmax, gap, kind, cols: palette, grid: lattice }) => {
+    // grid: try neat plots row by row (posh streets), else random spots
+    const plots = [];
+    if (lattice) for (let by = area.y + hmax + 10; by <= area.y + area.h; by += lattice[1]) for (let cx = area.x + wmax / 2 + 10; cx <= area.x + area.w - wmax / 2; cx += lattice[0]) plots.push([cx, by]);
+    for (let tries = 0, got = 0; tries < (lattice ? plots.length : n * 60) && got < n; tries++) {
       const w = rng.int(wmin, wmax), h = rng.int(hmin, hmax);
-      const cx = Math.round(rng.range(area.x + w / 2, area.x + area.w - w / 2)), by = Math.round(rng.range(area.y + h, area.y + area.h));
+      const cx = lattice ? plots[tries][0] + rng.int(-8, 8) : Math.round(rng.range(area.x + w / 2, area.x + area.w - w / 2)), by = lattice ? plots[tries][1] + rng.int(-6, 6) : Math.round(rng.range(area.y + h, area.y + area.h));
       const box = { x: cx - w / 2, y: by - h, w, h };
-      if (kind === 'haveli' ? keep.some(k => hit(box, k, k.m ? Math.min(k.m, 14) : 0)) : blockedArea(box, 10)) continue;
+      const tight = kind === 'haveli' ? 14 : lattice ? 26 : 0;   // packed old city, neat posh plots
+      if (tight ? keep.some(k => hit(box, k, k.m ? Math.min(k.m, tight) : 0)) : blockedArea(box, 10)) continue;
       if (houses.some(o => hit(box, o.box, gap)) || places.some(p => hit(box, p.box, 40))) continue;
       if (keep.some(k => hit({ x: cx - 30, y: by, w: 60, h: 60 }, k, 0) && k.m)) continue;   // the front step stays clear
       houses.push({ id: 'h' + houses.length, kind, cx, by, w, h, box, door: doorOf({ cx, by }), wall: rng.pick(palette), roof: rng.pick(TRIM_COLS), trim: rng.pick(TRIM_COLS), win: rng.int(1, 3), floors: kind === 'haveli' ? rng.int(2, 3) : 1, balcony: rng.chance(0.6) });
@@ -135,6 +146,15 @@ export function buildCity(T) {
     addHouses({ x: 4000, y: 300, w: 1500, h: 440 }, 8, { wmin: 120, wmax: 160, hmin: 90, hmax: 110, gap: 70, kind: 'haveli', cols: HAVELI_COLS });
     addHouses({ x: 4620, y: 2040, w: 860, h: 280 }, 4, { wmin: 130, wmax: 170, hmin: 80, hmax: 100, gap: 80, kind: 'bungalow', cols: BUNGALOW_COLS });
     addHouses({ x: 3960, y: 2680, w: 1500, h: 330 }, 7, { wmin: 130, wmax: 170, hmin: 80, hmax: 100, gap: 80, kind: 'bungalow', cols: BUNGALOW_COLS });
+    rng.int = save; rng.range = sr; rng.pick = sp; }
+  // 🌴 Jasmine Hills: big villas with lawns, and a row of tall glass towers (its own random stream)
+  if (E) { const posh = makeRng(hashString(T.seed + ':posh'));
+    const save = rng.int, sr = rng.range, sp = rng.pick; rng.int = posh.int; rng.range = posh.range; rng.pick = posh.pick;
+    for (const [cx, by, w, h, kind] of T.plots || []) {
+      const box = { x: cx - w / 2, y: by - h, w, h };
+      if (keep.some(k => hit(box, k, k.m ? Math.min(k.m, 20) : 0)) || houses.some(o => hit(box, o.box, 10)) || places.some(p => hit(box, p.box, 20))) continue;
+      houses.push({ id: 'h' + houses.length, kind, cx, by, w, h, box, door: doorOf({ cx, by }), wall: rng.pick(kind === 'tower' ? TOWER_COLS : VILLA_COLS), roof: rng.pick(['#2E2A33', '#5A5A66', '#8A6A4A', '#3B5A7A']), trim: rng.pick(['#C9A227', '#2E2A33', '#3FAE5A', '#2B5FAF']), win: rng.int(1, 3), floors: kind === 'tower' ? rng.int(8, 12) : 2, balcony: rng.chance(0.6), pool: kind === 'villa' && rng.chance(0.5) });
+    }
     rng.int = save; rng.range = sr; rng.pick = sp; }
   for (const h of houses) keep.push({ ...h.box, m: 24 }, { x: h.cx - 34, y: h.by, w: 68, h: 56, m: 0 });
 
@@ -168,12 +188,20 @@ export function buildCity(T) {
     for (let i = 0, n = 0; i < 400 && n < 16; i++) { const x = Math.round(east.range(G.x + 90, G.x + G.w - 90)), y = Math.round(east.range(G.y + 160, G.y + G.h - 100)); if (Math.abs(x - G.gate) < 140) continue; if (addTree(x, y, east.pick(['round', 'neem']), east.range(0.8, 1.05))) n++; } }
   if (T.zoo) { const Z = T.zoo; for (let i = 0, n = 0; i < 300 && n < 9; i++) if (addTree(Math.round(east.range(Z.x + 30, Z.x + Z.w - 30)), Math.round(east.range(Z.y + 30, Z.y + 200)), east.pick(['palm', 'round']), east.range(0.9, 1.2))) n++; }
   for (let x = 3980; x < 5420; x += 170) { addTree(x, 1890, 'palm', 1); addTree(x + 85, 2050, 'palm', 1); }
+  if (E) {
+    for (let y = E.y + 60; y < E.y + E.h - 40; y += 140) { addTree(6450, y, 'palm', 1.1); addTree(6612, y, 'palm', 1.1); }   // palms down the boulevard
+    for (let x = E.x + 80; x < E.x + E.w - 60; x += 150) { addTree(x, 1890, 'palm', 1.05); addTree(x + 75, 2052, 'palm', 1.05); }
+    if (lake) for (let a = 0; a < Math.PI * 2; a += 0.5) addTree(Math.round(lake.x + lake.w / 2 + Math.cos(a) * (lake.w / 2 + 50)), Math.round(lake.y + lake.h / 2 + Math.sin(a) * (lake.h / 2 + 50)), 'round', 0.95);
+    const pr = makeRng(hashString(T.seed + ':poshtrees'));
+    for (let i = 0, n = 0; i < 600 && n < 26; i++) if (addTree(Math.round(pr.range(E.x + 60, E.x + E.w - 60)), Math.round(pr.range(E.y + 60, E.y + E.h - 40)), pr.pick(['round', 'cypress', 'palm']), pr.range(0.85, 1.1))) n++;
+  }
   if (V) for (let i = 0, n = 0; i < 300 && n < 6; i++) if (addTree(Math.round(rng.range(V.x + 80, V.x + V.w - 80)), Math.round(rng.range(V.y + 80, V.y + V.h - 60)), 'neem', 1.1)) n++;
 
   // 🌼 marigolds and roses in the park, little weeds elsewhere
   const flowers = [];
   if (T.park) { const K = T.park; for (let i = 0; i < 360; i++) { const x = Math.round(rng.range(K.x + 20, K.x + K.w - 20)), y = Math.round(rng.range(K.y + 20, K.y + K.h - 20)); if (!keep.some(k => k.m && hit({ x, y, w: 1, h: 1 }, k, 0))) flowers.push({ x, y, c: rng.pick(['#FF9F1C', '#FFD84D', '#FF6B6B', '#fff', '#FF8FB1']), k: rng.int(0, 1) }); } }
 
+  if (E) { const fr = makeRng(hashString(T.seed + ':poshflowers')); for (let i = 0; i < 420; i++) { const x = Math.round(fr.range(E.x + 30, E.x + E.w - 30)), y = Math.round(fr.range(E.y + 30, E.y + E.h - 30)); if (!keep.some(k => k.m && hit({ x, y, w: 1, h: 1 }, k, 0))) flowers.push({ x, y, c: fr.pick(['#FF8FB1', '#FFFFFF', '#FFD84D', '#E25C5C', '#B79CFF']), k: fr.int(0, 1) }); } }
   // 💡 street lamps along the big roads (not in junctions or doorways)
   const lamps = [];
   for (const r of T.roads) {
@@ -181,7 +209,7 @@ export function buildCity(T) {
     for (let d = 140; d < len - 100; d += 260) {
       const x = horiz ? Math.min(r.x1, r.x2) + d : r.x1 + r.w / 2 + 16, y = horiz ? r.y1 + r.w / 2 + 16 : Math.min(r.y1, r.y2) + d;
       const box = { x: x - 6, y: y - 6, w: 12, h: 12 };
-      if (roadBoxes.some(b => hit(box, b, 4)) || places.some(p => hit(box, p.box, 30)) || houses.some(h => hit(box, h.box, 10)) || stalls.some(s => hit(box, s.box, 10)) || wall.boxes.some(b => hit(box, b, 20))) continue;
+      if (roadBoxes.some(b => hit(box, b, 4)) || places.some(p => hit(box, p.box, 30)) || houses.some(h => hit(box, h.box, 10)) || stalls.some(s => hit(box, s.box, 10)) || wall.boxes.some(b => hit(box, b, 20)) || fence.boxes.some(b => hit(box, b, 20))) continue;
       if (lamps.some(l => Math.hypot(l.x - x, l.y - y) < 120)) continue;
       lamps.push({ x, y });
     }
@@ -200,6 +228,8 @@ export function buildCity(T) {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (inWater(T, (x + 0.5) * T.cell, (y + 0.5) * T.cell + 10)) blocked[y * cols + x] = 1;
   for (const b of roadBoxes) cellsOf(b, 12, i => { roadOpen[i] = 0; });
   for (const b of wall.boxes) block(b, 2);
+  for (const b of fence.boxes) block(b, 2);
+  if (lake) block(lake, 10);
   for (const b of canalBoxes) block(b, 0);
   for (const p of places) if (!p.sign) block(p.box, 4);
   for (const h of houses) block(h.box, 4);
@@ -212,7 +242,7 @@ export function buildCity(T) {
   const solid = () => [...trees.map(o => ['t', o]), ...stalls.map(o => ['s', o]), ...houses.map(o => ['h', o])];
   const reopen = b => cellsOf(b, 0, i => {
     const x = (i % cols + 0.5) * T.cell, y = (Math.floor(i / cols) + 0.5) * T.cell, pt = { x: x - 1, y: y - 1, w: 2, h: 2 };
-    if (inWater(T, x, y + 10) || wall.boxes.some(w => hit(pt, w, -2)) || places.some(p => !p.sign && hit(pt, p.box, -4)) || houses.some(h => hit(pt, h.box, -4)) || stalls.some(s => hit(pt, s.box, -4))) return;
+    if (inWater(T, x, y + 10) || wall.boxes.some(w => hit(pt, w, -2)) || fence.boxes.some(w => hit(pt, w, -2)) || (lake && hit(pt, lake, -10)) || places.some(p => !p.sign && hit(pt, p.box, -4)) || houses.some(h => hit(pt, h.box, -4)) || stalls.some(s => hit(pt, s.box, -4))) return;
     blocked[i] = 0;
   });
   for (const d of targets) {
@@ -229,7 +259,7 @@ export function buildCity(T) {
   // 🍌 golden bananas hidden all over the city: in lanes, gardens, behind stalls, by the river
   if (T.goldenBananas) {
     const gr = makeRng(hashString(T.seed + ':gold')), gb = [], n = T.goldenBananas;
-    const sx = 10, sy = Math.ceil(n / sx), cw = (T.W - 400) / sx, ch = (T.H - 500) / sy;
+    const sx = 10, sy = Math.ceil(n / sx), cw = ((T.goldW || T.W) - 400) / sx, ch = (T.H - 500) / sy;
     for (let k = 0; k < sx * sy && gb.length < n; k++) {
       const cx0 = 200 + (k % sx) * cw, cy0 = 360 + Math.floor(k / sx) * ch;
       for (let tries = 0; tries < 40; tries++) {
@@ -250,5 +280,5 @@ export function buildCity(T) {
   const chunks = Array.from({ length: ccols * crows }, () => ({ flowers: [] }));
   for (const f of flowers) chunks[chunkOf(f.x, f.y)].flowers.push(f);
 
-  return { T, places, houses, trees, flowers, lamps, items, stalls, canal: canalBoxes, walls: wall.boxes, gates: wall.gates, roadBoxes, grid, roadGrid, chunks, ccols, crows, chunkOf, placeById: Object.fromEntries(places.map(p => [p.id, p])) };
+  return { T, places, houses, trees, flowers, lamps, items, stalls, canal: canalBoxes, walls: wall.boxes, gates: wall.gates, fences: fence.boxes, fenceGates: fence.gates, lake, roadBoxes, grid, roadGrid, chunks, ccols, crows, chunkOf, placeById: Object.fromEntries(places.map(p => [p.id, p])) };
 }

@@ -214,6 +214,18 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 
 **Code:** `js/world/maps.js` lists every walkable map; `js/world/gen/City.js` builds the city; `js/world/data/lahore.js` has the layout, people, chats and quests; `js/world/art/lahore.js` draws it; minigames live in `js/games/lahore/` (`Cricket.js` is pure rules, tested in Node).
 
+### 🌴 Jasmine Hills: the posh gated district (Lahore's far east)
+- **Where:** past Mall Road on the east side. Four gates (west, east, north and south) each have a guard booth and a red-and-white barrier that lifts when you or a car come near. Guard Sultan greets you at the main gate.
+- **Inside:** a palm-lined boulevard, 15 modern villas (some with pools), 4 glass towers, striped lawns and flower beds, and **Jasmine Lake** with an island and a boat club.
+- **Places:** the 🏛️ **City Assembly** (columns, a green dome, flags), the 🏡 **Mayor's Residence**, the Jasmine Club (tennis and pool), Jasmine Mall and the Convention Centre.
+- **🏛️ A Mayor is never without work:**
+  - **📋 The City Desk** (at the Assembly and the Residence) gives **3 new problems every day**: a pothole, a lost puppy in the mall, a broken swing, a fountain leak, a kite on the wires, a noisy night market, stray kittens, the weekly press conference… You can do each one as often as you like.
+  - **📖 The Mayor's story, 18 missions with real difficulties:** a budget that only pays for one project, a power cut, a monsoon flood, a builder who wants to put a tower on the park, an upset bazaar, a silly rumour on live TV, a heatwave, a sick giraffe, the Minister who says "no money", a Twin Cities summit, and finally **Mayor of the Year**. Each one unlocks the next.
+  - **The people:** Councillors Mango (grumpy, then a friend) and Rubina (the budget), Minister Qadir, builder Seth Jamal, Zoya from the residents' club, Engineer Imran, Dr Nadia and Principal Bushra. All of them are made up.
+- **📸 Banana News on the street:** Penny Peel (with a microphone) and Cam (with a big shoulder camera, a red REC light and flashes) come out for the big moments: meetings with politicians, missions marked as press events, and sometimes just in Jasmine Hills.
+  - **With guards:** they follow the Mayor shouting "Mayor! One question!", and your guards step in between and politely ease them back ("Please give the Mayor some space!"). Nobody is ever hurt; the crew just stumbles back a step and tries again.
+  - **Without guards walking, or if you tap Penny:** you answer a quick question on Banana News.
+
 ## 🏃 Banana Dash
 A runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🏖️ Banana Beach, ❄️ Frosty Town, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
 - **🏁 Levels:** 12 levels, each in its own world, with a finish line and a progress bar. Earn up to ⭐⭐⭐ (finish, collect the coin goal, no bumps) and a coin bonus. Your level is saved, so the menu says **Continue level N** next time, and you can replay any level.

@@ -14,6 +14,7 @@ import { OUTLINE as OUT, ell, rr, text, shade } from '../../core/Renderer.js';
 import { drawCharacter } from '../../entities/Character.js';
 import { drawCar, drawGoat } from '../../world/art/lahore.js';
 import { PEOPLE_LHR } from '../../world/data/lahore.js';
+import { MAYOR_CASES, MAYOR_SEARCH } from '../../world/data/mayorCases.js';
 
 const P = (skin, top, hair, trousers, extra = {}) => ({ type: 'person', colors: { main: top, second: hair, third: trousers }, look: { skin, hair: 'short', headwear: 'none', glasses: false, size: 'grown', outfit: 'kameez', ...extra } });
 const lookOf = id => PEOPLE_LHR.find(p => p.id === id)?.look;
@@ -47,6 +48,7 @@ export const SEARCH_SETS = {
   truckart: { title: 'Spot the copy', mode: 'diff', line: 'The right painting is the copy. Tap the 5 things that are different!' },
 };
 // the 5 differences in the copied truck-art painting (spots in a 0..1 box)
+Object.assign(SEARCH_SETS, MAYOR_SEARCH);
 export const DIFFS = [{ k: 'sun', x: 0.78, y: 0.2 }, { k: 'eye', x: 0.5, y: 0.45 }, { k: 'flower', x: 0.2, y: 0.74 }, { k: 'heart', x: 0.8, y: 0.74 }, { k: 'dots', x: 0.5, y: 0.93 }];
 
 export class SearchScene extends MiniScene {
@@ -285,6 +287,8 @@ export const CASES = {
     qs: [['What keeps Lahore cool in summer?', ['Shady trees and water stations', 'Turning off the sun', 'More cars'], 0], ['Where should kites fly?', ['In the open park, with cotton string', 'Over busy roads', 'From rooftops'], 0], ['What would you do first as mayor?', ['Plant trees along the canal 🌳', 'A night food market 🏮', 'Listen to everyone 👂'], -1]],
     end: 'Mr Mango: “Great answers! Now the city votes!”' },
 };
+
+Object.assign(CASES, MAYOR_CASES);
 
 export class InterviewScene extends MiniScene {
   constructor(g, d) {

@@ -34,6 +34,9 @@ import { daylight, clockLabel } from '../sim/NPCs.js';
 import { Quests } from './QuestLayer.js';
 import * as BananaArt from './TownArt.js';
 import * as LahoreArt from './art/lahore.js';
+import { fencePieces, drawFencePiece } from './art/enclave.js';
+import { openCityDesk } from './CityDesk.js';
+import { PressCrew } from './PressCrew.js';
 import { postcardEvent, postcardHello } from './PostcardUI.js';
 import { makeJoystick } from './Joystick.js';
 import { openGuideMap } from './GuideMap.js';
@@ -100,12 +103,14 @@ export class WorldScene extends Scene {
     if (this.data.weather) this.weather.set(this.data.weather);
     this.pigeons = this.makePigeons(); this.peacocks = this.makePeacocks();
     this.walls = M.art === 'lahore' ? [...LahoreArt.wallPieces(town), ...LahoreArt.gatePieces(town)] : [];
+    this.fences = M.art === 'lahore' ? fencePieces(town) : []; this.gateOpen = {};
+    this.press = M.city ? new PressCrew(this) : null;
     if (this.mapId === 'banana') WorldApp.visitIsle?.(1);
     this.render();
     this.unq = Quests.on(() => { this.syncQuestItems(); this.renderTracker(); });
     this.guards = guardsFor();
     this.unc = onCareer(() => { this.guards = guardsFor(); this.renderTracker(); this.setGps('quest'); this.newsSoon(); });
-    if (M.city) setTimeout(async () => { if (this.exited) return; await flushNews(); if ((this.data.at || this.data.quiet) && !this.exited) await paparazzi(); if (!this.exited) this.careerContinue(); }, 900);
+    if (M.city) setTimeout(async () => { if (this.exited) return; await flushNews(); if ((this.data.at || this.data.quiet) && !this.exited) await (isMayor() && this.press ? this.press.stepOut() : paparazzi()); if (!this.exited) this.careerContinue(); }, 900);
     // 🍌 the welcome tour starts the first time you come to Banana Island town
     if (this.mapId === 'banana' && !s.myWorld.onboard.started) {
       s.myWorld.onboard.started = true;
@@ -377,6 +382,7 @@ export class WorldScene extends Scene {
       case 'pets': openPetDen(() => {}); break;
       case 'stand': this.openRide(); break;
       case 'look': this.lookAt(p); break;
+      case 'desk': openCityDesk({ place: p, onStart: () => { this.renderTracker(); this.setGps?.('quest'); } }); break;
       case 'isle': this.saveState(door); Nav.origin = 'hub'; this.game.go('hub', { isle: p.isle }); break;
       case 'ferry':
         this.saveState(door);
@@ -522,6 +528,9 @@ export class WorldScene extends Scene {
       badshahi: ['🕌 Badshahi Mosque', 'A place of prayer, built more than 300 years ago from red sandstone with white marble domes. We visit quietly from outside, walk calmly and speak softly.', '🤫 You walk around the courtyard calmly. The pigeons coo and the domes shine.'],
       fort: ['🏰 Lahore Fort', 'A huge old fort with gardens, halls and the Sheesh Mahal, the Palace of Mirrors, where thousands of tiny mirrors sparkle.', '✨ Inside one day: the Sheesh Mahal light riddle!'],
       minar: ['🗼 Minar-e-Pakistan', 'A tall white tower in Iqbal Park. Its base is shaped like a flower. Families picnic here and fly kites in the park.', '🪁 Look up: kites everywhere!'],
+      jgate: ['🌴 Jasmine Hills', 'The newest, poshest part of Lahore: wide palm boulevards, villas with pools, tall glass towers and a lake. Guard Sultan says everyone may walk in and enjoy the gardens.', '💂 “Welcome! Please walk on the paths.”'],
+      clubhouse: ['🎾 Jasmine Club', 'Tennis courts, a big blue pool and the best mango smoothies in town. Members wave at you from the sunbeds.', '🏊 Splash! Somebody did a cannonball.'],
+      convention: ['🎪 Lahore Convention Centre', 'Big meetings, summits, book fairs and science shows happen under this wavy white roof. Banana News loves it here!', '📸 Cameras everywhere on summit days.'],
       museum: ['🏛️ Lahore Museum', 'Treasures from long ago, and the giant old green cannon outside. The doors open in a later update: a treasure hunt inside!', '🔜 Coming soon'],
     }[p.id] || [p.name, '', ''];
     const st = lahoreSave();
@@ -659,6 +668,7 @@ export class WorldScene extends Scene {
     this.updateSound(dt);
     this.updateLife(dt);
     this.updateGuards(dt);
+    this.press?.update(dt);
   }
 
   // where a speaker's head is on screen (CSS px), for speech bubbles
@@ -676,6 +686,8 @@ export class WorldScene extends Scene {
   tapAt(tp) {
     const { w, h } = this.game.view;
     const x = this.cam.x - w / 2 + tp.x, y = this.cam.y - h / 2 + tp.y;
+    // tapped the Banana News crew? give them an interview
+    if (this.press?.tap(x, y)) return;
     // tapped one of your team? ask them what to do
     for (const [id, g] of Object.entries(this.guardPos || {})) if (Math.hypot(g.x - x, g.y - 34 - y) < 32) { Audio.sfx('boop'); this.teamTap(id); return; }
     // tapped a person or a door? walk there and use it
@@ -750,12 +762,15 @@ export class WorldScene extends Scene {
     const f = this.teamFace || 1, guards = ids.filter(id => id !== 'saima');
     // slots: [ahead/behind along your walking direction, sideways]
     const SLOTS = [[110, -70], [110, 70], [-120, -70], [-120, 70]];
+    const blk = this.press?.blockAt();
     ids.forEach(id => {
       const sec = id === 'saima', k = guards.indexOf(id), sl = sec ? [-30, 46] : SLOTS[k % 4];
-      const tx = me.x + sl[0] * f, ty = me.y + sl[1] * 0.55 + (sec ? 6 : 0);
+      let tx = me.x + sl[0] * f, ty = me.y + sl[1] * 0.55 + (sec ? 6 : 0);
+      // 📸 Banana News is coming: the two nearest guards step in between the crew and you
+      if (blk && !sec && k < 2) { const bx = blk.x - me.x, by = blk.y - me.y, bl = Math.hypot(bx, by) || 1, r = Math.min(110, bl * 0.55); tx = me.x + bx / bl * r - by / bl * (k ? 28 : -28); ty = me.y + by / bl * r + bx / bl * (k ? 28 : -28); }
       const g = old[id] || { x: me.x - 140 * f + (k * 30), y: me.y + 30, moving: false, facing: f };
       const dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy);
-      const sp = (d > 260 ? 420 : 175) * dt;            // jog to catch up if far behind, else walk
+      const sp = (d > 260 || (blk && k < 2) ? 420 : 175) * dt;            // jog to catch up (or to block the press), else walk
       if (d > 10) { const st = Math.min(d, sp); g.x += dx / d * st; g.y += dy / d * st; g.moving = true; if (Math.abs(dx) > 3) g.facing = dx > 0 ? 1 : -1; }
       else { g.moving = false; g.facing = me.x >= g.x ? 1 : -1; }
       if (d > 900) { g.x = tx; g.y = ty; }             // after a ride or a door: just be there
@@ -928,6 +943,14 @@ export class WorldScene extends Scene {
       if (wp.g) { const gx = wp.g.x; if (inView(gx, wp.y, 300)) list.push([wp.y, () => A.drawGatePiece(ctx, wp, t)]); }
       else if (wp.x + wp.w > vx0 - 40 && wp.x < vx0 + w + 40 && wp.y > vy0 - 40 && wp.y - 120 < vy0 + h) list.push([wp.y, () => A.drawWallPiece(ctx, wp)]);
     }
+    for (const fp of this.fences) {
+      if (fp.fgate) { const g = fp.fgate; if (!inView(g.x, g.y, 300)) continue;
+        const near = [this.me, ...this.world.cars].some(c => Math.hypot(c.x - g.x, c.y - g.y) < 230);
+        const o = this.gateOpen[g.id] = (this.gateOpen[g.id] || 0) + ((near ? 1 : 0) - (this.gateOpen[g.id] || 0)) * 0.08;
+        list.push([fp.y, () => drawFencePiece(ctx, fp, t, o)]); }
+      else if (fp.x + fp.w > vx0 - 40 && fp.x < vx0 + w + 40 && fp.y > vy0 - 40 && fp.y - 80 < vy0 + h) list.push([fp.y, () => drawFencePiece(ctx, fp, t)]);
+    }
+    if (this.press) this.press.draw(ctx, list, t, inView);
     if (T.plaza.fountain && inView(T.plaza.x, T.plaza.y)) list.push([T.plaza.y, () => BananaArt.drawFountain(ctx, T.plaza, t)]);
     for (const it of this.world.items) if (!it.taken && this.world.itemOut(it)) {
       if (it.item === 'kitten') list.push([this.town.placeById.story.by + 1, () => this.drawKitten(ctx, t)]);
