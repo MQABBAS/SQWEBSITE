@@ -6,6 +6,7 @@ import { Powers } from '../systems/PowerSystem.js';
 import { Pets } from '../systems/PetSystem.js';
 import { UI, el, esc } from './UIManager.js';
 import { toast } from './Toast.js';
+import { ADS } from '../core/AdsConfig.js';
 import { Ads } from '../core/Ads.js';
 
 // The Banana Bazaar: snacks, power upgrades and cosmetics.
@@ -20,7 +21,7 @@ export function openShop(onClose, { home } = {}) {
     node.querySelector('.coins').textContent = `🪙 ${s.coins}`;
     node.querySelector('.hearts').textContent = `❤️ ${s.hearts}`;
     let html = '';
-    if (Ads.canReward) html += `<div class="shop-list">${row('📺', 'Free coins', `Watch a short video for 🪙 50 · ${Ads.rewardsLeft} left today`, '<button class="btn small" data-a="adcoins" style="background:linear-gradient(#FFF3B0,#FFD84D)">📺 Watch</button>')}</div>`;
+    if (Ads.canReward) html += `<div class="shop-list">${row('📺', 'Free coins', `Watch a short video for 🪙 ${ADS.rewardCoins} · ${Ads.rewardsLeft} left today`, '<button class="btn small" data-a="adcoins" style="background:linear-gradient(#FFF3B0,#FFD84D)">📺 Watch</button>')}</div>`;
     html += '<h3>🍽️ Snacks & supplies</h3><div class="shop-list">';
     for (const it of Data.shop.items) {
       html += row(it.icon, it.name, `${it.desc} · you have ${s.inventory[it.id] || 0}`,

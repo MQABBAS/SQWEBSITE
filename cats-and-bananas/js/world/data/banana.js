@@ -136,6 +136,6 @@ export const QUEST_TALKS = {
   'welcome:5': { npc: 'mayor', nodes: {
     a: { text: '{name}! Everyone is talking about how you saved Pudding. Banana Island is proud of you!', next: 'b' },
     b: { text: 'Here is your very own 🛂 Banana Passport. With it you can travel the whole world!', next: 'c' },
-    c: { text: 'Paris needs a helper. Take the ferry to Sky Port and buy a ticket when you have saved enough coins!', end: true } } },
+    c: { text: 'My friend Chacha Akram in Lahore needs a helper at his chai stall! Take the ferry to Sky Port and buy a ticket when you have saved enough coins. Shukriya!', end: true } } },
   'wrench:1': { npc: 'rusty', nodes: { a: { text: 'My lucky wrench! Woof woof! Thank you! Here, have some coins.', end: true } } },
 };

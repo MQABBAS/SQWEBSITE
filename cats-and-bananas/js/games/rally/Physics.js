@@ -131,11 +131,29 @@ export function stepCar(c, input, dt, env) {
     w.om += tq / w.I * dt;
     c.w -= tq / c.I * dt * (S.kick ?? 1) * gScale * hill * (tq > 0 ? launch : 1);   // the engine pushes back on the car: wheelies! (gentler on the Moon)
   }
-  // 🏁 gas tips the nose up while the drive wheels grip (hold it too long and you flip!)
-  // holding gas for a long time builds up: after ~1 s the nose climbs more and more (let go to calm it, or you bonk your head!)
+  // 🏁 THE GAS RULE: hold gas and the car stays level for a while, then the nose starts to climb.
+  //   flat ground: about 3.5 s of held gas, then the front wheel lifts more and more (keep holding → flip → bonk!)
+  //   uphill: the hill already leans you back, so the steeper it is the sooner it tips (down to about 2 s)
+  //   downhill: the nose stays down, no lift at all
+  // let go of the gas for a moment and the timer winds back down.
+  const sl = slopeAt(T, c.x);
+  const limit = holdLimit(sl);
+  const downK = sl < 0 ? Math.max(0, Math.min(1, 1 + sl / 0.14)) : 1;
   c.gasT = gas > 0.5 ? (c.gasT || 0) + dt : Math.max(0, (c.gasT || 0) - dt * 10);
-  const build = Math.min(1.8, Math.max(0, c.gasT - 1.1) * 0.6);
-  if (gas > 0 && driven.some(w => w.touch)) c.w -= ((S.tilt ?? 0) * (1 + build) * launch + 5 * build) * gas * dt * gScale * hill;
+  c.holdLimit = limit;
+  const over = Math.max(0, c.gasT - limit);
+  const build = Math.min(2, over * 0.8) * downK;
+  const gripping = driven.some(w => w.touch);
+  if (gas > 0 && gripping) c.w -= ((S.tilt ?? 0) * (1 + build) * launch + 6 * build) * gas * dt * gScale * hill;
+  // until the time is up, the car hugs the ground: if the nose pokes up it is pulled gently back down
+  const steady = (over > 0 ? Math.max(0, 1 - over / 0.5) : 1) * (gas > 0 ? 1 : 0);
+  const hug = Math.max(steady, gas > 0 ? 1 - downK : 0);
+  if (hug > 0 && rear.touch && !c.lavaT) {
+    const front = c.wheels[c.wheels.length - 1];
+    const gAng = Math.atan2(T.height(front.x) - T.height(rear.x), Math.max(1, front.x - rear.x));
+    const rel = gAng - c.a;                       // > 0 means the nose is above the ground line
+    if (rel > 0.1) { c.w += (rel - 0.1) * 55 * hug * dt; if (c.w < 0) c.w *= 1 - 9 * hug * dt; }
+  }
   if (!grounded) {
     const air = S.air * (gas - brake);
     c.w -= air * dt;
@@ -229,6 +247,12 @@ export function stepCar(c, input, dt, env) {
   if (c.lavaT > 0) { c.lavaT -= dt; c.w += (-c.a * 6 - c.w) * Math.min(1, dt * 8); }   // the lava hop keeps you level, no flips
   c.touching = c.wheels.reduce((n, w) => n + (w.touch ? 1 : 0), 0);
 }
+
+// how steep the ground is under the car (radians, > 0 = uphill to the right)
+export function slopeAt(T, x) { return Math.atan2(T.height(x - 48) - T.height(x + 48), 96); }
+// how long you can hold the gas before the nose starts to lift
+export const HOLD_FLAT = 3.5;
+export const holdLimit = sl => (sl > 0 ? HOLD_FLAT - 1.5 * Math.min(1, sl / 0.45) : HOLD_FLAT);
 
 // put the car back on its wheels (calm mode, or "flip me!")
 export function rightCar(c, terrain) {

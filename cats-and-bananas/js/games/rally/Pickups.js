@@ -39,6 +39,25 @@ export class Pickups {
           c.push({ id: `c${Math.round(x)}`, kind: 'coin', x, y: this.T.height(x) - 46 - arc, v: big && k === Math.floor(n / 2) ? 25 : 5 });
         }
       }
+      // 📦 crates to smash (a few coins inside), ⏩ speed pads and 🍄 bouncy springs
+      const freeAt = x => !this.T.featureAt(x) && !this.T.featureAt(x - 80) && !this.T.featureAt(x + 80) && !this.T.obstacleAt(x) && !this.T.obstacleAt(x - 60) && !this.T.obstacleAt(x + 60) && Math.abs(this.T.slope(x)) < 0.35;
+      const used = [];
+      const place = (x, kind, extra = {}) => {
+        if (!freeAt(x) || (!extra.stack && used.some(u => Math.abs(u - x) < 140)) || c.some(p => p.kind === 'coin' && Math.abs(p.x - x) < 60)) return false;
+        used.push(x); c.push({ id: `${kind[0]}${Math.round(x)}`, kind, x, y: this.T.height(x), ...extra });
+        return true;
+      };
+      if (hash(ci, s + 70) < 0.6) {
+        const x = x0 + 300 + hash(ci, s + 71) * 900, n = 1 + Math.floor(hash(ci, s + 72) * 3);
+        for (let k = 0; k < n; k++) place(x + k * 36, 'crate', { stack: k });
+        used.length = 0; used.push(x);
+      }
+      const tryPlace = (odds, salt, kind) => {
+        if (hash(ci, s + salt) >= odds) return;
+        for (let k = 0; k < 6; k++) { const x = x0 + 100 + hash(ci * 9 + k, s + salt + 1) * 1400; if (place(x, kind, kind === 'pad' ? { a: this.T.slope(x) } : {})) return; }
+      };
+      tryPlace(0.55, 73, 'pad');
+      tryPlace(0.4, 75, 'spring');
       if (this.boostStars && hash(ci, s + 60) < 0.5) { const x = x0 + 600 + hash(ci, s + 61) * 400; c.push({ id: `b${Math.round(x)}`, kind: 'boost', x, y: this.T.height(x) - 60 }); }
     }
     this.chunks.set(ci, c);
@@ -87,6 +106,30 @@ export function drawPickup(ctx, p, t) {
     ctx.beginPath();
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 7 : 16; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
     ctx.closePath(); ctx.fillStyle = '#FF8A3D'; ctx.fill(); ctx.stroke();
+  } else if (p.kind === 'crate') {
+    // a wooden crate sitting on the ground (y is the ground)
+    ctx.translate(0, -17);
+    ctx.beginPath(); ctx.roundRect(-17, -17, 34, 34, 3); ctx.fillStyle = '#C98E5B'; ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#8E5E35'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-13, -13); ctx.lineTo(13, 13); ctx.moveTo(13, -13); ctx.lineTo(-13, 13); ctx.stroke();
+    ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = OUT; ctx.stroke();
+  } else if (p.kind === 'pad') {
+    // ⏩ a glowing speed pad on the road
+    ctx.rotate(p.a || 0);
+    ctx.beginPath(); ctx.roundRect(-34, -7, 68, 9, 4); ctx.fillStyle = '#3B2A1E'; ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 2 + i / 3) % 1;
+      ctx.fillStyle = `rgba(255,${180 + i * 25},60,${0.5 + 0.5 * Math.sin(k * Math.PI)})`;
+      ctx.beginPath(); const x = -24 + i * 18; ctx.moveTo(x, -6); ctx.lineTo(x + 10, -2.5); ctx.lineTo(x, 1); ctx.lineTo(x + 4, -2.5); ctx.closePath(); ctx.fill();
+    }
+  } else if (p.kind === 'spring') {
+    // 🍄 a bouncy mushroom spring
+    const sq = 1 + Math.sin(t * 6 + p.x) * 0.05;
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+    ctx.beginPath(); for (let i = 0; i <= 6; i++) ctx.lineTo(i % 2 ? 7 : -7, -i * 4); ctx.stroke();
+    ctx.translate(0, -26); ctx.scale(sq, 2 - sq);
+    ctx.beginPath(); ctx.ellipse(0, 0, 26, 13, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#FF6B8B'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; for (const [x, y, r] of [[-12, -4, 4], [3, -9, 4], [14, -3, 3]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
   } else if (p.kind === 'flag') {
     ctx.fillStyle = '#fff'; ctx.fillRect(-2, -70, 4, 70); ctx.strokeRect(-2, -70, 4, 70);
     ctx.beginPath(); ctx.moveTo(2, -70); ctx.lineTo(44 + Math.sin(t * 5) * 3, -62); ctx.lineTo(2, -50); ctx.closePath();

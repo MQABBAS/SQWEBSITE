@@ -15,7 +15,7 @@ export function openWorkbench(onClose, { creative = false } = {}) {
   const have = id => creative ? 99 : (s.blocks[id] || 0);
 
   const render = () => {
-    list.innerHTML = RECIPES.map(R => {
+    list.innerHTML = RECIPES.filter(R => !R.sandbox || creative).map(R => {
       const out = itemInfo(R.id);
       const owned = R.tool && s.tools[R.id];
       const ok = !owned && Object.entries(R.needs).every(([id, n]) => have(id) >= n);

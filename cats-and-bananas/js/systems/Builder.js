@@ -37,6 +37,8 @@ export class Builder {
     return t.stonePick ? TOOLS.stonePick.speed : t.woodPick ? TOOLS.woodPick.speed : 1;
   }
   tier() { const t = Save.data.tools || {}; return t.stonePick ? 2 : t.woodPick ? 1 : 0; }
+  // 🍌 the Banana Bat (My Build World only): your best one, or null
+  bat() { const t = Save.data.tools || {}; return this.scene.survival ? (t.goldBat ? 'goldBat' : t.bananaBat ? 'bananaBat' : null) : null; }
 
   // ---------- the bar at the bottom ----------
   mount() {
@@ -107,27 +109,32 @@ export class Builder {
 
   render(force) {
     const list = this.items();
-    const key = this.sel + '|' + !!Save.data.buildPin + '|' + list.map(id => id + (this.creative ? '' : this.count(id))).join(',');
+    const bat = this.bat();
+    if (this.sel === 'bat' && !bat) this.sel = 'pick';
+    const key = this.sel + '|' + bat + '|' + !!Save.data.buildPin + '|' + list.map(id => id + (this.creative ? '' : this.count(id))).join(',');
     if (!force && key === this.key) return;
     this.key = key;
-    if (this.sel !== 'pick' && !list.includes(this.sel)) this.sel = list[0] || 'pick';
+    if (this.sel !== 'pick' && this.sel !== 'bat' && !list.includes(this.sel)) this.sel = list[0] || 'pick';
     const pickIcon = this.tier() ? '⛏️' : '✊';
     const pin = !!Save.data.buildPin;
     this.bar.innerHTML = `<div class="blk-head"><b>Blocks</b><button class="blk-hb ${pin ? 'on' : ''}" data-pin aria-pressed="${pin}" title="${pin ? 'Pinned open' : 'Pin it open'}" aria-label="Keep the drawer open">📌</button><button class="blk-hb" data-close aria-label="Close the drawer">✕</button></div><div class="blk-grid"><button class="slot ${this.sel === 'pick' ? 'sel' : ''}" data-id="pick" aria-label="Break"><span class="tool">${pickIcon}</span><small>break</small></button>` +
+      (bat ? `<button class="slot ${this.sel === 'bat' ? 'sel' : ''}" data-id="bat" aria-label="${TOOLS[bat].name}"><span class="tool">${TOOLS[bat].icon}</span><small>bat</small></button>` : '') +
       list.map(id => `<button class="slot ${this.sel === id ? 'sel' : ''}" data-id="${id}" aria-label="${BLOCKS[id].name}"><canvas width="56" height="56"></canvas>${this.creative ? '' : `<b>${this.count(id)}</b>`}</button>`).join('') + '</div>';
     this.bar.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(blockSprite(list[i]), 0, 0, 56, 56));
     if (this.drawerOpen) this.bar.querySelector('.sel')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     // the button shows what you are holding
     const cc = this.chip.querySelector('canvas'), ct = this.chip.querySelector('.tool'), c2 = cc.getContext('2d');
     c2.clearRect(0, 0, 56, 56);
-    if (this.sel === 'pick') { cc.style.display = 'none'; ct.textContent = pickIcon; }
+    if (this.sel === 'pick' || this.sel === 'bat') { cc.style.display = 'none'; ct.textContent = this.sel === 'bat' ? TOOLS[bat].icon : pickIcon; }
     else { cc.style.display = ''; ct.textContent = ''; c2.drawImage(blockSprite(this.sel), 0, 0, 56, 56); }
-    this.chip.title = this.sel === 'pick' ? 'Break' : BLOCKS[this.sel].name;
+    this.chip.title = this.sel === 'pick' ? 'Break' : this.sel === 'bat' ? TOOLS[bat].name : BLOCKS[this.sel].name;
+    this.scene.survival?.renderHud(true);
   }
 
   // ---------- taps ----------
   tap(wx, wy, alt = false) {
     const g = this.grid, p = this.scene.player;
+    if (this.sel === 'bat' && !alt) { this.scene.survival?.strike(); return true; }   // 🍌 Banana Strike!
     const c = g.col(wx), r = g.row(wy);
     if (!g.inside(c, r)) return false;
     const cx = (c + 0.5) * TILE, cy = g.rect(c, r).y + TILE / 2;
@@ -143,7 +150,7 @@ export class Builder {
     }
     // ✨ blueprint helper: tapping a ghost spot uses the right block for THAT spot,
     // and tapping a wrong block in the blueprint swaps it for the right one
-    const bp = !this.creative && this.scene.world.activeBlueprint?.();
+    const bp = (!this.creative || this.scene.world.creativeHelper) && this.scene.world.activeBlueprint?.();
     const cell = bp && bp.cells.find(k => k.c === c && k.r === r);
     if (cell && !blueprintOk(cell.ch, id)) {
       const want = blueprintPick(cell.ch, this.inv());
@@ -291,6 +298,8 @@ export class Builder {
     ctx.save(); ctx.globalAlpha = 0.18; ctx.strokeStyle = '#FFFFFF'; ctx.setLineDash([6, 10]); ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(p.x, p.y - 40, REACH, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     const sel = this.sel === 'pick' ? null : this.sel;
+    const bat = sel === 'bat' && this.bat();
+    if (bat) { text(ctx, `${TOOLS[bat].icon} ${TOOLS[bat].name}`, p.x, p.y - 108, { size: 13, color: '#FFF3A6', width: 4 }); return; }
     text(ctx, sel ? `${BLOCKS[sel].icon} ${BLOCKS[sel].name}` : (this.tier() ? '⛏️ Break' : '✊ Break'), p.x, p.y - 108, { size: 13, color: '#FFF3A6', width: 4 });
     void OUT;
   }
