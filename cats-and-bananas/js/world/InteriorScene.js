@@ -34,6 +34,7 @@ import { QUESTS } from './data/banana.js';
 import { Quests } from './QuestLayer.js';
 import { makeJoystick } from './Joystick.js';
 import { ROOF_NEEDS } from '../games/lahore/FamilyScenes.js';
+import { coinPill } from '../ui/AdOffers.js';
 
 const SPEED = 230, NEAR = 70;
 export const ROOMS = { ...HOME_ROOMS, ...ROOMS_LHR };
@@ -80,7 +81,7 @@ export class InteriorScene extends Scene {
       <div class="map-top">
         <button class="btn small" data-a="out" aria-label="Go outside">🚪 Outside</button>
         <span class="pill">${this.room.icon} ${esc(this.room.name)}</span><span class="pill room-zone"></span>
-        <span class="grow"></span><span class="pill town-coins">🪙 ${Save.data.coins}</span>
+        <span class="grow"></span>${coinPill('town-coins')}
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
       </div>
       <div class="town-quest hidden"></div>

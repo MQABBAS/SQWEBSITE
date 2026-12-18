@@ -15,6 +15,7 @@ import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import { Track, PX_PER_M, themeAt, touching, LEVELS, starsFor } from './Track.js';
 import { Quests } from '../../world/QuestLayer.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const LANE_Y = [322, 398, 474];
@@ -100,7 +101,7 @@ export class DashScene {
     this.v = 330 * this.tune.speed; this.vMax = 780 * this.tune.speed;
     this.dist = 0; this.lane = 1; this.laneF = 1; this.z = 0; this.vz = 0;
     this.lives = this.tune.lives; this.invuln = 0; this.stumble = 0;
-    this.coins = 0; this.power = {}; this.bubble = false; this.letterAt = 60 + Math.random() * 60; this.letter = null;
+    this.coins = 0; this.paid = 0; this.revived = false; this.power = {}; this.bubble = false; this.letterAt = 60 + Math.random() * 60; this.letter = null;
     this.funrun = !!this.data?.funrun;
     this.place = this.funrun ? 'lahore' : fixed || 'meadow'; this.parts = []; this.floats = [];
     this.count = FAST ? 0 : 2.4; this.state = 'count';
@@ -295,8 +296,9 @@ export class DashScene {
     this.state = 'over';
     const m = this.metres(), d = D();
     const newBest = m > d.best;
-    d.runs++; d.coins += this.coins; if (newBest) d.best = m;
-    if (this.coins) Economy.add(this.coins);
+    const fresh = this.coins - this.paid; this.paid = this.coins;   // after a "📺 Keep going", only the new coins
+    if (!this.revived) d.runs++; d.coins += fresh; if (newBest) d.best = m;
+    if (fresh) Economy.add(fresh);
     if (this.funrun) { const L = ((Save.data.games ||= {}).lahore ||= {}); L.funrun = Math.max(L.funrun || 0, m); Quests.event({ type: 'game', id: 'funrun' }); }
     Save.write();
     if (newBest && AgeMode.id === 'pro') Platform.gameCenter.submitScore('cab.dash.best', m);
@@ -316,7 +318,14 @@ export class DashScene {
       if (a === 'menu') this.menu();
       if (a === 'back') this.game.go(['title', 'hub', 'town'].includes(this.data.from) ? this.data.from : 'hub');
     });
+    resultsOffers(node, { coins: fresh, revive: reason === 'bonk' && !this.revived && !this.funrun ? { label: 'Keep running! One more life', go: () => this.revive() } : null });
     setTimeout(() => !this.exited && UI.overlay(node), FAST ? 50 : 700);
+  }
+
+  // 📺 a watched video: one more life, a moment to get ready, and off you go again
+  revive() {
+    this.revived = true; this.lives = 1; this.invuln = 2.5; this.stumble = 0; this.state = 'run';
+    Audio.sfx('powerup'); this.hint('💪 One more life! Go go go!');
   }
 
   // 🏁 level complete: stars, coins, and the next level is saved
@@ -326,8 +335,8 @@ export class DashScene {
     const lv = this.lv, d = D(), st = starsFor(lv, this.coins, this.hits), before = d.levels[lv.n] || 0;
     d.levels[lv.n] = Math.max(before, st);
     if (lv.n === d.level && lv.n < LEVELS.length) d.level = lv.n + 1;
-    d.runs++; d.coins += this.coins; const m = this.metres(); if (m > d.best) d.best = m;
-    const bonus = 10 * st; Economy.add(this.coins + bonus);
+    d.runs++; d.coins += this.coins - this.paid; const m = this.metres(); if (m > d.best) d.best = m;
+    const bonus = 10 * st; Economy.add(this.coins - this.paid + bonus); this.paid = this.coins;
     Save.write();
     Audio.sfx('fanfare'); Platform.haptic('success');
     this.burst(HX + 40, 200, 30, ['#FFE066', '#FF6B8B', '#7FE3FF', '#7FD17A'], 420);

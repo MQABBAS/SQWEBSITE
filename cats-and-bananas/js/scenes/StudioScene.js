@@ -11,6 +11,16 @@ import { SKINS, HAIRS, HEADWEAR, OUTFITS } from '../entities/rigs/person.js';
 import { UI, el, esc } from '../ui/UIManager.js';
 import { toast } from '../ui/Toast.js';
 import { Nav } from '../hub/nav.js';
+import { SHOP_LOCKS } from '../core/Open.js';
+import { Economy } from '../systems/EconomySystem.js';
+import { needCoins } from '../ui/AdOffers.js';
+
+// 🪙 some kinds cost coins. Your very first character can be any kind, and kinds already in your
+// crew stay yours.
+export function kindOwned(type) {
+  const k = kindOf(type), s = Save.data;
+  return !SHOP_LOCKS || !k.price || !s?.hero || (s.kindsOwned || []).includes(type) || (s.crew || []).some(h => h.type === type);
+}
 
 const PALETTE = ['#F4A340', '#B5651D', '#2E2A33', '#FFFFFF', '#A7B3C2', '#FFE066', '#FF8A3D', '#C98B4F', '#7A4E2D', '#F4E9DD', '#FFB3C7', '#FF6B6B', '#FF8FB1', '#B79CFF', '#6B5BD6', '#5BC0FF', '#2B5FAF', '#3FBF6B', '#7FD17A', '#3B2F2F'];
 const NAMES = ['Mango', 'Biscuit', 'Luna', 'Pickle', 'Mochi', 'Sunny', 'Nugget', 'Pip', 'Zara', 'Omar', 'Coco', 'Kiki', 'Bao', 'Rosie', 'Ali', 'Nova', 'Ziggy', 'Momo'];
@@ -56,7 +66,7 @@ export class StudioScene extends Scene {
       <div class="st-head"><button class="btn small ghost" data-a="back">⬅ Back</button><h2>🎨 Character Studio</h2></div>
       <div class="st-crew">${crew}</div>
       <h3>Who are you?</h3>
-      <div class="st-kinds">${KINDS.map(o => `<button class="kind ${o.type === h.type ? 'on' : ''}" data-kind="${o.type}"><span>${o.icon}</span>${o.name}</button>`).join('')}</div>
+      <div class="st-kinds">${KINDS.map(o => `<button class="kind ${o.type === h.type ? 'on' : ''} ${kindOwned(o.type) ? '' : 'locked'}" data-kind="${o.type}"><span>${o.icon}</span>${o.name}${kindOwned(o.type) ? '' : `<em>🪙 ${o.price}</em>`}</button>`).join('')}</div>
       ${h.type === 'person' ? `
         <h3>Look</h3>
         <div class="st-row"><span class="st-lab">Skin</span><div class="st-sw">${SKINS.map(c => `<button class="sw ${L.skin === c ? 'on' : ''}" style="--c:${c}" data-skin="${c}" aria-label="Skin tone"></button>`).join('')}</div></div>
@@ -78,7 +88,7 @@ export class StudioScene extends Scene {
       <h3>Name</h3>
       <div class="row"><input class="name-input" maxlength="14" value="${esc(h.name || '')}" placeholder="Type a name…" autocomplete="off"><button class="btn small ghost" data-a="rand">🎲</button></div>
       <div class="spacer"></div>
-      <div class="row"><button class="btn big green" data-a="save">✅ ${this.slot >= s.crew.length ? 'Add to my crew' : 'Save'}</button>${this.slot < s.crew.length && this.slot !== s.activeCrew ? '<button class="btn" data-a="play">▶ Play as them</button>' : ''}</div>
+      <div class="row"><button class="btn big green" data-a="save">${kindOwned(this.hero.type) ? `✅ ${this.slot >= s.crew.length ? 'Add to my crew' : 'Save'}` : `🔓 Unlock for 🪙 ${kindOf(this.hero.type).price} & save`}</button>${this.slot < s.crew.length && this.slot !== s.activeCrew ? '<button class="btn" data-a="play">▶ Play as them</button>' : ''}</div>
     </div></div>`);
     const name = node.querySelector('.name-input');
     name.addEventListener('input', () => { this.hero.name = name.value.slice(0, 14); });
@@ -108,6 +118,7 @@ export class StudioScene extends Scene {
       const keep = { name: h.name, voice: h.voice };
       this.hero = { ...newHero(d.kind), ...keep };
       Audio.sfx(kindOf(d.kind).sound || 'pop');
+      if (!kindOwned(d.kind)) toast(`👀 Try on the ${kindOf(d.kind).name}! It costs 🪙 ${kindOf(d.kind).price} to save.`);
     } else if (d.col) { h.colors[d.col] = d.v; Audio.sfx('pop'); }
     else if (d.skin) { h.look.skin = d.skin; Audio.sfx('pop'); }
     else if (d.hcol) { h.look.hijabColor = d.hcol; Audio.sfx('pop'); }
@@ -125,6 +136,13 @@ export class StudioScene extends Scene {
 
   save() {
     const s = Save.data, h = this.hero;
+    // 🪙 a kind you haven't unlocked yet: buy it first (you can try it on for free)
+    if (!kindOwned(h.type)) {
+      const k = kindOf(h.type);
+      if (!Economy.spend(k.price)) { Audio.sfx('oops'); if (!needCoins(k.price - s.coins, `the ${k.name}`)) toast(`🪙 The ${k.name} costs ${k.price} coins. Play any game to earn more!`); return; }
+      (s.kindsOwned ||= []).push(h.type); Save.write();
+      toast(`🎉 You unlocked the ${k.icon} ${k.name}!`, 'gold');
+    }
     h.name = (h.name || '').trim().replace(/\s+/g, ' ').slice(0, 14) || NAMES[Math.floor(Math.random() * NAMES.length)];
     if (h.look === undefined) delete h.look;
     Audio.sfx('fanfare');

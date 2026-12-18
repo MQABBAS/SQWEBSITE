@@ -1,6 +1,6 @@
 // 🛠️ Plane Hangar rules (pure, no DOM): plane parts, paint, stats and the numbers Fly! uses.
 // A plane is a plain object, so it saves as JSON and every old or broken save can be repaired.
-import { ALL_OPEN } from '../../core/Open.js';
+import { ALL_OPEN, SHOP_LOCKS } from '../../core/Open.js';
 
 export const SLOTS = ['body', 'wings', 'tail', 'engine', 'nose'];
 export const SLOT_NAMES = { body: 'Body', wings: 'Wings', tail: 'Tail', engine: 'Engine', nose: 'Nose' };
@@ -22,8 +22,8 @@ export const PARTS = {
     { id: 'straight', name: 'Straight', icon: '➖', stats: S(0, 1, 0, 0) },
     { id: 'swept', name: 'Swept', icon: '〽️', stats: S(1, 0, 0, 0) },
     { id: 'delta', name: 'Delta', icon: '🔺', stats: S(1, -1, 1, 0) },
-    { id: 'biplane', name: 'Biplane', icon: '🟰', price: 60, stats: S(-1, 2, 2, 0) },
-    { id: 'giant', name: 'Giant', icon: '🦅', price: 80, stats: S(0, 2, -1, 0) },
+    { id: 'biplane', name: 'Biplane', icon: '🟰', price: 180, stats: S(-1, 2, 2, 0) },
+    { id: 'giant', name: 'Giant', icon: '🦅', price: 240, stats: S(0, 2, -1, 0) },
   ],
   tail: [
     { id: 'classic', name: 'Classic', icon: '⛵', stats: S(0, 0, 1, 0) },
@@ -34,14 +34,14 @@ export const PARTS = {
   engine: [
     { id: 'propeller', name: 'Propeller', icon: '🌀', stats: S(0, 1, 1, 0) },
     { id: 'jet', name: 'Jet', icon: '💨', stats: S(1, 0, 0, 1) },
-    { id: 'twin', name: 'Twin jets', icon: '⚡', price: 100, stats: S(2, 0, 0, 1) },
+    { id: 'twin', name: 'Twin jets', icon: '⚡', price: 300, stats: S(2, 0, 0, 1) },
     { id: 'rocket', name: 'Rocket', icon: '🔥', needs: 'passport', stats: S(2, 0, -1, 3) },
   ],
   nose: [
     { id: 'round', name: 'Round', icon: '⚪', stats: S(0, 0, 0, 0) },
     { id: 'pointy', name: 'Pointy', icon: '📐', stats: S(1, 0, 0, 0) },
     { id: 'cat', name: 'Cat face', icon: '😺', stats: S(0, 0, 1, 0) },
-    { id: 'shark', name: 'Shark', icon: '🦈', price: 40, stats: S(1, 0, 0, 1) },
+    { id: 'shark', name: 'Shark', icon: '🦈', price: 120, stats: S(1, 0, 0, 1) },
   ],
 };
 const BASE = S(2, 2, 2, 1);
@@ -110,6 +110,8 @@ export function fixHangar(h) {
   const ids = new Set(); h.planes = h.planes.filter(p => !ids.has(p.id) && ids.add(p.id));
   if (!h.planes.some(p => p.id === h.active)) h.active = h.planes[0]?.id ?? null;
   h.owned = (Array.isArray(h.owned) ? h.owned : []).filter(k => typeof k === 'string' && SLOTS.some(s => k.startsWith(s + ':') && partOf(s, k.slice(s.length + 1))?.price));
+  // 🪙 parts already on your planes stay yours when coins started unlocking them
+  for (const p of h.planes) for (const s of SLOTS) { const k = partKey(s, p[s]); if (partOf(s, p[s])?.price && !h.owned.includes(k)) h.owned.push(k); }
   h.made = Math.round(num(h.made, 0, 99, 0)); h.paid = !!h.paid;
   return h;
 }
@@ -118,8 +120,8 @@ export const activePlane = h => h?.planes?.find(p => p.id === h.active) || null;
 export function canUse(slot, id, h, stamps = 0) {
   const part = partOf(slot, id);
   if (!part) return { ok: false, why: 'none' };
-  if (ALL_OPEN) return { ok: true };
-  if (part.needs === 'passport' && stamps < PASSPORT) return { ok: false, why: 'passport' };
+  if (ALL_OPEN && !SHOP_LOCKS) return { ok: true };
+  if (part.needs === 'passport' && !ALL_OPEN && stamps < PASSPORT) return { ok: false, why: 'passport' };
   if (part.price && !h.owned.includes(partKey(slot, id))) return { ok: false, why: 'buy', price: part.price };
   return { ok: true };
 }

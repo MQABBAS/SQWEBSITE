@@ -19,6 +19,7 @@ import { openPetDen } from '../ui/PetDen.js';
 import * as F from './Furniture.js';
 import { ART, drawItem } from './FurnitureArt.js';
 import { openBananaBook } from './BananaBook.js';
+import { coinPill } from '../ui/AdOffers.js';
 
 const VISITORS = [
   { name: 'Bea', hero: { type: 'bunny', pattern: 'plain', colors: { main: '#FFFFFF', second: '#FFB3C7', third: '#5A4636' } } },
@@ -82,7 +83,7 @@ export class HomeScene extends Scene {
         <button class="btn small" data-a="back">${from === 'map' ? '⬅ Map' : '⬅ Back'}</button>
         <div class="home-rooms">${F.ROOMS.map(r => `<button class="room-tab ${r.id === this.roomId ? 'on' : ''}" data-room="${r.id}" aria-label="${esc(r.name)}">${r.icon}<span>${esc(r.name)}</span></button>`).join('')}</div>
         <span class="pill cosy" title="Cosy score">${'⭐'.repeat(stars) || '☆'}</span>
-        <span class="pill">🪙 ${s.coins}</span>
+        ${coinPill()}
         <button class="btn small ${this.deco ? 'green' : 'pink'}" data-a="deco">${this.deco ? '✅ Done' : '✏️ Decorate'}</button>
       </div>
       ${this.deco ? this.drawerHTML() : `<div class="home-side" style="pointer-events:auto">

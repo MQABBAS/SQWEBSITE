@@ -877,3 +877,21 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   .room-tab span { display: none; }
   .home-drawer { height: 176px; }
 }
+
+/* 📺 optional videos (iOS app only) */
+.ad-chip { border: 0; cursor: pointer; pointer-events: auto; font: inherit; font-weight: 800; background: linear-gradient(#FFF3B0, #FFD84D) !important; color: #5A3A10; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.ad-chip:active { transform: translateY(1px); }
+.ad-chip[hidden] { display: none; }
+.ad-offers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.ad-offers small { flex-basis: 100%; text-align: center; opacity: .7; font-size: 12px; }
+.ad-btn { background: linear-gradient(#FFF3B0, #FFD84D); color: #5A3A10; }
+.ad-jar { background: #FFF6E5; border: 3px solid var(--brown); border-radius: 14px; padding: 8px 10px; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.ad-jar-top { display: flex; flex-direction: column; }
+.ad-jar-top small { font-size: 12px; }
+.ad-jar-bar { height: 10px; border-radius: 6px; background: rgba(0,0,0,.12); overflow: hidden; }
+.ad-jar-bar div { height: 100%; background: linear-gradient(90deg, #FFD84D, #FF8A3D); }
+.ad-jar .ad-btn { align-self: center; }
+.ad-jar small.muted { text-align: center; font-size: 11px; }
+.kind { position: relative; }
+.kind.locked span { opacity: .55; }
+.kind em { font-style: normal; font-size: 10px; background: #FFD84D; border-radius: 8px; padding: 0 4px; margin-top: 1px; }

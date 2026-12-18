@@ -1,5 +1,5 @@
 // 🏁 Rally progress: your cars, upgrades, best distances, unlocks, daily challenge and milestones.
-import { ALL_OPEN } from '../../core/Open.js';
+import { SHOP_LOCKS } from '../../core/Open.js';
 import { Save } from '../../core/Save.js';
 import { Economy } from '../../systems/EconomySystem.js';
 import { hash } from './Terrain.js';
@@ -15,6 +15,9 @@ export async function loadRally() {
 export const R = () => {
   const r = (Save.data.rally ||= { vehicle: 'buggy', owned: ['buggy'], upgrades: {}, worlds: ['meadow'], world: 'meadow', best: {}, daily: {}, totalM: 0, flips: 0, runs: 0, milestones: [] });
   if (r.vehicle === 'doodle' && !activeCar()) r.vehicle = 'buggy';   // the doodle car was rubbed out
+  // 🪙 the car and world you were already using stay yours when coins started unlocking them
+  if (r.vehicle !== 'doodle' && !r.owned.includes(r.vehicle)) r.owned.push(r.vehicle);
+  if (!r.worlds.includes(r.world)) r.worlds.push(r.world);
   return r;
 };
 // every car in the garage: the shop cars, plus your 🎨 doodle car if you've drawn one
@@ -22,8 +25,8 @@ export const vehicles = () => { const d = doodleVehicle(); return d ? [...RALLY.
 export const vehicleDef = id => (id === 'doodle' && doodleVehicle()) || RALLY.vehicles.find(v => v.id === id) || RALLY.vehicles[0];
 export const worldDef = id => RALLY.worlds.find(w => w.id === id);
 export const upLevels = id => (R().upgrades[id] ||= {});
-export const owns = id => (id === 'doodle' ? !!activeCar() : ALL_OPEN || R().owned.includes(id));
-export const worldOpen = id => ALL_OPEN || R().worlds.includes(id);
+export const owns = id => (id === 'doodle' ? !!activeCar() : !SHOP_LOCKS || R().owned.includes(id));
+export const worldOpen = id => !SHOP_LOCKS || R().worlds.includes(id);
 
 export function upgradeCost(vid, up, lvl) {
   if (lvl >= MAX_UP) return null;
@@ -78,9 +81,11 @@ export function dailyChallenge() {
 // returns a list of nice messages + rewards for the results screen
 export function finishRun(run) {
   const S = R(), out = { lines: [], newBest: false, unlocked: [], rewards: [] };
-  S.runs = (S.runs || 0) + 1;
-  S.totalM = (S.totalM || 0) + run.m;
-  S.flips = (S.flips || 0) + run.flips;
+  // run.counted = { m, flips } already counted before a "📺 Keep going" (so nothing counts twice)
+  const was = run.counted || { m: 0, flips: 0 };
+  if (!run.counted) S.runs = (S.runs || 0) + 1;
+  S.totalM = (S.totalM || 0) + Math.max(0, run.m - was.m);
+  S.flips = (S.flips || 0) + Math.max(0, run.flips - was.flips);
   if (run.m > (S.best[run.world] || 0)) { S.best[run.world] = run.m; out.newBest = true; }
   // your own drawn car keeps its own record
   const dc0 = run.vehicle === 'doodle' && activeCar();

@@ -1,9 +1,12 @@
 // 📺 Ads (iOS app only, via the AdMob Capacitor plugin). Kind rules:
 //  • never on the website, never on 🐣 Little profiles, never during play;
 //  • non-personalised, family-rated ads only (no tracking, no tracking prompt);
-//  • a full-screen ad only at a calm moment: coming back to the island / town after a game,
-//    not in the first few minutes and not more than once every few minutes;
-//  • optional "watch an ad for coins", a few times a day.
+//  • a full-screen ad only at a calm moment: when a game is over and you tap a button on the
+//    results card, or coming back to the island / town after a game. Never in the first few
+//    minutes and never more than once every few minutes;
+//  • optional videos, always your choice: "📺 +200" coins (next to your coins and in the shop),
+//    "📺 Double your coins" and "📺 Keep going" on results cards, and the 🎟️ Ticket Jar at Sky Port.
+//    Each kind has its own daily limit.
 import { ADS } from './AdsConfig.js';
 import { Save } from './Save.js';
 import { Audio } from './Audio.js';
@@ -17,7 +20,9 @@ let ready = false, lastShown = 0, interReady = false, rewardReady = false, busy 
 const opts = id => ({ adId: id, isTesting: !ADS.live, npa: true });
 const little = () => Save.data?.ageMode === 'little';
 const dayKey = () => new Date().toDateString();
-const state = () => { const s = (Save.data.ads ||= { day: '', n: 0 }); if (s.day !== dayKey()) { s.day = dayKey(); s.n = 0; } return s; };
+const state = () => { const s = (Save.data.ads ||= { day: '', n: 0 }); if (s.day !== dayKey()) { s.day = dayKey(); s.n = 0; s.t = 0; } s.t ||= 0; return s; };
+const capOf = kind => (kind === 'ticket' ? ADS.ticketPerDay : ADS.rewardPerDay);
+const usedOf = kind => (kind === 'ticket' ? state().t : state().n);
 function pauseSound() { try { Audio.raw()?.ctx.suspend(); } catch { /* */ } }
 function resumeSound() { try { Audio.raw()?.ctx.resume(); } catch { /* */ } }
 
@@ -28,8 +33,12 @@ export const Ads = {
   // the iOS app may show ads; the web version never does
   get inApp() { return !!ad(); },
   get available() { return !!ad() && ready; },
-  get canReward() { return this.available && !little() && rewardReady && state().n < ADS.rewardPerDay; },
-  get rewardsLeft() { return Math.max(0, ADS.rewardPerDay - state().n); },
+  get canReward() { return this.can('coins'); },
+  get rewardsLeft() { return this.left('coins'); },
+  // may this profile ever see a "📺" button? (the iOS app, not Little, not used up today)
+  offer(kind = 'coins') { return this.inApp && !little() && this.left(kind) > 0; },
+  can(kind = 'coins') { return this.available && !little() && rewardReady && this.left(kind) > 0; },
+  left(kind = 'coins') { return Save.data ? Math.max(0, capOf(kind) - usedOf(kind)) : 0; },
 
   async init() {
     const A = ad(); if (!A) return;
@@ -59,16 +68,30 @@ export const Ads = {
     resumeSound(); busy = false; loadInter();
   },
 
-  // optional: watch an ad, get coins. onReward(coins) is called only if the ad was watched.
-  async watchForCoins(onReward) {
-    if (!this.canReward || busy) return false;
+  // 🏁 a game just ended (game over / results card): a full-screen ad may show, with the same
+  // calm rules as afterScene (not in the first minutes, not too often, never for Little)
+  async atBreak() {
+    if (!this.available || busy || little() || !interReady) return false;
+    const now = Date.now();
+    if (now - started < ADS.warmupMin * 60000 || now - lastShown < ADS.gapMin * 60000) return false;
+    busy = true; interReady = false; pauseSound();
+    try { await ad().showInterstitial(); lastShown = Date.now(); } catch { /* */ }
+    resumeSound(); busy = false; loadInter();
+    return true;
+  },
+
+  // optional: watch a video, get a reward. kind = 'coins' (also double / keep going) or 'ticket'.
+  // onReward(ADS.rewardCoins) is called only if the video was watched to the end.
+  async watch(kind, onReward) {
+    if (!this.can(kind) || busy) return false;
     busy = true; rewardReady = false; pauseSound();
     let got = false;
     try { const r = await ad().showRewardVideoAd(); got = !!r; } catch { /* closed early or failed */ }
     resumeSound(); busy = false; lastShown = Date.now(); loadReward();
-    if (got) { state().n++; Save.write(); onReward?.(ADS.rewardCoins); }
+    if (got) { const s = state(); if (kind === 'ticket') s.t++; else s.n++; Save.write(); onReward?.(ADS.rewardCoins); }
     return got;
   },
+  watchForCoins(onReward) { return this.watch('coins', onReward); },
 
   // Settings ▸ "Ad privacy choices" (Google requires this where its consent form applies)
   async privacyChoices() { try { await ad()?.showPrivacyOptionsForm(); } catch { /* */ } },

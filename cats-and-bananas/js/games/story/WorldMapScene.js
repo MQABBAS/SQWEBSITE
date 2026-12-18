@@ -14,6 +14,7 @@ import { drawGlim } from '../../entities/SpaceFolk.js';
 import { blockSprite } from '../../systems/Blocks.js';
 import { drawMortar, drawGrumblock } from '../../entities/BlockFolk.js';
 import { backLabel } from '../../hub/nav.js';
+import { coinPill } from '../../ui/AdOffers.js';
 
 let backTo = 'hub';   // where the map's back button goes (the menu or the island), kept while you play levels
 
@@ -95,7 +96,7 @@ export class WorldMapScene extends Scene {
         <span class="bubble" style="position:relative">${open || done ? L.icon : '🔒'}</span><span class="label">${L.n}. ${esc(L.name)}</span><span class="stars">${[1, 2, 3].map(k => `<i class="${(s.stars?.[L.n] || 0) >= k ? '' : 'dim'}">⭐</i>`).join('')}</span></button>`;
     }).join('');
     const node = el(`<div class="screen" style="padding:0">
-      <div class="map-top"><span class="hero-name"></span><span class="pill">🪙 ${s.coins}</span><span class="pill">❤️ ${s.hearts}</span><span class="grow"></span>
+      <div class="map-top"><span class="hero-name"></span>${coinPill()}<span class="pill">❤️ ${s.hearts}</span><span class="grow"></span>
         <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button><button class="btn small blue" data-a="island">${backLabel(backTo)}</button>${s.endingSeen || s.house.owned.length ? '<button class="btn small green" data-a="house">🏠 House</button>' : ''}<button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button></div>
       ${ch2 ? `<div class="chapter-tabs"><button class="btn small ${this.ch === 1 ? 'sel' : 'ghost'}" data-a="ch1">🍌 Chapter 1</button><button class="btn small ${this.ch === 2 ? 'sel' : 'ghost'}" data-a="ch2">🚀 Chapter 2</button>${ch3 ? `<button class="btn small ${this.ch === 3 ? 'sel' : 'ghost'}" data-a="ch3">🧱 Chapter 3</button>` : ''}${storyId && s.story?.[storyId] ? '<button class="btn small ghost" data-a="story">📖 Story</button>' : ''}${this.ch === 3 && s.levelsDone.includes(9) ? '<button class="btn small green" data-a="build">🧱 My Build World</button>' : ''}</div>` : ''}
       ${nodes}

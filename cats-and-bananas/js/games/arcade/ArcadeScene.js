@@ -16,6 +16,7 @@ import { Surf } from '../story/minigames/Surf.js';
 import { RocketFlight } from '../story/minigames/RocketFlight.js';
 import { MineCart } from '../story/minigames/MineCart.js';
 import { BalloonFlight } from '../story/minigames/BalloonFlight.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 
@@ -151,6 +152,7 @@ export class ArcadeScene {
       if (a2 === 'menu') this.menu();
       if (a2 === 'back') this.back();
     });
+    resultsOffers(node);
     setTimeout(() => !this.exited && UI.overlay(node), FAST ? 50 : 300);
   }
 

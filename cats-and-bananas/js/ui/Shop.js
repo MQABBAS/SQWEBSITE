@@ -8,10 +8,11 @@ import { UI, el, esc } from './UIManager.js';
 import { toast } from './Toast.js';
 import { ADS } from '../core/AdsConfig.js';
 import { Ads } from '../core/Ads.js';
+import { adChip } from './AdOffers.js';
 
 // The Banana Bazaar: snacks, power upgrades and cosmetics.
 export function openShop(onClose, { home } = {}) {
-  const node = el(`<div class="screen overlay"><div class="panel shop-panel has-close"><button class="close-x" aria-label="Close">✕</button><h2>🛒 Banana Bazaar</h2><div class="wallet"><span class="coins"></span><span class="hearts"></span></div><div class="body"></div></div></div>`);
+  const node = el(`<div class="screen overlay"><div class="panel shop-panel has-close"><button class="close-x" aria-label="Close">✕</button><h2>🛒 Banana Bazaar</h2><div class="wallet"><span class="coins" data-coins></span>${adChip()}<span class="hearts"></span></div><div class="body"></div></div></div>`);
   const body = node.querySelector('.body');
 
   const row = (icon, name, desc, btn) => `<div class="item"><div class="ico">${icon}</div><div class="info"><b>${esc(name)}</b><small>${esc(desc)}</small></div>${btn}</div>`;

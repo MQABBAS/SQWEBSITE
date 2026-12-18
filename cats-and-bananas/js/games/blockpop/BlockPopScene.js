@@ -11,6 +11,7 @@ import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import { Board, N } from './Board.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const CELL = 52, BOARD = CELL * N, TRAY_W = 190, GAP = 50, TOP = 78, LIFT = 64;
@@ -250,6 +251,7 @@ export class BlockPopScene {
       if (a === 'menu') this.menu();
       if (a === 'back') this.back();
     });
+    resultsOffers(node, { coins: b.bananas });
     setTimeout(() => !this.exited && UI.overlay(node), FAST ? 50 : 600);
   }
 

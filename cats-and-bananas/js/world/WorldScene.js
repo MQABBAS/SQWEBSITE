@@ -46,7 +46,7 @@ import { talkTo, learnPhrase } from './Talk.js';
 import { openFood, lahoreSave } from './FoodUI.js';
 import { Particles } from './Particles.js';
 import { timeLeft } from './Visa.js';
-import { FREE_CITIES } from './Travel.js';
+import { FREE_CITIES, FREE_VISA } from './Travel.js';
 import { gfx, atLeast, FrameWatch, LABEL as GFX_LABEL } from './Gfx.js';
 import { WeatherFx, drawUmbrella } from './WeatherFx.js';
 import { ICON as WX_ICON, NAME as WX_NAME } from './Weather.js';
@@ -56,6 +56,7 @@ import { STAMP_FACTS, LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
 import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
+import { coinPill } from '../ui/AdOffers.js';
 
 export const getTown = (id = 'banana') => getMap(id).town;
 const KITTEN = { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', second: '#F4A340', third: '#2E2A33' } };
@@ -158,7 +159,7 @@ export class WorldScene extends Scene {
     const node = el(`<div class="screen town-hud" style="padding:0">
       <div class="map-top">
         ${city ? (isMayor() ? '<button class="btn small gold" data-a="ride" aria-label="Call your official car">🚘 My car</button>' : '<button class="btn small gold" data-a="ride" aria-label="Call a rickshaw">🛺 Rickshaw</button>') : '<button class="btn small" data-a="island" aria-label="Back to the island map">🗺️ Island map</button>'}
-        <span class="pill town-clock"></span><span class="pill town-coins">🪙 ${s.coins}</span>
+        <span class="pill town-clock"></span>${coinPill('town-coins')}
         ${city ? `<span class="pill town-visa">📍 ${esc(this.M.name)} ${this.M.flag || ''}</span>` : ''}
         <span class="grow"></span>
         ${city ? '<button class="btn small" data-a="guards" aria-label="Security team">🛡️</button>' : ''}
@@ -739,7 +740,7 @@ export class WorldScene extends Scene {
       const wk = this.weather.kind; this.hud.querySelector('.town-clock').textContent = `${wk !== 'clear' ? WX_ICON[wk] : dl > 0.5 ? '☀️' : '🌙'} ${clockLabel(this.world.clock)}`; this.hud.querySelector('.town-clock').title = WX_NAME[wk];
       this.refreshCoins();
       const v = this.hud.querySelector('.town-visa'), tr = WorldApp.trip();
-      if (v && tr) v.textContent = `📍 ${this.M.name} ${this.M.flag || ''} · 🛂 ${FREE_CITIES ? 'Free pass' : timeLeft(tr.visa)}`;
+      if (v && tr) v.textContent = `📍 ${this.M.name} ${this.M.flag || ''} · 🛂 ${FREE_VISA ? 'Stay as long as you like' : timeLeft(tr.visa)}`;
     }
   }
 

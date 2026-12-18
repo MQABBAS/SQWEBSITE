@@ -18,6 +18,7 @@ import { openPhone } from './Phone.js';
 import { Nav } from './nav.js';
 import { World } from './World.js';
 import { timeLeft } from '../world/Visa.js';
+import { FREE_VISA } from '../world/Travel.js';
 import { Platform } from '../platform/Platform.js';
 import { GAMES, gameById, isleOf } from './GameRegistry.js';
 import { Stars, DECOR } from './Stars.js';
@@ -27,6 +28,7 @@ import { drawPlane } from '../games/airport/PlaneArt.js';
 import { activePlane } from '../games/airport/Plane.js';
 import { drawBananaLife, drawIsleLife } from './IsleDecor.js';
 import { favs, openGameGrid, play, isFav, toggleFav } from './Favs.js';
+import { coinPill } from '../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 
@@ -83,7 +85,7 @@ export class HubScene extends Scene {
     const node = el(`<div class="screen hub" style="padding:0">
       <div class="map-top">
         <button class="hero-name who" data-a="players" aria-label="Change player"></button>
-        <span class="pill">🪙 ${s.coins}</span><span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span>${World.trip() ? `<button class="pill trip-pill" data-a="phone">📍 ${esc(World.trip().name)} ${World.trip().flag || ''} · 🛂 ${timeLeft(World.trip().visa)}</button>` : ''}<span class="grow"></span>
+        ${coinPill()}<span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span>${World.trip() ? `<button class="pill trip-pill" data-a="phone">📍 ${esc(World.trip().name)} ${World.trip().flag || ''} · ${FREE_VISA ? '🎫' : `🛂 ${timeLeft(World.trip().visa)}`}</button>` : ''}<span class="grow"></span>
         <button class="btn small blue" data-a="games" aria-label="All games">🎮 All games</button>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
         <button class="btn icon small" data-a="settings" aria-label="Settings">⚙️</button>
