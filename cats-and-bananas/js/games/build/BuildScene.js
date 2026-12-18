@@ -31,7 +31,7 @@ export class BuildScene extends LevelScene {
     this.builder.toggle(true);
     this.builder.creativeFar = false;
     Audio.music('builders');
-    setTimeout(() => !this.exited && toast('🧱 Endless blocks! Pick one below and tap to build. Your world saves by itself.', 'gold'), 600);
+    setTimeout(() => !this.exited && toast('🧱 Endless blocks! Pick one from the drawer on the right, then tap to build. Your world saves by itself.', 'gold'), 600);
   }
 
   update(dt) {

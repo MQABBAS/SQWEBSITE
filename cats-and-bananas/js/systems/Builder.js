@@ -42,19 +42,24 @@ export class Builder {
   mount() {
     const hud = document.getElementById('hud');
     this.node = el(`<div id="buildbar"><button id="btn-build" class="act build" aria-label="Build mode">🧱<small>BUILD</small></button>
-      <div class="hotbar hidden"></div>
+      <button id="btn-blocks" class="blk-chip hidden" aria-label="Choose a block" aria-expanded="false"><canvas width="56" height="56"></canvas><span class="tool"></span><small>blocks ▸</small></button>
+      <div class="hotbar hidden" role="dialog" aria-label="Blocks"></div>
       <button id="btn-craft" class="ctx hidden">🔨 Craft</button><button id="btn-sleep" class="ctx hidden">🛏️ Sleep</button></div>`);
     hud.appendChild(this.node);
     this.bar = this.node.querySelector('.hotbar');
+    this.chip = this.node.querySelector('#btn-blocks');
     this.node.querySelector('#btn-build').onclick = e => { e.stopPropagation(); this.toggle(); };
+    this.chip.onclick = e => { e.stopPropagation(); Audio.sfx('click'); this.openDrawer(!this.drawerOpen); };
     this.node.querySelector('#btn-craft').onclick = e => { e.stopPropagation(); this.craft(); };
     this.node.querySelector('#btn-sleep').onclick = e => { e.stopPropagation(); this.scene.world.sleep?.(); };
     this.bar.addEventListener('click', e => {
-      const b = e.target.closest('[data-id]');
-      if (!b) return;
       e.stopPropagation();
-      this.select(b.dataset.id);
+      if (e.target.closest('[data-close]')) { Audio.sfx('boop'); this.openDrawer(false); return; }
+      if (e.target.closest('[data-pin]')) { Save.data.buildPin = !Save.data.buildPin; Save.write(); Audio.sfx('click'); this.render(true); return; }
+      const b = e.target.closest('[data-id]');
+      if (b) this.select(b.dataset.id);
     });
+    this.bar.addEventListener('pointerdown', e => e.stopPropagation());
     this.render(true);
   }
 
@@ -65,9 +70,22 @@ export class Builder {
     this.breaking = null;
     Audio.sfx(v ? 'pop' : 'boop');
     this.node.querySelector('#btn-build').classList.toggle('on', v);
-    this.bar.classList.toggle('hidden', !v);
+    this.chip.classList.toggle('hidden', !v);
+    // the block drawer opens by itself the first time, or always if you pinned it open
+    const first = v && !Save.data.buildTip;
+    this.openDrawer(v && (first || !!Save.data.buildPin), true);
     this.scene.onBuildToggle?.(v);
-    if (v && !Save.data.buildTip) { Save.data.buildTip = true; toast('🧱 Pick a block below, then tap a spot to build! Pick ⛏️ to break blocks.', 'gold'); }
+    if (first) { Save.data.buildTip = true; Save.write(); toast('🧱 Pick a block, then tap a spot to build! The drawer folds away: tap the block button to open it again.', 'gold'); }
+    this.render(true);
+  }
+
+  // 🎨 the block drawer: slides in from the right, folds away so it never covers the ground
+  openDrawer(v, quiet = false) {
+    this.drawerOpen = v;
+    this.bar.classList.toggle('hidden', !v);
+    this.chip.classList.toggle('open', v);
+    this.chip.setAttribute('aria-expanded', String(v));
+    if (!quiet && v) Audio.sfx('pop');
     this.render(true);
   }
 
@@ -77,6 +95,7 @@ export class Builder {
     this.breaking = null;
     Audio.sfx('click');
     if (!this.on) this.toggle(true);
+    if (this.drawerOpen && !Save.data.buildPin) this.openDrawer(false, true);
     this.render(true);
   }
 
@@ -88,15 +107,22 @@ export class Builder {
 
   render(force) {
     const list = this.items();
-    const key = this.sel + '|' + list.map(id => id + (this.creative ? '' : this.count(id))).join(',');
+    const key = this.sel + '|' + !!Save.data.buildPin + '|' + list.map(id => id + (this.creative ? '' : this.count(id))).join(',');
     if (!force && key === this.key) return;
     this.key = key;
     if (this.sel !== 'pick' && !list.includes(this.sel)) this.sel = list[0] || 'pick';
     const pickIcon = this.tier() ? '⛏️' : '✊';
-    this.bar.innerHTML = `<button class="slot ${this.sel === 'pick' ? 'sel' : ''}" data-id="pick" aria-label="Break"><span class="tool">${pickIcon}</span><small>break</small></button>` +
-      list.map(id => `<button class="slot ${this.sel === id ? 'sel' : ''}" data-id="${id}" aria-label="${BLOCKS[id].name}"><canvas width="56" height="56"></canvas>${this.creative ? '' : `<b>${this.count(id)}</b>`}</button>`).join('');
+    const pin = !!Save.data.buildPin;
+    this.bar.innerHTML = `<div class="blk-head"><b>Blocks</b><button class="blk-hb ${pin ? 'on' : ''}" data-pin aria-pressed="${pin}" title="${pin ? 'Pinned open' : 'Pin it open'}" aria-label="Keep the drawer open">📌</button><button class="blk-hb" data-close aria-label="Close the drawer">✕</button></div><div class="blk-grid"><button class="slot ${this.sel === 'pick' ? 'sel' : ''}" data-id="pick" aria-label="Break"><span class="tool">${pickIcon}</span><small>break</small></button>` +
+      list.map(id => `<button class="slot ${this.sel === id ? 'sel' : ''}" data-id="${id}" aria-label="${BLOCKS[id].name}"><canvas width="56" height="56"></canvas>${this.creative ? '' : `<b>${this.count(id)}</b>`}</button>`).join('') + '</div>';
     this.bar.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(blockSprite(list[i]), 0, 0, 56, 56));
-    this.bar.querySelector('.sel')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (this.drawerOpen) this.bar.querySelector('.sel')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    // the button shows what you are holding
+    const cc = this.chip.querySelector('canvas'), ct = this.chip.querySelector('.tool'), c2 = cc.getContext('2d');
+    c2.clearRect(0, 0, 56, 56);
+    if (this.sel === 'pick') { cc.style.display = 'none'; ct.textContent = pickIcon; }
+    else { cc.style.display = ''; ct.textContent = ''; c2.drawImage(blockSprite(this.sel), 0, 0, 56, 56); }
+    this.chip.title = this.sel === 'pick' ? 'Break' : BLOCKS[this.sel].name;
   }
 
   // ---------- taps ----------
