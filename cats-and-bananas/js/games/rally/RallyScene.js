@@ -9,12 +9,12 @@ import { UI, el, esc } from '../../ui/UIManager.js';
 import { toast } from '../../ui/Toast.js';
 import { Economy } from '../../systems/EconomySystem.js';
 import { loadRally, R, vehicleDef, worldDef, upLevels, finishRun } from './Progress.js';
-import { buildSpec, terrainFor, envFor, burnRate } from './Specs.js';
+import { buildSpec, terrainFor, envFor, burnRate, seatOf, HERO_SCALE } from './Specs.js';
 import { makeCar, stepCar, rightCar, carOk } from './Physics.js';
 import { Stunts } from './Stunts.js';
 import { Pickups, drawPickup } from './Pickups.js';
 import { LOOK, drawSky, drawHills, drawGround, drawWeather } from './Worlds.js';
-import { drawCar } from './Vehicle.js';
+import { drawCar, drawCarPreview } from './Vehicle.js';
 import { openGarage } from './Garage.js';
 import { RallyHUD } from './RallyHUD.js';
 import { PX_PER_M } from './Terrain.js';
@@ -92,6 +92,7 @@ export class RallyScene {
   start({ world, vehicle }) {
     this.setup(world, vehicle);
     this.run = { world, vehicle };
+    this.rec = []; this.recT = 0; this.driveT = 0; this.ghost = loadGhost(world);
     this.state = 'countdown';
     this.count = FAST ? 0.3 : 2.4;
     this.hud = new RallyHUD({
@@ -160,6 +161,8 @@ export class RallyScene {
     }
     if (this.headCD > 0) this.headCD -= dt;
     const c = this.car;
+    // 👻 record this run (8 times a second) so a new best becomes your ghost
+    if (this.state === 'drive' && this.rec) { this.driveT += dt; this.recT -= dt; if (this.recT <= 0 && this.rec.length < 24000) { this.recT = 0.125; this.rec.push(Math.round(c.x), Math.round(c.y), Math.round(c.a * 100)); } }
 
     if (driving) {
       // holding the gas a long time lifts the nose more and more: warn once a run
@@ -292,6 +295,7 @@ export class RallyScene {
     const m = this.metres();
     if (this.coins > 0) Economy.add(this.coins);
     const res = finishRun({ ...this.run, m, flips: this.flips });
+    if (res.newBest && this.rec?.length > 6) saveGhost(this.run.world, this.run.vehicle, this.rec);
     Audio.sfx(res.newBest ? 'fanfare' : 'chime');
     const title = { bonk: '💫 Bonk!', fuel: '🧃 Out of Banana Juice!', stuck: '🏳️ Run over', quit: '🏁 Run over' }[reason] || '🏁 Run over';
     const node = el(`<div class="screen overlay"><div class="panel center rally-results">
@@ -316,6 +320,20 @@ export class RallyScene {
   }
 
   // ---------- drawing ----------
+  // 👻 your best run, driving alongside you (see-through)
+  drawGhost(ctx, t) {
+    const g = this.ghost; if (!g || !this.driveT || this.state === 'garage') return;
+    const i = Math.min(g.pts.length / 3 - 1, Math.floor(this.driveT * 8)), k = i * 3, P = g.pts;
+    if (i < 0 || this.driveT * 8 > P.length / 3 + 16) return;
+    const f = this.driveT * 8 - i, n = Math.min(P.length - 3, k + 3);
+    const x = P[k] + (P[n] - P[k]) * f, y = P[k + 1] + (P[n + 1] - P[k + 1]) * f, a = (P[k + 2] + (P[n + 2] - P[k + 2]) * f) / 100;
+    ctx.save(); ctx.globalAlpha = 0.35; ctx.translate(x, y); ctx.rotate(a);
+    const seat = seatOf(g.def);
+    drawCarPreview(ctx, g.def, 0, 0, { t, hero: Save.data.hero, cos: {}, seat, head: { lx: seat[0] + 16 * HERO_SCALE, ly: seat[1] - 54 * HERO_SCALE } });
+    ctx.rotate(-a); ctx.globalAlpha = 0.8; ctx.font = 'bold 15px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3B2A1E'; ctx.lineWidth = 3;
+    ctx.strokeText('👻 your best', 0, -70); ctx.fillText('👻 your best', 0, -70); ctx.restore();
+  }
+
   draw(ctx) {
     const W = this.game.view.w, H = this.game.view.h;
     if (!this.car) { ctx.fillStyle = '#8FD3FF'; ctx.fillRect(0, 0, W, H); return; }
@@ -334,6 +352,7 @@ export class RallyScene {
       ctx.fillStyle = '#fff'; ctx.fillRect(START_X - 72, y - 72, 3, 72);
     }
     for (const p of this.pick.visible(x0, x1)) drawPickup(ctx, p, t);
+    this.drawGhost(ctx, t);
     drawCar(ctx, this.car, this.V, {
       hero: Save.data.hero, cos: Save.data.cosmetics.equipped, pet: Save.data.pets.active, t,
       gas: this.hud?.input.gas || Input.dir.right, boost: this.state === 'drive' && !!this.spec.boost && (this.hud?.input.boost || Input.dir.up) && this.fuel > 0, dizzy: this.dizzy,
@@ -367,3 +386,10 @@ export class RallyScene {
     }
   }
 }
+
+// 👻 ghosts live in their own storage slot (not in the main save, so saves stay small)
+const ghostKey = world => `cb-rally-ghost-${Save.activeId}-${world}`;
+function loadGhost(world) {
+  try { const g = JSON.parse(localStorage.getItem(ghostKey(world))); if (!g?.pts?.length) return null; return { ...g, def: vehicleDef(g.v) }; } catch { return null; }
+}
+function saveGhost(world, v, pts) { try { localStorage.setItem(ghostKey(world), JSON.stringify({ v, pts })); } catch { /* storage full: no ghost */ } }

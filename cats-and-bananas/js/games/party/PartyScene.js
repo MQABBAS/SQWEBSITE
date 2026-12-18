@@ -11,10 +11,12 @@ import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import { PartyInput, SEAT_COLORS, SEAT_NAMES, SEAT_DOTS, KEY_LABELS } from './PartyInput.js';
 import { Bumpers } from './games/Bumpers.js';
+import { Balloons } from './games/Balloons.js';
+import { GreenLight } from './games/GreenLight.js';
 import { StarCatch } from './games/StarCatch.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
-export const PARTY_GAMES = [Bumpers, StarCatch];
+export const PARTY_GAMES = [Bumpers, StarCatch, Balloons, GreenLight];
 const SOON = [
   { icon: '🏄', name: 'Surf Off' }, { icon: '🪁', name: 'Kite Race' },
   { icon: '🫧', name: 'Bubble Pop' }, { icon: '🎵', name: 'Musical Mats' },

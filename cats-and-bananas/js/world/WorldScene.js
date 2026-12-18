@@ -37,6 +37,7 @@ import * as LahoreArt from './art/lahore.js';
 import { fencePieces, drawFencePiece } from './art/enclave.js';
 import { openCityDesk } from './CityDesk.js';
 import { PressCrew } from './PressCrew.js';
+import { placeKittens, checkKittens, drawKitten } from './Kittens.js';
 import { postcardEvent, postcardHello } from './PostcardUI.js';
 import { makeJoystick } from './Joystick.js';
 import { openGuideMap } from './GuideMap.js';
@@ -50,7 +51,7 @@ import { WeatherFx, drawUmbrella } from './WeatherFx.js';
 import { ICON as WX_ICON, NAME as WX_NAME } from './Weather.js';
 import { openPhoto } from './PhotoMode.js';
 import { phraseById } from './Phrases.js';
-import { LAHORE_STAMPS } from './data/lahore.js';
+import { STAMP_FACTS, LAHORE_STAMPS } from './data/lahore.js';
 import { drawPanel } from '../games/lahore/TruckArtScene.js';
 import { careerEvent, careerNow, careerTalk, careerHere, careerTarget, missionGame, onCareer, flushNews, paparazzi, guardsFor, drawGuard, openCareers, PLAY_KINDS } from './CareerUI.js';
 import { Dialogue as Dlg } from '../systems/DialogueSystem.js';
@@ -105,6 +106,7 @@ export class WorldScene extends Scene {
     this.walls = M.art === 'lahore' ? [...LahoreArt.wallPieces(town), ...LahoreArt.gatePieces(town)] : [];
     this.fences = M.art === 'lahore' ? fencePieces(town) : []; this.gateOpen = {};
     this.press = M.city ? new PressCrew(this) : null;
+    this.kittens = this.mapId === 'lahore' ? placeKittens(town) : [];
     if (this.mapId === 'banana') WorldApp.visitIsle?.(1);
     this.render();
     this.unq = Quests.on(() => { this.syncQuestItems(); this.renderTracker(); });
@@ -519,6 +521,7 @@ export class WorldScene extends Scene {
     if (this.mapId !== 'lahore' || !LAHORE_STAMPS.some(s => s[0] === id)) return;
     const st = lahoreSave(); if (st.stamps.includes(id)) return;
     st.stamps.push(id); Save.write(); toast(`📮 New passport stamp: ${LAHORE_STAMPS.find(s => s[0] === id).slice(1).join(' ')}! (${st.stamps.filter(s => LAHORE_STAMPS.some(l => l[0] === s)).length} of 10)`, 'gold');
+    const fact = STAMP_FACTS[id]; if (fact) { setTimeout(() => !this.exited && toast(`💡 ${fact}`, 'good'), 1800); if (Save.data.settings.readAloud || AgeMode.id === 'little') Voice.read(fact); }
   }
   refreshCoins() { const c = this.hud?.querySelector('.town-coins'); if (c) c.textContent = `🪙 ${Save.data.coins}`; }
 
@@ -669,6 +672,7 @@ export class WorldScene extends Scene {
     this.updateLife(dt);
     this.updateGuards(dt);
     this.press?.update(dt);
+    if (this.kittens.length && !this.me.ride && ((this.kitT = (this.kitT || 0) - dt) <= 0)) { this.kitT = 0.3; checkKittens(this.kittens, this.me); }
   }
 
   // where a speaker's head is on screen (CSS px), for speech bubbles
@@ -951,6 +955,7 @@ export class WorldScene extends Scene {
       else if (fp.x + fp.w > vx0 - 40 && fp.x < vx0 + w + 40 && fp.y > vy0 - 40 && fp.y - 80 < vy0 + h) list.push([fp.y, () => drawFencePiece(ctx, fp, t)]);
     }
     if (this.press) this.press.draw(ctx, list, t, inView);
+    for (const k of this.kittens) if (inView(k.x, k.y)) list.push([k.y + 1, () => drawKitten(ctx, k, t)]);
     if (T.plaza.fountain && inView(T.plaza.x, T.plaza.y)) list.push([T.plaza.y, () => BananaArt.drawFountain(ctx, T.plaza, t)]);
     for (const it of this.world.items) if (!it.taken && this.world.itemOut(it)) {
       if (it.item === 'kitten') list.push([this.town.placeById.story.by + 1, () => this.drawKitten(ctx, t)]);

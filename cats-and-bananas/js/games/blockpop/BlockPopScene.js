@@ -67,7 +67,7 @@ export class BlockPopScene {
     this.daily = daily;
     const mode = AgeMode.id;
     this.board = new Board(daily ? today() : (Date.now() & 0xffffff) + 1, mode);
-    this.helps = mode === 'little' ? Infinity : mode === 'explorer' ? 2 : 0;
+    this.helps = mode === 'little' ? Infinity : mode === 'explorer' ? 2 : 0; this.earned = 0;
     this.undos = mode === 'little' ? Infinity : mode === 'explorer' ? 3 : 1;
     this.history = []; this.sel = -1;
     this.drag = null; this.fx = []; this.floats = []; this.cheer = 0;
@@ -176,8 +176,11 @@ export class BlockPopScene {
       this.floats.push({ x: mx, y: my, txt: `+${res.gained}`, life: 1.1, size: 30 });
       if (res.streak > 1) this.floats.push({ x: mx, y: my - 36, txt: `Combo ×${Math.min(res.streak, 5)}!`, life: 1.2, size: 24, color: '#FF8FB1' });
       if (res.bananas) { Audio.sfx('coin'); this.floats.push({ x: mx, y: my + 36, txt: `🍌 +${res.bananas}`, life: 1.2, size: 22 }); }
+      if (res.lines > 1) this.floats.push({ x: L.bx + BOARD / 2, y: L.by + BOARD / 2 - 40, txt: ['', '', '👍 Great!', '🌟 Perfect!', '🤩 Amazing!', '🍌 BANANAS!'][Math.min(5, res.lines)], life: 1.3, size: 36, color: '#7FE3D3' });
       this.cheer = 0.8;
     }
+    // 🔀 a free shuffle every 1000 points, so a tricky board is never the end
+    if (this.helps !== Infinity && Math.floor(b.score / 1000) > (this.earned || 0)) { this.earned = Math.floor(b.score / 1000); this.helps++; this.floats.push({ x: L.bx + BOARD / 2, y: L.by - 10, txt: '🔀 +1 free shuffle!', life: 1.6, size: 24, color: '#FFE066' }); }
     if (res.cleared) { b.score += 100; Audio.sfx('fanfare'); this.floats.push({ x: L.bx + BOARD / 2, y: L.by + BOARD / 2, txt: '✨ All clear! +100', life: 1.8, size: 34, color: '#FFE066' }); }
     this.refreshHud();
     if (!b.anyMove()) this.stuck();

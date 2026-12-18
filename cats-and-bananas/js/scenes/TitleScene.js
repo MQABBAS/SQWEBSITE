@@ -24,6 +24,7 @@ export class TitleScene extends Scene {
         <button class="btn big blue" data-a="games">🎮 All games</button>
       </div>
       ${has ? `<button class="title-who" data-a="players" aria-label="Change player"><span>${Save.data.hero.type === 'chicken' ? '🐔' : Save.data.hero.type === 'cat' ? '🐱' : '🙂'}</span>Playing as ${esc(Save.data.hero.name || 'you')} · change</button>` : ''}
+      <div class="trust-badge">🚫 No ads · 🛍️ No extra purchases · 🤝 No strangers</div>
       </div></div>`);
     const needHero = then => { if (Save.data.hero?.type) return false; Save.data.afterHero = then; Save.write(); toast('First, make your hero! 🐱🐔', 'gold'); this.game.go('select'); return true; };
     node.addEventListener('click', e => {

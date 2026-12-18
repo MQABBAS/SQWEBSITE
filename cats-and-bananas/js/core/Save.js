@@ -5,6 +5,7 @@ import { Platform } from '../platform/Platform.js';
 
 const KEY_V1 = 'cats-and-bananas-save-v1';
 const KEY = 'cats-and-bananas-save-v2';
+const KEY_BAK = KEY + '-backup';   // 💾 a second copy, so a broken save can always be rescued
 export const SAVE_KEYS = [KEY];
 export const MAX_PROFILES = 4;
 
@@ -89,6 +90,7 @@ export const Save = {
   load() {
     let root = null;
     try { root = JSON.parse(Platform.store.get(KEY)); } catch { root = null; }
+    if (!root?.profiles) { try { const b = JSON.parse(Platform.store.get(KEY_BAK)); if (b?.profiles) { root = b; this.rescued = true; } } catch { /* no backup */ } }
     if (!root?.profiles) {
       // first run of v2: bring the old single save in as player 1
       let v1 = null;
@@ -123,7 +125,27 @@ export const Save = {
   write() {
     for (const p of Object.values(this.root.profiles)) link(p);
     this.root.savedAt = Date.now();
-    Platform.store.set(KEY, JSON.stringify(this.root));
+    const json = JSON.stringify(this.root);
+    Platform.store.set(KEY, json);
+    // keep a backup copy, refreshed every couple of minutes
+    if (!this.bakAt || this.root.savedAt - this.bakAt > 120000) { this.bakAt = this.root.savedAt; try { Platform.store.set(KEY_BAK, json); } catch { /* full */ } }
+  },
+  // 💾 a backup code you can copy somewhere safe, and put back later (or on another device)
+  exportCode() {
+    this.write();
+    const bytes = new TextEncoder().encode(JSON.stringify(this.root));
+    let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return 'CB1:' + btoa(bin);
+  },
+  importCode(code) {
+    try {
+      const m = String(code).trim().replace(/\s+/g, '').match(/^CB1:(.+)$/); if (!m) return false;
+      const bin = atob(m[1]), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const root = JSON.parse(new TextDecoder().decode(bytes));
+      if (!root?.profiles || !Object.keys(root.profiles).length) return false;
+      try { Platform.store.set(KEY_BAK, Platform.store.get(KEY) || ''); } catch { /* ignore */ }
+      Platform.store.set(KEY, JSON.stringify(root)); this.load(); this.write(); return true;
+    } catch { return false; }
   },
   // erase the ACTIVE player's progress (keeps their settings)
   reset() {

@@ -28,6 +28,11 @@ const PLACE = {
 const WORLDS = ['tour', 'meadow', 'lahore', 'beach', 'snow', 'moon', 'cubehaven'];
 const POWER = { magnet: { icon: '🧲', name: 'Coin magnet', time: 8 }, bubble: { icon: '🫧', name: 'Bubble shield', time: 0 }, jet: { icon: '🚀', name: 'Banana jet', time: 4 }, double: { icon: '✨', name: 'Double coins', time: 8 } };
 
+// 🔤 the daily letter hunt: find B-A-N-A-N-A on the track, a letter or two per run (no rush, it waits for you all day)
+const WORD = 'BANANA';
+const today = () => new Date().toISOString().slice(0, 10);
+const hunt = () => { const d = D(); if (d.hunt?.day !== today()) d.hunt = { day: today(), got: 0 }; return d.hunt; };
+const huntStr = h => WORD.split('').map((c, i) => i < h.got ? c : '_').join(' ');
 const D = () => { const d = (Save.data.games.dash ||= { best: 0, runs: 0, coins: 0 }); d.levels ||= {}; d.level ||= 1; d.world ||= 'tour'; d.mode ||= 'level'; return d; };
 
 export class DashScene {
@@ -61,6 +66,7 @@ export class DashScene {
         <button class="btn big green" data-a="go">▶ ${d.levels[cur.n] ? 'Play' : d.level > 1 ? 'Continue' : 'Start'} level ${cur.n}</button>`
       : `<p class="dm-goal">Pick your world (World Tour visits them all):</p><div class="dl-worlds">${WORLDS.map(wCard).join('')}</div>
         <button class="btn big green" data-a="go">▶ Run!</button>`}
+      <p class="dm-hunt">🔤 Today’s letter hunt: <b>${huntStr(hunt())}</b>${hunt().got >= 6 ? ' ✅' : ' (grab the floating letters!)'}</p>
     </div></div>`);
     node.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -94,7 +100,7 @@ export class DashScene {
     this.v = 330 * this.tune.speed; this.vMax = 780 * this.tune.speed;
     this.dist = 0; this.lane = 1; this.laneF = 1; this.z = 0; this.vz = 0;
     this.lives = this.tune.lives; this.invuln = 0; this.stumble = 0;
-    this.coins = 0; this.power = {}; this.bubble = false;
+    this.coins = 0; this.power = {}; this.bubble = false; this.letterAt = 60 + Math.random() * 60; this.letter = null;
     this.funrun = !!this.data?.funrun;
     this.place = this.funrun ? 'lahore' : fixed || 'meadow'; this.parts = []; this.floats = [];
     this.count = FAST ? 0 : 2.4; this.state = 'count';
@@ -198,12 +204,20 @@ export class DashScene {
     const hx = this.dist + HX;
     this.track.fill(this.dist + this.game.view.w + 300, this.v);
     this.track.prune(this.dist - 200);
+    // 🔤 now and then, the next letter of today's hunt floats on the track
+    if (this.letter?.gone || (this.letter && this.letter.x < this.dist - 100)) this.letter = null;
+    if (!this.letter && hunt().got < WORD.length && this.metres() >= this.letterAt) {
+      const lx = this.dist + this.game.view.w + 260, free = [0, 1, 2].filter(l => !this.track.items.some(o => !o.gone && o.kind !== 'coin' && o.lane === l && Math.abs(o.x - lx) < 120));
+      if (free.length) { this.letter = { kind: 'letter', ch: WORD[hunt().got], lane: free[Math.floor(Math.random() * free.length)], x: lx, w: 30, theme: this.place }; this.track.items.push(this.letter); }
+      this.letterAt = this.metres() + 140 + Math.random() * 120;
+    }
     // what did we touch?
     const hero = { x: hx, lane: Math.round(this.laneF), z: this.z };
     if (this.power.magnet > 0 || this.power.jet > 0) for (const o of touching(this.track.items, hero, 150)) if (o.kind === 'coin') this.grab(o);
     for (const o of touching(this.track.items, hero)) {
       if (o.kind === 'coin') this.grab(o);
       else if (o.kind === 'power') this.powerUp(o);
+      else if (o.kind === 'letter') this.grabLetter(o);
       else this.hit(o);
     }
     this.refreshHud();
@@ -224,6 +238,14 @@ export class DashScene {
     if (this.t - (this._coinT || 0) > 0.06) { Audio.sfx('coin'); this._coinT = this.t; }
     const s = DEPTH[o.lane];
     this.burst(o.x - this.dist, LANE_Y[o.lane] - (o.z || 0) * s - 20 * s, 5, ['#FFE066', '#FFFFFF'], 120);
+  }
+
+  grabLetter(o) {
+    o.gone = true; const h = hunt(); h.got = Math.min(WORD.length, h.got + 1);
+    Audio.sfx('twinkle'); Platform.haptic('light');
+    this.floats.push({ x: HX + 40, y: 190, txt: `🔤 ${huntStr(h)}`, life: 1.6 });
+    if (h.got === WORD.length) { const d = D(); d.words = (d.words || 0) + 1; Economy.add(60); Audio.sfx('fanfare'); this.floats.push({ x: HX + 40, y: 150, txt: '🍌 B-A-N-A-N-A! +60 🪙', life: 2.2 }); }
+    Save.write();
   }
 
   powerUp(o) {
@@ -475,6 +497,10 @@ function drawItem(ctx, o, x, y, s, t) {
     const b = Math.sin(t * 4) * 5;
     ctx.fillStyle = 'rgba(255,255,255,.75)'; ell(ctx, 0, -40 + b, 22, 22); ctx.fill(); ctx.strokeStyle = '#FFB35A'; ctx.stroke();
     ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(POWER[o.power].icon, 0, -39 + b);
+  } else if (o.kind === 'letter') {
+    const b = Math.sin(t * 4 + 1) * 5;
+    ctx.fillStyle = '#FFE06B'; ell(ctx, 0, -42 + b, 22, 22); ctx.fill(); ctx.strokeStyle = '#E8A21A'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#7A4A10'; ctx.font = '800 26px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.ch, 0, -40 + b);
   } else if (o.kind === 'low') LOW[o.theme](ctx, t);
   else TALL[o.theme](ctx, t);
   ctx.restore();

@@ -67,7 +67,7 @@ export class PressCrew {
     this.f = dx >= 0 ? 1 : -1; this.moving = d > 95 && !this.vx;
     // the camera operator walks a step behind Penny, filming
     const tx = this.x - this.f * 46, ty = this.y + 14; this.cx += (tx - this.cx) * Math.min(1, dt * 4); this.cy += (ty - this.cy) * Math.min(1, dt * 4);
-    if (Math.random() < dt * 0.7) this.flash = 0.18;
+    if (Math.random() < dt * 0.7 && !document.body.classList.contains('reduce-motion')) this.flash = 0.18;
     if ((this.shoutT -= dt) <= 0) { this.shoutT = 3.5 + Math.random() * 2; if (!this.say) this.say = { who: 'penny', text: SHOUTS[Math.floor(Math.random() * SHOUTS.length)], t: 2.4 }; }
     // a guard close to the crew steps in and eases them back
     if (guards.length && d < 190) {

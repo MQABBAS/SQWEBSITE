@@ -1,5 +1,6 @@
 // 🏝️ Banana Island: the home of Party World. Every building is a game. Your hero and pet
 // live here, and the island grows (palms, fountain, lighthouse…) as you earn ⭐ Banana Stars.
+import { checkPost, postButton } from './Gifts.js';
 import { Scene } from '../core/Scene.js';
 import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
@@ -96,6 +97,7 @@ export class HubScene extends Scene {
     node.querySelector('.who').textContent = `${heroIcon(s.hero)} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
     node.addEventListener('click', e => this.onClick(e));
     UI.show(node);
+    checkPost(); postButton(node);
   }
 
   onClick(e) {
