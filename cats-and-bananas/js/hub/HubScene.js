@@ -24,6 +24,7 @@ import { AgeMode } from './AgeMode.js';
 import { openProfiles } from './Profiles.js';
 import { drawPlane } from '../games/airport/PlaneArt.js';
 import { activePlane } from '../games/airport/Plane.js';
+import { drawBananaLife, drawIsleLife } from './IsleDecor.js';
 import { favs, openGameGrid, play, isFav, toggleFav } from './Favs.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
@@ -55,7 +56,7 @@ export class HubScene extends Scene {
     const s = Save.data;
     if (!s.hero) { this.game.go('select'); return; }
     this.sync = Stars.sync();
-    this.decor = Stars.decor();
+    this.decor = new Set(DECOR.map(d => d.id)); // everything is open now
     this.isle = ISLES[this.data?.isle] ? this.data.isle : ISLES[hubSave().isle] ? hubSave().isle : 1;
     if (hubSave().isle !== this.isle) { hubSave().isle = this.isle; Save.write(); }
     this.stamp(this.isle);
@@ -66,7 +67,7 @@ export class HubScene extends Scene {
   }
 
   render() {
-    const s = Save.data, mode = AgeMode.mode, daily = Stars.daily(), next = Stars.next();
+    const s = Save.data, mode = AgeMode.mode, daily = Stars.daily(), next = null;
     const here = onIsle(this.isle);
     const nodes = here.map(g => {
       const [x, y] = spotOf(g.id, this.isle) || [0.5, 0.5];
@@ -212,9 +213,9 @@ export class HubScene extends Scene {
     // bridges to the islands either side
     if (this.isle > 1) bridge(ctx, 0, h * 0.8, w * 0.1);
     if (this.isle < LAST) bridge(ctx, w * 0.9, h * 0.8, w * 0.1);
-    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.63, w * 0.49, h * 0.36); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.6, w * 0.45, h * 0.3); ctx.fill();
-    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.56, w * 0.36, h * 0.2); ctx.fill();
+    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.64, w * 0.52, h * 0.42); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.615, w * 0.475, h * 0.355); ctx.fill();
+    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.58, w * 0.38, h * 0.24); ctx.fill();
     if (sky) skyPort(ctx, w, h, t);
     if (sunny) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + (i % 7) * 0.035; ctx.fillStyle = ['#FF8FB1', '#FFE06B', '#fff', '#B79CFF'][i % 4]; ell(ctx, w * (0.5 + Math.cos(a) * r * 1.9), h * (0.6 + Math.sin(a) * r * 1.05), 4, 4); ctx.fill(); }
     // paths from home to each building
@@ -225,12 +226,14 @@ export class HubScene extends Scene {
     if ((D.has('palms') || sunny) && !sky) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
     if (sunny || sky) { /* the other islands keep their own decorations */ }
     else if (D.has('lighthouse')) lighthouse(ctx, w * 0.965, h * 0.42, t);
-    if (this.isle === 1 && D.has('fountain')) fountain(ctx, w * 0.5, h * 0.6, t);
-    if (this.isle === 1 && D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
+    if (this.isle === 1) drawBananaLife(ctx, w, h, t, true);
+    if (this.isle === 2 && D.has('fountain')) fountain(ctx, w * 0.5, h * 0.82, t);
+    if (this.isle !== 1 && D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
     if (D.has('balloon')) balloon(ctx, w * 0.2, h * 0.16 + Math.sin(t) * 6);
     // buildings, back to front
     const list = onIsle(this.isle).map(gm => ({ gm, xy: spotOf(gm.id, this.isle) })).filter(o => o.xy).sort((a, b) => a.xy[1] - b.xy[1]);
     for (const { gm, xy } of list) building(ctx, gm, w * xy[0], h * xy[1], t);
+    if (this.isle === 1) drawBananaLife(ctx, w, h, t, false); else drawIsleLife(ctx, w, h, t, this.isle);
     // hero + pet
     const s = Save.data, walking = !!this.target;
     if (s.hero) {
@@ -239,7 +242,7 @@ export class HubScene extends Scene {
     }
     // ✈️ planes towing banners across the sky
     for (let i = 0; i < 2; i++) { const per = 26 + i * 9, k = ((t + i * 13) % per) / per, dir = i ? -1 : 1; bannerPlane(ctx, dir > 0 ? -260 + k * (w + 520) : w + 260 - k * (w + 520), h * (0.08 + i * 0.07), dir, BANNERS[(Math.floor((t + i * 13) / per) * 2 + i) % BANNERS.length], t); }
-    if (D.has('fireworks') && Math.sin(t * 0.7) > 0.3) {
+    if (false) {
       for (let k = 0; k < 2; k++) {
         const fx = w * (0.3 + 0.4 * k), fy = h * 0.14, r = ((t * 60 + k * 30) % 60);
         for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ctx.fillStyle = ['#FF6B8B', '#FFE06B', '#7FE3FF'][i % 3]; ell(ctx, fx + Math.cos(a) * r, fy + Math.sin(a) * r, 3, 3); ctx.fill(); }

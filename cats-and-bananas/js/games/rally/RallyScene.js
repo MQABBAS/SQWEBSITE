@@ -162,6 +162,8 @@ export class RallyScene {
     const c = this.car;
 
     if (driving) {
+      // holding the gas a long time lifts the nose more and more: warn once a run
+      if ((c.gasT || 0) > 1.8 && !this.saidHold) { this.saidHold = true; this.say('⚠️ Nose going up! Let go of gas a moment', 'bad'); }
       // fuel
       this.fuel = Math.max(0, this.fuel - burnRate(this.spec, input.gas, input.boost) * dt);
       if (this.fuel <= 0) {

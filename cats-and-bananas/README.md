@@ -100,12 +100,13 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 **🧱 My Build World** (on the main menu's 🎮 More games row, or the Chapter 3 map after Level 9): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
 
 ## 🏠 Main menu
-Just two big buttons: **▶ Play** (to Banana Island) and **🎮 All games**, plus ⚙️ Settings in the corner. **All games** shows every game, with your **⭐ favourites** first (tap ☆ on any game to add it; Hill Rally, Banana Dash, the Arcade, the Airport, Block Pop and Fly! start as favourites), then each island, then the 🌍 World Tour: 🇵🇰 Lahore is open now, and Paris, London, Madrid, Rome and Moscow are 🚧 in development.
+The menu sits in the middle of the screen: just two big buttons, **▶ Play** (to Banana Island) and **🎮 All games**, a small **Playing as …** chip to switch player, and ⚙️ Settings in the corner. **All games** shows every game, with your **⭐ favourites** first (tap ☆ on any game to add it; Hill Rally, Banana Dash, the Arcade, the Airport, Block Pop and Fly! start as favourites), then each island, then the 🌍 World Tour: 🇵🇰 Lahore is open now, and Paris, London, Madrid, Rome and Moscow are 🚧 in development.
 
 **🔓 Everything is open:** every game, level, world, car, Fly! route, hangar part, tower shift, Doodle Bridge level, Obby course and arcade cabinet. Nothing needs a story level first.
 
 ## 🏝️ Banana Island (the hub)
 **▶ Play** opens Banana Island. The favourites stand along the back, with the ✈️ airport in the middle; planes tow banners across the sky and little sailing boats go past. The big green **🚶 Walk around town** button (bottom left) takes you into the walkable town. Every building is a game: walk your hero to one and tap ▶ Play.
+- **Island life:** the island is bigger and full of fun: a swimming pool with a twisty water slide and cats and kids swimming, a playground slide, swings, flower beds, butterflies, an ice-cream cart, friends playing beach ball, a kite on a cotton string, beach umbrellas, swimmers in rubber rings and a jumping dolphin. Sunny Isle and Sky Port have their own playgrounds, flowers and swimmers. All island decorations are out from the start.
 - **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Every building on every island is open.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
@@ -281,6 +282,7 @@ Open it from **🎮 All games** on the main menu, or the **🏁 Hill Rally** gar
 - **Gas:** → / D / the big right pedal. **Brake / reverse:** ← / A / the left pedal. In the air, gas tips you back and brake tips you forward.
 - **Rocket Kart boost:** ↑ / Space / the 🚀 pedal (uses extra juice).
 - Grab **🧃 Banana Juice** cans before your tank runs dry, and **coins** on the way. Do **🤸 flips**, **✈️ big air** and **🦄 wheelies** for bonus coins. A 🏁 flag waits every 100 m.
+- **Don't hold the gas forever:** after about a second of non-stop gas the nose climbs more and more, so you're more likely to bonk. Let go for a moment to settle it (a warning pops up the first time).
 - If your hero's head bonks the ground, the run ends with dizzy stars (no crashes!). In **Calm mode** the car just flips back upright and costs a little juice.
 - **Garage:** spend coins on Engine, Tyres, Springs, Fuel Tank (and Boost), buy new cars (Banana Buggy, Pawprint Jeep, Zoom Tuk-Tuk, Chonky Truck, Moon Rover, Rocket Kart), and pick a world.
 - **6 worlds:** 🍌 Banana Meadow, 🏜️ Dune Desert (slippy sand), ❄️ Frosty Peaks (ice patches), 🌙 Moon Base (low gravity!), 🌴 Jungle Vines (rope bridges), 🌋 Volcano Valley (bouncy lava). Drive far enough to unlock the next one, or pay coins.
