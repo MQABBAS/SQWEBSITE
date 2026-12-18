@@ -119,6 +119,14 @@ function lahoreStamps() {
     ${(g.mehndi || []).length ? `<h4>✋ Your mehndi designs</h4><div class="ph-stamps">${g.mehndi.map(u => `<div class="ph-stamp got"><img src="${u}" alt="Mehndi design" width="56" height="56"></div>`).join('')}</div>` : ''}`;
 }
 
+function adCheckRow() {
+  const st = Ads.status(), t = Ads.testMode;
+  const line = st.video ? '✅ A video is ready.' : `⏳ No video yet${st.why.reward ? ': ' + esc(st.why.reward) : ''}`;
+  return `<h4>📺 Ad check</h4>
+    <p class="ph-note">${t ? '🧪 Showing Google\'s <b>test ads</b> (safe to tap, no money).' : 'Real ads. New AdMob accounts can take a day or two before ads appear.'} ${line}</p>
+    <div class="ph-gate"><button class="btn small ${t ? 'green' : 'ghost'}" data-adtest="1">Test ads</button><button class="btn small ${t ? 'ghost' : 'green'}" data-adtest="0">Real ads</button><button class="btn small ghost" data-adtest="r">↻ Check again</button></div>`;
+}
+
 function remindersRow() {
   const r = Reminders.settings();
   if (!Reminders.available) return `<div class="ph-row static"><span>🔔</span><div><b>Reminders: in the app only</b><small>In the iPhone and iPad app you can turn on a gentle "come and play" message, at most once a day.</small></div></div>`;
@@ -218,6 +226,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
         <div class="ph-gate">${BREAK_CHOICES.map(m => `<button class="btn small ${w.parent.breakMin === m ? 'green' : 'ghost'}" data-break="${m}">${m ? m + ' min' : 'Off'}</button>`).join('')}</div>
         <h4>🔔 Play reminders</h4>
         ${remindersRow()}
+        ${Ads.inApp ? adCheckRow() : ''}
         <h4>🔒 Safety</h4>
         <div class="ph-row static"><span>🌐</span><div><b>Online play: Off</b><small>Not in this version. When it arrives you'll approve every friend, and there will be no strangers and no free chat.</small></div></div>
         <div class="ph-row static"><span>📢</span><div><b>${Ads.inApp ? 'Ads: kind ones only' : 'Ads: none'}</b><small>${Ads.inApp ? 'A short ad sometimes shows when a game ends, and you can choose to watch videos for coins or the 🎟️ Ticket Jar (never in Little mode). Ads are family-rated and not personalised, with no trackers.' : 'No ads and no trackers in this version.'}</small></div></div>
@@ -261,6 +270,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     if (d.who != null) { close(); openProfiles({ onSwitch: () => game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => game.go('select') }); return; }
     if (d.gate) { if (+d.gate === gateAns) { gateAns = true; Audio.sfx('chime'); } else { gateAns = null; Audio.sfx('oops'); } show('parents'); return; }
     if (d.break) { World.setBreak(+d.break); show('parents'); }
+    if (d.adtest) { if (d.adtest === 'r') Ads.reload(); else Ads.setTestMode(d.adtest === '1'); setTimeout(() => cur === 'parents' && show('parents'), 2500); show('parents'); return; }
     if (d.remind) {
       const v = d.remind;
       const done = r => { if (r && !r.ok) toast(r.why === 'denied' ? '🔔 Notifications are off for this app. Turn them on in the iPhone Settings app › Cats and Bananas › Notifications, then try again.' : '🔔 Reminders only work in the iPhone and iPad app.', 'info'); else if (v === 'on') toast('🔔 Reminders are on. At most one a day, only on days nobody has played.', 'good'); show('parents'); };
