@@ -184,9 +184,15 @@ export class StreetWorld extends BaseWorld {
     const active = this.scene.tasks.current?.id === 'drain' || this.scene.tasks.current?.id === 'drink';
     ctx.fillStyle = 'rgba(91,192,235,.45)'; ell(ctx, o.x + 26, G + 16, 34, 6); ctx.fill();
     if (active) { ctx.fillStyle = `rgba(150,220,255,${0.3 + Math.sin(this.t * 4) * 0.2})`; ell(ctx, o.x, G + 10, 54, 14); ctx.fill(); }
-    rr(ctx, o.x - 32, G + 3, 64, 18, 5); ctx.fillStyle = '#4C555E'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
-    ctx.fillStyle = '#1F252B';
-    for (let i = 0; i < 6; i++) { rr(ctx, o.x - 26 + i * 9.5, G + 7, 5, 10, 2); ctx.fill(); }
+    // a garden tap on a little post, dripping into a clean water bowl
+    ctx.lineWidth = 3; ctx.strokeStyle = OUT;
+    rr(ctx, o.x - 6, G - 70, 12, 72, 3); ctx.fillStyle = '#A0703C'; ctx.fill(); ctx.stroke();
+    rr(ctx, o.x - 4, G - 64, 30, 9, 4); ctx.fillStyle = '#B9C3D1'; ctx.fill(); ctx.stroke();
+    rr(ctx, o.x + 20, G - 60, 8, 14, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E25C5C'; ell(ctx, o.x + 2, G - 70, 8, 4); ctx.fill(); ctx.stroke();
+    const k = (this.t * 1.6) % 1; ctx.fillStyle = '#7FD8FF'; ell(ctx, o.x + 24, G - 42 + k * 34, 3, 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(o.x + 2, G + 2); ctx.lineTo(o.x + 46, G + 2); ctx.lineTo(o.x + 40, G + 16); ctx.lineTo(o.x + 8, G + 16); ctx.closePath(); ctx.fillStyle = '#6BB8FF'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#BFEFFF'; ell(ctx, o.x + 24, G + 5, 18, 3); ctx.fill();
   }
 
   drawFountain(ctx, o) {

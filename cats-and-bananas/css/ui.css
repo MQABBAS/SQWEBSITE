@@ -794,3 +794,13 @@ p { margin: 6px 0; }
 .bp-hud .bp-undo { pointer-events: auto; border: 3px solid var(--brown); border-radius: 999px; background: #fff; font-family: var(--font-title); font-size: 18px; padding: 4px 12px; cursor: pointer; box-shadow: 0 3px 0 rgba(74, 59, 42, .3); color: var(--brown); }
 .bp-hud .bp-undo small { font-size: 13px; }
 .bp-hud .bp-undo:disabled { opacity: .4; cursor: default; }
+
+/* Story: level-start chapter card */
+.chapter-card { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 40; pointer-events: none;
+  background: rgba(30,40,70,.88); color: #fff; border: 3px solid #FFD84D; border-radius: 18px; padding: 12px 22px;
+  text-align: center; max-width: min(560px, 86vw); box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: ccIn .5s ease-out; transition: opacity .7s, transform .7s; }
+.chapter-card.out { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+.chapter-card .cc-ch { font-size: 13px; color: #FFD84D; letter-spacing: .5px; }
+.chapter-card .cc-name { font-size: 26px; font-weight: 900; margin: 2px 0 4px; }
+.chapter-card .cc-recap { font-size: 15px; opacity: .92; }
+@keyframes ccIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }

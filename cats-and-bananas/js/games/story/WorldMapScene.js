@@ -83,7 +83,7 @@ export class WorldMapScene extends Scene {
     this.levels = LEVELS.filter(L => chap(L.n) === this.ch);
     if (this.ch === 2) Audio.music('space');
     if (this.ch === 3) Audio.music('cubehaven');
-    const storyId = { 2: 'intro', 3: 'ch3intro' }[this.ch];
+    const storyId = { 1: 'ch1intro', 2: 'intro', 3: 'ch3intro' }[this.ch];
     const nodes = this.levels.map(L => {
       const done = s.levelsDone.includes(L.n);
       const open = L.playable && (ALL_OPEN || L.n <= s.levelUnlocked);
@@ -118,6 +118,7 @@ export class WorldMapScene extends Scene {
       const L = LEVELS[n - 1];
       if (!L.playable) { Audio.sfx('oops'); toast(`${L.icon} ${L.name} is coming soon!`); return; }
       Audio.sfx('chime');
+      if (n === 1 && !s.story?.ch1intro) { this.game.go('story', { id: 'ch1intro' }); return; }
       if (n === 6 && !s.story?.intro) { this.game.go('story', { id: 'intro' }); return; }
       if (n === 9 && !s.story?.ch3intro) { this.game.go('story', { id: 'ch3intro' }); return; }
       this.game.go('level', { level: n });

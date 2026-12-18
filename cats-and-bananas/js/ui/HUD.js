@@ -64,7 +64,7 @@ export class HUD {
     if (this.cache.inv === key) return;
     this.cache.inv = key;
     const parts = [];
-    if (inv.onion) parts.push(`<div class="inv">🧅 ${inv.onion}</div>`);
+    if (inv.onion) parts.push(`<div class="inv">🥕 ${inv.onion}</div>`);
     if (inv.banana) parts.push(`<div class="inv">🍌 ${inv.banana}</div>`);
     if (inv.water) parts.push(`<div class="inv">🧃 ${inv.water}</div>`);
     this.inv.innerHTML = parts.join('');

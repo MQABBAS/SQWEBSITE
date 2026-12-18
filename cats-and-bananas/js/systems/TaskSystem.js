@@ -132,7 +132,7 @@ export class TaskSystem {
     const s = Save.data;
     if (g.item) {
       s.inventory[g.item] = (s.inventory[g.item] || 0) + (g.amount || 1);
-      toast(`You got: ${{ onion: '🧅 Onion', banana: '🍌 Banana', water: '🧃 Water' }[g.item] || g.item}${g.amount > 1 ? ` ×${g.amount}` : ''}!`, 'good');
+      toast(`You got: ${{ onion: '🥕 Super carrot', banana: '🍌 Banana', water: '🧃 Water' }[g.item] || g.item}${g.amount > 1 ? ` ×${g.amount}` : ''}!`, 'good');
     }
     if (g.coins) Economy.add(g.coins);
     if (g.hearts) { Economy.addHearts(g.hearts); toast(`+${g.hearts} ❤️ Kindness heart${g.hearts > 1 ? 's' : ''}!`, 'good'); }
