@@ -22,6 +22,7 @@ import { Nav } from './nav.js';
 import { postcardToday, postcardDone } from '../world/PostcardUI.js';
 import { LAHORE_STAMPS } from '../world/data/lahore.js';
 import { careersPhoneHtml, openCareers } from '../world/CareerUI.js';
+import { openBananaBook } from '../home/BananaBook.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
@@ -138,7 +139,8 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return `<p class="ph-note">Banana World has three rings: your home, your islands, and the big world.</p>
         <h4>🚶 Walk around</h4><button class="ph-row" data-go="town"><span>🚶</span><div><b>Banana Island town</b><small>Walk the streets, meet the townsfolk, go through any door.${Save.data.myWorld?.passport ? ' 🛂 Passport ✓' : ''}</small></div></button>
         <button class="ph-row" data-go="studio"><span>🎨</span><div><b>Character Studio</b><small>Your crew: ${(Save.data.crew || []).length}/4. Make a dog, bunny, panda, fox, parrot or a person!</small></div></button>
-        <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Decorate your rooms with things from the shop.</small></div></button>
+        <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Design 4 rooms and a garden yard: drag furniture anywhere.</small></div></button>
+        <button class="ph-row" data-book="1"><span>📖</span><div><b>Banana Book</b><small>Everything you've found. Finish a page to win a prize!</small></div></button>
         <h4>🏝️ My islands</h4>${ISLANDS.map(i => `<button class="ph-row ${i.id === isle ? 'here' : ''}" data-isle="${i.id}"><span>${i.icon}</span><div><b>${i.name}${i.id === isle ? ' · you are here' : ''}</b><small>${esc(i.blurb)}</small></div></button>`).join('')}
         <h4>🌍 The World Tour</h4>${tripCard()}${World.trip()?.dest === 'lahore' || FREE ? '<button class="ph-row" data-go="lahore"><span>🛺</span><div><b>Walk around Lahore 🇵🇰</b><small>Rickshaws, chai, kites, cricket and Food Street. Your friends are waiting!</small></div></button>' : ''}<p class="ph-note">${FREE ? 'World cities are <b>🆓 FREE</b> right now: walk straight into Lahore!' : `A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket. Island hops cost 🪙 ${PRICE.island}.`}</p>
         ${FREE ? '' : `<div class="ph-save"><div style="width:${Math.min(100, Save.data.coins / PRICE.city * 100)}%"></div><span>You have 🪙 ${fmt(Save.data.coins)} of ${fmt(PRICE.city)}</span></div>`}
@@ -230,11 +232,12 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     if (d.del) { deletePhoto(d.del); show('photos'); return; }
     if (d.app) {
       const ext = { wardrobe: openWardrobe, pets: openPetDen, journal: openJournal,
-        shop: () => openShop(() => game.go('hub')), settings: () => openSettings({ onReset: () => game.go('title') }) }[d.app];
+        shop: () => openShop(() => game.go('hub'), { home: () => game.go('house', { from: 'hub' }) }), settings: () => openSettings({ onReset: () => game.go('title') }) }[d.app];
       if (ext) { close(); ext(); } else show(d.app);
       return;
     }
     if (d.careers != null) { close(); openCareers(); return; }
+    if (d.book) { close(); openBananaBook(); return; }
     if (d.play) { play(gameById(d.play)); return; }
     if (d.go === 'lahore') { go('town', { map: 'lahore' }); return; }
     if (d.go === 'town') { go('town', { map: 'banana' }); return; }

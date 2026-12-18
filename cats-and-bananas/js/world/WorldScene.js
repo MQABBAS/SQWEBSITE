@@ -16,6 +16,7 @@ import { UI, el, esc } from '../ui/UIManager.js';
 import { toast } from '../ui/Toast.js';
 import { openShop } from '../ui/Shop.js';
 import { openPetDen } from '../ui/PetDen.js';
+import { Pets } from '../systems/PetSystem.js';
 import { Dialogue } from '../systems/DialogueSystem.js';
 import { Economy } from '../systems/EconomySystem.js';
 import { Platform } from '../platform/Platform.js';
@@ -672,6 +673,12 @@ export class WorldScene extends Scene {
     this.updateLife(dt);
     this.updateGuards(dt);
     this.press?.update(dt);
+    // 🐾 walking together helps your pet grow (only on foot, not in a car or rickshaw)
+    if (!this.me.ride && this.me.x != null) {
+      if (this.lastStep) { const d = Math.hypot(this.me.x - this.lastStep.x, this.me.y - this.lastStep.y); if (d > 0 && d < 200) this.walkSum = (this.walkSum || 0) + d; }
+      this.lastStep = { x: this.me.x, y: this.me.y };
+      if (this.walkSum > 300) { Pets.walked(this.walkSum); this.walkSum = 0; }
+    } else this.lastStep = null;
     if (this.kittens.length && !this.me.ride && ((this.kitT = (this.kitT || 0) - dt) <= 0)) { this.kitT = 0.3; checkKittens(this.kittens, this.me); }
   }
 

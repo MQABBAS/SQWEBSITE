@@ -8,14 +8,14 @@ import { Economy } from '../systems/EconomySystem.js';
 
 export const KITTEN_COUNT = 12;
 const COATS = ['#F4A340', '#FFFFFF', '#5A4636', '#B8B8C0', '#2E2A33', '#E8C08A'];
-const NAMES = ['Mishmish', 'Billo', 'Chikoo', 'Pista', 'Kulfi', 'Laddoo', 'Toffee', 'Mithu', 'Badami', 'Gol Gappa', 'Jalebi', 'Chai'];
+export const KITTEN_NAMES = ['Mishmish', 'Billo', 'Chikoo', 'Pista', 'Kulfi', 'Laddoo', 'Toffee', 'Mithu', 'Badami', 'Gol Gappa', 'Jalebi', 'Chai'];
 
 // pick 12 trees spread across the map (same ones every time: the city is built from a seed)
 export function placeKittens(town) {
   const trees = [...town.trees].sort((a, b) => a.x - b.x), out = [];
   if (trees.length < KITTEN_COUNT) return out;
   const step = trees.length / KITTEN_COUNT;
-  for (let i = 0; i < KITTEN_COUNT; i++) { const t = trees[Math.floor(i * step + step / 2)]; out.push({ i, x: t.x + 22, y: t.y + 4, coat: COATS[i % COATS.length], name: NAMES[i], side: i % 2 ? 1 : -1 }); }
+  for (let i = 0; i < KITTEN_COUNT; i++) { const t = trees[Math.floor(i * step + step / 2)]; out.push({ i, x: t.x + 22, y: t.y + 4, coat: COATS[i % COATS.length], name: KITTEN_NAMES[i], side: i % 2 ? 1 : -1 }); }
   return out;
 }
 const save = () => { const g = (Save.data.games ||= {}).lahore ||= {}; return (g.kittens ||= []); };

@@ -8,7 +8,7 @@ import { UI, el, esc } from './UIManager.js';
 import { toast } from './Toast.js';
 
 // The Banana Bazaar: snacks, power upgrades and cosmetics.
-export function openShop(onClose) {
+export function openShop(onClose, { home } = {}) {
   const node = el(`<div class="screen overlay"><div class="panel shop-panel has-close"><button class="close-x" aria-label="Close">✕</button><h2>🛒 Banana Bazaar</h2><div class="wallet"><span class="coins"></span><span class="hearts"></span></div><div class="body"></div></div></div>`);
   const body = node.querySelector('.body');
 
@@ -44,12 +44,9 @@ export function openShop(onClose) {
       html += row(p.icon, p.name, p.perkText,
         owned ? `<button class="btn small ghost" disabled>Yours ✓</button>` : `<button class="btn small blue" data-pet="${p.id}" ${s.coins < p.price ? 'disabled' : ''}>${p.price} 🪙</button>`);
     }
-    html += '</div><h3>🏠 Furniture for your house</h3><div class="shop-list">';
-    for (const f of Data.shop.furniture) {
-      const n = s.house.owned.filter(id => id === f.id).length;
-      html += row(f.icon, f.name, n ? `You have ${n} · place it in your 🏠 House` : 'Decorate your house after the big adventure!',
-        `<button class="btn small green" data-fur="${f.id}" ${s.coins < f.price ? 'disabled' : ''}>${f.price} 🪙</button>`);
-    }
+    html += home ? '</div><h3>🏠 Furniture for your home</h3><div class="shop-list">' : '';
+    if (home) html += row('✏️', 'Home designer', `More than 80 things to choose from in 9 sets, plus walls and floors. Buy them right inside your home while you decorate.`,
+      `<button class="btn small green" data-a="home">🏠 Open my home</button>`);
     html += '</div><p class="muted center">Earn Mew Coins by finishing tasks and finding hidden coins!</p>';
     body.innerHTML = html;
   };
@@ -68,9 +65,8 @@ export function openShop(onClose) {
     } else if (b.dataset.pet) {
       const p = Data.pets.find(p => p.id === b.dataset.pet);
       if (!Pets.owned(p.id) && Economy.spend(p.price)) Pets.give(p.id);
-    } else if (b.dataset.fur) {
-      const f = Data.shop.furniture.find(f => f.id === b.dataset.fur);
-      if (Economy.spend(f.price)) { s.house.owned.push(f.id); Save.write(); Audio.sfx('coin'); toast(`${f.icon} ${f.name} is waiting in your house!`, 'good'); }
+    } else if (b.dataset.a === 'home') {
+      Audio.sfx('open'); UI.close(node); home?.(); return;
     } else if (b.dataset.cos) {
       const c = Data.cosmetics.find(c => c.id === b.dataset.cos);
       if (Economy.spend(c.price)) { s.cosmetics.owned.push(c.id); s.cosmetics.equipped[c.slot] = c.id; Save.write(); Audio.sfx('magic'); toast(`${c.icon} ${c.name} — now wearing it!`, 'gold'); }

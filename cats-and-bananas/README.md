@@ -371,6 +371,32 @@ Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu
 - **🐱 Hidden kittens:** 12 kittens are hiding by trees around Lahore. Walk close to one to find it (+10 coins each). The 📱 Phone's passport counts them.
 - **⚙️ Comfort settings:** **🗣️ Read words aloud** (for little readers, in every age mode) and **🐢 Less flashing and shaking** (turns off screen shake, camera flashes and bouncy animations).
 
+## 🏠 Home designer, 📖 Banana Book, 🍼 growing pets and 🗓️ garden seasons
+
+- **🏠 Your home** (📱 Phone ▸ My Home, or 🛒 Shop ▸ Home designer)
+  - **Rooms:** 4 rooms (living room, bedroom, kitchen and a garden yard).
+  - **Decorate:** tap **✏️ Decorate**, buy furniture from 9 themed sets and place it anywhere. Drag to move; you can also flip it, bring it to the front, or put it away.
+  - **Set bonus:** finish a set of 4 in one room for a bonus of 🪙 150.
+  - **Walls and floors:** wallpapers and floors to choose from.
+  - **Saved looks:** 3 saved looks per room.
+  - **Play mode:** tap things to use them (play the piano, switch lamps on and off), tap the floor to walk, and pat your pets. **🔔 Invite a friend** brings a visitor who says what they think of your home.
+  - **Old saves:** furniture from older saves moves into the living room.
+- **📖 Banana Book:** one sticker book for everything you collect. It covers pets, grown-up pets, kittens, Lahore stamps, foods, words, garden finds, surprises, games, unicorns, rally and home sets.
+  - Finishing a page gives coins plus a prize you can only get there, such as the golden pet palace, the arcade machine, a rainbow arch or a rickshaw.
+- **🍼 Pets grow up:** pets go from Baby to Junior to Grown-up through feeding, baths, play and brushing in the 🐾 Pet Den, and by walking in town together.
+  - Care for a grown-up on 5 different days and it turns **✨ Golden**.
+  - Nothing ever goes down: no hunger, no sad pets. Pets you had before this update are already grown-ups.
+- **🗓️ Garden seasons** (real calendar months):
+
+  | Season | Seed in the shop | Special surprise |
+  |---|---|---|
+  | 🌸 Spring | 🌼 Basant marigold | 🌸 Blossom fruit |
+  | ☀️ Summer | 🥭 Mango tree | 💦 Monsoon fruit when it rains (July and August) |
+  | 🍂 Autumn | 🍎 Apple tree | 🌕 Harvest Moon fruit at night |
+  | ⛄ Winter | 🍊 Kinnow orange | ⛄ Snowman fruit when it snows |
+
+  The weather follows the season too. Seasonal plants never die, so a mango tree keeps fruiting all year.
+
 ## Project layout
 
 ```

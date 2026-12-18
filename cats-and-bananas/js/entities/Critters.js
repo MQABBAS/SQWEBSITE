@@ -391,9 +391,24 @@ export const PET_DRAW = {
   turbo: (ctx, x, y, t, o) => drawTurtle(ctx, x, y, t, { ...o, scale: (o.scale || 1) * 0.75, racer: true }),
 };
 
+// 🍼 pets grow up (baby → junior → grown) and can turn ✨ Golden: PetCare tells us how each one looks
+let lookOf = () => null;
+export function setPetLooks(fn) { lookOf = fn; }
+
 export function drawPet(ctx, id, x, y, t, o = {}) {
   const f = PET_DRAW[id];
+  const look = o.look === false ? null : lookOf(id);
+  if (look && !o.sized) o = { ...o, scale: (o.scale || 1) * look.scale, golden: o.golden ?? look.golden };
+  if (o.golden) {
+    const g = ctx.createRadialGradient(x, y - 22 * (o.scale || 1), 2, x, y - 22 * (o.scale || 1), 46 * (o.scale || 1));
+    g.addColorStop(0, 'rgba(255,215,80,.55)'); g.addColorStop(1, 'rgba(255,215,80,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 22 * (o.scale || 1), 46 * (o.scale || 1), 0, Math.PI * 2); ctx.fill();
+  }
   if (f) f(ctx, x, y, t, o);
+  if (o.golden) {
+    const s = o.scale || 1;
+    for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; star(ctx, x + Math.cos(a) * 26 * s, y - 24 * s + Math.sin(a) * 14 * s, 4 * s + 1, '#FFE066', null); }
+  }
   if (o.love > 0) heart(ctx, x + Math.sin(t * 5) * 6, y - 40 - (1 - o.love) * 30, 6, '#FF6B8B');
 }
 

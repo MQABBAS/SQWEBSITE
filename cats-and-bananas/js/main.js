@@ -16,7 +16,7 @@ import { WorldMapScene } from './games/story/WorldMapScene.js';
 import { LevelScene } from './games/story/LevelScene.js';
 import { RewardScene } from './games/story/RewardScene.js';
 import { EndingScene } from './games/story/EndingScene.js';
-import { HouseScene } from './scenes/HouseScene.js';
+import { HomeScene } from './home/HomeScene.js';
 import { StoryScene } from './games/story/StoryScene.js';
 import { BuildScene } from './games/build/BuildScene.js';
 import { RallyScene } from './games/rally/RallyScene.js';
@@ -93,7 +93,7 @@ async function start() {
     level: LevelScene,
     reward: RewardScene,
     ending: EndingScene,
-    house: HouseScene,
+    house: HomeScene,
     story: StoryScene,
     build: BuildScene,
     rally: RallyScene,
