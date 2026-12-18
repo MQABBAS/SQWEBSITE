@@ -19,7 +19,7 @@ export class Player {
     this.facing = 1;
     this.state = 'idle';
     this.t = 0;
-    this.boost = 0;        // onion power seconds left
+    this.boost = 0;        // super-carrot power seconds left
     this.actionT = 0;      // eat / drink / cast animation
     this.action = null;
     this.dropT = 0;

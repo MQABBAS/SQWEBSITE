@@ -144,9 +144,38 @@ export class LevelScene extends Scene {
     Input.setSprint(false);
     Audio.music(L.introMusic || L.music || 'street');
     this.tasks.next();
+    this.chapterCard();
+  }
+
+  // a short "previously on…" card so every level opens like a new episode
+  chapterCard() {
+    const n = this.levelNum; if (!n || this.level.sandbox || FAST) return;
+    const ch = n > 8 ? 3 : n > 5 ? 2 : 1, first = { 1: 1, 2: 6, 3: 9 }[ch], total = { 1: 5, 2: 3, 3: 5 }[ch];
+    const chName = { 1: '🍌 The Green Capsule', 2: '🚀 The Gloom Crown', 3: "🧱 The Builder's Heart" }[ch];
+    const RECAP = {
+      1: 'You just woke up inside a glass capsule in Dr. Peel\'s lab. Get out and explore!',
+      2: 'You escaped the lab with the power of Earth. Something is whispering in the forest…',
+      3: 'Earth and Wind are yours. The sea is calling, and so are the sea friends.',
+      4: 'Three powers found! Up the mountain, a wise owl knows Dr. Peel\'s secret.',
+      5: 'Pip the hamster is so sleepy. Free your friends and brew the cure!',
+      6: 'The Gloom Crown is stealing Planet Bloop\'s colours. The Banana Rocket needs Star Fuel from the Moon!',
+      7: 'Fuel tank full! Next stop: Planet Bloop, where all the colours are fading…',
+      8: 'The Gloom Mothership floats above Bloop, and Zorgax is trapped inside!',
+      9: 'Twinkle found Cubehaven on her star-map. Its Builder\'s Heart has shattered into four shards!',
+      10: 'The first shard is somewhere deep in the dark Glimmer Caves. Bring a light!',
+      11: 'One shard found! The next one is up on the floating Sky Islands.',
+      12: 'Two shards! Captain Gust is flying south to the hot Sunstone Ruins.',
+      13: 'Three shards… and the last one is inside Grumblock\'s Fortress.',
+    };
+    const node = el(`<div class="chapter-card"><div class="cc-ch">Chapter ${ch} · ${chName} · Part ${n - first + 1} of ${total}</div><div class="cc-name">${this.level.name}</div><div class="cc-recap">${RECAP[n] || ''}</div></div>`);
+    (document.getElementById('app') || document.body).appendChild(node);
+    setTimeout(() => node.classList.add('out'), 3600);
+    setTimeout(() => node.remove(), 4400);
+    this.cardNode = node;
   }
 
   exit() {
+    this.cardNode?.remove();
     Dialogue.anchor = null;
     super.exit();
     this.exited = true;
@@ -401,7 +430,7 @@ export class LevelScene extends Scene {
       this.player.doAction('eat');
       Audio.sfx('nom'); Audio.sfx('powerup');
       this.particles.burst(this.player.x, this.player.y - 40, 24, { type: 'sparkle', colors: ['#C8F8A0', '#FFF3A6'], speed: 200, life: 0.8, size: 7 });
-      toast('🧅 ONION POWER! Super fast + big jumps for 30 s!', 'gold');
+      toast('🥕 CARROT POWER! Super fast + big jumps for 30 s!', 'gold');
       Events.emit('item:used', { item: 'onion', action: 'eat' });
     } else if (inv.banana > 0) {
       inv.banana--;

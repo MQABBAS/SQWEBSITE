@@ -9,7 +9,7 @@
   "worldWidth": 3400,
   "playerStart": 300,
   "startNeeds": {"hunger": 70, "thirst": 55},
-  "noWaterHint": "No water here. Look for a drain or the fountain 💧",
+  "noWaterHint": "No water here. Look for the dripping garden tap or the fountain 💧",
   "objects": [
     {"type": "lab", "x": 0},
     {"type": "banana", "x": 470, "y": 430},
@@ -48,11 +48,11 @@
     {"id": "peapod", "type": "talk", "npc": "peapod", "text": "Bring the apples back to Mrs. Peapod", "grant": {"item": "onion", "hearts": 1},
       "endDialogue": [
         {"who": "peapod", "text": "You found them all! Thank you, sweetie! 💛"},
-        {"who": "peapod", "text": "Here, take this onion. Eat it and you'll feel super zippy!"}
+        {"who": "peapod", "text": "Here, take this super carrot from my garden. Crunch it and you'll feel super zippy! 🥕"}
       ] },
-    {"id": "eat", "type": "useItem", "item": "onion", "action": "eat", "text": "Eat the onion (tap 🍌 EAT)" },
-    {"id": "drain", "type": "reach", "target": "drain", "text": "So thirsty... find a drain (drip, drip!)" },
-    {"id": "drink", "type": "action", "action": "drink", "near": "drain", "text": "Drink from the drain (tap 💧 DRINK)" },
+    {"id": "eat", "type": "useItem", "item": "onion", "action": "eat", "text": "Crunch the super carrot (tap 🍌 EAT)" },
+    {"id": "drain", "type": "reach", "target": "drain", "text": "So thirsty... find the dripping garden tap (drip, drip!)" },
+    {"id": "drink", "type": "action", "action": "drink", "near": "drain", "text": "Drink from the garden tap (tap 💧 DRINK)" },
     {"id": "race", "type": "minigame", "minigame": "race", "text": "Race Zippy to the fountain! 🏁", "grant": {"power": "earth"},
       "endDialogue": [
         {"who": "zippy", "text": "Wait... a little sprout just popped out of your paw!"},

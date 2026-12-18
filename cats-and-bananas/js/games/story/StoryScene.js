@@ -36,7 +36,7 @@ function planet(ctx, x, y, r, col, grey = 0) {
   ctx.fillStyle = grey ? '#9A97A8' : col; ell(ctx, x, y, r, r); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
   if (!grey) { ctx.fillStyle = 'rgba(255,255,255,.3)'; ell(ctx, x - r * 0.3, y - r * 0.35, r * 0.35, r * 0.18); ctx.fill(); RAINBOW.forEach((c, i) => { ctx.fillStyle = c; ell(ctx, x - r * 0.5 + i * r * 0.2, y + r * 0.3, r * 0.08, r * 0.08); ctx.fill(); }); }
 }
-function hero(ctx, x, y, t, o = {}) { const s = Save.data; drawCharacter(ctx, s.hero, { x, y, t, anim: 'idle', facing: 1, cos: s.cosmetics.equipped, scale: 1.2, ...o }); }
+function hero(ctx, x, y, t, o = {}) { const s = Save.data; drawCharacter(ctx, s.hero || { type: 'cat', pattern: 'tabby', colors: { main: '#F4A340', second: '#FFF3DC', third: '#C46A1E' } }, { x, y, t, anim: 'idle', facing: 1, cos: s.cosmetics?.equipped, scale: 1.2, ...o }); }
 function buddy(ctx, x, y, t, o = {}) { const b = BUDDY[Save.data.hero?.type === 'chicken' ? 'chicken' : 'cat']; drawCharacter(ctx, b.hero, { x, y, t: t + 1, anim: 'idle', facing: -1, cos: b.cos, scale: 1.2, ...o }); }
 // 🧱 blocky backgrounds for Chapter 3
 function blockSky(ctx, w, h, t, top = '#8FD3FF', bot = '#E8F7FF') {
@@ -63,7 +63,41 @@ function firstUnicorn() { return UNICORNS[Unicorns.friends[0]] || UNICORNS.spark
 
 // ---------- the stories ----------
 // Each page: art(ctx, w, h, t) and a line of text (who says it, if anyone).
+// a glass capsule glowing green, with someone asleep inside
+function capsule(ctx, x, G, t, inside, flick = 0) {
+  ctx.save();
+  const on = flick ? (Math.sin(t * 30) > 0 ? 1 : 0.35) : 1;
+  ctx.fillStyle = `rgba(124,232,163,${0.18 * on})`; ell(ctx, x, G - 90, 90, 120); ctx.fill();
+  ctx.fillStyle = '#5A6470'; ctx.strokeStyle = OUT; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.rect(x - 62, G - 20, 124, 20); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(x - 56, G - 210, 112, 16); ctx.fill(); ctx.stroke();
+  if (inside) inside();
+  ctx.fillStyle = `rgba(160,255,200,${0.22 * on + 0.1})`; ctx.fillRect(x - 54, G - 194, 108, 174);
+  ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.strokeRect(x - 54, G - 194, 108, 174);
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x - 44, G - 186, 10, 150);
+  for (let i = 0; i < 5; i++) { const k = (t * 0.6 + i / 5) % 1; ctx.fillStyle = 'rgba(255,255,255,.6)'; ell(ctx, x - 30 + i * 14, G - 24 - k * 160, 3, 3); ctx.fill(); }
+  ctx.restore();
+}
+function lab(ctx, w, h, t, G, dark = 0) {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, dark ? '#1E2A3A' : '#2E4A5A'); g.addColorStop(1, dark ? '#2C3E50' : '#4F7A86');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(i * w / 6 + 10, 0, 4, G); }
+  ctx.fillStyle = '#3A4F5A'; ctx.fillRect(0, G, w, h - G); ctx.fillStyle = '#5FB7B0'; ctx.fillRect(0, G, w, 6);
+}
+
 export const STORIES = {
+  // ======================= 🍌 CHAPTER 1: THE GREEN CAPSULE =======================
+  ch1intro: {
+    title: 'Chapter 1: The Green Capsule', music: 'lab', next: { scene: 'level', data: { level: 1 } },
+    pages: [
+      { text: 'Banana Haven is a sunny little town by the sea, where the bananas grow as big as boats. 🍌', art(ctx, w, h, t) { const G = h * 0.8; const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8FD3FF'); g.addColorStop(1, '#E8F7FF'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#4FA8E8'; ctx.fillRect(0, G - 30, w, 40); ctx.fillStyle = '#7FD17A'; ctx.fillRect(0, G, w, h - G); for (let i = 0; i < 5; i++) { const x = w * (0.12 + i * 0.19); ctx.fillStyle = ['#FFB3C7', '#FFE680', '#B79CFF', '#7FE3FF', '#FFB35A'][i]; ctx.fillRect(x - 40, G - 90, 80, 90); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.strokeRect(x - 40, G - 90, 80, 90); ctx.fillStyle = '#E25C5C'; ctx.beginPath(); ctx.moveTo(x - 48, G - 90); ctx.lineTo(x, G - 130); ctx.lineTo(x + 48, G - 90); ctx.closePath(); ctx.fill(); ctx.stroke(); } } },
+      { text: 'On the hill sits Dr. Peel\'s lab. Every night its round windows glow a mysterious green… 💚', art(ctx, w, h, t) { const G = h * 0.8; night(ctx, w, h, t, G); ctx.fillStyle = '#5FB7B0'; ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.fillRect(w * 0.3, G - 200, w * 0.4, 200); ctx.strokeRect(w * 0.3, G - 200, w * 0.4, 200); for (let i = 0; i < 3; i++) { ctx.fillStyle = `rgba(124,232,163,${0.6 + Math.sin(t * 2 + i) * 0.3})`; ell(ctx, w * (0.38 + i * 0.12), G - 120, 26, 26); ctx.fill(); ctx.stroke(); } } },
+      { text: 'Inside, rows of glass capsules hum quietly. And in the very last one… YOU are fast asleep. 💤', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); [0.2, 0.5, 0.8].forEach((k, i) => capsule(ctx, w * k, G, t + i, i === 1 ? () => hero(ctx, w * k, G - 22, t, { scale: 0.9, anim: 'crouch' }) : null)); } },
+      { text: 'Then one stormy night… CRACK! ⚡ Lightning hit the roof, and every capsule flickered.', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G, 1); if ((t % 1.6) < 0.12) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(0, 0, w, h); } [0.2, 0.5, 0.8].forEach((k, i) => capsule(ctx, w * k, G, t + i, i === 1 ? () => hero(ctx, w * k, G - 22, t, { scale: 0.9, anim: 'crouch' }) : null, 1)); } },
+      { who: 'hero', text: 'Your eyes popped open. A tiny sparkle danced on your paw. ✨ "Where am I? And… why is my paw TINGLING?"', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); capsule(ctx, w * 0.5, G, t, () => { hero(ctx, w * 0.5, G - 22, t, { scale: 0.9, anim: 'jump' }); for (let i = 0; i < 6; i++) { const a = t * 3 + i; ctx.fillStyle = '#FFF3A6'; ell(ctx, w * 0.5 + Math.cos(a) * 34, G - 120 + Math.sin(a) * 20, 3, 3); ctx.fill(); } }); } },
+      { text: 'Somewhere outside, a whole world is waiting. There\'s only one way to find out what\'s going on… GET OUT! 🔧', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); capsule(ctx, w * 0.5, G, t, () => hero(ctx, w * 0.5, G - 22, t, { scale: 0.9, anim: 'cast' })); ctx.save(); ctx.translate(w * 0.75, G - 60); ctx.rotate(Math.sin(t * 3) * 0.3); ctx.fillStyle = '#B9C3D1'; ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.fillRect(-6, -40, 12, 60); ctx.strokeRect(-6, -40, 12, 60); ell(ctx, 0, -44, 16, 12); ctx.fill(); ctx.stroke(); ctx.restore(); } },
+    ],
+  },
   intro: {
     title: 'Chapter 2: The Gloom Crown', music: 'space', next: { scene: 'level', data: { level: 6 } },
     pages: [

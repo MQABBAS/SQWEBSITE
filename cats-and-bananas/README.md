@@ -47,6 +47,12 @@ Each level adds a new way to play.
 | 4 · 🌌 Starlight Mountain | Night lighting, climbing and gliding | Light the lanterns, catch falling stars for 🌌 **Space** power, lift a boulder, and join the dots of the constellations. Professor Hoot gives you 🦉 Hootie |
 | 5 · 🏡 Home Sweet Lab | Stealth walking | Hide behind cover while Dr. Peel looks around, rescue 3 friends from capsules (🐶 Bean becomes your pet), brew the cure with all 4 powers in order, wake up Pip, and party! |
 
+**📖 Story overhaul:**
+- **Chapter 1 now opens with its own storybook, "The Green Capsule":** a stormy night, a lightning CRACK in Dr. Peel's lab, and you waking up in a glowing capsule. It plays before Level 1, and you can see it again with the 📖 Story button on the map.
+- **Every level now opens with a chapter card:** for example "Chapter 1 · Part 2 of 5", the level name, and a one-line "story so far". It fades away by itself.
+- **Kinder Level 1:** a 🥕 super carrot replaces the onion, and a dripping garden tap with a water bowl replaces the drain.
+- **Tested:** bots play all 13 levels to the end. One bot walks with the arrow keys, like a real player, to find places that can't be reached.
+
 ## 🚀 Chapter 2: The Gloom Crown
 
 After the Banana Haven party, a shooting star crashes in the garden. It's **Princess Glim**, a tiny pink alien from **Planet Bloop**. A grumpy **Gloom Crown** fell from space, sat on Zorgax's head (that's why he was so mean!), and is stealing every colour, song and giggle from her planet. Dr. Peel builds the **Banana Rocket**… and off you go!
