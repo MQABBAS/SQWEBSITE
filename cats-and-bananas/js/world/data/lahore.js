@@ -4,11 +4,15 @@
 // Culture care: the mosque is visited quietly from outside, no real brands, no real teams,
 // cotton-string kites only, and everyone is shown kindly.
 
+import { ENCLAVE, JLAKE, ENCLAVE_ROADS, ROAD_END, ENCLAVE_LOOPS, ENCLAVE_CARS, ENCLAVE_PLACES, ENCLAVE_SPOTS, ENCLAVE_RIDES, ENCLAVE_PEOPLE, ENCLAVE_TALKS, ENCLAVE_PLOTS } from './enclave.js';
+
 export const LAHORE = {
   id: 'lahore',
   seed: 'lahore-1',
   shape: 'rect',
-  W: 5632, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty)
+  W: 7680, H: 3072, cell: 32, chunk: 512,          // L1.5: the city grew east (Shalimar, the Zoo, Liberty); then Jasmine Hills
+  goldW: 5632,                       // the golden bananas stay where they were hidden before Jasmine Hills
+  enclave: ENCLAVE, jlake: JLAKE, plots: ENCLAVE_PLOTS,    // 🌴 Jasmine Hills, the gated posh district
   home: 'hotel',                     // where you start when you've never been here
   river: { y: 250 },                 // the Ravi runs along the top edge
   // 🧱 the old Walled City: a wall all round with three gates you walk through
@@ -27,14 +31,15 @@ export const LAHORE = {
   goldenBananas: 100,                                 // 🍌 hidden all over the city
   // 🛣️ roads: straight pieces. Rickshaws, buses and cars drive on them.
   roads: [
-    { id: 'fort', name: 'Fort Road', x1: 300, y1: 820, x2: 5480, y2: 820, w: 90 },
-    { id: 'mall', name: 'Mall Road', x1: 300, y1: 1960, x2: 5480, y2: 1960, w: 110 },
-    { id: 'south', name: 'Airport Road', x1: 300, y1: 2620, x2: 5480, y2: 2620, w: 90 },
+    { id: 'fort', name: 'Fort Road', x1: 300, y1: 820, x2: 7560, y2: 820, w: 90 },
+    { id: 'mall', name: 'Mall Road', x1: 300, y1: 1960, x2: 7560, y2: 1960, w: 110 },
+    { id: 'south', name: 'Airport Road', x1: 300, y1: 2620, x2: 7560, y2: 2620, w: 90 },
     { id: 'west', name: 'Circular Road', x1: 360, y1: 820, x2: 360, y2: 2620, w: 90 },
     { id: 'lower', name: 'Lower Mall', x1: 1980, y1: 820, x2: 1980, y2: 2620, w: 90 },
     { id: 'park', name: 'Park Road', x1: 2760, y1: 820, x2: 2760, y2: 2620, w: 90 },
     { id: 'east', name: 'Canal Road', x1: 3840, y1: 820, x2: 3840, y2: 2620, w: 90 },
     { id: 'gt', name: 'Shalimar Road', x1: 5480, y1: 820, x2: 5480, y2: 2620, w: 90 },
+    ...ENCLAVE_ROADS,
   ],
   // the loops the traffic drives round (corners of the road grid)
   loops: [
@@ -43,6 +48,7 @@ export const LAHORE = {
     [[360, 1960], [1980, 1960], [1980, 2620], [360, 2620]],
     [[3840, 820], [5480, 820], [5480, 1960], [3840, 1960]],
     [[3840, 1960], [5480, 1960], [5480, 2620], [3840, 2620]],
+    ...ENCLAVE_LOOPS,
   ],
   // every place you can walk into. cx = middle, by = the ground line in front.
   // kind: room (a side-view inside), game (a minigame), look (visit outside, quietly),
@@ -103,6 +109,7 @@ export const LAHORE = {
     { id: 'townhall', kind: 'hq', name: 'Town Hall', icon: '🏛️', cx: 1760, by: 2300, w: 260, h: 160, color: '#F6E2C0' },
     { id: 'haveli', kind: 'room', room: 'myHaveli', name: 'Your haveli room', icon: '🏠', cx: 1450, by: 1100, w: 60, h: 30, color: '#E9B98C', sign: true },
     { id: 'goat', kind: 'goat', name: 'A friendly goat', icon: '🐐', cx: 3150, by: 1580, w: 60, h: 30, color: '#E8D3B0', sign: true },
+    ...ENCLAVE_PLACES,
   ],
   // spots people walk to (no door). r = how big the spot is.
   spots: {
@@ -119,6 +126,7 @@ export const LAHORE = {
     shalimar: { x: 4710, y: 1380, r: 160 },
     zoo: { x: 4320, y: 2390, r: 90 },
     liberty: { x: 5200, y: 2400, r: 90 },
+    ...ENCLAVE_SPOTS,
   },
   plaza: { x: 1180, y: 1460, r: 150, fountain: 0 },   // the Chowk (no fountain: pigeons instead!)
   cars: [
@@ -133,6 +141,7 @@ export const LAHORE = {
     { id: 'b2', loop: 3, s: 2400, speed: 70, kind: 'bus', color: '#5BC0FF', lane: 1 },
     { id: 'r6', loop: 4, s: 900, speed: 92, kind: 'rickshaw', color: '#FFD84D', lane: 0 },
     { id: 'q2', loop: 4, s: 2500, speed: 85, kind: 'qingqi', color: '#FF8FB1', lane: 1 },
+    ...ENCLAVE_CARS,
   ],
   // where the rickshaw can take you (a road point near each)
   rides: [
@@ -148,6 +157,7 @@ export const LAHORE = {
     { id: 'zoo', name: 'Lahore Zoo', icon: '🦒', x: 4320, y: 2620, ox: 4320, oy: 2572 },
     { id: 'liberty', name: 'Liberty Market', icon: '🛍️', x: 5200, y: 2620, ox: 5200, oy: 2572 },
     { id: 'stadium', name: 'Cricket Stadium', icon: '🏟️', x: 4790, y: 2620, ox: 4790, oy: 2580 },
+    ...ENCLAVE_RIDES,
   ],
   items: [
     { id: 'kite', item: 'kite', icon: '🪁', at: { x: 3420, y: 1080 }, quest: 'lahore' },
@@ -199,6 +209,7 @@ export const PEOPLE_LHR = [
     voice: { pitch: 1.2, speed: 1.2, flavour: 'bubbly' }, day: [[0, 'home'], [11, 'foodst'], [23, 'home']] },
   { id: 'karim', name: 'Baba Karim', face: '🕊️', look: P('#A86B3C', '#7FE3D3', '#CCCCCC', '#FFF8EA', { headwear: 'turban', hijabColor: '#5BC0FF', beard: '#CCCCCC' }),
     voice: { pitch: 0.8, speed: 0.8, flavour: 'soft' }, day: [[0, 'home'], [6, 'chowk'], [19, 'home']] },
+  ...ENCLAVE_PEOPLE,
 ];
 
 // 💬 What Lahoris say. learn: a phrase id from js/world/Phrases.js: saying it adds it to your phrasebook.
@@ -242,6 +253,7 @@ export const TALKS_LHR = {
     a: { text: 'Ready for a proper match? 2 overs, 3 wickets. Bat well, bowl straight!', choices: [{ text: 'Let’s play! 🏏', game: 'cricket' }, { text: 'Not now, coach', end: true }] } } },
   farah: { start: 'a', nodes: { a: { text: 'Golgappay, chaat, lassi, kebabs! Come and eat at Food Street, all the stalls are open!', end: true } } },
   karim: { start: 'a', nodes: { a: { text: 'The pigeons know me. Scatter a few seeds and watch them dance!', end: true } } },
+  ...ENCLAVE_TALKS,
 };
 
 // 📋 Lahore quests. do: talk | take | zone | enter | interact | cutscene | ride | game

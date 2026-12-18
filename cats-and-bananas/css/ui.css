@@ -804,3 +804,5 @@ p { margin: 6px 0; }
 .chapter-card .cc-name { font-size: 26px; font-weight: 900; margin: 2px 0 4px; }
 .chapter-card .cc-recap { font-size: 15px; opacity: .92; }
 @keyframes ccIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
+.city-desk .cr-row.locked { opacity: .6; }
+.city-desk .cr-card h3 small { color: #6B5A45; }

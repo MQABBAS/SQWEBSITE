@@ -10,6 +10,7 @@ export const CAREERS = {
   celebrity: { icon: '🌟', name: 'Celebrity', ranks: ['New Face', 'Rising Star', 'Star', 'Superstar', 'Legend'], open: s => (s.fame || 0) >= FAME_STAR, hq: 'studio', blurb: 'Films, TV, music and red carpets, with bodyguards Bruno 🦍 and Bella 🐻‍❄️.' },
   mayor: { icon: '🏛️', name: 'Mayor', ranks: ['Candidate', 'Mayor'], open: (s, city) => (s.love?.[city] || 0) >= LOVE_MAYOR, hq: 'townhall', blurb: 'Win a friendly election, then make the city happier, with guards Rocco 🐘 and Nina 🐆.' },
 };
+import { MAYOR_MISSIONS, DESK, dayNumber } from './MayorMissions.js';
 export const FAME_STAR = 120;        // fame that opens the celebrity career
 export const LOVE_MAYOR = 60;        // city love that lets you stand for mayor
 const policeRank = s => s.careers?.police?.rank || 0;
@@ -89,7 +90,10 @@ export const MISSIONS = {
     steps: [{ kind: 'goto', place: 'food', text: 'Plan a night market on Food Street' },
       { kind: 'game', scene: 'market', data: {}, text: 'Place the stalls, lights and bins', where: 'food' }] },
 };
-export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city).map(([id, m]) => ({ id, ...m }));
+// 🏛️ the Mayor's season of missions and the City Desk jobs
+Object.assign(MISSIONS, MAYOR_MISSIONS, DESK);
+// the career's story missions (City Desk jobs are listed on the desk instead)
+export const missionsFor = (career, city) => Object.entries(MISSIONS).filter(([, m]) => m.career === career && m.city === city && !m.desk).map(([id, m]) => ({ id, ...m }));
 
 export function careerState(s) { s.careers ||= {}; for (const id of Object.keys(CAREERS)) s.careers[id] ||= { rank: 0, done: [], active: null }; s.fame ||= 0; s.love ||= {}; return s; }
 export const isOpen = (s, id, city) => CAREERS[id].open(careerState(s), city);
@@ -97,7 +101,7 @@ export const isOpen = (s, id, city) => CAREERS[id].open(careerState(s), city);
 export function canStart(s, mid) {
   const m = MISSIONS[mid]; if (!m) return false; careerState(s);
   const c = s.careers[m.career];
-  return isOpen(s, m.career, m.city) && c.rank >= m.rank && !c.done.includes(mid) && !activeMission(s);
+  return isOpen(s, m.career, m.city) && c.rank >= m.rank && (m.repeat || !c.done.includes(mid)) && (!m.after || c.done.includes(m.after)) && !activeMission(s);
 }
 export const activeMission = s => { careerState(s); for (const [id, c] of Object.entries(s.careers)) if (c.active) return { career: id, ...c.active }; return null; };
 export function start(s, mid) { if (!canStart(s, mid)) return false; s.careers[MISSIONS[mid].career].active = { id: mid, step: 0 }; return true; }
@@ -118,7 +122,9 @@ export function onEvent(s, ev) {
   const c = s.careers[a.career];
   if (a.step + 1 < m.steps.length) { c.active.step++; return { advanced: true, done: false, mission: a.id, next: m.steps[a.step + 1] }; }
   // finished: rewards and maybe a promotion
-  c.active = null; c.done.push(a.id);
+  c.active = null;
+  if (m.desk) { s.deskDone = (s.deskDone || 0) + 1; const d = dayNumber(); if (s.deskLog?.day !== d) s.deskLog = { day: d, ids: [] }; s.deskLog.ids.push(a.id); }
+  else c.done.push(a.id);
   s.fame += m.fame || 0; s.love[m.city] = (s.love[m.city] || 0) + (m.love || 0);
   if (a.career === 'detective') s.solved = (s.solved || 0) + 1;
   const before = c.rank, ranks = CAREERS[a.career].ranks.length;

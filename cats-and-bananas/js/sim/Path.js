@@ -46,9 +46,12 @@ export function findPath(grid, sx, sy, tx, ty, { maxNodes = 20000 } = {}) {
   const h = (x, y) => { const dx = Math.abs(x - t[0]), dy = Math.abs(y - t[1]); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
   const open = new Heap();
   g[idx(s[0], s[1])] = 0; open.push({ x: s[0], y: s[1], f: h(s[0], s[1]) });
+  const closed = new Uint8Array(C * grid.rows);
   let seen = 0, found = false;
   while (open.size && seen++ < maxNodes) {
     const n = open.pop(), ni = idx(n.x, n.y);
+    if (closed[ni]) { seen--; continue; }   // an old, longer copy of a cell we already finished
+    closed[ni] = 1;
     if (n.x === t[0] && n.y === t[1]) { found = true; break; }
     for (const [dx, dy, cost] of DIRS) {
       const x = n.x + dx, y = n.y + dy;

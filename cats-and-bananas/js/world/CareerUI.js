@@ -143,7 +143,7 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
     mayor: `Lahore love 💛 ${s.love.lahore || 0} of ${LOVE_MAYOR}. Help the people of Lahore and you can stand for mayor.` }[id] || '');
   const row = (id, mid) => {
     const m = MISSIONS[mid], c = s.careers[id], done = c.done.includes(mid), act = c.active?.id === mid;
-    const st = done ? '<em>✅</em>' : act ? '<em>▶ on it</em>' : canStart(s, mid) ? `<button class="btn small green" data-start="${mid}">▶ Start</button>` : `<em>${c.rank < m.rank ? `🔒 ${esc(CAREERS[id].ranks[m.rank])}` : activeMission(s) ? '⏳' : '🔒'}</em>`;
+    const st = done ? '<em>✅</em>' : act ? '<em>▶ on it</em>' : canStart(s, mid) ? `<button class="btn small green" data-start="${mid}">▶ Start</button>` : `<em>${c.rank < m.rank ? `🔒 ${esc(CAREERS[id].ranks[m.rank])}` : m.after && !c.done.includes(m.after) ? `🔒 after “${esc(MISSIONS[m.after].title)}”` : activeMission(s) ? '⏳' : '🔒'}</em>`;
     return `<div class="ph-row static cr-row"><span>${m.icon}</span><div><b>${esc(m.title)}</b><small>${m.steps.length} steps · 🪙 ${m.coins} · ⭐ ${m.fame}</small></div>${st}</div>`;
   };
   const card = id => {
@@ -179,6 +179,15 @@ export function openCareers({ hq = null, onStart, onClose } = {}) {
   });
   UI.overlay(node);
   return node;
+}
+
+// start a mission from anywhere (the City Desk too): tells the world so the tracker and GPS update
+export function beginMission(mid) {
+  const s = careerSave(); if (!start(s, mid)) return false;
+  const m = MISSIONS[mid]; s.role = m.career; Save.write(); Audio.sfx('chime'); Platform.haptic('medium');
+  toast(`${m.icon} Mission: ${m.title}`, 'gold');
+  for (const fn of listeners) fn({ started: mid });
+  return true;
 }
 
 // 📱 a short summary for the phone's Missions app
