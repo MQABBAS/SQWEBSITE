@@ -356,6 +356,21 @@ While your unicorn walks with you (or carries you), its magic saves you:
 
 Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu).
 
+## 🎁 Little extras that make it nicer
+
+- **💾 Your save is safe.** The game keeps a spare copy of your save. If the main save ever breaks, it comes back from the spare. In ⚙️ Settings, **💾 Backup code** gives you a code (copy it or download it as a file) and **📥 Restore** brings everything back from that code, on this device or another one.
+- **🚫 No ads · 🛍️ No extra purchases · 🤝 No strangers:** this promise is on the title screen.
+- **📬 Friday Post:** every Friday a post box bobs on Banana Island with a small present (something to wear plus coins). If you've been away for more than 3 days, a **welcome back** present is waiting too.
+- **🧩 Block Pop is kinder:** clearing 2 or more lines at once pops up a cheer ("Great!", "Perfect!", "Amazing!", "BANANAS!"), and every 1,000 points gives you a free shuffle.
+- **👻 Hill Rally ghost:** after a new best, a see-through "your best" car drives next to you on your next try in that world, so you can race yourself.
+- **🔤 B-A-N-A-N-A letter hunt (Banana Dash):** letters appear on the track in endless runs. Collect all six over the day to spell BANANA for +60 coins each time.
+- **🎉 Two new Party Pack games** (both work with computer players):
+  - **🎈 Balloon Pump:** tap PUMP as fast as you can for 20 seconds. Each balloon you blow up until it goes POP scores one, and the most pops wins.
+  - **🚦 Green Light:** wait for the light to turn green, then tap first. Tap too early and you sit the round out.
+- **📮 Stamp facts:** every Lahore landmark stamp now comes with a short fun fact (read aloud if you like).
+- **🐱 Hidden kittens:** 12 kittens are hiding by trees around Lahore. Walk close to one to find it (+10 coins each). The 📱 Phone's passport counts them.
+- **⚙️ Comfort settings:** **🗣️ Read words aloud** (for little readers, in every age mode) and **🐢 Less flashing and shaking** (turns off screen shake, camera flashes and bouncy animations).
+
 ## Project layout
 
 ```

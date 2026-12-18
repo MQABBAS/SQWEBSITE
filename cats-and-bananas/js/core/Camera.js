@@ -15,7 +15,7 @@ export class Camera {
   }
 
   apply(ctx) {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('reduce-motion');
     const s = reduce ? 0 : this.shake * 8;
     ctx.translate(-Math.round(this.x) + (Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
   }

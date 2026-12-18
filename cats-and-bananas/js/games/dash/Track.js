@@ -77,7 +77,7 @@ export function touching(items, hero, reach = 0) {
     if (o.kind === 'coin') {
       if ((o.lane === hero.lane || reach) && dx < (reach || 26) && Math.abs((o.z || 0) - hero.z) < (reach ? 999 : 50)) out.push(o);
     } else if (o.lane === hero.lane && dx < o.w / 2 + HERO_W - (o.kind === 'low' ? 8 : 0)) { // small things are a bit forgiving
-      if (o.kind === 'power') out.push(o);
+      if (o.kind === 'power' || o.kind === 'letter') out.push(o);
       else if (o.kind === 'tall' || hero.z < LOW_H - 4) out.push(o);
     }
   }

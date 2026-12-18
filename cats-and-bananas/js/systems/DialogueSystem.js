@@ -1,3 +1,4 @@
+import { Save } from '../core/Save.js';
 import { Input } from '../core/Input.js';
 import { Audio } from '../core/Audio.js';
 import { Voice } from '../core/Voice.js';
@@ -28,7 +29,7 @@ export const Dialogue = {
       box.classList.remove('done', 'asking');
       chEl.innerHTML = '';
       // voices: little ones hear the words read aloud, everyone else hears the babble
-      const little = AgeMode.id === 'little' && sp.voice && sp.read !== false;
+      const little = (AgeMode.id === 'little' || Save.data?.settings?.readAloud) && sp.read !== false;
       if (little && Voice.read(full)) { /* read aloud */ }
       else if (sp.voice) Voice.say(full, sp.voice);
       else Audio.sfx('talk');

@@ -806,3 +806,14 @@ p { margin: 6px 0; }
 @keyframes ccIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
 .city-desk .cr-row.locked { opacity: .6; }
 .city-desk .cr-card h3 small { color: #6B5A45; }
+.backup-panel textarea { width: 100%; font: 12px monospace; border: 3px solid var(--brown); border-radius: 12px; padding: 8px; resize: none; word-break: break-all; }
+.backup-panel .err { color: #C0392B; min-height: 1em; }
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+.post-btn { position: absolute; right: 14px; bottom: 90px; z-index: 6; font-size: 34px; width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--brown); background: #FFE06B; box-shadow: 0 4px 0 rgba(0,0,0,.2); animation: postBob 1.4s ease-in-out infinite; cursor: pointer; }
+.post-btn i { position: absolute; top: -6px; right: -6px; font: 700 14px Fredoka, sans-serif; background: #E25C5C; color: #fff; border-radius: 12px; padding: 2px 7px; }
+@keyframes postBob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+.post-panel .post-env { font-size: 64px; }
+.post-gift { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; text-align: left; background: #FFF8EA; border: 3px dashed var(--brown); border-radius: 14px; padding: 10px 14px; margin: 8px auto; max-width: 320px; }
+.post-gift span { font-size: 30px; grid-row: span 2; } .post-gift small { grid-column: 2; }
+.trust-badge { margin-top: 10px; font: 600 13px Fredoka, sans-serif; color: #6B5A45; background: rgba(255,255,255,.7); border-radius: 20px; padding: 4px 12px; display: inline-block; }
+.dm-hunt { margin: 8px 0 0; font-size: 15px; } .dm-hunt b { letter-spacing: 2px; color: #B5731A; }

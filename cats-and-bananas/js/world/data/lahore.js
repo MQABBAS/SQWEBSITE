@@ -347,3 +347,16 @@ export const GIVERS_LHR = { rukhsana: 'bangle', hafeez: 'jalebi', shazia: 'shopp
 // 📮 the 10 Lahore landmark stamps for the passport
 export const LAHORE_STAMPS = [['passport', '🛂', 'Airport'], ['badshahi', '🕌', 'Badshahi'], ['fort', '🏰', 'Fort'], ['minar', '🗼', 'Minar'], ['shalimar', '🌸', 'Shalimar'],
   ['museum', '🏛️', 'Museum'], ['zoo', '🦒', 'Zoo'], ['stadium', '🏟️', 'Stadium'], ['liberty', '🛍️', 'Liberty'], ['metro', '🚇', 'Metro']];
+// 💡 one "cool story" fact per stamp, shown (and read aloud if you like) when you get it
+export const STAMP_FACTS = {
+  passport: 'Lahore’s airport is named after Allama Iqbal, a much-loved poet.',
+  badshahi: 'Badshahi Mosque was built over 350 years ago. Its courtyard can fit many thousands of people.',
+  fort: 'Lahore Fort has a giant “Picture Wall” covered in old tile pictures of elephants, horses and kites.',
+  minar: 'Minar-e-Pakistan stands where, in 1940, people met and asked for Pakistan to be made.',
+  shalimar: 'Shalimar Gardens have more than 400 fountains, on three big terraces.',
+  museum: 'The huge old cannon outside Lahore Museum is called Zamzama. It was made in 1757.',
+  zoo: 'Lahore Zoo opened in 1872. It is one of the oldest zoos in South Asia.',
+  stadium: 'Cricket is the most popular sport in Pakistan. Tens of thousands of fans cheer in Lahore’s big stadium.',
+  liberty: 'Liberty Market is one of Lahore’s busiest places to shop for clothes, shoes and bangles.',
+  metro: 'The Orange Line, opened in 2020, was the first metro train line in Pakistan.',
+};
