@@ -4,6 +4,8 @@ import { Input } from './core/Input.js';
 import { Save, SAVE_KEYS } from './core/Save.js';
 import { Platform } from './platform/Platform.js';
 import { Ads } from './core/Ads.js';
+import { Reminders } from './core/Reminders.js';
+import { petDef } from './core/Assets.js';
 import { Audio } from './core/Audio.js';
 import { loadData } from './core/Assets.js';
 import { setKurtaSource } from './entities/Character.js';
@@ -82,7 +84,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 }
 
 async function start() {
-  await Platform.init(SAVE_KEYS);
+  await Platform.init([...SAVE_KEYS, 'cb_reminders']);
   Save.load();
   await loadData();
   setKurtaSource(() => Save.data?.games?.lahore?.outfit);
@@ -144,6 +146,9 @@ async function start() {
   const goRaw = game.go.bind(game);
   game.go = async (name, data) => { const from = game.scene?.name; await goRaw(name, data); Ads.afterScene(from, game.scene?.name); };
   Ads.init(game); initAdOffers();
+  // 🔔 friendly reminders (iOS app only, off until a grown-up turns them on)
+  Reminders.names = () => ({ who: Save.data?.hero?.name, pet: petDef(Save.data?.pets?.active)?.name });
+  Reminders.init();
   window.CB = { game, Save, Input, CONFIG, Platform }; // handy for debugging in the console
   game.start();
   // ⏱️ play-time minutes for the parents' gentle break reminder
