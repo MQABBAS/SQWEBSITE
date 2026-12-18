@@ -4,16 +4,23 @@ import { rng } from '../../core/Renderer.js';
 
 export const PX_PER_M = 40;
 export const THEME_M = 600; // a new place every 600 m
-export const THEMES = ['meadow', 'lahore', 'moon', 'cubehaven'];
+export const THEMES = ['meadow', 'lahore', 'moon', 'cubehaven', 'beach', 'snow'];
 export const themeAt = m => THEMES[Math.floor(m / THEME_M) % THEMES.length];
 
 export const LOW_H = 34;   // low things (crates, rocks) can be jumped
 export const HERO_W = 18;  // half-width of the hero's hit box
 
-const POWERS = ['magnet', 'bubble', 'jet'];
+const POWERS = ['magnet', 'bubble', 'jet', 'double'];
+
+// 🏁 levels: each has a world, a finish line and a coin goal for the third star
+const LV_WORLDS = ['meadow', 'lahore', 'beach', 'snow', 'moon', 'cubehaven'];
+export const LEVELS = Array.from({ length: 12 }, (_, i) => ({ n: i + 1, world: LV_WORLDS[i % 6], goal: 250 + i * 100, coins: 20 + i * 7 }));
+// stars: 1 for finishing, +1 for the coin goal, +1 for no bumps
+export const starsFor = (lv, coins, hits) => 1 + (coins >= lv.coins ? 1 : 0) + (hits === 0 ? 1 : 0);
 
 export class Track {
-  constructor(seed = 1, { gapMul = 1, little = false } = {}) {
+  constructor(seed = 1, { gapMul = 1, little = false, theme = null, goalM = 0 } = {}) {
+    this.theme = theme; this.goalX = goalM ? goalM * PX_PER_M : 0;
     this.r = rng(seed);
     this.items = [];      // { kind: 'low'|'tall'|'coin'|'power', lane, x, z?, power?, w, theme }
     this.nextX = 900;     // first obstacles appear after a short run-up
@@ -25,13 +32,14 @@ export class Track {
   // make sure the track exists as far as `toX`; v = current speed (px/s) for fair gaps
   fill(toX, v) {
     while (this.nextX < toX) {
+      if (this.goalX && this.nextX > this.goalX - 250) { this.nextX = toX; break; }
       this.row(this.nextX, v);
       this.nextX += v * (0.95 + this.r() * 0.75) * this.gapMul;
     }
   }
 
   row(x, v) {
-    const r = this.r, theme = themeAt(x / PX_PER_M), lanes = [0, 1, 2];
+    const r = this.r, theme = this.theme || themeAt(x / PX_PER_M), lanes = [0, 1, 2];
     const pickLane = () => lanes.splice(Math.floor(r() * lanes.length), 1)[0];
     const add = (kind, lane, o = {}) => this.items.push({ kind, lane, x, w: kind === 'tall' ? 56 : 40, theme, ...o });
     const coins = (lane, n = 5, o = {}) => { for (let i = 0; i < n; i++) this.items.push({ kind: 'coin', lane, x: x + i * 44 - (n - 1) * 22, w: 22, theme, z: o.arc ? Math.sin((i / (n - 1)) * Math.PI) * 70 : 0 }); };
