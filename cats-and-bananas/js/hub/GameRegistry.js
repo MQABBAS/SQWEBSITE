@@ -25,7 +25,7 @@ export const GAMES = [
   { id: 'doodle', place: "🏠 My Home · art studio", name: 'Doodle Lab', icon: '🎨', scene: 'doodle', players: [1, 1], free: 'part', color: '#FFE08A',
     blurb: 'Draw a car and drive it. Draw a hat and wear it.', freeText: 'Draw for free', board: null },
   { id: 'squishy', place: "🧸 Banana Island · Squishy Studio", name: 'Squishy Studio', icon: '🧸', scene: 'squishy', players: [1, 1], free: true, color: '#FFB3D1',
-    blurb: 'Design your own squishy (shape, colour, face, toppings, scent), then press, poke and stretch it. Slow-rise, jelly and mega mush! Save them to your shelf and open a free mystery bag every day.', freeText: 'Free', board: null },
+    blurb: 'Design or draw your own squishy, paint on it and dress it up with accessories, then press, poke and stretch it. Slow-rise, jelly and mega mush! Play dates, a photo booth, daily quests, share codes and a free mystery bag every day.', freeText: 'Free', board: null },
   // 🌴 Sunny Isle (across the bridge)
   { id: 'garden', place: "🏠 My Home · garden", name: 'Banana Garden', icon: '🌱', scene: 'garden', players: [1, 1], free: true, color: '#9BE36B', isle: 2,
     blurb: 'Plant magic seeds and watch them grow, even while you are away. Rain, snow and rainbows make Wet, Frozen, Golden and Rainbow fruit!', board: 'cab.garden.sale' },

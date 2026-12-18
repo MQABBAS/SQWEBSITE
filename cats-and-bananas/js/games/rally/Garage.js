@@ -4,6 +4,7 @@ import { Audio } from '../../core/Audio.js';
 import { UI, el, esc } from '../../ui/UIManager.js';
 import { previewCanvas } from '../../ui/Preview.js';
 import { toast } from '../../ui/Toast.js';
+import { active as activeChallenges, level as chalLevel, allDone, MAX_LEVEL, CHALLENGES } from './Challenges.js';
 import { RALLY, R, vehicles, vehicleDef, upLevels, owns, worldOpen, upgradeCost, buyUpgrade, buyVehicle, worldUnlockInfo, buyWorld, dailyChallenge } from './Progress.js';
 import { MAX_UP, seatOf, HERO_SCALE } from './Specs.js';
 import { drawCarPreview } from './Vehicle.js';
@@ -24,6 +25,7 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
         <h3>🌍 Worlds</h3>
         <div class="g-worlds"></div>
         <div class="g-daily"></div>
+        <div class="g-chal"></div>
         <button class="btn big green g-go" data-a="go">🏁 DRIVE!</button>
       </div>
     </div></div></div>`);
@@ -70,6 +72,9 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
     }).join('');
     const dc = dailyChallenge();
     node.querySelector('.g-daily').innerHTML = `📅 <b>Today:</b> ${dc.done ? '✅ Done! Come back tomorrow' : `drive ${dc.m} m in ${RALLY.worlds.find(w => w.id === dc.world).icon} with the ${vehicleDef(dc.vehicle).icon} for 🪙 ${dc.coins}`}`;
+    const done = (S.chal ||= { done: [] }).done;
+    node.querySelector('.g-chal').innerHTML = allDone(done) ? '🎯 <b>All challenges done!</b> You are a Rally Legend 🏆'
+      : `🎯 <b>Challenge Level ${chalLevel(done)}/${MAX_LEVEL}</b> <small>(${done.length}/${CHALLENGES.length} done)</small><ul>${activeChallenges(done).map(c => `<li>${esc(c.text)}</li>`).join('')}</ul>`;
     node.querySelector('.g-go').disabled = !owns(S.vehicle) || !worldOpen(S.world);
     // the big button always says which car you will really drive (no surprises)
     const cur = vehicleDef(S.vehicle);

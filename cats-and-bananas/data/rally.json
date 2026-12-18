@@ -436,8 +436,17 @@
    "rise": 0.04,
    "ramp": 1200,
    "rampMax": 1.8,
-   "features": {},
-   "unlock": null
+   "features": {
+    "bridge": 0.3,
+    "ramp": 0.3,
+    "mud": 0.25
+   },
+   "unlock": null,
+   "obstacles": [
+    "rock",
+    "log",
+    "hay"
+   ]
   },
   {
    "id": "desert",
@@ -464,12 +473,19 @@
    "rise": 0.02,
    "ramp": 1200,
    "rampMax": 1.7,
-   "features": {},
+   "features": {
+    "ramp": 0.4,
+    "rope": 0.3,
+    "bridge": 0.2
+   },
    "unlock": {
     "from": "meadow",
     "m": 500,
     "coins": 1500
-   }
+   },
+   "obstacles": [
+    "rock"
+   ]
   },
   {
    "id": "snow",
@@ -496,13 +512,19 @@
    "ramp": 1200,
    "rampMax": 1.8,
    "features": {
-    "ice": 0.55
+    "ice": 0.55,
+    "rope": 0.3,
+    "ramp": 0.25
    },
    "unlock": {
     "from": "desert",
     "m": 600,
     "coins": 3000
-   }
+   },
+   "obstacles": [
+    "snowball",
+    "log"
+   ]
   },
   {
    "id": "moon",
@@ -528,12 +550,17 @@
    "rise": 0.03,
    "ramp": 1200,
    "rampMax": 1.8,
-   "features": {},
+   "features": {
+    "ramp": 0.5
+   },
    "unlock": {
     "from": "snow",
     "m": 700,
     "coins": 5000
-   }
+   },
+   "obstacles": [
+    "moonrock"
+   ]
   },
   {
    "id": "jungle",
@@ -560,13 +587,19 @@
    "ramp": 1200,
    "rampMax": 1.8,
    "features": {
-    "bridge": 0.6
+    "bridge": 0.6,
+    "rope": 0.4,
+    "mud": 0.35
    },
    "unlock": {
     "from": "moon",
     "m": 800,
     "coins": 7000
-   }
+   },
+   "obstacles": [
+    "log",
+    "rock"
+   ]
   },
   {
    "id": "volcano",
@@ -593,13 +626,18 @@
    "ramp": 1300,
    "rampMax": 1.8,
    "features": {
-    "lava": 0.6
+    "lava": 0.6,
+    "rope": 0.35,
+    "ramp": 0.3
    },
    "unlock": {
     "from": "jungle",
     "m": 900,
     "coins": 10000
-   }
+   },
+   "obstacles": [
+    "rock"
+   ]
   }
  ],
  "milestones": [

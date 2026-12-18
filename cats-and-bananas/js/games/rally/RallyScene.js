@@ -19,6 +19,7 @@ import { openGarage } from './Garage.js';
 import { RallyHUD } from './RallyHUD.js';
 import { PX_PER_M } from './Terrain.js';
 import { AgeMode } from '../../hub/AgeMode.js';
+import { check as checkChallenges, active as activeChallenges, level as chalLevel, rewardFor, progress as chalProgress, allDone } from './Challenges.js';
 
 const DT = 1 / 120;
 const START_X = 220;
@@ -68,6 +69,9 @@ export class RallyScene {
     this.progressT = 0; this.emptyT = 0; this.headCD = 0; this.acc = 0;
     this.particles = []; this.texts = [];
     this.dizzy = false; this.wasAir = 0;
+    // run stats (for the results screen and 🎯 challenges)
+    this.stats = { m: 0, coins: 0, flips: 0, bestFlip: 0, air: 0, wheelie: 0, crates: 0, bridges: 0, jumps: 0, pads: 0, springs: 0, landings: 0, kmh: 0, world: worldId };
+    this.curF = null; this.chalT = 0; this.chalDone = []; this.holdWarned = 0;
     this.cam = { x: this.car.x - 240, y: this.car.y - 260, z: 1.2 };
   }
 
@@ -166,7 +170,11 @@ export class RallyScene {
 
     if (driving) {
       // holding the gas a long time lifts the nose more and more: warn once a run
-      if ((c.gasT || 0) > 1.8 && !this.saidHold) { this.saidHold = true; this.say('⚠️ Nose going up! Let go of gas a moment', 'bad'); }
+      // the 3.5 s gas rule: warn just before the nose starts to lift (a few times a run at most)
+      const lim = c.holdLimit || 3.5;
+      if ((c.gasT || 0) > lim - 0.7 && !this.saidHold && this.holdWarned < 3) { this.saidHold = true; this.holdWarned++; this.say('⚠️ Nose going up! Let go of gas a moment', 'bad'); }
+      if ((c.gasT || 0) < 0.2) this.saidHold = false;
+      this.trackRun(dt);
       // fuel
       this.fuel = Math.max(0, this.fuel - burnRate(this.spec, input.gas, input.boost) * dt);
       if (this.fuel <= 0) {
@@ -183,12 +191,22 @@ export class RallyScene {
     }
     // landing thump
     if (c.touching === 0) this.wasAir += dt;
-    else { if (this.wasAir > 0.45) { Audio.sfx('landing'); this.burst(c.x, c.y + 30, 10, [this.look.dust], 160); } this.wasAir = 0; }
+    else {
+      if (this.wasAir > 0.45) { Audio.sfx('landing'); this.burst(c.x, c.y + 30, 10, [this.look.dust], 160); }
+      if (driving && this.wasAir > 0.6 && !c.headHit) {
+        this.stats.air = Math.max(this.stats.air, Math.round(this.wasAir * 10) / 10);
+        // ✨ a perfect landing: both wheels down at the same angle as the ground
+        const ga = Math.atan2(this.terrain.height(c.x + 30) - this.terrain.height(c.x - 30), 60);
+        if (Math.abs(c.a - ga) < 0.2 && c.touching >= 2) { this.stats.landings++; this.coins += 15; this.float(c.x, c.y - 80, '✨ Perfect landing! +15', '#B9F3C8'); Audio.sfx('chime'); }
+      }
+      this.wasAir = 0;
+    }
 
     // dust from the wheels
     for (const w of c.wheels) {
       if (w.touch && (Math.abs(w.om * w.r - c.vx) > 140 || (Math.abs(c.vx) > 300 && Math.random() < 0.3)) && Math.random() < 0.6) {
-        this.particles.push({ x: w.x - Math.sign(c.vx || 1) * w.r * 0.6, y: w.y + w.r * 0.7, vx: -c.vx * 0.15 + (Math.random() - 0.5) * 60, vy: -60 - Math.random() * 60, life: 0.6, max: 0.6, r: 4 + Math.random() * 4, col: this.look.dust });
+        const mud = this.terrain.surface(w.x) === 'mud';
+        this.particles.push({ x: w.x - Math.sign(c.vx || 1) * w.r * 0.6, y: w.y + w.r * 0.7, vx: -c.vx * 0.15 + (Math.random() - 0.5) * 60, vy: -60 - Math.random() * (mud ? 160 : 60), life: 0.6, max: 0.6, r: 4 + Math.random() * 4, col: mud ? '#6B4A2E' : this.look.dust, g: mud ? 500 : 0 });
       }
     }
     if (input.boost) this.particles.push({ x: c.x - Math.cos(c.a) * (this.spec.w / 2 + 30), y: c.y - Math.sin(c.a) * (this.spec.w / 2 + 30), vx: -Math.cos(c.a) * 200, vy: -Math.sin(c.a) * 200, life: 0.35, max: 0.35, r: 6, col: '#FFB347' });
@@ -208,7 +226,7 @@ export class RallyScene {
     this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 5);
     this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 4);
 
-    if (this.hud) this.hud.set({ fuel: this.fuel / this.spec.tank, m: this.metres(), coins: this.coins, stuck: driving && this.progressT > 8 });
+    if (this.hud) this.hud.set({ fuel: this.fuel / this.spec.tank, m: this.metres(), coins: this.coins, stuck: driving && this.progressT > 8, hold: driving && input.gas ? Math.min(1, (c.gasT || 0) / (c.holdLimit || 3.5)) : 0 });
   }
 
   metres() { return Math.max(0, Math.floor((this.maxX - START_X) / PX_PER_M)); }
@@ -216,7 +234,7 @@ export class RallyScene {
   onStunt(ev) {
     const c = this.car;
     if (ev.kind === 'flip') {
-      this.flips += ev.n;
+      this.flips += ev.n; this.stats.flips += ev.n; this.stats.bestFlip = Math.max(this.stats.bestFlip, ev.n);
       const v = 25 * ev.n * ev.n;
       this.coins += v;
       Audio.sfx('flip');
@@ -232,6 +250,40 @@ export class RallyScene {
     }
   }
 
+  // 📊 bridges crossed, jumps flown, top speed, wheelies, and 🎯 challenges
+  trackRun(dt) {
+    const c = this.car, st = this.stats;
+    st.kmh = Math.max(st.kmh, Math.round(Math.max(0, c.vx) / PX_PER_M * 3.6));
+    st.wheelie = Math.max(st.wheelie, Math.round((this.stunts.wheelie || 0) * 10) / 10);
+    const f = this.terrain.featureAt(c.x);
+    if (f && f !== this.curF && ['bridge', 'rope', 'ramp'].includes(f.type)) { this.curF = f; this.curAir = false; }
+    if (this.curF) {
+      if (c.touching === 0) this.curAir = true;
+      if (c.x > this.curF.x1 + 10) {
+        const F = this.curF; this.curF = null;
+        if (F.type === 'ramp' && this.curAir) { st.jumps++; this.coins += 15; this.float(c.x, c.y - 90, '🦘 Big jump! +15', '#FFB347'); }
+        if (F.type === 'bridge' || F.type === 'rope') { st.bridges++; this.coins += 10; this.float(c.x, c.y - 90, `${F.type === 'rope' ? '🌉 Rope bridge' : '🌉 Bridge'} crossed! +10`, '#8EC5FF'); }
+      } else if (c.x < this.curF.x0 - 40) this.curF = null;
+    }
+    this.chalT -= dt;
+    if (this.chalT > 0) return;
+    this.chalT = 0.3;
+    st.m = this.metres(); st.coins = this.coins;
+    const S = R(); S.chal ||= { done: [] };
+    const lv = chalLevel(S.chal.done);
+    for (const ch of checkChallenges(S.chal.done, st)) {
+      const v = rewardFor(ch);
+      Economy.add(v);
+      this.chalDone.push({ ...ch, v });
+      Audio.sfx('fanfare');
+      this.say(`🎯 Challenge done! ${ch.text} +${v} 🪙`, 'gold');
+      this.burst(c.x, c.y - 60, 30, ['#FFD84D', '#7FD17A', '#FF6B8B', '#8EC5FF'], 300);
+    }
+    if (chalLevel(S.chal.done) > lv) setTimeout(() => this.say(`⭐ Challenge Level ${chalLevel(S.chal.done)}!`, 'gold'), 1700);
+    if (this.chalDone.length) Save.write();
+    this.hud?.goals(activeChallenges(S.chal.done).map(ch => ({ text: ch.text, p: chalProgress(ch, st) })), chalLevel(S.chal.done), allDone(S.chal.done));
+  }
+
   collect() {
     const c = this.car;
     const pts = [[c.x, c.y, 50], ...c.wheels.map(w => [w.x, w.y, w.r + 14]), [c.x + Math.cos(c.a) * this.spec.head.lx - Math.sin(c.a) * this.spec.head.ly, c.y + Math.sin(c.a) * this.spec.head.lx + Math.cos(c.a) * this.spec.head.ly, 24]];
@@ -244,7 +296,35 @@ export class RallyScene {
         this.say(`🏁 ${p.m} m! +10 🪙`);
         continue;
       }
-      if (!pts.some(([x, y, r]) => (x - p.x) ** 2 + (y - p.y) ** 2 < (r + 12) ** 2)) continue;
+      if (p.kind === 'pad' || p.kind === 'spring') {
+        if (!c.wheels.some(w => w.touch && Math.abs(w.x - p.x) < (p.kind === 'pad' ? 36 : 30))) continue;
+        this.pick.taken.add(p.id);
+        if (p.kind === 'pad') {
+          // ⏩ zoom! a push along the road
+          const a = p.a || 0, k = 420;
+          c.vx += Math.cos(a) * k; c.vy += Math.sin(a) * k;
+          for (const w of c.wheels) { w.vx += Math.cos(a) * k; w.vy += Math.sin(a) * k; w.om = Math.max(w.om, (c.vx) / w.r); }
+          this.stats.pads++; Audio.sfx('boost'); this.float(p.x, p.y - 40, '⏩ ZOOM!', '#FFB347');
+          this.burst(p.x, p.y - 6, 12, ['#FFB347', '#FFE066'], 200);
+        } else {
+          // 🍄 boing! up into the air
+          c.vy = Math.min(c.vy, -760); c.vx += 60;
+          for (const w of c.wheels) { w.vy = Math.min(w.vy, -760); w.vx += 60; }
+          this.stats.springs++; Audio.sfx('boing'); this.float(p.x, p.y - 50, '🍄 BOING!', '#FF6B8B');
+        }
+        continue;
+      }
+      const py = p.kind === 'crate' ? p.y - 17 : p.y;
+      if (!pts.some(([x, y, r]) => (x - p.x) ** 2 + (y - py) ** 2 < (r + 12) ** 2)) continue;
+      if (p.kind === 'crate') {
+        // 📦 smash! a few coins inside, and it slows you a tiny bit
+        this.pick.taken.add(p.id);
+        this.coins += 3; this.stats.crates++;
+        c.vx *= 0.92; for (const w of c.wheels) w.vx *= 0.92;
+        Audio.sfx('crunch'); this.float(p.x, py - 20, '📦 +3', '#FFD84D');
+        this.burst(p.x, py, 14, ['#C98E5B', '#8E5E35', '#FFD84D'], 240);
+        continue;
+      }
       this.pick.taken.add(p.id);
       if (p.kind === 'coin') { this.coins += p.v; Audio.sfx('coin'); this.float(p.x, p.y - 10, `+${p.v}`, '#FFD84D'); }
       if (p.kind === 'fuel') { this.fuel = this.spec.tank; Audio.sfx('fuel'); this.say('🧃 Banana Juice! Tank full!', 'good'); this.burst(p.x, p.y, 14, ['#FFD84D', '#FFFFFF'], 200); }
@@ -303,6 +383,8 @@ export class RallyScene {
       <div class="r-big">${m} m</div>
       ${res.newBest ? '<div class="tag best">⭐ NEW BEST! ⭐</div>' : `<p class="muted">Best in ${esc(this.W.name)}: ${R().best[this.run.world] || 0} m</p>`}
       <p class="r-stats">🪙 +${this.coins} &nbsp; 🤸 ${this.flips} flip${this.flips === 1 ? '' : 's'}</p>
+      <p class="r-more">${[['📦', this.stats.crates, 'crates'], ['🌉', this.stats.bridges, 'bridges'], ['🦘', this.stats.jumps, 'jumps'], ['✨', this.stats.landings, 'perfect landings'], ['✈️', this.stats.air, 's best air'], ['💨', this.stats.kmh, 'km/h top speed']].filter(([, n]) => n > 0).map(([i, n, t]) => `<span>${i} ${n} ${t}</span>`).join('')}</p>
+      ${this.chalDone.map(ch => `<p class="r-reward">🎯 ${esc(ch.text)} +${ch.v} 🪙</p>`).join('')}
       ${res.unlocked.map(w => `<p class="r-reward">🎉 New world open: ${w.icon} ${esc(w.name)}!</p>`).join('')}
       ${res.rewards.map(r => `<p class="r-reward">${esc(r)}</p>`).join('')}
       <div class="row"><button class="btn green" data-a="again">🔁 Drive again</button><button class="btn" data-a="garage">🔧 Garage</button><button class="btn ghost" data-a="map">${backLabel(this.data.from)}</button></div>

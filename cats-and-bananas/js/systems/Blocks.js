@@ -42,12 +42,15 @@ export const BLOCKS = {
 };
 for (const [c, hex] of Object.entries(WOOL)) BLOCKS['wool' + c] = { name: `${c} Wool`, icon: '🧶', solid: true, hard: 0.2, wool: hex };
 export const WOOL_IDS = Object.keys(WOOL).map(c => 'wool' + c);
+// 🍌 My Build World extras. Added AFTER the wool so the saved-world block numbers never shift.
+BLOCKS.peelTrap = { name: 'Banana Peel Trap', icon: '🍌', solid: false, hard: 0.15, trap: true };   // banana zombies slip on it
+BLOCKS.trunk = { name: 'Tree Trunk', icon: '🌳', solid: false, hard: 0.6, drop: 'log' };            // forest trees you can walk past
 
 // characters used in level art and blueprints
 export const LEGEND = {
   g: 'grass', d: 'dirt', L: 'log', f: 'leaves', p: 'planks', s: 'stone', c: 'cobble', r: 'roof', G: 'glass', W: 'window', b: 'brick',
   S: 'sand', T: 'sandstone', C: 'crystalOre', N: 'bananaOre', u: 'cloud', l: 'ladder', D: 'door', B: 'bed', F: 'fence', R: 'rootstone',
-  P: 'push', m: 'lamp', o: 'pot', x: 'rubble', X: 'gate', k: 'crystal',
+  P: 'push', m: 'lamp', o: 'pot', x: 'rubble', X: 'gate', k: 'crystal', t: 'trunk', e: 'peelTrap',
   w: 'woolWhite', 1: 'woolPink', 2: 'woolRed', 3: 'woolOrange', 4: 'woolYellow', 5: 'woolGreen', 6: 'woolBlue', 7: 'woolPurple',
 };
 // blueprint letters that accept more than one kind of block
@@ -72,7 +75,7 @@ export function blueprintPick(ch, inv) {
 }
 
 // order things appear in your hotbar
-export const BLOCK_ORDER = ['planks', 'log', 'dirt', 'cobble', 'stone', 'brick', 'roof', 'window', 'glass', 'door', 'bed', 'ladder', 'fence', 'lamp', 'sand', 'sandstone', 'crystal', 'cloud', 'leaves', 'pot', ...WOOL_IDS];
+export const BLOCK_ORDER = ['planks', 'log', 'dirt', 'cobble', 'stone', 'brick', 'roof', 'window', 'glass', 'door', 'bed', 'ladder', 'fence', 'lamp', 'peelTrap', 'sand', 'sandstone', 'crystal', 'cloud', 'leaves', 'pot', ...WOOL_IDS];
 
 // ---------- crafting recipes (at a 🔨 Workbench) ----------
 export const RECIPES = [
@@ -90,10 +93,15 @@ export const RECIPES = [
   { id: 'sandstone', makes: 2, needs: { sand: 2 } },
   { id: 'bed', makes: 1, needs: { woolWhite: 2, planks: 2 } },
   { id: 'pot', makes: 2, needs: { brick: 1 } },
+  // 🍌 My Build World only (sandbox): bonk banana zombies happy
+  { id: 'bananaBat', tool: true, sandbox: true, needs: { planks: 2, bananaOre: 1 }, text: 'Banana Strike! Bonk banana zombies until they turn happy' },
+  { id: 'goldBat', tool: true, sandbox: true, needs: { bananaOre: 3, crystal: 1 }, text: 'A shiny bat with a longer reach' },
 ];
 export const TOOLS = {
   woodPick: { name: 'Wooden Pickaxe', icon: '⛏️', tier: 1, speed: 1.6 },
   stonePick: { name: 'Stone Pickaxe', icon: '⛏️', tier: 2, speed: 2.4 },
+  bananaBat: { name: 'Banana Bat', icon: '🍌', bat: 1, reach: 80 },
+  goldBat: { name: 'Golden Banana Bat', icon: '🌟', bat: 2, reach: 115 },
 };
 export const itemInfo = id => BLOCKS[id] || TOOLS[id] || { name: id, icon: '❔' };
 
@@ -232,6 +240,26 @@ function paint(ctx, id) {
       ctx.fillStyle = '#FF8FB1'; ctx.beginPath(); ctx.arc(20, 11, 6, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#E8836B'; ctx.beginPath(); ctx.moveTo(9, 24); ctx.lineTo(31, 24); ctx.lineTo(28, 39); ctx.lineTo(12, 39); ctx.closePath(); ctx.fill(); ctx.stroke();
       break;
+    case 'trunk':
+      ctx.fillStyle = '#9C6A43'; ctx.beginPath(); ctx.roundRect(9, 0, 22, TILE, 3); ctx.fill();
+      ctx.strokeStyle = '#7A4E2E'; ctx.lineWidth = 2;
+      for (const lx of [15, 24]) { ctx.beginPath(); ctx.moveTo(lx, 2); ctx.bezierCurveTo(lx - 2, 14, lx + 2, 26, lx, 38); ctx.stroke(); }
+      ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(9, TILE); ctx.moveTo(31, 0); ctx.lineTo(31, TILE); ctx.stroke();
+      break;
+    case 'peelTrap': {
+      ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.lineJoin = 'round';
+      // a squishy banana peel lying flat, its three flaps splayed out
+      for (const [a, len] of [[-2.5, 15], [-0.65, 15], [-1.57, 11]]) {
+        ctx.save(); ctx.translate(20, 33); ctx.rotate(a + Math.PI / 2);
+        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(-6, -len * 0.7, 0, -len); ctx.quadraticCurveTo(6, -len * 0.7, 5, 0); ctx.closePath();
+        ctx.fillStyle = '#FFE066'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8A6142'; ctx.beginPath(); ctx.arc(0, -len + 1.5, 2, 0, 7); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#FFF6C8'; ctx.beginPath(); ctx.ellipse(20, 33, 8, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = '700 9px sans-serif'; ctx.fillText('!', 18, 12);
+      break;
+    }
     case 'rootstone': box(ctx, '#6B6585', 4); specks(ctx, '#4F4A66', 7, 23, 3.5); edge(ctx, 4); break;
     case 'gate':
       box(ctx, '#E8AE52', 3); ctx.fillStyle = '#C98E3B';

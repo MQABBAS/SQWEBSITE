@@ -1,5 +1,5 @@
 // 🏁 How each rally world looks: sky, faraway hills, the ground, little decorations and weather.
-import { hash, STEP } from './Terrain.js';
+import { hash, STEP, rampShape } from './Terrain.js';
 
 export const LOOK = {
   meadow: { sky: ['#8FD3FF', '#E4F6FF'], far: '#B9E3B0', near: '#8DCC84', dirt: '#B07A4F', dirt2: '#94613D', top: '#6CC36A', edge: '#4E9E4C', dust: '#C9A27A', sun: '#FFE680', props: 'banana', cloud: true },
@@ -136,6 +136,8 @@ export function drawGround(ctx, look, terrain, x0, x1, yBottom, t) {
   const vis = i => {
     const x = i * STEP, f = terrain.featureAt(x);
     if (f?.type === 'bridge') { const k = (x - f.x0) / (f.x1 - f.x0); return terrain.hi(i) + Math.sin(k * Math.PI) * 120; }
+    if (f?.type === 'rope') { const k = (x - f.x0) / (f.x1 - f.x0); return terrain.hi(i) + Math.min(1, Math.sin(k * Math.PI) * 4) * 320; }
+    if (f?.type === 'ramp') { const k = (x - f.x0) / (f.x1 - f.x0); if (k < 0.3) return terrain.hi(i) - rampShape(k); }
     return terrain.hi(i);
   };
   ctx.beginPath(); ctx.moveTo(i0 * STEP, yBottom);
@@ -165,7 +167,100 @@ export function drawGround(ctx, look, terrain, x0, x1, yBottom, t) {
       if (f.type === 'bridge') drawBridge(ctx, terrain, f, t);
       if (f.type === 'ice') drawIce(ctx, terrain, f);
       if (f.type === 'lava') drawLava(ctx, terrain, f, t);
+      if (f.type === 'rope') drawRope(ctx, terrain, f, t);
+      if (f.type === 'ramp') drawRamp(ctx, terrain, f, look);
+      if (f.type === 'mud') drawMud(ctx, terrain, f, t);
     }
+    for (const o of terrain.obstacles(Math.floor(x / 1600))) if (o.x > x0 - 100 && o.x < x1 + 100) drawObstacle(ctx, terrain, o, look);
+  }
+}
+
+// 🪨 bumps in the road
+function drawObstacle(ctx, T, o, look) {
+  const y = T.height(o.x), base = y + o.h, w = o.w;
+  ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT;
+  if (o.kind === 'log') {
+    const r = o.h + 2;
+    ctx.fillStyle = '#9C6B45'; ctx.beginPath(); ctx.roundRect(o.x - w * 0.42, base - 2 * r + 4, w * 0.84, 2 * r - 4, r); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#E8C597'; ctx.beginPath(); ctx.ellipse(o.x + w * 0.42 - 6, base - r + 2, 7, r - 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#B07A4F'; ctx.beginPath(); ctx.ellipse(o.x + w * 0.42 - 6, base - r + 2, 3, r - 8, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (o.kind === 'hay') {
+    ctx.fillStyle = '#F2CF6B'; ctx.beginPath(); ctx.roundRect(o.x - w * 0.4, y - 4, w * 0.8, o.h + 8, 8); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#C79A3A'; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(o.x + k * w * 0.2, y - 2); ctx.lineTo(o.x + k * w * 0.2, base + 2); ctx.stroke(); }
+  } else if (o.kind === 'snowball') {
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(o.x, base - o.h * 0.55, w * 0.42, o.h * 0.75, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(169,228,255,.6)'; ctx.beginPath(); ctx.ellipse(o.x + w * 0.1, base - o.h * 0.35, w * 0.2, o.h * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // rock (moon rocks are lilac, volcano rocks are dark)
+    const col = o.kind === 'moonrock' ? '#A39FC7' : look.props === 'rock' ? '#4A3636' : '#9AA0A6';
+    ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(o.x - w * 0.46, base); ctx.lineTo(o.x - w * 0.32, y + o.h * 0.25); ctx.lineTo(o.x - w * 0.05, y - 4); ctx.lineTo(o.x + w * 0.26, y + o.h * 0.15); ctx.lineTo(o.x + w * 0.46, base); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(o.x - w * 0.12, y + o.h * 0.3, w * 0.1, o.h * 0.14, -0.4, 0, Math.PI * 2); ctx.fill();
+    if (look.props === 'pine') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(o.x - w * 0.05, y, w * 0.2, 6, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+// 🌉 a wobbly rope bridge over a deep chasm
+function drawRope(ctx, T, f, t) {
+  const len = f.x1 - f.x0;
+  // the chasm's dark bottom
+  ctx.fillStyle = 'rgba(30,20,40,.35)';
+  ctx.beginPath(); ctx.moveTo(f.x0 + 30, T.height(f.x0) + 120);
+  for (let x = f.x0 + 30; x <= f.x1 - 30; x += 20) ctx.lineTo(x, T.height(x) + 300);
+  ctx.lineTo(f.x1 - 30, T.height(f.x1) + 120); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = OUT;
+  for (let x = f.x0; x < f.x1; x += 18) {
+    const k = (x - f.x0) / len, wob = Math.sin(t * 3 + x * 0.05) * Math.sin(k * Math.PI) * 1.5;
+    const y = T.height(x + 9) + wob, a = T.slope(x + 9);
+    ctx.save(); ctx.translate(x + 9, y + 5); ctx.rotate(a);
+    ctx.beginPath(); ctx.roundRect(-8, -4, 16, 8, 2); ctx.fillStyle = (x / 18) % 2 < 1 ? '#C98E5B' : '#B07A4F'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // tall posts at each end and two sagging ropes
+  for (const x of [f.x0, f.x1]) { const y = T.height(x); ctx.fillStyle = '#8E6B4E'; ctx.fillRect(x - 5, y - 46, 10, 52); ctx.strokeRect(x - 5, y - 46, 10, 52); }
+  ctx.strokeStyle = '#D9B98C'; ctx.lineWidth = 3;
+  for (const off of [44, 26]) {
+    ctx.beginPath();
+    for (let x = f.x0; x <= f.x1; x += 20) { const k = (x - f.x0) / len; const y = T.height(x) - off + Math.sin(k * Math.PI) * 10; x === f.x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.lineWidth = 1.5;
+  for (let x = f.x0 + 20; x < f.x1; x += 40) { const k = (x - f.x0) / len, y = T.height(x); ctx.beginPath(); ctx.moveTo(x, y - 44 + Math.sin(k * Math.PI) * 10); ctx.lineTo(x, y); ctx.stroke(); }
+}
+
+// 🦘 a wooden jump ramp
+function drawRamp(ctx, T, f, look) {
+  const len = f.x1 - f.x0, x3 = f.x0 + len * 0.3;
+  ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT;
+  ctx.beginPath(); ctx.moveTo(f.x0, T.height(f.x0));
+  for (let x = f.x0; x <= x3; x += 10) ctx.lineTo(x, T.height(x));
+  ctx.lineTo(x3, T.height(x3) - rampShape(0.3) + 6); ctx.closePath();
+  ctx.fillStyle = '#C98E5B'; ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#8E5E35'; ctx.lineWidth = 2;
+  for (let x = f.x0 + 30; x < x3; x += 34) { ctx.beginPath(); ctx.moveTo(x, T.height(x) + 2); ctx.lineTo(x, T.height(x) - rampShape((x - f.x0) / len) + 4); ctx.stroke(); }
+  // yellow-black lip so you can see where it ends
+  for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#3B2A1E' : '#FFD84D'; ctx.fillRect(x3 - 8, T.height(x3) + k * 6, 8, 6); }
+  // a little creek on the landing side, and a sign
+  const cx = f.x0 + len * 0.62, cy = T.height(cx);
+  ctx.fillStyle = '#5FC8F0'; ctx.beginPath(); ctx.ellipse(cx, cy + 6, 46, 7, T.slope(cx), 0, Math.PI * 2); ctx.fill();
+  const sx = f.x0 - 60, sy = T.height(sx);
+  ctx.fillStyle = '#fff'; ctx.fillRect(sx - 2, sy - 50, 4, 50);
+  ctx.beginPath(); ctx.roundRect(sx - 26, sy - 66, 52, 22, 5); ctx.fillStyle = '#FF8A3D'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUT; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('JUMP!', sx, sy - 55);
+  ctx.restore();
+}
+
+// 🟤 sticky mud: slippery and slow
+function drawMud(ctx, T, f, t) {
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let x = f.x0; x <= f.x1; x += 20) { const y = T.height(x) + 5; x === f.x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+  ctx.lineWidth = 16; ctx.strokeStyle = '#6B4A2E'; ctx.stroke();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#8A6240'; ctx.stroke();
+  for (let i = 0; i < 5; i++) {
+    const k = (t * 0.6 + i / 5) % 1, x = f.x0 + (f.x1 - f.x0) * hash(i, f.x0 + 9);
+    ctx.fillStyle = `rgba(120,85,55,${1 - k})`; ctx.beginPath(); ctx.arc(x, T.height(x) - 2 - k * 8, 3 + k * 3, 0, Math.PI * 2); ctx.fill();
   }
 }
 

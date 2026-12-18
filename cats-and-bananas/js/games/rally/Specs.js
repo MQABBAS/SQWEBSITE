@@ -28,10 +28,10 @@ export function buildSpec(v, lv = {}, perks = {}) {
 }
 
 export function terrainFor(world, extra = {}) {
-  return new Terrain({ seed: world.seed, hills: world.hills, rise: world.rise, ramp: world.ramp, rampMax: world.rampMax, features: world.features, ...extra });
+  return new Terrain({ seed: world.seed, hills: world.hills, rise: world.rise, ramp: world.ramp, rampMax: world.rampMax, features: world.features, obstacles: world.obstacles, obstacleRate: world.obstacleRate, ...extra });
 }
 
-export const GRIP = { ground: 1, bridge: 1.05, ice: 0.6, lava: 1 };
+export const GRIP = { ground: 1, bridge: 1.05, rope: 1.05, ramp: 1.05, mud: 0.62, ice: 0.6, lava: 1 };
 export function envFor(world, terrain, onHead) {
   return {
     terrain, g: world.g,

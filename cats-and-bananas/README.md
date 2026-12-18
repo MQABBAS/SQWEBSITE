@@ -103,7 +103,18 @@ It unlocks after Chapter 2 (there's a **🧱 Chapter 3** button on the Chapter 2
 
 The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hid a Builder's Note in every level (📖 Journal), and the Journal also shows your 💖 shards. New outfits: a miner's lamp hat, a sky pilot cap, the Builder's Heart necklace, and a hard hat (in the shop).
 
-**🧱 My Build World** (on the main menu's 🎮 More games row, or the Chapter 3 map after Level 9): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
+**🧱 My Build World** (on the main menu's 🎮 More games row, or the Chapter 3 map after Level 9): a **huge** world (320 blocks wide) with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
+- **Explore:** 🏡 the Meadow (your home base, with a 📐 Starter House plan you can tap to build), 🌲 Whispery Woods, ⛏️ Pebble Hills and the mine (ore in the walls), 🏖️ Sunny Lake, and the 🍌 Old Banana Temple. Signposts show the way.
+- **🎯 Adventure goals** (top-left card): find 3 🎁 treasure chests, rescue the 4 lost pets, build a 🏠 house with a door and a bed, and survive 3 nights. Each one pays coins.
+- **🌞 Day and night:** about 4½ minutes of day, then 2½ minutes of night. A 🌇 toast warns you at dusk. The little clock shows the sun or the moon. Lamps 🏮 glow in the dark.
+- **🍌🧟 Banana zombies** shuffle out at night ("Braaains… I mean BANAAANAS!"). They are silly, not scary. They can't break blocks, open doors or climb walls 2 blocks high, and they back away from lamp light. At sunrise they turn back into happy bananas. To stay safe:
+  - build walls and a house (a closed room with a roof, a 🚪 door and a 🛏️ bed is a **safe house**; zombies never appear inside it, or in lamp light);
+  - place 🍌 **banana peel traps**, which make zombies slip and slide away;
+  - use the 🧃 **SQUIRT** button (or J) for a gentle push of sticky juice;
+  - **🍌 Banana Strike:** craft a **Banana Bat** at the 🔨 workbench (2 planks + 1 banana rock; the 🌟 **Golden Banana Bat** reaches further: 3 banana rock + 1 crystal). Pick it in the blocks drawer, then tap a zombie, press F, or tap 🍌 STRIKE. BONK! A few bonks (one in 🐣 Little mode) turn it into a happy banana that hops away and leaves a coin or a banana.
+- **❤️ Hearts:** a zombie boop takes a heart. At zero you faint ("💫 Oops! The banana zombies got you!") and wake up in your bed (if you placed or slept in one) or back in the meadow, with full hearts. You may drop a few coins; nothing else is lost. Hearts come back in the sunshine, or when you eat a 🍌. Sleep in a bed inside a safe house to skip the night.
+- **🐾 Pets:** lost kittens, puppies, a bunny and a hamster are waiting around the world. Tap one (or walk right up to it) and it follows you. Lead it into a house, or tap it to make it wait by a lamp or inside a fenced pen. If a zombie catches a pet, it runs off scared (never hurt) and waits somewhere new to be found again. Your own pet can get scared too!
+- **Settings:** 😴 **Peaceful nights** (goals card or ⏸ pause) turns zombies off. 🐣 Little mode has fewer, slower zombies and more hearts. Old, smaller build worlds load into the new big world with all their blocks.
 
 ## 🏠 Main menu
 The menu sits in the middle of the screen: just two big buttons, **▶ Play** (to Banana Island) and **🎮 All games**, a small **Playing as …** chip to switch player, and ⚙️ Settings in the corner. **All games** shows every game, with your **⭐ favourites** first (tap ☆ on any game to add it; Hill Rally, Banana Dash, the Arcade, the Airport, Block Pop and Fly! start as favourites), then each island, then the 🌍 World Tour: 🇵🇰 Lahore is open now, and Paris, London, Madrid, Rome and Moscow are 🚧 in development.
@@ -293,7 +304,19 @@ A party game for **2–8 players on one phone or iPad**: no typing, no chat, no 
 - **Every day:** a free 🎁 mystery bag (common, rare or super rare; extra bags cost 🪙 60), and every squeeze earns a coin, up to 30 a day. 🏅 Badges at 10 to 5,000 squeezes.
 - **⏱️ Squish Rush:** how many squeezes in 15 seconds?
 - **👃 Sniff:** banana, strawberry, vanilla, mango, bubblegum, mint, chocolate or candyfloss.
-- Code: `js/games/squishy/Squishy.js` (rules and save, runs in Node) and `SquishyScene.js` (a 48-point soft body with springs, smoothing and volume pressure).
+- **✏️ Draw your own squishy:** draw one big loop with your finger and it becomes a squishy that squashes, stretches and wobbles like the others. Wobbly lines are smoothed, and a loop that crosses itself is tidied up into a clean shape.
+- **🖍️ Paint on it:** 8 colours, 3 brush sizes, undo and clear. Paint stays inside the body and squishes with it. Pick 😶 No face and paint a face of your own.
+- **🕶️ Wear accessories:** 14 to choose from (glasses, bow tie, plaster, mustache, scarf, little hat, cap, headphones, flower crown, star clips, earrings, backpack, pearls, monocle). Wear up to 3 at once and drag them where you like.
+- **🌈 Two-tone colours:** a second colour, laid on half & half, top & bottom, ombré, swirl or big dots.
+- **✨ Effects:** heart burst, glow, sparkle trail when you stretch it, floating bubbles or a rainbow shine.
+- **🎵 Squish sounds:** classic, quiet, squeaky toy, slime, bubble pop or boing.
+- New parts, accessories and styles use the same rule as before: try them on free, pay coins when you save (half price in 🐣 Little mode).
+- **☰ More** opens the rest:
+  - **🐾 Play date:** your squishy and two from your shelf (or two visitors) bounce about on the table. Grab one and throw it, or tap the empty space to make them all jump.
+  - **📸 Photo booth:** 6 backdrops (bedroom, beach, space, candy land, garden, snow day), 12 stickers, and 💾 Save picture as a PNG. Up to 12 photos go in the 🖼️ album. The album keeps the design, not the picture, so it stays tiny.
+  - **🏆 Quests:** 3 new quests every day (squeeze 20 times, stretch it 5 times, save a squishy you drew, take 2 photos…), each worth 🪙 5 to 20.
+  - **🔁 Share code:** turn your squishy into a code like `SQ1-…` to give a friend, and type in a friend's code to try theirs on. It all works offline, and a code that doesn't check out is turned away.
+- Code: `js/games/squishy/Squishy.js` (rules and save, runs in Node), `SquishyScene.js` (a 48-point soft body with springs, smoothing and volume pressure), `SquishyArt.js` (drawing the squishies, accessories and backdrops) and `SquishyExtras.js` (sounds, the draw, paint, photo, quest and share panels, and the play date).
 
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
@@ -316,10 +339,12 @@ Open it from **🎮 All games** on the main menu, or the **🏁 Hill Rally** gar
 - **Gas:** → / D / the big right pedal. **Brake / reverse:** ← / A / the left pedal. In the air, gas tips you back and brake tips you forward.
 - **Rocket Kart boost:** ↑ / Space / the 🚀 pedal (uses extra juice).
 - Grab **🧃 Banana Juice** cans before your tank runs dry, and **coins** on the way. Do **🤸 flips**, **✈️ big air** and **🦄 wheelies** for bonus coins. A 🏁 flag waits every 100 m.
-- **Don't hold the gas forever:** after about a second of non-stop gas the nose climbs more and more, so you're more likely to bonk. Let go for a moment to settle it (a warning pops up the first time).
+- **The 3.5-second gas rule:** on flat ground the car hugs the road for about **3.5 seconds** of non-stop gas, then the front wheel starts lifting more and more (keep holding and you flip and bonk). **Hills are different:** going uphill the car grips the slope so you can climb, and going downhill the nose never lifts. A ring around the GAS pedal fills up as you hold it and turns red just before the nose lifts; let go for a moment to reset it.
+- **Obstacles and bridges:** 🪨 rocks, 🪵 logs, hay bales, snowballs and moon rocks to bounce over; 🌉 wooden bridges over rivers and wobbly **rope bridges** over deep chasms (+10 🪙 each); 🦘 **JUMP! ramps** with a downhill landing (+15 🪙 for flying off); 🟤 slippery **mud**; 📦 **crates** to smash (+3 🪙); ⏩ **speed pads** that zoom you forward; and 🍄 **bouncy springs** that boing you into the air. Land flat on both wheels for a ✨ **perfect landing** (+15 🪙). Tap 📯 for the horn.
+- **🎯 Challenges:** 36 goals in 12 levels, three at a time (shown at the start of each run; tap 🎯 to open them again). Smash crates, cross bridges, fly off ramps, do double flips, hit 90 km/h, drive far in every world and more. Each goal pays coins, and the next one slides in straight away. Your level and current goals are in the garage. The results screen shows crates, bridges, jumps, perfect landings, best air and top speed.
 - If your hero's head bonks the ground, the run ends with dizzy stars (no crashes!). In **Calm mode** the car just flips back upright and costs a little juice.
 - **Garage:** spend coins on Engine, Tyres, Springs, Fuel Tank (and Boost), buy new cars (Banana Buggy, Pawprint Jeep, Zoom Tuk-Tuk, Chonky Truck, Moon Rover, Rocket Kart), and pick a world.
-- **6 worlds:** 🍌 Banana Meadow, 🏜️ Dune Desert (slippy sand), ❄️ Frosty Peaks (ice patches), 🌙 Moon Base (low gravity!), 🌴 Jungle Vines (rope bridges), 🌋 Volcano Valley (bouncy lava). Drive far enough to unlock the next one, or pay coins.
+- **6 worlds:** 🍌 Banana Meadow, 🏜️ Dune Desert (slippy sand), ❄️ Frosty Peaks (ice patches), 🌙 Moon Base (low gravity!), 🌴 Jungle Vines (bridges and mud), 🌋 Volcano Valley (bouncy lava). Drive far enough to unlock the next one, or pay coins.
 - A **📅 Daily Challenge** pays bonus coins, and milestones win a 🏁 Racing Helmet, 🥽 Speedy Goggles and **🐢 Turbo the turtle** (+10% fuel). Your records are in the 📖 Journal.
 
 ## 👽 Surprise: the alien invasion!

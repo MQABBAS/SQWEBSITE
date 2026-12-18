@@ -34,7 +34,10 @@ export const Ads = {
   async init() {
     const A = ad(); if (!A) return;
     try {
-      await A.initialize({ initializeForTesting: !ADS.live, maxAdContentRating: 'General', tagForChildDirectedTreatment: false, tagForUnderAgeOfConsent: false });
+      // players may be children: unless this profile is 🔥 Pro (12+), tell Google so it serves only
+      // child-safe, non-tracking ads (COPPA in the US, the Children's Code in the UK / EU)
+      const kid = Save.data?.ageMode !== 'pro';
+      await A.initialize({ initializeForTesting: !ADS.live, maxAdContentRating: 'General', tagForChildDirectedTreatment: kid, tagForUnderAgeOfConsent: kid });
       // EU / UK: Google's consent form, shown only where the law needs it
       try {
         const c = await A.requestConsentInfo();

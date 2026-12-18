@@ -405,6 +405,8 @@ p { margin: 6px 0; }
 }
 @media (max-width: 600px) { .garage .g-body { grid-template-columns: 1fr; } }
 .rally-results { min-width: min(440px, 92vw); }
+.garage .g-chal { background: #FFF6D9; border: 2px solid var(--brown); border-radius: 12px; padding: 5px 10px; font-weight: 800; font-size: 14px; margin: 6px 0; text-align: left; }
+.garage .g-chal ul { margin: 3px 0 0; padding-left: 20px; font-weight: 700; font-size: 13px; }
 .rally-results .r-big { font-family: var(--font-title); font-weight: 700; font-size: clamp(44px, 12vmin, 80px); line-height: 1; margin: 6px 0; color: var(--brown); }
 .rally-results .tag.best { display: inline-block; background: var(--yellow); border: 3px solid var(--brown); border-radius: 999px; padding: 3px 14px; font-weight: 900; animation: readyGlow 1s ease-in-out infinite; }
 .rally-results .r-stats { font-weight: 900; font-size: 18px; }

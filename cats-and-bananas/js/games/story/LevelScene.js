@@ -104,7 +104,7 @@ export class LevelScene extends Scene {
     this.zippyHero = RIVALS[this.hero.type] || RIVALS.cat;   // dogs, pandas, people… race the cat Zippy
     this.zippy = new NPC('zippy', 'Zippy', this.zippyHero, { eyes: 'sunglasses' });
     this.tasks = new TaskSystem(L, this);
-    this.world = new (WORLDS[L.world] || StreetWorld)(this, L);
+    this.world = new (this.worldClass || WORLDS[L.world] || StreetWorld)(this, L);   // My Build World brings its own
     this.platforms = this.world.platforms;
     this.builder = this.world.blocks ? new Builder(this, { creative: !!L.sandbox }) : null;
     if (Save.data.notes.includes(this.levelNum)) {
@@ -536,6 +536,7 @@ export class LevelScene extends Scene {
       if (a === 'map') { UI.close(node); if (this.level.sandbox && ['title', 'hub'].includes(this.data.from)) { this.game.go(this.data.from); return; } this.game.go('map', { chapter: this.level.sandbox || this.levelNum > 8 ? 3 : this.levelNum > 5 ? 2 : 1 }); }
       if (a === 'clear' && confirm('Clear your whole Build World? This cannot be undone!')) { UI.close(node); this.clearWorld?.(); this.paused = false; }
     });
+    this.extendPause?.(node);
     UI.overlay(node);
   }
 

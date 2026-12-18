@@ -2,9 +2,11 @@
 // Slow-rise ones sink and rise back slowly; jelly ones wobble; mega mush melts in your hand.
 // Save your favourites to the shelf, open a free mystery bag every day, and try the
 // 15-second Squish Rush. Every squeeze earns a coin (up to 30 a day).
+// Extras (SquishyExtras.js): draw your own shape, paint on it, accessories, a play date,
+// a photo booth with an album, daily quests and share codes.
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
-import { OUTLINE as OUT, ell, rr, text, star, heart, rng, shade } from '../../core/Renderer.js';
+import { OUTLINE as OUT, ell, rr, text, star, heart } from '../../core/Renderer.js';
 import { UI, el, esc, confirmPanel } from '../../ui/UIManager.js';
 import { toast } from '../../ui/Toast.js';
 import { Economy } from '../../systems/EconomySystem.js';
@@ -12,230 +14,21 @@ import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import * as Q from './Squishy.js';
+import { drawSquishy, drawStill } from './SquishyArt.js';
+import * as X from './SquishyExtras.js';
+export { drawSquishy, drawStill };
+
+// the designer's tabs: the parts from Squishy.js plus drawing, two-tone, paint and accessories
+const TABS = [
+  { key: 'shape' }, { key: 'draw', name: 'Draw', icon: '✏️' }, { key: 'color' }, { key: 'two', name: 'Two-tone', icon: '🌈' },
+  { key: 'pattern' }, { key: 'paint', name: 'Paint', icon: '🖍️' }, { key: 'face' }, { key: 'acc', name: 'Wear', icon: '🕶️' },
+  { key: 'topping' }, { key: 'fx' }, { key: 'texture' }, { key: 'sound' }, { key: 'scent' }, { key: 'size' },
+].map(t => ({ ...(Q.PARTS.find(p => p.key === t.key) || {}), ...t }));
 
 const DT = 1 / 120;
 const BASE_R = 118;
 const TAU = Math.PI * 2;
 
-// ---------- drawing (shared by the stage, the wall shelves and the shelf panel) ----------
-function smoothPath(ctx, pts, ox = 0, oy = 0) {
-  const n = pts.length;
-  ctx.beginPath();
-  const m0x = (pts[n - 1].x + pts[0].x) / 2 + ox, m0y = (pts[n - 1].y + pts[0].y) / 2 + oy;
-  ctx.moveTo(m0x, m0y);
-  for (let i = 0; i < n; i++) {
-    const p = pts[i], q = pts[(i + 1) % n];
-    ctx.quadraticCurveTo(p.x + ox, p.y + oy, (p.x + q.x) / 2 + ox, (p.y + q.y) / 2 + oy);
-  }
-  ctx.closePath();
-}
-const idxAt = a => ((Math.round(((a + Math.PI / 2) / TAU) * Q.N) % Q.N) + Q.N) % Q.N;
-
-// st: { t, R, mood: 'idle'|'squish'|'stretch'|'happy', blink, sx, sy, cx, cy (centroid) }
-export function drawSquishy(ctx, sq, pts, st) {
-  const shape = Q.item('shape', sq.shape), col = Q.item('color', sq.color);
-  const R = st.R, t = st.t || 0;
-  const cx = st.cx ?? 0, cy = st.cy ?? 0, sx = st.sx ?? 1, sy = st.sy ?? 1;
-  const galaxy = sq.pattern === 'galaxy';
-  const donut = shape.id === 'donut';
-  // body
-  ctx.save();
-  ctx.lineJoin = 'round';
-  smoothPath(ctx, pts);
-  const g = ctx.createRadialGradient(cx - R * 0.35 * sx, cy - R * 0.4 * sy, R * 0.1, cx, cy, R * 1.35);
-  if (galaxy) { g.addColorStop(0, '#6D5BD0'); g.addColorStop(0.6, '#3B2A7A'); g.addColorStop(1, '#1D1640'); }
-  else if (donut) { g.addColorStop(0, '#F3C995'); g.addColorStop(1, '#C98B4F'); }
-  else { g.addColorStop(0, col.c); g.addColorStop(0.75, col.c); g.addColorStop(1, col.c2); }
-  ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = Math.max(2, R / 30); ctx.strokeStyle = OUT; ctx.stroke();
-  // inside the body: icing, patterns, extras
-  ctx.save(); smoothPath(ctx, pts); ctx.clip();
-  if (donut) {   // icing: a wavy smaller copy of the outline
-    const ic = pts.map((p, i) => { const k = 0.86 + 0.04 * Math.sin(i * 1.7); return { x: cx + (p.x - cx) * k, y: cy + (p.y - cy) * k }; });
-    smoothPath(ctx, ic); const gi = ctx.createLinearGradient(0, cy - R, 0, cy + R); gi.addColorStop(0, col.c); gi.addColorStop(1, col.c2);
-    ctx.fillStyle = gi; ctx.fill(); ctx.save(); smoothPath(ctx, ic); ctx.clip();
-    drawPattern(ctx, sq, st, galaxy); ctx.restore();
-  } else drawPattern(ctx, sq, st, galaxy);
-  if (shape.drip) {    // cake: a frosting top with drips
-    ctx.fillStyle = '#FFFFFF'; ctx.beginPath();
-    const top = cy - R * 0.9 * sy, w = R * 1.2 * sx;
-    ctx.moveTo(cx - w, top - R);
-    ctx.lineTo(cx - w, top + R * 0.25 * sy);
-    for (let i = 0; i <= 8; i++) { const x = cx - w + (i / 8) * 2 * w; const d = (i % 2 ? 0.42 : 0.2) * R * sy; ctx.quadraticCurveTo(x - w / 16, top + d, x, top + R * 0.25 * sy); }
-    ctx.lineTo(cx + w, top - R); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = col.c2; for (let i = 0; i < 5; i++) { ell(ctx, cx - w * 0.6 + i * w * 0.3, top + R * 0.12 * sy, R * 0.05, R * 0.05); ctx.fill(); }
-  }
-  // soft shading at the bottom + a shiny highlight
-  const sh = ctx.createLinearGradient(0, cy, 0, cy + R * 1.1 * sy);
-  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(74,59,42,.18)');
-  ctx.fillStyle = sh; ctx.fillRect(cx - R * 2, cy, R * 4, R * 2);
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
-  ell(ctx, cx - R * 0.42 * sx, cy - R * 0.5 * sy, R * 0.22 * sx, R * 0.12 * sy, -0.5); ctx.fill();
-  ell(ctx, cx - R * 0.16 * sx, cy - R * 0.64 * sy, R * 0.06 * sx, R * 0.05 * sy); ctx.fill();
-  ctx.restore();
-  // donut hole (drawn on top, in the table colour, with an outline)
-  if (donut) {
-    ctx.fillStyle = st.holeColor || '#F7E3C6';
-    ell(ctx, cx, cy - R * 0.05 * sy, R * 0.3 * sx, R * 0.24 * sy); ctx.fill(); ctx.stroke();
-  }
-  // ears: inner colour / banana tips / peach line
-  const ears = shape.ears;
-  if (ears === 'cat' || ears === 'bear' || ears === 'bunny') {
-    const as = ears === 'cat' ? [-0.62, 0.62] : ears === 'bear' ? [-0.78, 0.78] : [-0.3, 0.3];
-    for (const d of as) {
-      const p = pts[idxAt(-Math.PI / 2 + d)], k = ears === 'bunny' ? 0.78 : 0.8;
-      const x = cx + (p.x - cx) * k, y = cy + (p.y - cy) * k;
-      ctx.fillStyle = 'rgba(255,143,177,.75)';
-      if (ears === 'bunny') ell(ctx, x, y + R * 0.08, R * 0.08 * sx, R * 0.2 * sy); else ell(ctx, x, y, R * 0.11 * sx, R * 0.1 * sy);
-      ctx.fill();
-    }
-  }
-  if (shape.bend) {   // banana: brown tips
-    for (const a of [0, Math.PI]) { const p = pts[idxAt(a)]; ctx.fillStyle = '#6B4A2B'; ell(ctx, p.x, p.y, R * 0.07, R * 0.07); ctx.fill(); }
-  }
-  if (shape.id === 'peach') {
-    const p = pts[0]; ctx.strokeStyle = 'rgba(200,90,90,.5)'; ctx.lineWidth = R / 40;
-    ctx.beginPath(); ctx.moveTo(p.x, p.y + R * 0.04); ctx.quadraticCurveTo(p.x - R * 0.12, cy - R * 0.3 * sy, p.x - R * 0.05, cy); ctx.stroke();
-  }
-  // face
-  drawFace(ctx, sq, st, shape, pts);
-  // topping, sat on the top point and turned with it
-  drawTopping(ctx, sq, st, pts);
-  ctx.restore();
-}
-
-function drawPattern(ctx, sq, st, galaxy) {
-  const R = st.R, cx = st.cx ?? 0, cy = st.cy ?? 0, sx = st.sx ?? 1, sy = st.sy ?? 1, t = st.t || 0;
-  const col = Q.item('color', sq.color);
-  const r = rng(7 + sq.shape.length * 13 + sq.color.length);
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy);
-  const dot = (x, y, rad, c) => { ctx.fillStyle = c; ell(ctx, x, y, rad, rad); ctx.fill(); };
-  switch (galaxy ? 'galaxy' : sq.pattern) {
-    case 'spots': for (let i = 0; i < 9; i++) dot((r() - 0.5) * R * 2, (r() - 0.5) * R * 2, R * (0.06 + r() * 0.07), shade(col.c2, -10) + 'aa'); break;
-    case 'stripes': ctx.strokeStyle = col.c2 + '99'; ctx.lineWidth = R * 0.1;
-      for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(i * R * 0.32 - R, -R * 2); ctx.lineTo(i * R * 0.32 + R, R * 2); ctx.stroke(); } break;
-    case 'hearts': for (let i = 0; i < 8; i++) heart(ctx, (r() - 0.5) * R * 1.8, (r() - 0.5) * R * 1.8, R * 0.09, '#FF6B8B'); break;
-    case 'stars': for (let i = 0; i < 8; i++) star(ctx, (r() - 0.5) * R * 1.8, (r() - 0.5) * R * 1.8, R * 0.09, '#FFE06B', 'rgba(74,59,42,.6)'); break;
-    case 'sprinkles': { const cs = ['#FF6B8B', '#6BB8FF', '#7FD17A', '#FFE06B', '#B79CFF', '#fff'];
-      for (let i = 0; i < 34; i++) { ctx.save(); ctx.translate((r() - 0.5) * R * 2, (r() - 0.5) * R * 2); ctx.rotate(r() * 6); ctx.fillStyle = cs[i % cs.length]; rr(ctx, -R * 0.05, -R * 0.015, R * 0.1, R * 0.03, R * 0.015); ctx.fill(); ctx.restore(); } break; }
-    case 'checks': ctx.fillStyle = col.c2 + '55'; const s = R * 0.3;
-      for (let y = -5; y < 5; y++) for (let x = -5; x < 5; x++) if ((x + y) & 1) ctx.fillRect(x * s, y * s, s, s); break;
-    case 'swirl': ctx.strokeStyle = col.c2 + 'aa'; ctx.lineWidth = R * 0.07; ctx.beginPath();
-      for (let a = 0; a < 18; a += 0.15) { const rad = a * R * 0.045; const x = Math.cos(a) * rad, y = Math.sin(a) * rad; a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); break;
-    case 'galaxy': for (let i = 0; i < 30; i++) { const x = (r() - 0.5) * R * 2, y = (r() - 0.5) * R * 2, tw = 0.5 + 0.5 * Math.sin(t * 3 + i);
-      dot(x, y, R * (0.012 + r() * 0.02) * (0.6 + tw * 0.6), `rgba(255,255,255,${0.5 + tw * 0.5})`); }
-      dot(R * 0.3, -R * 0.2, R * 0.09, 'rgba(255,190,240,.35)'); dot(-R * 0.4, R * 0.3, R * 0.14, 'rgba(160,200,255,.25)'); break;
-    case 'glitter': for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * R * 2, y = (r() - 0.5) * R * 2, tw = Math.max(0, Math.sin(t * 4 + i * 1.3));
-      dot(x, y, R * 0.018, i % 3 ? 'rgba(255,255,255,.8)' : 'rgba(255,215,90,.9)'); if (tw > 0.85) star(ctx, x, y, R * 0.05, '#fff', null, 4, 0.3); } break;
-  }
-  ctx.restore();
-}
-
-function drawFace(ctx, sq, st, shape, pts) {
-  if (sq.face === 'none') return;
-  const R = st.R, cx = st.cx ?? 0, cy = st.cy ?? 0, sx = st.sx ?? 1, sy = st.sy ?? 1;
-  const mood = st.mood || 'idle', blink = st.blink;
-  const fy = cy + R * shape.face * sy;
-  const ex = R * 0.28, es = R * 0.075;
-  ctx.save();
-  ctx.translate(cx, fy); ctx.scale(sx, sy);
-  ctx.strokeStyle = OUT; ctx.fillStyle = OUT; ctx.lineWidth = Math.max(2, R * 0.035); ctx.lineCap = 'round';
-  const eyePts = shape.ears === 'frog' ? null : [[-ex, 0], [ex, 0]];
-  // frog eyes live on its two bumps
-  if (shape.ears === 'frog') {
-    ctx.restore(); ctx.save();
-    for (const d of [-0.55, 0.55]) {
-      const p = pts[idxAt(-Math.PI / 2 + d)], x = cx + (p.x - cx) * 0.8, y = cy + (p.y - cy) * 0.8;
-      ctx.fillStyle = '#fff'; ell(ctx, x, y, R * 0.14 * sx, R * 0.14 * sy); ctx.fill(); ctx.lineWidth = Math.max(2, R * 0.03); ctx.strokeStyle = OUT; ctx.stroke();
-      ctx.fillStyle = OUT;
-      if (mood === 'squish' || blink) { ctx.beginPath(); ctx.moveTo(x - R * 0.07, y); ctx.lineTo(x + R * 0.07, y); ctx.stroke(); }
-      else { ell(ctx, x, y + R * 0.02, R * 0.06, R * 0.07); ctx.fill(); }
-    }
-    ctx.restore(); ctx.save(); ctx.translate(cx, fy); ctx.scale(sx, sy);
-    ctx.strokeStyle = OUT; ctx.fillStyle = OUT; ctx.lineWidth = Math.max(2, R * 0.035); ctx.lineCap = 'round';
-  }
-  const face = sq.face;
-  const eye = (x, y, kind) => {
-    ctx.beginPath();
-    if (kind === 'closed') { ctx.moveTo(x - es, y); ctx.quadraticCurveTo(x, y + es * 0.9, x + es, y); ctx.stroke(); }
-    else if (kind === 'happy') { ctx.moveTo(x - es, y + es * 0.4); ctx.quadraticCurveTo(x, y - es * 1.1, x + es, y + es * 0.4); ctx.stroke(); }
-    else if (kind === 'squeeze') { const d = x < 0 ? 1 : -1; ctx.moveTo(x - es * d, y - es); ctx.lineTo(x + es * d, y); ctx.lineTo(x - es * d, y + es); ctx.stroke(); }
-    else if (kind === 'heart') heart(ctx, x, y - es * 0.4, es * 1.2, '#FF4F7B');
-    else if (kind === 'wow') { ell(ctx, x, y, es * 1.05, es * 1.25); ctx.fill(); ctx.fillStyle = '#fff'; ell(ctx, x - es * 0.35, y - es * 0.45, es * 0.35, es * 0.35); ctx.fill(); ctx.fillStyle = OUT; }
-    else { ell(ctx, x, y, es * 0.85, es * 1.05); ctx.fill(); ctx.fillStyle = '#fff'; ell(ctx, x - es * 0.3, y - es * 0.4, es * 0.3, es * 0.3); ctx.fill(); ctx.fillStyle = OUT; }
-  };
-  let ek = 'dot';
-  if (face === 'kawaii') ek = 'happy';
-  if (face === 'sleepy') ek = 'closed';
-  if (face === 'love') ek = 'heart';
-  if (face === 'wow') ek = 'wow';
-  if (blink && ek === 'dot') ek = 'closed';
-  if (mood === 'squish') ek = 'squeeze';
-  if (mood === 'stretch') ek = 'wow';
-  if (mood === 'happy' && ek !== 'heart') ek = 'happy';
-  if (eyePts) {
-    if (face === 'cool' && mood !== 'squish') {   // sunglasses
-      ctx.fillStyle = '#2B2B3A'; rr(ctx, -ex - es * 2, -es * 1.3, es * 3.6, es * 2.4, es * 0.8); ctx.fill(); rr(ctx, ex - es * 1.6, -es * 1.3, es * 3.6, es * 2.4, es * 0.8); ctx.fill();
-      ctx.fillRect(-ex + es * 1.4, -es * 0.6, 2 * ex - es * 2.8, es * 0.5); ctx.fillStyle = 'rgba(255,255,255,.5)'; rr(ctx, -ex - es * 1.4, -es * 0.9, es, es * 0.5, 2); ctx.fill(); ctx.fillStyle = OUT;
-    } else if (face === 'wink' && mood !== 'squish') { eye(-ex, 0, ek === 'dot' ? 'dot' : ek); eye(ex, 0, 'happy'); }
-    else { eye(-ex, 0, ek); eye(ex, 0, ek); }
-  }
-  // cheeks
-  if (sq.pattern === 'blush' || face === 'kawaii' || face === 'love' || mood === 'squish') {
-    ctx.fillStyle = 'rgba(255,110,140,.45)'; ell(ctx, -ex * 1.55, es * 1.8, es * 1.4, es * 0.8); ctx.fill(); ell(ctx, ex * 1.55, es * 1.8, es * 1.4, es * 0.8); ctx.fill(); ctx.fillStyle = OUT;
-  }
-  // mouth
-  const my = es * 1.9;
-  ctx.beginPath();
-  if (mood === 'stretch' || face === 'wow') { ell(ctx, 0, my + es * 0.3, es * 0.7, es * (mood === 'stretch' ? 1.1 : 0.8)); ctx.fill(); }
-  else if (mood === 'squish') { ctx.moveTo(-es * 1.3, my); for (let i = 1; i <= 4; i++) ctx.lineTo(-es * 1.3 + i * es * 0.65, my + (i % 2 ? -es * 0.5 : 0)); ctx.stroke(); }
-  else if (face === 'cat') { ctx.moveTo(-es * 1.2, my - es * 0.2); ctx.quadraticCurveTo(-es * 0.6, my + es * 0.8, 0, my - es * 0.1); ctx.quadraticCurveTo(es * 0.6, my + es * 0.8, es * 1.2, my - es * 0.2); ctx.stroke(); }
-  else if (face === 'sleepy') { ell(ctx, 0, my + es * 0.2, es * 0.35, es * 0.3); ctx.stroke(); }
-  else if (face === 'cheeky') { ctx.moveTo(-es, my); ctx.quadraticCurveTo(0, my + es, es, my); ctx.stroke(); ctx.fillStyle = '#FF6B8B'; ell(ctx, es * 0.2, my + es * 0.75, es * 0.45, es * 0.55); ctx.fill(); ctx.stroke(); }
-  else { ctx.moveTo(-es * 0.9, my); ctx.quadraticCurveTo(0, my + es * (mood === 'happy' ? 1.4 : 1), es * 0.9, my); ctx.stroke(); }
-  ctx.restore();
-  // sleepy: a little z
-  if (face === 'sleepy' && mood === 'idle') text(ctx, 'z', cx + R * 0.7 * sx, cy - R * 0.6 * sy - Math.sin((st.t || 0) * 2) * 4, { size: R * 0.2, color: '#fff', width: 3 });
-}
-
-function drawTopping(ctx, sq, st, pts) {
-  if (sq.topping === 'none') return;
-  const R = st.R, top = pts[0], a = pts[1], b = pts[Q.N - 1];
-  const ang = Math.atan2(a.y - b.y, a.x - b.x);
-  ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(ang);
-  const s = R / 100;
-  ctx.scale(s, s); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.lineJoin = 'round';
-  const tw = Math.sin((st.t || 0) * 2) * 0.08;
-  switch (sq.topping) {
-    case 'bow': ctx.fillStyle = '#FF6B8B';
-      ctx.beginPath(); ctx.moveTo(0, -2); ctx.quadraticCurveTo(-26, -26, -28, -2); ctx.quadraticCurveTo(-26, 18, 0, -2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, -2); ctx.quadraticCurveTo(26, -26, 28, -2); ctx.quadraticCurveTo(26, 18, 0, -2); ctx.fill(); ctx.stroke();
-      ell(ctx, 0, -2, 7, 7); ctx.fill(); ctx.stroke(); break;
-    case 'leaf': ctx.rotate(-0.4 + tw); ctx.fillStyle = '#5BB84A'; ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(-20, -18, 0, -40); ctx.quadraticCurveTo(20, -18, 0, 4); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -34); ctx.stroke(); break;
-    case 'cherry': ctx.beginPath(); ctx.moveTo(0, -18); ctx.quadraticCurveTo(6, -40, 18, -46); ctx.stroke(); ctx.fillStyle = '#E2304A'; ell(ctx, 0, -10, 15, 14); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.7)'; ell(ctx, -5, -15, 4, 3); ctx.fill(); break;
-    case 'flower': ctx.rotate(tw); ctx.fillStyle = '#FFB3D1'; for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; ell(ctx, Math.cos(q) * 13, -16 + Math.sin(q) * 13, 10, 10); ctx.fill(); ctx.stroke(); }
-      ctx.fillStyle = '#FFE06B'; ell(ctx, 0, -16, 8, 8); ctx.fill(); ctx.stroke(); break;
-    case 'cream': ctx.fillStyle = '#FFFFFF';
-      for (const [x, y, r] of [[-16, -4, 14], [16, -4, 14], [0, -10, 16], [0, -28, 12], [0, -42, 7]]) { ell(ctx, x, y, r, r * 0.85); ctx.fill(); ctx.stroke(); } break;
-    case 'strawberry': ctx.fillStyle = '#FF4F6A'; ctx.beginPath(); ctx.moveTo(-18, -14); ctx.quadraticCurveTo(0, 30, 18, -14); ctx.quadraticCurveTo(0, -26, -18, -14); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#FFE9A8'; for (const [x, y] of [[-7, -6], [6, -4], [0, 4], [-3, -14], [9, -14]]) { ell(ctx, x, y, 1.8, 2.4); ctx.fill(); }
-      ctx.fillStyle = '#5BB84A'; ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(0, -26); ctx.lineTo(14, -18); ctx.lineTo(0, -14); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
-    case 'crown': ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.moveTo(-24, 2); ctx.lineTo(-26, -26); ctx.lineTo(-12, -12); ctx.lineTo(0, -32); ctx.lineTo(12, -12); ctx.lineTo(26, -26); ctx.lineTo(24, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#FF5E6C'; ell(ctx, 0, -8, 4, 4); ctx.fill(); ctx.fillStyle = '#5BC0FF'; ell(ctx, -14, -6, 3, 3); ctx.fill(); ell(ctx, 14, -6, 3, 3); ctx.fill(); break;
-    case 'halo': ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 7; ell(ctx, 0, -30 + Math.sin((st.t || 0) * 3) * 3, 26, 8); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke(); break;
-    case 'antenna': ctx.rotate(tw * 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(6, -24, 0, -40); ctx.stroke(); ctx.fillStyle = '#FF6B8B'; ell(ctx, 0, -44, 9, 9); ctx.fill(); ctx.stroke(); break;
-  }
-  ctx.restore();
-}
-
-// a squishy at rest, for little pictures (wall shelves, shelf panel, bag reveal)
-export function drawStill(ctx, sq, x, y, R, t = 0, mood = 'idle') {
-  const pts = Q.outline(sq.shape, R).map(p => ({ x: p.x + x, y: p.y + y }));
-  drawSquishy(ctx, sq, pts, { R, t, cx: x, cy: y, mood, holeColor: '#F7E3C6' });
-}
 
 // ---------- the scene ----------
 export class SquishyScene {
@@ -246,7 +39,8 @@ export class SquishyScene {
     this.rush = null; this.drawer = null; this.acc = 0;
   }
 
-  get s() { return Q.fix(Save.data.games.squishy ||= Q.newState()); }
+  // fixed up once per save (and again after a player switch), not every frame
+  get s() { const d = Save.data.games.squishy ||= Q.newState(); if (this.fixed !== d) { Q.fix(d); this.fixed = d; } return d; }
   get little() { return AgeMode.is('little'); }
 
   async enter() {
@@ -258,9 +52,15 @@ export class SquishyScene {
     c.addEventListener('pointerdown', this.onDown); addEventListener('pointermove', this.onMove);
     addEventListener('pointerup', this.onUp); addEventListener('pointercancel', this.onUp);
     this.onKey = e => {
-      if (e.target?.tagName === 'INPUT') return;
-      if (e.key === 'Escape') { if (this.drawer) this.closeDrawer(); else this.back(); }
-      if (e.key === ' ' && !this.drawer) { e.preventDefault(); this.keySquish(); }
+      if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return;
+      const ov = document.querySelector('#screens .overlay:not(.closing)');
+      if (e.key === 'Escape') {
+        if (ov) ov.querySelector('[data-x], [data-no]')?.click();
+        else if (this.moreOpen) this.toggleMore(false);
+        else if (this.play) this.endPlay();
+        else if (this.drawer) this.closeDrawer(); else this.back();
+      }
+      if (e.key === ' ' && !this.drawer && !ov && !this.play) { e.preventDefault(); this.keySquish(); }
     };
     addEventListener('keydown', this.onKey);
     this.build();
@@ -280,6 +80,7 @@ export class SquishyScene {
     removeEventListener('pointerup', this.onUp); removeEventListener('pointercancel', this.onUp);
     removeEventListener('keydown', this.onKey);
     this.hudNode?.remove(); this.drawer?.remove();
+    this.panelStop?.();
     UI.clear();
   }
 
@@ -292,7 +93,7 @@ export class SquishyScene {
 
   build() {
     const R = this.R;
-    this.rest = Q.outline(this.sq.shape, R);
+    this.rest = Q.outlineOf(this.sq, R);
     // start a little squashed so it "plops" into place
     const old = this.pts;
     this.pts = this.rest.map((p, i) => old && old.length === this.rest.length ? { x: old[i].x, y: old[i].y, vx: 0, vy: 0 } : { x: p.x * 1.15, y: p.y * 0.7 + R * 0.25, vx: 0, vy: 0 });
@@ -310,8 +111,15 @@ export class SquishyScene {
   local(e) { const p = this.game.toVirtual(e.clientX, e.clientY), st = this.stage(); return { x: p.x - st.x, y: p.y - st.y }; }
 
   down(e) {
+    if (this.moreOpen) { this.toggleMore(false); return; }
     if (this.blocked()) return;
+    if (this.play) { this.play.down(e); return; }
     const p = this.local(e);
+    // wearing tab open: drag an accessory to move it
+    if (this.drawer && this.tab === 'acc' && this.sq.acc) {
+      const R = this.R, hit = [...this.sq.acc].reverse().find(a => Math.hypot(a.x * R - p.x, a.y * R - p.y) < Math.max(26, R * 0.3));
+      if (hit) { this.accDrag = { id: e.pointerId, a: hit, dx: hit.x * R - p.x, dy: hit.y * R - p.y }; this.game.canvas.setPointerCapture?.(e.pointerId); Audio.sfx('tap'); return; }
+    }
     const inBody = Q.inside(this.pts, p.x, p.y);
     const near = !inBody && this.distToBody(p) < 70;
     if (!inBody && !near) { this.wallTap(e); return; }
@@ -322,12 +130,21 @@ export class SquishyScene {
     if (inBody) this.squishSound(0.6);
   }
   move(e) {
+    if (this.play) { this.play.move(e); return; }
+    if (this.accDrag?.id === e.pointerId) {
+      const p = this.local(e), R = this.R, a = this.accDrag.a;
+      a.x = Math.round(Math.max(-1.9, Math.min(1.9, (p.x + this.accDrag.dx) / R)) * 100) / 100;
+      a.y = Math.round(Math.max(-1.9, Math.min(1.9, (p.y + this.accDrag.dy) / R)) * 100) / 100;
+      return;
+    }
     const pt = this.pointers.get(e.pointerId); if (!pt) return;
     pt.cur = this.local(e);
     pt.moved = Math.max(pt.moved, Math.hypot(pt.cur.x - pt.start.x, pt.cur.y - pt.start.y));
     this.setMode();
   }
   up(e) {
+    if (this.play) { this.play.up(e); return; }
+    if (this.accDrag?.id === e.pointerId) { this.accDrag = null; Audio.sfx('pop'); Save.write(); return; }
     const pt = this.pointers.get(e.pointerId); if (!pt) return;
     this.pointers.delete(e.pointerId);
     const was = this.mode;
@@ -358,7 +175,7 @@ export class SquishyScene {
       else { this.mode = 'press'; this.axis = { x: 0, y: 1 }; }
     }
     if (this.mode !== prev) {
-      if (this.mode === 'stretch') { this.moodT = 0; this.stretchSound(); }
+      if (this.mode === 'stretch') { this.moodT = 0; this.stretchSound(); this.stretched = true; }
       if (prev === 'idle' && this.mode !== 'idle') Platform.haptic('light');
     }
   }
@@ -436,18 +253,9 @@ export class SquishyScene {
   }
 
   // ---------- squeezes, sounds, coins ----------
-  squishSound(v = 1) {
-    const t = this.sq.texture;
-    Audio.noise(0.22, { vol: 0.22 * v, freq: t === 'jelly' ? 900 : 500, q: 1.2, slide: 0.5 });
-    if (t === 'jelly') Audio.tone(320, 0.18, { type: 'sine', vol: 0.12 * v, slide: 0.6 });
-  }
-  releaseSound(v = 1) {
-    const t = this.sq.texture;
-    if (t === 'jelly') Audio.tone(200, 0.35, { type: 'triangle', vol: 0.22 * v, slide: 2.6 });
-    else if (t === 'slow' || t === 'mega') Audio.noise(0.6, { vol: 0.08 * v, freq: 380, slide: 1.6 });
-    else { Audio.noise(0.14, { vol: 0.14 * v, freq: 700, slide: 1.5 }); Audio.tone(260, 0.15, { vol: 0.1 * v, slide: 1.8 }); }
-  }
-  stretchSound() { Audio.tone(300, 0.3, { type: 'triangle', vol: 0.1, slide: 1.8 }); }
+  squishSound(v = 1) { X.sound(this.sq, 'squish', v); }
+  releaseSound(v = 1) { X.sound(this.sq, 'release', v); }
+  stretchSound() { X.sound(this.sq, 'stretch', 1); }
 
   squeezed(kind) {
     this.releaseSound(1);
@@ -457,14 +265,34 @@ export class SquishyScene {
     // little hearts and scent puffs
     const scent = Q.item('scent', this.sq.scent).icon;
     for (let i = 0; i < 5; i++) this.parts.push({ x: st.x + (Math.random() - 0.5) * this.R * 1.6, y: st.y - this.R * 0.3, vx: (Math.random() - 0.5) * 120, vy: -120 - Math.random() * 120, life: 1.1, kind: i < 2 ? 'scent' : 'heart', icon: scent });
+    this.fxBurst();
     if (this.rush) { if (!this.rush.go) return; this.rush.n++; this.floats.push({ x: st.x, y: st.y - this.R * 1.2, txt: `${this.rush.n}`, life: 0.8 }); return; }
     const s = this.s;
     const r = Q.squeeze(s);
+    this.quest('squeeze');
+    if (kind === 'stretch' || kind === 'poke') this.quest(kind);
     if (r.coin) { Economy.add(1); this.floats.push({ x: st.x + this.R * 0.9, y: st.y - this.R * 0.9, txt: '+1 🪙', life: 0.9 }); }
     else if (s.coinN === Q.COIN_CAP && !this.capSaid) { this.capSaid = true; toast(`😊 That's all ${Q.COIN_CAP} squeeze coins for today, but squish as much as you like!`); }
     if (r.badge) { Economy.add(20); Audio.sfx('fanfare'); toast(`🏅 ${r.badge} squeezes! Squish badge earned: +20 🪙`, 'good'); }
     Save.write();
     this.updateHud();
+  }
+
+  // effects: a burst on every squeeze
+  fxBurst() {
+    const st = this.stage(), R = this.R, fx = this.sq.fx;
+    const n = fx === 'hearts' ? 14 : fx === 'bubbles' ? 9 : fx === 'sparkle' ? 12 : 0;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + Math.random() * 0.4, sp = 160 + Math.random() * 140;
+      this.parts.push({ x: st.x + Math.cos(a) * R * 0.6, y: st.y + Math.sin(a) * R * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 1.1,
+        kind: fx === 'hearts' ? 'heart' : fx === 'bubbles' ? 'bubble' : 'spark', float: fx === 'bubbles', size: 6 + Math.random() * 8 });
+    }
+  }
+  // a quest moved on: tell them when one is done
+  quest(ev, n = 1) {
+    const done = Q.questEvent(this.s, ev, n);
+    for (const q of done) { Audio.sfx('twinkle'); toast(`🏆 Quest done: ${q.name}! Collect 🪙 ${q.coins} in ☰ More ▸ Quests.`, 'good'); }
+    if (done.length) { Save.write(); this.updateHud(); }
   }
 
   // ---------- HUD ----------
@@ -485,6 +313,19 @@ export class SquishyScene {
         <button class="gd-b ${bag ? 'sq-glow' : ''}" data-a="bag">🎁 <span>${bag ? 'Free bag!' : `Bag · ${Q.BAG_PRICE}🪙`}</span></button>
         <button class="gd-b" data-a="rush">⏱️ <span>Rush</span></button>
         <button class="gd-b" data-a="sniff">👃 <span>Sniff</span></button>
+        <button class="gd-b sq-morebtn" data-a="more" aria-label="More">☰ <span>More</span><i class="sq-dot" hidden></i></button>
+      </div>
+      <div class="sq-more" hidden>
+        <button class="gd-b" data-a="drawshape">✏️ <span>Draw a squishy</span></button>
+        <button class="gd-b" data-a="paint">🖍️ <span>Paint on it</span></button>
+        <button class="gd-b" data-a="play">🐾 <span>Play date</span></button>
+        <button class="gd-b" data-a="photo">📸 <span>Photo booth</span></button>
+        <button class="gd-b" data-a="quests">🏆 <span>Quests</span><i class="sq-dot" hidden></i></button>
+        <button class="gd-b" data-a="share">🔁 <span>Share code</span></button>
+      </div>
+      <div class="sq-playbar">
+        <button class="gd-b" data-a="endplay">🧸 <span>Back to the studio</span></button>
+        <button class="gd-b" data-a="jump">🎉 <span>Jump!</span></button>
       </div>
       <div class="gd-hint sq-hint">Press · poke the edge · drag to stretch · two fingers to pinch</div>
     </div>`);
@@ -492,7 +333,12 @@ export class SquishyScene {
       const b = e.target.closest('[data-a]'); if (!b) return;
       if (this.rush && b.dataset.a !== 'back') return;
       Audio.sfx('click');
-      ({ back: () => this.back(), design: () => this.openDrawer(), shelf: () => this.openShelf(), bag: () => this.openBag(), rush: () => this.startRush(), sniff: () => this.sniff() })[b.dataset.a]?.();
+      const a = b.dataset.a;
+      if (a !== 'more') this.toggleMore(false);
+      if (this.play && !['back', 'endplay', 'jump'].includes(a)) return;
+      ({ back: () => this.back(), design: () => this.openDrawer(), shelf: () => this.openShelf(), bag: () => this.openBag(), rush: () => this.startRush(), sniff: () => this.sniff(),
+        more: () => this.toggleMore(), drawshape: () => X.openDrawShape(this), paint: () => X.openPaint(this), play: () => this.startPlay(), photo: () => X.openPhoto(this),
+        quests: () => X.openQuests(this), share: () => X.openShare(this), endplay: () => this.endPlay(), jump: () => this.play?.jump() })[a]?.();
     });
     document.getElementById('screens').appendChild(this.hudNode);
     requestAnimationFrame(() => this.hudNode?.classList.add('in'));
@@ -504,16 +350,38 @@ export class SquishyScene {
     this.hudNode.querySelector('.gd-coins b').textContent = Economy.coins;
     this.hudNode.querySelector('.sq-today b').textContent = `${Q.COIN_CAP - Q.coinsLeft(s)}/${Q.COIN_CAP}`;
     this.hudNode.querySelector('.sq-name').textContent = `${Q.item('shape', this.sq.shape).icon} ${this.sq.name}`;
+    const ready = Q.questsReady(s);
+    this.hudNode.querySelectorAll('.sq-dot').forEach(d => { d.hidden = !ready; d.textContent = ready; });
     const bag = Q.bagFree(s), bb = this.hudNode.querySelector('[data-a="bag"]');
     bb.classList.toggle('sq-glow', bag); bb.querySelector('span').textContent = bag ? 'Free bag!' : `Bag · ${Q.BAG_PRICE}🪙`;
   }
   blocked() { return !!document.querySelector('#screens .overlay:not(.closing)'); }
+  toggleMore(on = !this.moreOpen) {
+    this.moreOpen = on;
+    const m = this.hudNode?.querySelector('.sq-more'); if (m) m.hidden = !on;
+    this.hudNode?.querySelector('.sq-morebtn')?.classList.toggle('on', on);
+  }
+
+  // ---------- play date: your squishies bounce about together ----------
+  startPlay() {
+    if (this.play) return;
+    this.closeDrawer();
+    this.play = new X.PlayDate(this);
+    this.hudNode?.classList.add('sq-playing');
+    toast('🐾 Grab a squishy and throw it! Tap the empty space to make them all jump.');
+  }
+  endPlay() {
+    if (!this.play) return;
+    this.play = null; this.hudNode?.classList.remove('sq-playing');
+    Save.write(); this.build(); Audio.sfx('boop');
+  }
 
   sniff() {
     const sc = Q.item('scent', this.sq.scent), st = this.stage();
     for (let i = 0; i < 10; i++) this.parts.push({ x: st.x + (Math.random() - 0.5) * this.R, y: st.y - this.R * 0.5, vx: (Math.random() - 0.5) * 80, vy: -60 - Math.random() * 90, life: 1.6, kind: 'scent', icon: sc.icon });
     Audio.noise(0.5, { vol: 0.12, freq: 2500, filter: 'highpass', slide: 0.6 });
     toast(`${sc.icon} Mmm… it smells like ${sc.name.toLowerCase()}!`);
+    this.quest('sniff');
   }
 
   // tapping the little squishies on the wall shelves picks them
@@ -528,13 +396,14 @@ export class SquishyScene {
     this.tab = tab;
     this.drawer = el(`<div class="sq-drawer">
       <div class="sq-dtop"><b>🎨 Design</b><span class="grow"></span><button class="gd-b round" data-x aria-label="Close">✕</button></div>
-      <div class="sq-tabs">${Q.PARTS.map(p => `<button data-tab="${p.key}" title="${p.name}">${p.icon}<small>${p.name}</small></button>`).join('')}</div>
+      <div class="sq-tabs">${TABS.map(p => `<button data-tab="${p.key}" title="${p.name}">${p.icon}<small>${p.name}</small></button>`).join('')}</div>
       <div class="sq-opts"></div>
       <div class="sq-namerow"><input class="sq-nm" maxlength="24" aria-label="Name"><button class="gd-b round" data-dice aria-label="Random name">🎲</button></div>
       <div class="sq-save"></div>
     </div>`);
     document.getElementById('screens').appendChild(this.drawer);
     requestAnimationFrame(() => this.drawer?.classList.add('in'));
+    this.hudNode?.classList.add('sq-dopen');   // the bottom buttons move over to stay clear of the drawer
     const nm = this.drawer.querySelector('.sq-nm');
     nm.value = this.sq.name;
     nm.oninput = () => { this.sq.name = nm.value.slice(0, 24) || this.sq.name; this.updateHud(); };
@@ -543,37 +412,70 @@ export class SquishyScene {
       if (t.dataset.x != null) { Audio.sfx('boop'); this.closeDrawer(); return; }
       if (t.dataset.dice != null) { Audio.sfx('pop'); this.sq.name = Q.nameFor(this.sq); nm.value = this.sq.name; this.updateHud(); Save.write(); return; }
       if (t.dataset.tab) { Audio.sfx('click'); this.tab = t.dataset.tab; this.fillOpts(); return; }
-      if (t.dataset.opt) { this.choose(this.tab, t.dataset.opt); return; }
+      if (t.dataset.opt) { this.choose(t.dataset.k || this.tab, t.dataset.opt); return; }
+      if (t.dataset.acc) { this.wear(t.dataset.acc); return; }
+      if (t.dataset.act) { Audio.sfx('click'); ({ draw: () => X.openDrawShape(this), paint: () => X.openPaint(this), wash: () => this.wash(), last: () => this.choose('shape', 'custom') })[t.dataset.act]?.(); return; }
       if (t.dataset.save) { this.saveDesign(t.dataset.save === 'new'); return; }
     });
     this.fillOpts();
   }
-  closeDrawer() { const d = this.drawer; this.drawer = null; if (d) { d.classList.remove('in'); setTimeout(() => d.remove(), 250); } Save.write(); }
+  closeDrawer() { const d = this.drawer; this.drawer = null; this.hudNode?.classList.remove('sq-dopen'); if (d) { d.classList.remove('in'); setTimeout(() => d.remove(), 250); } Save.write(); }
 
   fillOpts() {
     const d = this.drawer; if (!d) return;
     d.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === this.tab));
-    const s = this.s, list = Q.partList(this.tab), little = this.little;
-    d.querySelector('.sq-opts').innerHTML = list.map(x => {
-      const own = Q.isOwned(s, this.tab, x.id), on = this.sq[this.tab] === x.id;
-      const face = this.tab === 'color' ? `<i class="sq-sw" style="background:linear-gradient(135deg, ${x.c}, ${x.c2})"></i>` : `<span class="sq-ic">${x.icon}</span>`;
-      const label = this.tab === 'color' ? '' : `<small>${esc(x.name)}</small>`;
-      return `<button class="sq-opt ${on ? 'on' : ''} ${own ? '' : 'locked'}" data-opt="${x.id}" title="${esc(x.name || x.id)}${x.blurb ? ': ' + esc(x.blurb) : ''}">${face}${label}${own ? '' : `<em>🔒${Q.priceOf(this.tab, x.id, little)}</em>`}</button>`;
+    const s = this.s, little = this.little, sq = this.sq;
+    const opts = (key, list) => list.map(x => {
+      const own = Q.isOwned(s, key, x.id), on = sq[key] === x.id;
+      const sw = key === 'color' || (key === 'color2' && x.id !== 'none');
+      const face = sw ? `<i class="sq-sw" style="background:linear-gradient(135deg, ${x.c}, ${x.c2})"></i>` : `<span class="sq-ic">${x.icon || '⬜'}</span>`;
+      const label = sw ? '' : `<small>${esc(x.name)}</small>`;
+      return `<button class="sq-opt ${on ? 'on' : ''} ${own ? '' : 'locked'}" data-k="${key}" data-opt="${x.id}" title="${esc(x.name || x.id)}${x.blurb ? ': ' + esc(x.blurb) : ''}">${face}${label}${own ? '' : `<em>🔒${Q.priceOf(key, x.id, little)}</em>`}</button>`;
     }).join('');
+    const note = html => `<p class="sq-note">${html}</p>`;
+    let html;
+    if (this.tab === 'two') html = note('Pick a second colour, then how it goes on.') + opts('color2', Q.COLORS2) + `<h4 class="sq-sub">Style</h4>` + opts('split', Q.SPLITS);
+    else if (this.tab === 'acc') html = note(`Wear up to ${Q.ACC_MAX} at once. <b>Drag them</b> on your squishy to move them; tap again to take one off.`) + Q.ACCESSORIES.map(a => {
+      const own = Q.isOwned(s, 'acc', a.id), on = (sq.acc || []).some(x => x.id === a.id);
+      return `<button class="sq-opt ${on ? 'on' : ''} ${own ? '' : 'locked'}" data-acc="${a.id}" title="${esc(a.name)}"><span class="sq-ic">${a.icon}</span><small>${esc(a.name)}</small>${own ? '' : `<em>🔒${Q.priceOfAny('acc', a.id, little)}</em>`}</button>`;
+    }).join('');
+    else if (this.tab === 'draw') html = note('Draw any shape with your finger and it turns into a squishy you can squeeze! It\'s free.')
+      + `<button class="gd-b sq-big" data-act="draw">✏️ Draw a new shape</button>` + (s.lastCustom && sq.shape !== 'custom' ? `<button class="gd-b sq-big" data-act="last">↩️ Use my last drawing</button>` : '');
+    else if (this.tab === 'paint') html = note('Paint stripes, freckles or your own face right onto your squishy. Pick 😶 No face in the Face tab to draw a face of your own!')
+      + `<button class="gd-b sq-big" data-act="paint">🖍️ Paint on it</button>` + (sq.doodle?.length ? `<button class="gd-b sq-big" data-act="wash">🧽 Wash the paint off</button>` : '');
+    else html = opts(this.tab, Q.partList(this.tab));
+    d.querySelector('.sq-opts').innerHTML = html;
     this.fillSave();
   }
+  wear(id) {
+    const r = Q.toggleAcc(this.sq, id);
+    if (r === 'full') { Audio.sfx('oops'); toast(`🎀 ${Q.ACC_MAX} at once is the most! Tap one you're wearing to take it off.`); return; }
+    Audio.sfx(r === 'on' ? 'pop' : 'boop'); this.squishSound(0.3);
+    if (r === 'on') { this.mood = 'happy'; this.moodT = 0.6; if (!Q.isOwned(this.s, 'acc', id) && !this.tryHint) { this.tryHint = true; toast('🔒 Try it on for free! You only pay coins when you save it.'); } }
+    this.fillOpts();
+  }
+  wash() { delete this.sq.doodle; Audio.sfx('splash'); Save.write(); this.fillOpts(); }
   fillSave() {
     const d = this.drawer; if (!d) return;
-    const s = this.s, locked = Q.lockedParts(s, this.sq);
-    const cost = locked.reduce((a, k) => a + Q.priceOf(k, this.sq[k], this.little), 0);
+    const s = this.s, locked = Q.lockedItems(s, this.sq, this.little);
+    const cost = locked.reduce((a, x) => a + x.cost, 0);
     const editing = s.curId && s.shelf.some(x => x.id === s.curId);
     const lab = cost ? `🔓 Unlock & save · ${cost}🪙` : editing ? '💾 Save changes' : '💾 Save to shelf';
     d.querySelector('.sq-save').innerHTML = `<button class="gd-b sq-savebtn" data-save="this">${lab}</button>${editing ? `<button class="gd-b" data-save="new">➕ New</button>` : ''}`;
   }
   choose(key, id) {
+    if (key === 'shape' && id === 'custom') {   // your own drawing
+      const c = this.sq.shape === 'custom' ? this.sq.custom : this.s.lastCustom;
+      if (!c) { X.openDrawShape(this); return; }
+      this.sq.custom = c;
+    }
     this.sq[key] = id;
+    if (key === 'shape' && id !== 'custom') delete this.sq.custom;
+    if (key === 'color2' && id !== 'none' && !this.sq.split) this.sq.split = 'half';
     if (key === 'shape' || key === 'size' || key === 'texture') this.build();
-    Audio.sfx('pop'); this.squishSound(0.4);
+    Audio.sfx('pop');
+    if (key === 'sound') setTimeout(() => { this.squishSound(1); setTimeout(() => this.releaseSound(1), 260); }, 120); else this.squishSound(0.4);
+    if (key === 'fx') this.fxBurst();
     this.mood = 'happy'; this.moodT = 0.6;
     // a little wobble so you see the new look come alive
     for (const p of this.pts) { p.vy -= 90; }
@@ -583,18 +485,19 @@ export class SquishyScene {
     this.fillOpts(); this.updateHud();
   }
   saveDesign(asNew) {
-    const s = this.s, locked = Q.lockedParts(s, this.sq);
-    const cost = locked.reduce((a, k) => a + Q.priceOf(k, this.sq[k], this.little), 0);
+    const s = this.s, locked = Q.lockedItems(s, this.sq, this.little);
+    const cost = locked.reduce((a, x) => a + x.cost, 0);
     const doSave = () => {
       if (cost) { if (!Economy.spend(cost)) { Audio.sfx('oops'); toast(`🪙 You need ${cost - Economy.coins} more coins. Squeeze to earn some, or open the free bag!`); return; }
-        for (const k of locked) Q.unlock(s, k, this.sq[k]); }
+        for (const x of locked) Q.unlock(s, x.key, x.id); }
       const r = Q.saveToShelf(s, this.sq, { asNew });
       if (!r.ok) { Audio.sfx('oops'); toast(`🧺 Your shelf is full (${Q.SHELF_MAX}). Give one away to make room.`); return; }
       Save.write(); Audio.sfx('chime');
       toast(r.updated ? `💾 ${this.sq.name} is saved!` : `🧺 ${this.sq.name} is on your shelf!`, 'good');
       this.fillOpts(); this.updateHud();
+      for (const ev of Q.saveEvents(this.sq)) this.quest(ev);
     };
-    if (cost) confirmPanel(`Unlock ${locked.map(k => Q.item(k, this.sq[k]).name || k).join(', ')} for 🪙 ${cost} and save?`, doSave, { yes: `🔓 ${cost} 🪙`, no: 'Not yet' });
+    if (cost) confirmPanel(`Unlock ${locked.map(x => x.name).join(', ')} for 🪙 ${cost} and save?`, doSave, { yes: `🔓 ${cost} 🪙`, no: 'Not yet' });
     else doSave();
   }
 
@@ -628,8 +531,8 @@ export class SquishyScene {
       if (e.target.closest('[data-del]')) { confirmPanel(`Give ${x.name} away? It leaves your shelf.`, () => { Q.remove(s, id); Save.write(); fill(); }, { yes: '🗑️ Give away', no: 'Keep' }); return; }
       this.pickShelf(id); UI.close(node);
     });
+    UI.overlay(node);   // first, so the canvases can draw text once they're in the page
     fill();
-    UI.overlay(node);
   }
   pickShelf(id) {
     if (!Q.pick(this.s, id)) return;
@@ -712,9 +615,11 @@ export class SquishyScene {
   endRush() {
     const s = this.s, n = this.rush.n; this.rush = null;
     const best = n > s.rushBest; if (best) s.rushBest = n;
+    if (n >= 10) this.quest('rush10');
     const coins = Math.min(15, Math.floor(n / 2));
     if (coins) Economy.add(coins);
     s.total += n; Save.write(); this.updateHud();
+    if (n) this.quest('squeeze', n);
     Audio.sfx(best ? 'fanfare' : 'chime');
     const node = el(`<div class="screen overlay"><div class="panel center" style="max-width:420px"><h2>⏱️ ${n} squeezes!</h2>
       <p>${best ? '🏆 A new best!' : `Your best is ${s.rushBest}.`} ${coins ? `+${coins} 🪙` : ''}</p>
@@ -728,10 +633,12 @@ export class SquishyScene {
   update(dt) {
     this.t += dt;
     this.acc = Math.min(this.acc + dt, 0.05);
-    while (this.acc >= DT) { this.step(DT); this.acc -= DT; }
+    if (this.play) { this.play.update(dt); this.acc = 0; }
+    else while (this.acc >= DT) { this.step(DT); this.acc -= DT; }
+    this.fxTick(dt);
     if (this.moodT > 0) { this.moodT -= dt; if (this.moodT <= 0) this.mood = null; }
     this.blinkT -= dt; if (this.blinkT < -0.14) this.blinkT = 2 + Math.random() * 3;
-    for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; }
+    for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.float) { p.vy -= 40 * dt; p.vx *= 1 - dt * 1.5; } else p.vy += 60 * dt; }
     this.parts = this.parts.filter(p => p.life > 0);
     for (const f of this.floats) { f.life -= dt; f.y -= 40 * dt; }
     this.floats = this.floats.filter(f => f.life > 0);
@@ -741,6 +648,19 @@ export class SquishyScene {
       if (this.rush.left <= 0) this.endRush();
     }
     if (this.hudNode) this.hudNode.querySelector('.gd-coins b').textContent = Economy.coins;
+  }
+
+  // effects that keep going: bubbles float up, sparkles trail off a stretch
+  fxTick(dt) {
+    const fx = this.sq.fx; if (this.play || (fx !== 'bubbles' && fx !== 'sparkle')) return;
+    this.fxT = (this.fxT || 0) - dt; if (this.fxT > 0) return;
+    const st = this.stage(), R = this.R;
+    if (fx === 'bubbles') { this.fxT = 0.45; this.parts.push({ x: st.x + (Math.random() - 0.5) * R * 1.4, y: st.y - R * 0.2, vx: (Math.random() - 0.5) * 30, vy: -40, life: 2.2, kind: 'bubble', float: true, size: 5 + Math.random() * 7 }); }
+    else if (this.mode === 'stretch') {
+      this.fxT = 0.03;
+      const p = [...this.pointers.values()][0], q = p && this.pts[p.grab];
+      if (q) this.parts.push({ x: st.x + q.x + (Math.random() - 0.5) * 16, y: st.y + q.y + (Math.random() - 0.5) * 16, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 40, life: 0.7, kind: 'spark', size: 5 + Math.random() * 6 });
+    } else this.fxT = 0.1;
   }
 
   draw(ctx) {
@@ -760,6 +680,8 @@ export class SquishyScene {
     // a soft mat under the squishy
     ctx.fillStyle = '#B7E4F7'; ell(ctx, st.x, tableY + 26, this.R * 1.7, 30); ctx.fill();
     ctx.strokeStyle = 'rgba(74,59,42,.35)'; ctx.lineWidth = 3; ctx.stroke();
+    // play date: the friends instead of the one big squishy
+    if (this.play) { this.play.draw(ctx, tableY); this.drawParts(ctx); return; }
     // wall shelves with your favourite squishies (tap one to play with it)
     this.minis = [];
     if (!this.drawer && W > 760) {
@@ -794,14 +716,7 @@ export class SquishyScene {
     ctx.restore();
     // fingers
     for (const p of this.pointers.values()) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ell(ctx, st.x + p.cur.x, st.y + p.cur.y, 22, 22); ctx.fill(); }
-    // particles
-    for (const p of this.parts) {
-      ctx.globalAlpha = Math.min(1, p.life * 1.5);
-      if (p.kind === 'heart') heart(ctx, p.x, p.y, 9, '#FF6B8B');
-      else { ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.icon, p.x, p.y); }
-      ctx.globalAlpha = 1;
-    }
-    for (const f of this.floats) { ctx.globalAlpha = Math.min(1, f.life * 2); text(ctx, f.txt, f.x, f.y, { size: 22, color: '#FFE06B' }); ctx.globalAlpha = 1; }
+    this.drawParts(ctx);
     // squish rush
     if (this.rush) {
       const r = this.rush;
@@ -811,6 +726,18 @@ export class SquishyScene {
         text(ctx, `🫳 ${r.n}`, st.x + 90, 110, { size: 38, color: '#FFE06B' });
       }
     }
+  }
+
+  drawParts(ctx) {
+    for (const p of this.parts) {
+      ctx.globalAlpha = Math.min(1, p.life * 1.5);
+      if (p.kind === 'heart') heart(ctx, p.x, p.y, p.size || 9, '#FF6B8B');
+      else if (p.kind === 'bubble') { ctx.fillStyle = 'rgba(190,235,255,.35)'; ell(ctx, p.x, p.y, p.size, p.size); ctx.fill(); ctx.strokeStyle = 'rgba(80,150,200,.7)'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.9)'; ell(ctx, p.x - p.size * 0.35, p.y - p.size * 0.35, p.size * 0.25, p.size * 0.2); ctx.fill(); }
+      else if (p.kind === 'spark') star(ctx, p.x, p.y, p.size, ['#FFE06B', '#FFB3D1', '#B7E4F7'][Math.floor(p.size) % 3], null, 4, 0.35);
+      else { ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.icon, p.x, p.y); }
+      ctx.globalAlpha = 1;
+    }
+    for (const f of this.floats) { ctx.globalAlpha = Math.min(1, f.life * 2); text(ctx, f.txt, f.x, f.y, { size: 22, color: '#FFE06B' }); ctx.globalAlpha = 1; }
   }
 
   resize() {}
