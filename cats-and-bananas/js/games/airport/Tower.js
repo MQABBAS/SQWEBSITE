@@ -5,6 +5,7 @@
 // A plane's life:  sky → landing → exit → taxiIn → gate → ready → taxiOut → hold → takeoff → gone
 //                  sky → diverted (when its patience runs out)
 // Everything is in a fixed 1000 × 540 map; the scene scales it to the screen.
+import { ALL_OPEN } from '../../core/Open.js';
 
 export const MAP_W = 1000, MAP_H = 540, TY = 262, GY = 190;
 export const LAND = 3.4, TAKEOFF = 3, TAXI = 190, PAX = 4, DRIVE = 0.8, WORK = 2.4, MAX_SKY = 5, QUEUE = 2;
@@ -308,4 +309,4 @@ export function fixTower(v) {
   return v;
 }
 export const towerStars = v => Math.min(24, Object.values(v?.stars || {}).reduce((a, b) => a + (b || 0), 0));
-export const shiftOpen = (n, v) => n === 1 || (v?.stars?.[n - 1] || 0) >= 1;
+export const shiftOpen = (n, v) => ALL_OPEN || n === 1 || (v?.stars?.[n - 1] || 0) >= 1;

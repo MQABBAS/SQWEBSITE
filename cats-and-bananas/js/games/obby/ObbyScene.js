@@ -1,5 +1,6 @@
 // 🏃 Obby Maker: build your own obstacle course out of blocks, beat it yourself, then swap it
 // with friends as a code (nothing goes online). Or race the 6 starter courses for ⭐.
+import { ALL_OPEN } from '../../core/Open.js';
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, ell, rr, text, cloud, banana } from '../../core/Renderer.js';
@@ -76,7 +77,7 @@ export class ObbyScene {
     this.state = 'menu'; this.run = null; this.hudNode?.remove(); this.hudNode = null; UI.clear();
     const v = this.v;
     const starters = O.STARTERS.map((S, i) => {
-      const open = i === 0 || (v.stars[O.STARTERS[i - 1].id] || 0) > 0, st = v.stars[S.id] || 0;
+      const open = ALL_OPEN || i === 0 || (v.stars[O.STARTERS[i - 1].id] || 0) > 0, st = v.stars[S.id] || 0;
       return `<button class="ob-card ${open ? '' : 'locked'}" data-s="${S.id}" style="--th:${O.themeById(S.c.theme).sky[0]}">
         <span class="ob-ic">${open ? O.themeById(S.c.theme).icon : '🔒'}</span><b>${i + 1}. ${esc(S.c.name)}</b>
         <small>${open ? '⭐'.repeat(st) + '☆'.repeat(3 - st) : 'Finish the last one'}</small>${v.best[S.id] ? `<em>⏱ ${v.best[S.id].toFixed(1)} s</em>` : ''}</button>`;

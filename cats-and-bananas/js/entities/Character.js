@@ -312,6 +312,8 @@ function drawCosmetics(ctx, type, cos, t, sleeping) {
     } else if (cos.neck === 'mayorTie') {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(nx - 6, ny - 3); ctx.lineTo(nx, ny + 3); ctx.lineTo(nx + 6, ny - 3); ctx.lineTo(nx, ny + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#C8323C'; ctx.beginPath(); ctx.moveTo(nx - 2.5, ny + 2); ctx.lineTo(nx + 2.5, ny + 2); ctx.lineTo(nx + 3.5, ny + 15); ctx.lineTo(nx, ny + 19); ctx.lineTo(nx - 3.5, ny + 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // the mayor's gold badge, with a tiny banana
+      ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.arc(nx + 9, ny + 9, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#C8323C'; ctx.beginPath(); ctx.arc(nx + 9, ny + 9, 1.6, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillStyle = '#3A86FF'; ctx.beginPath(); ctx.roundRect(nx - 10, ny + 2, 20, 13, 3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PRESS', nx, ny + 11);

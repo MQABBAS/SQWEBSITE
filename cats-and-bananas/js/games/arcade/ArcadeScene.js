@@ -2,6 +2,7 @@
 // Each cabinet opens when you finish its level in the story (Star Catch is free to try).
 // The arcade stands in for the level the minigame normally runs in: it gives it the game,
 // particles, dialogue and an endMini() that shows the score instead of moving the story on.
+import { ALL_OPEN } from '../../core/Open.js';
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { Input } from '../../core/Input.js';
@@ -48,7 +49,7 @@ export class ArcadeScene {
   }
 
   back() { this.game.go(['title', 'hub'].includes(this.data.from) ? this.data.from : 'hub'); }
-  open(c) { return c.free || Save.data.levelsDone.includes(c.level); }
+  open(c) { return ALL_OPEN || c.free || Save.data.levelsDone.includes(c.level); }
 
   // ---------- the arcade room ----------
   menu() {

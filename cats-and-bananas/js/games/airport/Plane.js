@@ -1,5 +1,6 @@
 // 🛠️ Plane Hangar rules (pure, no DOM): plane parts, paint, stats and the numbers Fly! uses.
 // A plane is a plain object, so it saves as JSON and every old or broken save can be repaired.
+import { ALL_OPEN } from '../../core/Open.js';
 
 export const SLOTS = ['body', 'wings', 'tail', 'engine', 'nose'];
 export const SLOT_NAMES = { body: 'Body', wings: 'Wings', tail: 'Tail', engine: 'Engine', nose: 'Nose' };
@@ -117,6 +118,7 @@ export const activePlane = h => h?.planes?.find(p => p.id === h.active) || null;
 export function canUse(slot, id, h, stamps = 0) {
   const part = partOf(slot, id);
   if (!part) return { ok: false, why: 'none' };
+  if (ALL_OPEN) return { ok: true };
   if (part.needs === 'passport' && stamps < PASSPORT) return { ok: false, why: 'passport' };
   if (part.price && !h.owned.includes(partKey(slot, id))) return { ok: false, why: 'buy', price: part.price };
   return { ok: true };

@@ -23,6 +23,7 @@ import { gameById } from '../hub/GameRegistry.js';
 import { World as WorldApp } from '../hub/World.js';
 import { openPhone } from '../hub/Phone.js';
 import { dressed } from './Uniforms.js';
+import { isMayor, drawOfficialCar, DRIVER, TEAM, SECRETARY, guardSave, sendBack, walking, hasSecretary, drawGuardAt, worldBubble, drawPoliceCar, OFFICER, openGuards, backupOrders, adviceFor, helpReward } from './Guards.js';
 import { Nav } from '../hub/nav.js';
 import { AgeMode } from '../hub/AgeMode.js';
 import { MAPS, getMap } from './maps.js';
@@ -148,10 +149,11 @@ export class WorldScene extends Scene {
     const s = Save.data, city = this.M.city;
     const node = el(`<div class="screen town-hud" style="padding:0">
       <div class="map-top">
-        ${city ? '<button class="btn small gold" data-a="ride" aria-label="Call a rickshaw">🛺 Rickshaw</button>' : '<button class="btn small" data-a="island" aria-label="Back to the island map">🗺️ Island map</button>'}
+        ${city ? (isMayor() ? '<button class="btn small gold" data-a="ride" aria-label="Call your official car">🚘 My car</button>' : '<button class="btn small gold" data-a="ride" aria-label="Call a rickshaw">🛺 Rickshaw</button>') : '<button class="btn small" data-a="island" aria-label="Back to the island map">🗺️ Island map</button>'}
         <span class="pill town-clock"></span><span class="pill town-coins">🪙 ${s.coins}</span>
         ${city ? `<span class="pill town-visa">📍 ${esc(this.M.name)} ${this.M.flag || ''}</span>` : ''}
         <span class="grow"></span>
+        ${city ? '<button class="btn small" data-a="guards" aria-label="Security team">🛡️</button>' : ''}
         <button class="btn small" data-a="photo" aria-label="Take a photo">📷</button>
         <button class="btn small" data-a="guide" aria-label="Open the guide map">🧭 Map</button>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
@@ -171,6 +173,8 @@ export class WorldScene extends Scene {
       else if (a === 'phone') { Audio.sfx('boop'); openPhone(this.game, { isle: 1 }); }
       else if (a === 'ride') this.openRide();
       else if (a === 'use') { if (this.me.ride) this.host.send({ type: 'rideSkip', player: 'me' }); else this.use(); }
+      else if (a === 'guards') { Audio.sfx('boop'); openGuards({ backup: this.backup, onBackup: k => k === 'call' ? this.callBackup() : this.backupMenu() }); }
+      else if (a === 'gotask') this.rideToTask();
       else if (a === 'careers') { Audio.sfx('boop'); openCareers({ onStart: () => this.renderTracker() }); }
       else if (a === 'skip') { Quests.skipWelcome(); Save.data.myWorld.passport = true; toast('🛂 You got the Banana Passport!', 'gold'); }
     });
@@ -180,7 +184,7 @@ export class WorldScene extends Scene {
   renderTracker() {
     const box = this.hud?.querySelector('.town-quest'); if (!box) return;
     const c = this.M.city ? careerNow() : null;
-    if (c) { box.classList.remove('hidden'); box.innerHTML = `<span class="tq-ico">${c.m.icon}</span><span class="tq-text"><b>${esc(c.m.title)} · ${c.n + 1}/${c.m.steps.length}</b>${esc(c.step.text)}</span><button class="btn small ghost" data-a="careers">💼</button>`; if (!this.gps) this.gps = 'quest'; return; }
+    if (c) { box.classList.remove('hidden'); box.innerHTML = `<span class="tq-ico">${c.m.icon}</span><span class="tq-text"><b>${esc(c.m.title)} · ${c.n + 1}/${c.m.steps.length}</b>${esc(c.step.text)}</span>${careerTarget()?.place && !this.me.ride ? `<button class="btn small gold" data-a="gotask" aria-label="Ride to the next task">${isMayor() ? '🚘' : '🛺'} Go</button>` : ''}<button class="btn small ghost" data-a="careers">💼</button>`; if (!this.gps) this.gps = 'quest'; return; }
     const tr = Quests.tracked(this.mapId);
     box.classList.toggle('hidden', !tr || !tr.step);
     if (!tr?.step) return;
@@ -547,15 +551,16 @@ export class WorldScene extends Scene {
     const T = this.town.T, little = AgeMode.id === 'little';
     const st = lahoreSave();
     const knows = !!Save.data.mine.phrases?.ur?.kitnay;
-    const fare = r => little || st.freeRides ? 0 : Math.max(5, Math.min(15, 5 + Math.round(Math.hypot(r.x - this.me.x, r.y - this.me.y) / 500))) - (this.haggled ? 3 : 0);
+    const official = isMayor();
+    const fare = r => little || st.freeRides || official ? 0 : Math.max(5, Math.min(15, 5 + Math.round(Math.hypot(r.x - this.me.x, r.y - this.me.y) / 500))) - (this.haggled ? 3 : 0);
     const rides = this.rideList();
     const btn = r => `<button class="btn ride-go" data-r="${r.id}" data-n="${esc(r.name.toLowerCase())}">${r.icon} ${esc(r.name)}<small>${little || fare(r) <= 0 ? 'free' : `🪙 ${fare(r)}`}</small></button>`;
     const draw = () => `<div class="panel has-close ride-panel"><button class="close-x" aria-label="Close">✕</button>
-      <h2>🛺 Where to?</h2><p class="muted">The driver smiles: “Kahan jana hai?” (Where to?) Every place in ${esc(this.M.name)} is on the list.</p>
+      ${official ? `<h2>🚘 Your official car</h2><p class="muted">Your driver opens the door: “Where to, Mayor?” Your guards follow in the police escort car. 🚓</p>` : `<h2>🛺 Where to?</h2><p class="muted">The driver smiles: “Kahan jana hai?” (Where to?) Every place in ${esc(this.M.name)} is on the list.</p>`}
       <input class="ride-find" type="search" placeholder="🔎 Find a place…" aria-label="Find a place">
       <h3 class="ride-h">⭐ Popular stops</h3><div class="ride-list">${rides.filter(r => r.main).map(btn).join('')}</div>
       <h3 class="ride-h">🗺️ Every place, A to Z</h3><div class="ride-list">${rides.filter(r => !r.main).map(btn).join('')}</div>
-      ${little ? '' : `<div class="row"><button class="btn small ghost" data-a="haggle" ${this.haggled ? 'disabled' : ''}>🗣️ “Kitnay ka hai?” (How much?)</button></div>`}
+      ${little || official ? '' : `<div class="row"><button class="btn small ghost" data-a="haggle" ${this.haggled ? 'disabled' : ''}>🗣️ “Kitnay ka hai?” (How much?)</button></div>`}
       ${st.rides ? `<p class="muted">Rides so far: ${st.rides}</p>` : ''}</div>`;
     const node = el(`<div class="screen overlay">${draw()}</div>`);
     node.addEventListener('input', e => {
@@ -577,19 +582,44 @@ export class WorldScene extends Scene {
       if (cost > 0 && !Economy.spend(cost)) { Audio.sfx('oops'); toast(`🪙 You need ${cost} coins for the ride. Play a game to earn some!`); return; }
       UI.close(node);
       this.haggled = false;
-      st.rides = (st.rides || 0) + 1; Save.write(); this.refreshCoins();
-      this.host.send({ type: 'ride', player: 'me', id: r.id, x: r.x, y: r.y, ox: r.ox, oy: r.oy });
-      this.rideColor = ['#3FAE5A', '#FFD84D'][st.rides % 2];
-      toast(`🛺 Chalo! Off to ${r.name}${cost > 0 ? ` (🪙 ${cost})` : ''}`);
-      Voice.say('Chalo chalo!', { pitch: 0.85, speed: 1.1, flavour: 'deep' });
+      this.startRide(r, cost, official);
     });
     UI.overlay(node);
+  }
+  startRide(r, cost, official = isMayor()) {
+    const st = lahoreSave();
+    st.rides = (st.rides || 0) + 1; Save.write(); this.refreshCoins();
+    this.host.send({ type: 'ride', player: 'me', id: r.id, x: r.x, y: r.y, ox: r.ox, oy: r.oy });
+    this.rideColor = ['#3FAE5A', '#FFD84D'][st.rides % 2];
+    this.rideKind = official ? 'official' : 'rickshaw';
+    if (official) { toast(`🚘 Off to ${r.name}, Mayor! 🚓 The escort follows.`); Voice.say('Right away, Mayor!', { pitch: 0.8, speed: 1, flavour: 'deep' }); Audio.tone(880, 0.2, { type: 'square', vol: 0.04 }); Audio.tone(660, 0.2, { type: 'square', vol: 0.04, delay: 0.22 }); }
+    else { toast(`🛺 Chalo! Off to ${r.name}${cost > 0 ? ` (🪙 ${cost})` : ''}`); Voice.say('Chalo chalo!', { pitch: 0.85, speed: 1.1, flavour: 'deep' }); }
+  }
+  // 🚘 one tap from the mission tracker: the car (or a rickshaw) takes you to your next task
+  rideToTask() {
+    if (this.me.ride || this.blocked) return;
+    const tg = careerTarget(); const id = tg?.place; if (!id) return;
+    const p = this.town.placeById[id]; if (!p?.door) return;
+    if (Math.hypot(p.door.x - this.me.x, p.door.y - this.me.y) < 260) { toast('📍 You’re already here!'); return; }
+    const r = this.rideList().find(o => o.id === id) || { id, name: p.name, icon: p.icon || '📍', x: p.door.x, y: p.door.y + 50, ox: p.door.x, oy: p.door.y + 34 };
+    const official = isMayor(), cost = official || AgeMode.id === 'little' || lahoreSave().freeRides ? 0 : 10;
+    if (cost > 0 && !Economy.spend(cost)) { Audio.sfx('oops'); toast(`🪙 You need ${cost} coins for a rickshaw. Or follow the dotted line on foot!`); return; }
+    Audio.sfx('boop'); this.startRide(r, cost, official); this.renderTracker();
   }
   onRideEnd(ev) {
     Audio.sfx('pop'); Platform.haptic('light');
     const r = this.rideList().find(o => o.id === ev.id);
-    toast(`🛺 “Chalo! We’re here!” ${r ? `${r.icon} ${r.name}` : ''}`, 'good');
-    Voice.say('Chalo! Pohanch gaye!', { pitch: 0.85, speed: 1.05, flavour: 'deep' });
+    if (this.rideKind === 'official') {
+      toast(`🚘 “We’re here, Mayor!” ${r ? `${r.icon} ${r.name}` : ''} The guards step out and salute ✋`, 'good');
+      Voice.say('We are here, Mayor!', { pitch: 0.8, speed: 1, flavour: 'deep' });
+      // the guards climb out of the escort car behind you
+      const e = this.escortAt; if (e) for (const g of Object.values(this.guardPos || {})) { g.x = e.x + (Math.random() - 0.5) * 40; g.y = e.y + 10; }
+      this.salute = 2.5;
+    } else {
+      toast(`🛺 “Chalo! We’re here!” ${r ? `${r.icon} ${r.name}` : ''}`, 'good');
+      Voice.say('Chalo! Pohanch gaye!', { pitch: 0.85, speed: 1.05, flavour: 'deep' });
+    }
+    this.rideKind = null; this.renderTracker();
     Quests.event({ type: 'ride', id: ev.id });
     this.saveState();
   }
@@ -628,6 +658,7 @@ export class WorldScene extends Scene {
     this.updateHud(dt);
     this.updateSound(dt);
     this.updateLife(dt);
+    this.updateGuards(dt);
   }
 
   // where a speaker's head is on screen (CSS px), for speech bubbles
@@ -645,6 +676,8 @@ export class WorldScene extends Scene {
   tapAt(tp) {
     const { w, h } = this.game.view;
     const x = this.cam.x - w / 2 + tp.x, y = this.cam.y - h / 2 + tp.y;
+    // tapped one of your team? ask them what to do
+    for (const [id, g] of Object.entries(this.guardPos || {})) if (Math.hypot(g.x - x, g.y - 34 - y) < 32) { Audio.sfx('boop'); this.teamTap(id); return; }
     // tapped a person or a door? walk there and use it
     let best = null, bd = 70;
     for (const n of this.world.npcs) if (!n.inside) { const dd = Math.hypot(n.x - x, n.y - 30 - y); if (dd < bd) { bd = dd; best = { id: n.id, x: n.x, y: n.y + 20 }; } }
@@ -706,6 +739,102 @@ export class WorldScene extends Scene {
   }
 
   // ✨ little life: steam, smoke, dust, and pigeons that flutter up when you come close
+  // 💬 now and then a guard or the secretary says something useful (a bubble over their head)
+  // 🛡️ the team really walks: each one heads for their own spot around you and walks there at
+  // walking pace. The secretary stays at your elbow; the guards keep a calm ring a few steps away
+  // (ahead and behind, left and right), so they protect you without crowding you.
+  teamIds() { return [...(this.M.city ? walking() : []), ...(this.M.city && hasSecretary() && !guardSave().secAway ? ['saima'] : [])]; }
+  moveTeam(dt) {
+    const me = this.me, ids = this.me.ride ? [] : this.teamIds(), old = this.guardPos || {}, next = {};
+    if (me.moving) this.teamFace = me.facing || 1;
+    const f = this.teamFace || 1, guards = ids.filter(id => id !== 'saima');
+    // slots: [ahead/behind along your walking direction, sideways]
+    const SLOTS = [[110, -70], [110, 70], [-120, -70], [-120, 70]];
+    ids.forEach(id => {
+      const sec = id === 'saima', k = guards.indexOf(id), sl = sec ? [-30, 46] : SLOTS[k % 4];
+      const tx = me.x + sl[0] * f, ty = me.y + sl[1] * 0.55 + (sec ? 6 : 0);
+      const g = old[id] || { x: me.x - 140 * f + (k * 30), y: me.y + 30, moving: false, facing: f };
+      const dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy);
+      const sp = (d > 260 ? 420 : 175) * dt;            // jog to catch up if far behind, else walk
+      if (d > 10) { const st = Math.min(d, sp); g.x += dx / d * st; g.y += dy / d * st; g.moving = true; if (Math.abs(dx) > 3) g.facing = dx > 0 ? 1 : -1; }
+      else { g.moving = false; g.facing = me.x >= g.x ? 1 : -1; }
+      if (d > 900) { g.x = tx; g.y = ty; }             // after a ride or a door: just be there
+      next[id] = g;
+    });
+    this.guardPos = next;
+  }
+  // tapped one of the team: let them go, call them back, or ask the secretary
+  teamTap(id) {
+    const def = id === 'saima' ? SECRETARY : TEAM[id];
+    const sec = id === 'saima';
+    const node = el(`<div class="screen overlay"><div class="panel has-close center guard-pick"><button class="close-x" aria-label="Close">✕</button>
+      <h3>${sec ? '📋' : '🛡️'} ${esc(def.name)}</h3><p class="muted">${sec ? 'Your secretary walks with you and keeps you on time.' : 'Your security guard keeps a few steps away and watches the crowd.'}</p>
+      <div class="col">${sec ? '<button class="btn" data-k="advice">💡 Any advice?</button><button class="btn ghost" data-k="away">🏛️ Take a break at the office</button>'
+        : '<button class="btn" data-k="talk">💬 Status report</button><button class="btn ghost" data-k="away">🏠 Let go: back to base</button>'}
+      <button class="btn small ghost" data-k="team">🛡️ Whole team…</button></div></div></div>`);
+    node.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      UI.close(node); const k = b.dataset.k;
+      if (k === 'advice' || k === 'talk') this.guardSay = { id, text: adviceFor(id), t: 6 };
+      if (k === 'away' && sec) { guardSave().secAway = true; Save.write(); toast('📋 Saima: “I’ll be at the office, Mayor. Call me from the 🛡️ button!”'); }
+      if (k === 'away' && !sec) { const r = sendBack(id); if (r.ok) toast(`🏠 ${def.name} goes back to base.`); else { Audio.sfx('oops'); toast(`⚠️ ${def.name}: “Too risky, boss! At least half of us must stay with you.”`); } }
+      if (k === 'team') openGuards({ backup: this.backup, onBackup: kk => kk === 'call' ? this.callBackup() : this.backupMenu() });
+    });
+    UI.overlay(node);
+  }
+  updateGuards(dt) {
+    if (this.salute > 0) this.salute -= dt;
+    this.moveTeam(dt);
+    if (this.guardSay && (this.guardSay.t -= dt) <= 0) this.guardSay = null;
+    this.guardT = (this.guardT ?? 12) - dt;
+    if (this.guardT <= 0 && !this.blocked) {
+      this.guardT = 16 + Math.random() * 14;
+      const ids = Object.keys(this.guardPos || {});
+      if (ids.length) { const id = ids[Math.floor(Math.random() * ids.length)]; this.guardSay = { id, text: adviceFor(id), t: 5 }; }
+    }
+    const B = this.backup; if (!B) return;
+    B.t += dt;
+    if (B.stage === 'arrive') { const k = Math.min(1, B.t / 1.6); B.cx = B.fx + (B.tx - B.fx) * k; B.cy = B.fy + (B.ty - B.fy) * k; if (k >= 1) { B.stage = 'out'; B.t = 0; Audio.sfx('open'); } }
+    else if (B.stage === 'out' && B.t > 0.6) { B.stage = 'ask'; this.backupMenu(); }
+    else if (B.mode === 'help' && B.t > 18) { helpReward(); toast('🤝 The officers helped 3 people across the road and found a lost cat! 💛 Lahore love +3', 'good'); this.backupLeave(); }
+    else if (B.stage === 'leave') { B.cx += 260 * dt; if (B.t > 2.5) this.backup = null; }
+  }
+  callBackup() {
+    if (this.backup) return this.backupMenu();
+    const ang = Math.random() * Math.PI * 2;
+    this.backup = { stage: 'arrive', t: 0, fx: this.me.x + Math.cos(ang) * 420, fy: this.me.y + Math.sin(ang) * 260, tx: this.me.x + 90, ty: this.me.y + 50, mode: null };
+    Object.assign(this.backup, { cx: this.backup.fx, cy: this.backup.fy });
+    Audio.tone(880, 0.25, { type: 'square', vol: 0.05 }); Audio.tone(660, 0.25, { type: 'square', vol: 0.05, delay: 0.25 }); Audio.tone(880, 0.25, { type: 'square', vol: 0.05, delay: 0.5 });
+    toast('🚓 Police backup is on the way!');
+  }
+  backupMenu() {
+    const B = this.backup; if (!B) return;
+    const mayor = (Save.data.games?.careers?.careers?.mayor?.rank || 0) >= 1;
+    B.say = mayor ? 'Salute, Mayor! 🫡 What are your orders?' : 'Officers reporting! How can we help?'; B.sayT = 4;
+    backupOrders(o => {
+      if (o === 'leave') return this.backupLeave();
+      B.mode = o; B.stage = 'on'; B.t = 0; B.sx = this.me.x; B.sy = this.me.y;
+      B.say = { secure: 'Area secured! Nobody gets past us. 🛡️', follow: 'Right behind you!', help: 'On it! We’ll help people nearby.' }[o]; B.sayT = 4;
+      if (o === 'help') B.hx = this.me.x + 260;
+    });
+  }
+  backupLeave() { const B = this.backup; if (!B) return; B.stage = 'leave'; B.mode = null; B.t = 0; B.say = 'Stay safe! 👋'; B.sayT = 2.5; }
+  drawBackup(ctx, list, t) {
+    const B = this.backup, me = this.me;
+    if (B.sayT > 0) B.sayT -= 1 / 60;
+    list.push([B.cy, () => drawPoliceCar(ctx, B.cx, B.cy, t)]);
+    if (B.stage === 'arrive' || B.stage === 'leave') return;
+    let pts;
+    if (B.mode === 'secure') pts = [[B.sx - 50, B.sy + 20], [B.sx + 50, B.sy + 20]];
+    else if (B.mode === 'follow') { const tp = this.trail[0] || me; pts = [[tp.x - 60, tp.y - 10], [tp.x + 60, tp.y - 10]]; }
+    else if (B.mode === 'help') { const k = Math.min(1, B.t / 4); pts = [[B.cx - 30 + (B.hx - B.cx) * k, B.cy + 30], [B.cx + 30 + (B.hx - B.cx) * k, B.cy + 50]]; }
+    else pts = [[B.cx - 30, B.cy + 30], [B.cx + 30, B.cy + 30]];
+    pts.forEach(([x, y], i) => list.push([y, () => {
+      drawCharacter(ctx, OFFICER(i ? '#8D5524' : '#F1C27D'), { x, y, scale: 0.72, t: t + i, anim: B.mode === 'help' || B.mode === 'follow' ? 'walk' : 'idle', facing: me.x >= x ? 1 : -1, cos: { hat: null, neck: 'policeBadge' } });
+      if (i === 0 && B.say && B.sayT > 0) worldBubble(ctx, x, y - 70, B.say);
+    }]));
+  }
+
   updateLife(dt) {
     const fx = this.fx, t = this.t, P = this.town.placeById;
     if (this.M.art === 'lahore') {
@@ -824,11 +953,14 @@ export class WorldScene extends Scene {
     if (this.me.ride) list.push([me.y, () => this.drawRiding(ctx, me, t)]);
     else {
       if (s.pets.active) { const tp = this.trail[0]; const pf = me.x >= tp.x ? 1 : -1; list.push([tp.y - 1, () => drawPet(ctx, s.pets.active, tp.x - 6 * pf, tp.y, t, { facing: pf, scale: 0.62, anim: this.me.moving ? 'walk' : 'idle' })]); }
-      this.guards.forEach((g, i) => { const k = Math.max(0, this.trail.length - 1 - (10 + (i >> 1) * 14)), tp = this.trail[k] || me, side = i % 2 ? 1 : -1; const gx = tp.x + side * (36 + (i >> 1) * 34), gy = tp.y + 6 - (i >> 1) * 14; list.push([gy, () => drawGuard(ctx, g, gx, gy, t, this.me.moving)]); });
+      // 🛡️ the team: guards in pairs behind you, the secretary at your side, police backup behind them
+      for (const [id, g] of Object.entries(this.guardPos || {})) list.push([g.y, () => { drawGuardAt(ctx, id, g.x, g.y, t, g.moving, g.facing); if (this.salute > 0 && id !== 'saima') { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✋', g.x + 10 * g.facing, g.y - 58); } }]);
+      if (this.backup) this.drawBackup(ctx, list, t);
       list.push([me.y, () => { const D = dressed(s.hero, s.cosmetics.equipped); drawCharacter(ctx, D.hero, { x: me.x, y: me.y, scale: 0.8, t, anim: this.me.moving ? 'walk' : 'idle', facing: this.me.facing, cos: D.cos }); if (this.weather.rain > 0.45) drawUmbrella(ctx, me.x, me.y, '#FFD84D', 92); }]);
     }
     list.sort((a, b) => a[0] - b[0]);
     for (const [, f] of list) f();
+    if (this.guardSay && this.guardPos?.[this.guardSay.id]) { const g = this.guardPos[this.guardSay.id]; worldBubble(ctx, g.x, g.y - 66, this.guardSay.text); }
     this.fx.draw(ctx, false);
     if (this.M.art === 'lahore') { LahoreArt.drawSkyKites(ctx, t, vx0, vy0, w, h); this.drawStrings(ctx, t, vx0, w, night); }
     // labels on what's close
@@ -870,6 +1002,7 @@ export class WorldScene extends Scene {
   }
 
   drawRiding(ctx, me, t) {
+    if (this.rideKind === 'official') return this.drawOfficialRide(ctx, me, t);
     const r = this.me.ride, f = Math.cos(r.dir || 0) >= -0.01 ? 1 : -1;
     ctx.save(); ctx.translate(me.x, me.y); ctx.scale(f, 1);
     ctx.fillStyle = 'rgba(40,20,0,.2)'; ell(ctx, 0, 2, 38, 8); ctx.fill();
@@ -884,6 +1017,21 @@ export class WorldScene extends Scene {
     // your own truck art from Sana's workshop, on the back of the rickshaw
     const art = lahoreSave().art; if (art) drawPanel(ctx, art, -46, -44 + bob, 20, 22, t);
     ctx.restore();
+  }
+
+  // 🚘 the mayor rides in the back of the black car; the 🚓 escort with the guards follows behind
+  drawOfficialRide(ctx, me, t) {
+    const r = this.me.ride, f = Math.cos(r.dir || 0) >= -0.01 ? 1 : -1, bob = r.wait > 0 ? 0 : Math.sin(t * 20) * 0.6;
+    const k = Math.max(0, this.trail.length - 34), tp = this.trail[k] || me;
+    const ex = tp.x - (Math.hypot(tp.x - me.x, tp.y - me.y) < 90 ? 120 * f : 0), ey = tp.y;
+    this.escortAt = { x: ex, y: ey };
+    const escort = () => { const ef = me.x >= ex ? 1 : -1; ctx.save(); ctx.scale(1, 1); drawPoliceCar(ctx, ex, ey, t); ctx.restore(); const n = Object.keys(this.guardPos || {}).filter(id => id !== 'saima').length || walking().length; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; for (let i = 0; i < Math.min(2, n); i++) ctx.fillText('🕶️', ex - 12 * ef + i * 18 * ef, ey - 38); };
+    if (ey < me.y) escort();
+    ctx.save(); ctx.translate(me.x, me.y); ctx.scale(f, 1); drawOfficialCar(ctx, t, bob); ctx.restore();
+    // the driver in front, you in the back
+    drawCharacter(ctx, DRIVER, { x: me.x + 14 * f, y: me.y - 18 + bob, scale: 0.42, t, anim: 'idle', facing: f, shadow: false });
+    const D = dressed(Save.data.hero, Save.data.cosmetics.equipped); drawCharacter(ctx, D.hero, { x: me.x - 16 * f, y: me.y - 18 + bob, scale: 0.44, t, anim: 'idle', facing: f, cos: D.cos, shadow: false });
+    if (ey >= me.y) escort();
   }
 
   drawNpc(ctx, n, v, t) {

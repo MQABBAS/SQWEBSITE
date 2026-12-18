@@ -1,5 +1,6 @@
 // 🛫 Fly! rules (pure, no DOM): routes, how a route is laid out, plane flying physics,
 // landing grades and stars. The plane's Hangar parts (via flightSpec) change how it flies.
+import { ALL_OPEN } from '../../core/Open.js';
 import { FREE_CITIES } from '../../world/Travel.js';
 
 export const H = 540, CEIL = 40, GROUND = 480, PLANE_R = 20;
@@ -183,6 +184,7 @@ export const totalStars = v => Object.values(v?.stars || {}).reduce((a, b) => a 
 // is a route open? { ok, why: 'stars' | 'engine', need }
 export function isOpen(id, v, plane) {
   const R = routeById(id); if (!R) return { ok: false, why: 'none' };
+  if (ALL_OPEN) return { ok: true };
   if (totalStars(v) < R.needs && !(FREE_CITIES && R.city)) return { ok: false, why: 'stars', need: R.needs };
   if (R.engine && plane?.engine !== R.engine) return { ok: false, why: 'engine' };
   return { ok: true };

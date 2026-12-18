@@ -24,13 +24,15 @@ import { AgeMode } from './AgeMode.js';
 import { openProfiles } from './Profiles.js';
 import { drawPlane } from '../games/airport/PlaneArt.js';
 import { activePlane } from '../games/airport/Plane.js';
+import { favs, openGameGrid, play, isFav, toggleFav } from './Favs.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 
 // where each game's building stands (fractions of the screen; y = the building's base)
 const SPOTS = {
-  story: [0.19, 0.5], rally: [0.37, 0.4], build: [0.63, 0.4], dash: [0.81, 0.5],
-  blockpop: [0.13, 0.78], arcade: [0.32, 0.7], doodle: [0.68, 0.7], party: [0.87, 0.78],
+  // 🏝️ Banana Island: the favourites along the back, the airport in the middle
+  rally: [0.15, 0.5], dash: [0.32, 0.42], airport1: [0.5, 0.39], arcade: [0.68, 0.42], blockpop: [0.85, 0.5],
+  story: [0.13, 0.8], build: [0.31, 0.72], doodle: [0.69, 0.72], party: [0.87, 0.8],
   // 🌴 Sunny Isle
   garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
   // ✈️ Sky Port
@@ -40,6 +42,10 @@ const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny
 const LAST = 3;
 const hubSave = () => (Save.data.games.hub ||= { bonus: 0, seen: 0, daily: {} });
 const HOME = [0.5, 0.86];
+// the games on an island (Banana Island has a door to the airport too)
+const onIsle = n => [...GAMES.filter(g => isleOf(g) === n), ...(n === 1 ? [gameById('airport')] : [])];
+const spotOf = (id, n) => SPOTS[n === 1 && id === 'airport' ? 'airport1' : id];
+const BANNERS = ['🍌 Fly to Lahore! World Tour ✈️', '🐱 Cats and Bananas Air Show!', '🏁 Hill Rally: new cars!', '🌍 Paris and London coming soon!', '🏃 Banana Dash: beat your best!'];
 
 export class HubScene extends Scene {
   async enter() {
@@ -61,9 +67,9 @@ export class HubScene extends Scene {
 
   render() {
     const s = Save.data, mode = AgeMode.mode, daily = Stars.daily(), next = Stars.next();
-    const here = GAMES.filter(g => isleOf(g) === this.isle);
+    const here = onIsle(this.isle);
     const nodes = here.map(g => {
-      const [x, y] = SPOTS[g.id] || [0.5, 0.5];
+      const [x, y] = spotOf(g.id, this.isle) || [0.5, 0.5];
       const newbie = g.id === 'story' && !s.levelsDone.length;
       return `<button class="hub-node ${g.scene ? '' : 'soon'} ${newbie ? 'start' : ''}" data-g="${g.id}" style="left:${x * 100}%;top:${y * 100}%" aria-label="${esc(g.name)}${g.scene ? '' : ' (coming soon)'}">
         <span class="label">${g.icon} ${esc(g.name)}${newbie ? ' · start here!' : ''}</span></button>`;
@@ -76,12 +82,14 @@ export class HubScene extends Scene {
       <div class="map-top">
         <button class="hero-name who" data-a="players" aria-label="Change player"></button>
         <span class="pill">🪙 ${s.coins}</span><span class="pill stars" title="Banana Stars">⭐ ${Save.data.bananaStars}</span>${World.trip() ? `<button class="pill trip-pill" data-a="phone">📍 ${esc(World.trip().name)} ${World.trip().flag || ''} · 🛂 ${timeLeft(World.trip().visa)}</button>` : ''}<span class="grow"></span>
-        <button class="btn small walk-btn" data-a="walk" aria-label="Walk around town">🚶 Walk around town</button>
+        <button class="btn small blue" data-a="games" aria-label="All games">🎮 All games</button>
         <button class="btn small phone-btn" data-a="phone" aria-label="Open your phone">📱 Phone</button>
+        <button class="btn icon small" data-a="settings" aria-label="Settings">⚙️</button>
       </div>
       ${nodes}
       ${this.isle > 1 ? `<button class="isle-go left" data-a="isle" data-n="${this.isle - 1}" aria-label="Go to ${ISLES[this.isle - 1].name}">◀ ${ISLES[this.isle - 1].icon} ${ISLES[this.isle - 1].name} 🌉</button>` : ''}
       ${this.isle < LAST ? `<button class="isle-go right" data-a="isle" data-n="${this.isle + 1}" aria-label="Go to ${ISLES[this.isle + 1].name}">🌉 ${ISLES[this.isle + 1].icon} ${ISLES[this.isle + 1].name} ▶</button>` : ''}
+      <button class="walk-big" data-a="walk" aria-label="Walk around town"><span class="wb-ico">🚶</span><span class="wb-txt"><b>Walk around town</b><small>Explore on foot, meet people!</small></span></button>
       <div class="hub-bottom"><div class="hub-daily">${dailyHtml}</div>${next ? `<div class="hub-next">Next on your island: <b>${esc(next.name)}</b> at ⭐ ${next.at}</div>` : ''}</div>
     </div>`);
     node.querySelector('.who').textContent = `${heroIcon(s.hero)} ${s.hero.name} · ${mode.icon} ${mode.name} ▾`;
@@ -90,13 +98,15 @@ export class HubScene extends Scene {
   }
 
   onClick(e) {
-    const b = e.target.closest('[data-a],[data-g]');
+    const b = e.target.closest('[data-a],[data-g],[data-q]');
     if (!b) return;
     Audio.sfx('boop');
     const a = b.dataset.a;
     if (a === 'players') openProfiles({ onSwitch: () => this.game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => this.game.go('select') });
     if (a === 'phone') openPhone(this.game, { isle: this.isle });
     if (a === 'walk') { Audio.sfx('chime'); this.game.go('town'); }
+    if (a === 'games') openGameGrid(this.game, { from: 'hub' });
+    if (b.dataset.q) { play(this.game, gameById(b.dataset.q), 'hub'); return; }
     if (a === 'shop') openShop(() => this.game.go('hub'));
     if (a === 'wardrobe') openWardrobe();
     if (a === 'pets') openPetDen();
@@ -125,7 +135,7 @@ export class HubScene extends Scene {
 
   walkTo(g) {
     if (!g) return;
-    const [x, y] = SPOTS[g.id];
+    const [x, y] = spotOf(g.id, this.isle);
     this.target = { x, y: y + 0.05, g };
     this.facing = x >= this.hx ? 1 : -1;
     if (FAST) this.arrive();
@@ -144,12 +154,14 @@ export class HubScene extends Scene {
       <p>${esc(g.blurb)}</p>
       ${g.place ? `<p class="gc-place">📍 ${esc(g.place)}</p>` : ''}
       <p class="muted">${players}${g.freeText ? ' · ' + esc(g.freeText) : ''}</p>
-      ${g.scene ? '<button class="btn big green" data-play>▶ Play</button>' : '<p class="tag">🚧 Coming soon! The builders are working on it.</p>'}
+      <div class="row">${g.scene ? '<button class="btn big green" data-play>▶ Play</button>' : '<p class="tag">🚧 Coming soon! The builders are working on it.</p>'}
+      <button class="btn small ghost" data-fav>${isFav(g.id) ? '⭐ Favourite' : '☆ Add to favourites'}</button></div>
     </div></div>`);
     node.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.classList.contains('close-x')) { Audio.sfx('boop'); UI.close(node); return; }
+      if (b.classList.contains('close-x')) { Audio.sfx('boop'); UI.close(node); if (this.favDirty) { this.favDirty = false; this.render(); } return; }
+      if (b.hasAttribute('data-fav')) { const on = toggleFav(g.id); Audio.sfx(on ? 'pop' : 'boop'); b.textContent = on ? '⭐ Favourite' : '☆ Add to favourites'; this.favDirty = true; return; }
       if (b.hasAttribute('data-play')) {
         Audio.sfx('chime'); Platform.haptic('medium');
         World.played(g.id);
@@ -193,6 +205,8 @@ export class HubScene extends Scene {
       const x = ((i * 137 + t * 18) % (w + 80)) - 40, y = h * 0.3 + (i % 5) * h * 0.15;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 12, y - 6, x + 24, y); ctx.stroke();
     }
+    // ⛵ boats sailing past
+    for (let i = 0; i < 3; i++) { const dir = i % 2 ? -1 : 1, bx = dir > 0 ? ((t * (14 + i * 5) + i * 400) % (w + 200)) - 100 : w + 100 - ((t * (12 + i * 4) + i * 300) % (w + 200)), by = h * [0.255, 0.97, 0.265][i]; boat(ctx, bx, by + Math.sin(t * 2 + i) * 2, dir, ['#FF6B6B', '#FFD84D', '#6BB8FF'][i], t); }
     // the island (Sunny Isle is sandier, with flowers)
     const sunny = this.isle === 2, sky = this.isle === 3;
     // bridges to the islands either side
@@ -205,7 +219,7 @@ export class HubScene extends Scene {
     if (sunny) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + (i % 7) * 0.035; ctx.fillStyle = ['#FF8FB1', '#FFE06B', '#fff', '#B79CFF'][i % 4]; ell(ctx, w * (0.5 + Math.cos(a) * r * 1.9), h * (0.6 + Math.sin(a) * r * 1.05), 4, 4); ctx.fill(); }
     // paths from home to each building
     ctx.strokeStyle = '#EED7A0'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    for (const [x, y] of GAMES.filter(gm => isleOf(gm) === this.isle).map(gm => SPOTS[gm.id]).filter(Boolean)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
+    for (const [x, y] of onIsle(this.isle).map(gm => spotOf(gm.id, this.isle)).filter(Boolean)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
     ctx.lineCap = 'butt';
     // decorations (unlocked with stars)
     if ((D.has('palms') || sunny) && !sky) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
@@ -215,7 +229,7 @@ export class HubScene extends Scene {
     if (this.isle === 1 && D.has('statue')) { ctx.save(); ctx.translate(w * 0.5, h * 0.47); banana(ctx, 0, -18, 2.2, -0.4); ctx.restore(); }
     if (D.has('balloon')) balloon(ctx, w * 0.2, h * 0.16 + Math.sin(t) * 6);
     // buildings, back to front
-    const list = GAMES.filter(gm => isleOf(gm) === this.isle).map(gm => ({ gm, xy: SPOTS[gm.id] })).filter(o => o.xy).sort((a, b) => a.xy[1] - b.xy[1]);
+    const list = onIsle(this.isle).map(gm => ({ gm, xy: spotOf(gm.id, this.isle) })).filter(o => o.xy).sort((a, b) => a.xy[1] - b.xy[1]);
     for (const { gm, xy } of list) building(ctx, gm, w * xy[0], h * xy[1], t);
     // hero + pet
     const s = Save.data, walking = !!this.target;
@@ -223,6 +237,8 @@ export class HubScene extends Scene {
       if (s.pets.active) drawPet(ctx, s.pets.active, w * this.hx - 44 * this.facing, h * this.hy, t, { facing: this.facing, scale: 0.7, anim: walking ? 'walk' : 'idle' });
       drawCharacter(ctx, s.hero, { x: w * this.hx, y: h * this.hy, scale: 0.9, t, anim: walking ? 'walk' : 'idle', facing: this.facing, cos: s.cosmetics.equipped });
     }
+    // ✈️ planes towing banners across the sky
+    for (let i = 0; i < 2; i++) { const per = 26 + i * 9, k = ((t + i * 13) % per) / per, dir = i ? -1 : 1; bannerPlane(ctx, dir > 0 ? -260 + k * (w + 520) : w + 260 - k * (w + 520), h * (0.08 + i * 0.07), dir, BANNERS[(Math.floor((t + i * 13) / per) * 2 + i) % BANNERS.length], t); }
     if (D.has('fireworks') && Math.sin(t * 0.7) > 0.3) {
       for (let k = 0; k < 2; k++) {
         const fx = w * (0.3 + 0.4 * k), fy = h * 0.14, r = ((t * 60 + k * 30) % 60);
@@ -233,6 +249,30 @@ export class HubScene extends Scene {
 }
 
 // ---------- island art ----------
+function boat(ctx, x, y, dir, col, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ell(ctx, -30, 6, 16, 3); ctx.fill();
+  ctx.fillStyle = '#A0703C'; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.lineTo(18, 12); ctx.lineTo(-20, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -40); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(2, -38); ctx.quadraticCurveTo(24 + Math.sin(t * 2) * 2, -20, 2, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-2, -34); ctx.lineTo(-18, -6); ctx.lineTo(-2, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐱', 12, -1);
+  ctx.restore();
+}
+function bannerPlane(ctx, x, y, dir, msg, t) {
+  ctx.save(); ctx.font = '800 13px Fredoka, Nunito, sans-serif';
+  const bw = ctx.measureText(msg).width + 24, bx = x - dir * (58 + bw / 2);
+  ctx.strokeStyle = 'rgba(74,59,42,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - dir * 34, y + 2); ctx.lineTo(bx + dir * bw / 2, y + 2); ctx.stroke();
+  ctx.fillStyle = '#FFF6E5'; ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  ctx.beginPath(); for (let i = 0; i <= 8; i++) { const xx = bx - bw / 2 + bw * i / 8; ctx.lineTo(xx, y - 9 + Math.sin(t * 6 + i) * 2); } for (let i = 8; i >= 0; i--) { const xx = bx - bw / 2 + bw * i / 8; ctx.lineTo(xx, y + 11 + Math.sin(t * 6 + i) * 2); } ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#4A3B2A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(msg, bx, y + 1 + Math.sin(t * 6 + 4) * 2);
+  ctx.translate(x, y); ctx.scale(dir * 0.42, 0.42); ctx.lineWidth = 5;
+  ctx.fillStyle = '#fff'; rr(ctx, -50, -12, 100, 22, 11); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-24, 26); ctx.lineTo(-12, 26); ctx.lineTo(14, 0); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-40, -10); ctx.lineTo(-52, -34); ctx.lineTo(-42, -34); ctx.lineTo(-28, -10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#8FD3FF'; ell(ctx, 32, -4, 8, 5); ctx.fill();
+  ctx.restore();
+}
 export function palm(ctx, x, y, t) {
   ctx.strokeStyle = '#8A5A2B'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 8, y - 30, x + 2, y - 56); ctx.stroke();
   ctx.fillStyle = '#3FAE5A';

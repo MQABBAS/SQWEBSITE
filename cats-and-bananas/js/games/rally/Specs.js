@@ -31,7 +31,7 @@ export function terrainFor(world, extra = {}) {
   return new Terrain({ seed: world.seed, hills: world.hills, rise: world.rise, ramp: world.ramp, rampMax: world.rampMax, features: world.features, ...extra });
 }
 
-export const GRIP = { ground: 1, bridge: 1.05, ice: 0.4, lava: 1 };
+export const GRIP = { ground: 1, bridge: 1.05, ice: 0.6, lava: 1 };
 export function envFor(world, terrain, onHead) {
   return {
     terrain, g: world.g,

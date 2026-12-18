@@ -6,38 +6,38 @@ import { drawCharacter, DEFAULT_CAT, DEFAULT_CHICKEN } from '../entities/Charact
 import { UI, el, confirmPanel } from '../ui/UIManager.js';
 import { openSettings } from '../ui/Settings.js';
 import { toast } from '../ui/Toast.js';
+import { favs, openGameGrid, play } from '../hub/Favs.js';
+import { gameById } from '../hub/GameRegistry.js';
+import { openProfiles } from '../hub/Profiles.js';
 
 export class TitleScene extends Scene {
   async enter() {
     UI.hud(false);
     const has = !!Save.data.hero?.type;
-    const node = el(`<div class="screen"><div class="title-wrap">
+    const node = el(`<div class="screen title-screen"><div class="title-corner">
+        <button class="btn icon" data-a="settings" aria-label="Settings">⚙️</button></div>
+      <div class="title-wrap">
       <h1 class="logo"><span class="w1">Cats</span><span class="amp">and</span><span class="w2">Bananas</span></h1>
-      <p class="tagline">A cosy escape adventure 🍌</p>
-      <div class="row">
-        ${has ? '<button class="btn big green pulse" data-a="continue">▶ Continue</button><button class="btn ghost" data-a="new">New game</button>'
-              : '<button class="btn big green pulse" data-a="play">▶ Tap to Play</button>'}
-        <button class="btn icon" data-a="settings" aria-label="Settings">⚙️</button>
+      <p class="tagline">Race, build, fly and explore the world with your cat crew 🐱🍌</p>
+      <div class="row title-main">
+        ${has ? '<button class="btn big green pulse" data-a="continue">▶ Play</button>' : '<button class="btn big green pulse" data-a="play">▶ Tap to Play</button>'}
+        <button class="btn big blue" data-a="games">🎮 All games</button>
       </div>
-      <div class="games-row"><span class="games-chip">🎮 More games</span>
-        <button class="btn blue" data-a="rally">🏁 Hill Rally</button>
-        <button class="btn green" data-a="build">🧱 My Build World</button>
-      </div></div></div>`);
+      </div></div>`);
+    const needHero = then => { if (Save.data.hero?.type) return false; Save.data.afterHero = then; Save.write(); toast('First, make your hero! 🐱🐔', 'gold'); this.game.go('select'); return true; };
     node.addEventListener('click', e => {
-      const a = e.target.closest('[data-a]')?.dataset.a;
-      if (!a) return;
+      const b = e.target.closest('[data-a],[data-g]'); if (!b) return;
+      const a = b.dataset.a;
       Audio.unlock(); Audio.sfx('boop'); Audio.music('title');
       if (a === 'play') this.game.go('select');
       if (a === 'continue') this.game.go('hub');
       if (a === 'new') confirmPanel('Start a brand new game? Your old progress will be erased.', () => { Save.reset(); this.game.go('select'); });
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
-      if (a === 'rally' || a === 'build') {
-        if (Save.data.hero?.type) { this.game.go(a, { from: 'title' }); return; }
-        // no hero yet: make one first, then go straight to the game they picked
-        Save.data.afterHero = a; Save.write();
-        toast('First, make your hero! 🐱🐔', 'gold');
-        this.game.go('select');
-      }
+      if (a === 'players') openProfiles({ onSwitch: () => this.game.go('title'), onNewPlayer: () => this.game.go('select') });
+      if (a === 'games') openGameGrid(this.game, { from: 'title' });
+      if (a === 'walk') { if (!needHero('town')) this.game.go('town'); }
+      if (a === 'lahore') { if (!needHero('town')) this.game.go('town', { map: 'lahore' }); }
+      if (b.dataset.g) { const g = gameById(b.dataset.g); if (!needHero(g.scene)) play(this.game, g, 'title'); }
     });
     UI.show(node);
     this.bananas = Array.from({ length: 14 }, () => this.newBanana(true));
