@@ -16,6 +16,8 @@ import { UI, el, esc } from './UIManager.js';
 import { toast } from './Toast.js';
 
 const sorry = () => { Audio.sfx('oops'); toast('📺 No video is ready right now. Try again in a minute!'); };
+// the player closed the video before the end (that's always allowed): no reward, no fuss
+const early = () => toast('📺 The video was closed early, so no reward this time. That\'s OK!');
 
 // ---------- 🪙 the "📺 +200" chip ----------
 export const adChip = () => (Ads.offer('coins') ? `<button class="pill ad-chip" data-adcoins title="Watch a short video for free coins">📺 +${ADS.rewardCoins}</button>` : '');
@@ -29,6 +31,7 @@ export async function watchForCoins(btn) {
   if (btn) btn.disabled = true;
   const ok = await Ads.watch('coins', n => { Economy.add(n); Audio.sfx('coin'); toast(`📺 Thanks for watching! +🪙 ${n}`, 'gold'); });
   if (btn) btn.disabled = false;
+  if (!ok) early();
   refreshChips();
   return ok;
 }
@@ -75,8 +78,10 @@ export function needCoins(short, what = 'that') {
 // node = the results overlay (its buttons use data-a). opts:
 //   coins  : coins earned this run (offers "📺 Double your coins")
 //   revive : { label, go } offers one "📺 Keep going" (go() continues the run)
-export function resultsOffers(node, { coins = 0, revive = null } = {}) {
-  node.addEventListener('click', e => { if (e.target.closest('[data-a]')) Ads.atBreak(); });   // leaving the card: game over break
+//   sel    : what the card's own buttons look like (default [data-a])
+//   breakAd: false = no full-screen ad when leaving (e.g. in the middle of a mission)
+export function resultsOffers(node, { coins = 0, revive = null, sel = '[data-a]', breakAd = true } = {}) {
+  if (breakAd) node.addEventListener('click', e => { if (e.target.closest(sel)) Ads.atBreak(); });   // leaving the card: game over break
   const panel = node.querySelector('.panel'); if (!panel) return;
   const dbl = Math.min(ADS.doubleMax, Math.max(0, Math.round(coins)));
   const bits = [];
@@ -93,10 +98,10 @@ export function resultsOffers(node, { coins = 0, revive = null } = {}) {
     b.disabled = true;
     if (b.dataset.ad === 'double') {
       const ok = await Ads.watch('coins', () => { Economy.add(dbl); Audio.sfx('coin'); toast(`📺 Doubled! +🪙 ${dbl}`, 'gold'); });
-      if (ok) b.remove(); else b.disabled = false;
+      if (ok) b.remove(); else { b.disabled = false; early(); }
     } else {
       const ok = await Ads.watch('coins', () => {});
-      if (ok) { UI.close(node); Audio.sfx('powerup'); revive.go(); } else b.disabled = false;
+      if (ok) { UI.close(node); Audio.sfx('powerup'); revive.go(); } else { b.disabled = false; early(); }
     }
     if (!box.querySelector('[data-ad]')) box.remove();
   });
@@ -121,5 +126,6 @@ async function watchForJar(b) {
   b.disabled = true;
   const ok = await Ads.watch('ticket', () => { Save.data.ticketJar = jar() + JAR_AD; Save.write(); Audio.sfx('coin'); toast(`🎟️ +🪙 ${JAR_AD} in your Ticket Jar! (🪙 ${fmt(jar())})`, 'gold'); });
   b.disabled = false;
+  if (!ok) early();
   if (ok) { for (const x of document.querySelectorAll('[data-jarbox]')) x.innerHTML = jarCard(); Events.emit('jar:changed', jar()); }
 }

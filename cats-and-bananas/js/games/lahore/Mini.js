@@ -14,6 +14,7 @@ import { Quests } from '../../world/QuestLayer.js';
 import { lahoreSave } from '../../world/FoodUI.js';
 import { careerEvent } from '../../world/CareerUI.js';
 import { OUTLINE as OUT, rr } from '../../core/Renderer.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 export class MiniScene extends Scene {
   // override: title, icon, song, hint
@@ -95,6 +96,7 @@ export class MiniScene extends Scene {
       if (r === 'again') this.game.go(this.sceneName, { ...this.data });
       else this.back();
     });
+    resultsOffers(node, { coins, sel: '[data-r]', breakAd: !this.data?.mission });   // no full-screen ad in the middle of a career mission
     UI.overlay(node);
   }
 }

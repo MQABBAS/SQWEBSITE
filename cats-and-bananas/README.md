@@ -425,6 +425,7 @@ Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu
 - **📺 +200** next to your coins (island, town, home, shop, garage, story map, phone), and "Need more coins?" when something costs more than you have;
 - **📺 Double your coins** (up to +300) on results cards, and **📺 Keep going** once a run (Hill Rally: refill your juice; Banana Dash: one more life);
 - **🎟️ Ticket Jar** at the Sky Port check-in and in 📱 Phone ▸ Map: each video adds 🪙 500 to a jar that only pays for world-city tickets, so 10 videos fill a Lahore ticket.
+- **Closing ads:** every full-screen ad has Google's own ✕ close button (it appears after a few seconds). The game pauses and goes quiet while an ad is open and carries on when it's closed. Closing a reward video early is always allowed: you just don't get that reward. No full-screen ad in the middle of a Lahore career mission.
 - Limits: 6 coin videos and 10 jar videos a day. A full-screen ad may show when you leave a game-over card or come back to the island, but not in the first 3 minutes and not more than once every 4 minutes. Settings live in `js/core/AdsConfig.js`; coin locks in `js/core/Open.js` (`SHOP_LOCKS`).
 
 ## 🏠 Home designer, 📖 Banana Book, 🍼 growing pets and 🗓️ garden seasons

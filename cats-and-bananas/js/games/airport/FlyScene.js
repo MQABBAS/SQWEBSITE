@@ -14,6 +14,7 @@ import * as P from './Plane.js';
 import { drawPlane } from './PlaneArt.js';
 import { airportSave } from './AirportScene.js';
 import { World } from '../../hub/World.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 // the arrivals hall of each walkable city
 const CITY_ROOMS = { lahore: 'lhe' };
 
@@ -232,6 +233,7 @@ export class FlyScene {
       if (a === 'sky') this.game.go('airport', { from: 'hub', atGate: true });
       if (a === 'walk') this.game.go('interior', { room: CITY_ROOMS[R.id] });
     });
+    resultsOffers(node, { coins });
     requestAnimationFrame(() => {
       const cv = node.querySelector('.fl-postcard'); if (!cv?.clientWidth) return;
       const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = h * d;

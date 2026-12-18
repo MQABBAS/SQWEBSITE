@@ -25,8 +25,29 @@ const capOf = kind => (kind === 'ticket' ? ADS.ticketPerDay : ADS.rewardPerDay);
 const usedOf = kind => (kind === 'ticket' ? state().t : state().n);
 function pauseSound() { try { Audio.raw()?.ctx.suspend(); } catch { /* */ } }
 function resumeSound() { try { Audio.raw()?.ctx.resume(); } catch { /* */ } }
+// while an ad covers the screen the game stands still and is silent
+let game = null;
+function hold(on) { if (on) pauseSound(); else resumeSound(); if (game) game.paused = on; }
+// the plugin's show…() answers as soon as the ad opens: wait for the player to close it
+// (or for it to fail), with a safety timeout so the game can never stay frozen
+function closed(events, ms = 120000) {
+  return new Promise(res => {
+    const hs = []; let done = false;
+    const fin = () => { if (done) return; done = true; clearTimeout(t); hs.forEach(h => { try { h?.remove?.(); } catch { /* */ } }); res(); };
+    const t = setTimeout(fin, ms);
+    for (const e of events) {
+      try { Promise.resolve(ad().addListener(e, fin)).then(h => { if (done) { try { h?.remove?.(); } catch { /* */ } } else hs.push(h); }).catch(() => {}); } catch { /* */ }
+    }
+  });
+}
 
 async function loadInter() { try { await ad().prepareInterstitial(opts(ADS.interstitial)); interReady = true; } catch { interReady = false; } }
+async function showInter() {
+  busy = true; interReady = false; hold(true);
+  const shut = closed(['interstitialAdDismissed', 'interstitialAdFailedToShow']);
+  try { await ad().showInterstitial(); await shut; lastShown = Date.now(); } catch { /* not shown */ }
+  hold(false); busy = false; loadInter();
+}
 async function loadReward() { try { await ad().prepareRewardVideoAd(opts(ADS.rewarded)); rewardReady = true; } catch { rewardReady = false; } }
 
 export const Ads = {
@@ -40,12 +61,14 @@ export const Ads = {
   can(kind = 'coins') { return this.available && !little() && rewardReady && this.left(kind) > 0; },
   left(kind = 'coins') { return Save.data ? Math.max(0, capOf(kind) - usedOf(kind)) : 0; },
 
-  async init() {
+  async init(g) {
+    game = g || game;
     const A = ad(); if (!A) return;
     try {
       // players may be children: unless this profile is 🔥 Pro (12+), tell Google so it serves only
       // child-safe, non-tracking ads (COPPA in the US, the Children's Code in the UK / EU)
-      const kid = Save.data?.ageMode !== 'pro';
+      // the whole app is made for children, so every profile is tagged as child-directed
+      const kid = true;
       await A.initialize({ initializeForTesting: !ADS.live, maxAdContentRating: 'General', tagForChildDirectedTreatment: kid, tagForUnderAgeOfConsent: kid });
       // EU / UK: Google's consent form, shown only where the law needs it
       try {
@@ -54,6 +77,8 @@ export const Ads = {
       } catch { /* no consent form: ads still load as limited ads */ }
       ready = true;
       loadInter(); loadReward();
+      // if loading failed (no internet, no ad to show), quietly try again now and then
+      setInterval(() => { if (!interReady && !busy) loadInter(); if (!rewardReady && !busy) loadReward(); }, 90000);
     } catch { ready = false; }
   },
 
@@ -63,9 +88,7 @@ export const Ads = {
     if (!CALM.has(to) || !from || NOT_GAMES.has(from)) return;
     const now = Date.now();
     if (now - started < ADS.warmupMin * 60000 || now - lastShown < ADS.gapMin * 60000) return;
-    busy = true; interReady = false; pauseSound();
-    try { await ad().showInterstitial(); lastShown = Date.now(); } catch { /* */ }
-    resumeSound(); busy = false; loadInter();
+    await showInter();
   },
 
   // 🏁 a game just ended (game over / results card): a full-screen ad may show, with the same
@@ -74,9 +97,7 @@ export const Ads = {
     if (!this.available || busy || little() || !interReady) return false;
     const now = Date.now();
     if (now - started < ADS.warmupMin * 60000 || now - lastShown < ADS.gapMin * 60000) return false;
-    busy = true; interReady = false; pauseSound();
-    try { await ad().showInterstitial(); lastShown = Date.now(); } catch { /* */ }
-    resumeSound(); busy = false; loadInter();
+    await showInter();
     return true;
   },
 
@@ -84,10 +105,13 @@ export const Ads = {
   // onReward(ADS.rewardCoins) is called only if the video was watched to the end.
   async watch(kind, onReward) {
     if (!this.can(kind) || busy) return false;
-    busy = true; rewardReady = false; pauseSound();
+    busy = true; rewardReady = false; hold(true);
     let got = false;
+    const shut = closed(['onRewardedVideoAdDismissed', 'onRewardedVideoAdFailedToShow']);
+    // resolves with the reward (maybe while the video is still open); rejects if closed early or failed
     try { const r = await ad().showRewardVideoAd(); got = !!r; } catch { /* closed early or failed */ }
-    resumeSound(); busy = false; lastShown = Date.now(); loadReward();
+    if (got) await shut;
+    hold(false); busy = false; lastShown = Date.now(); loadReward();
     if (got) { const s = state(); if (kind === 'ticket') s.t++; else s.n++; Save.write(); onReward?.(ADS.rewardCoins); }
     return got;
   },

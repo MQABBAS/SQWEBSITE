@@ -13,6 +13,7 @@ import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { backLabel } from '../../hub/nav.js';
 import * as B from './Bridge.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const PENCIL = '#4A3B2A', PINK = '#FF5FA8';
 
@@ -193,6 +194,7 @@ export class BridgeScene {
       else if (a === 'next') this.load(next);
       else if (a === 'map') { this.phase = 'draw'; this.run = null; this.refresh(); this.openMap(); }
     });
+    resultsOffers(node, { coins });
     UI.overlay(node);
   }
 
