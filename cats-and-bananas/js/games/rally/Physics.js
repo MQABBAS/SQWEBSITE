@@ -156,7 +156,7 @@ export function stepCar(c, input, dt, env) {
     }
     if (hit.surf === 'lava' && !(c.lavaT > 0)) {
       // boing! hot hot hot: the lava bounces the whole car up and over the pool
-      c.lavaT = 0.8;
+      c.lavaT = 1.1;
       const up = Math.min(-560, c.vy - 560), fx = Math.max(c.vx, 330);
       c.vy = up; c.vx = fx; c.w *= 0.3;
       for (const q of c.wheels) { q.vy = up; q.vx = fx; }
@@ -220,7 +220,7 @@ export function stepCar(c, input, dt, env) {
     w.om *= 1 - (gas || brake ? 0.05 : 0.35) * dt;
     w.x += w.vx * dt; w.y += w.vy * dt; w.spin += w.om * dt;
   }
-  if (c.lavaT > 0) c.lavaT -= dt;
+  if (c.lavaT > 0) { c.lavaT -= dt; c.w += (-c.a * 6 - c.w) * Math.min(1, dt * 8); }   // the lava hop keeps you level, no flips
   c.touching = c.wheels.reduce((n, w) => n + (w.touch ? 1 : 0), 0);
 }
 

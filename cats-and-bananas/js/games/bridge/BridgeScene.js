@@ -1,6 +1,7 @@
 // ✏️ Doodle Bridge: draw lines, press GO, and your hero walks along whatever you drew.
 // Pencil lines are solid, 🩷 bouncy lines spring your hero up high. Reach the 🍌, grab the ⭐,
 // and save ink for the third star. 24 levels across 4 worlds.
+import { ALL_OPEN } from '../../core/Open.js';
 import { Save } from '../../core/Save.js';
 import { Audio } from '../../core/Audio.js';
 import { OUTLINE as OUT, ell, rr, text, star, cloud, banana as drawBanana } from '../../core/Renderer.js';
@@ -23,7 +24,7 @@ export function bridgeSave() {
 export const totalStars = (g = bridgeSave()) => Object.values(g.stars).reduce((a, b) => a + (b || 0), 0);
 // a level is open once the one before it is finished (Little mode: everything is open)
 export function isOpen(i, g = bridgeSave(), mode = AgeMode.id) {
-  if (mode === 'little' || i <= 0) return true;
+  if (ALL_OPEN || mode === 'little' || i <= 0) return true;
   return (g.stars[B.LEVELS[i - 1].id] || 0) > 0;
 }
 

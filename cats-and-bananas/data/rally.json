@@ -121,6 +121,46 @@
    "costMul": 1.6
   },
   {
+   "id": "moto",
+   "name": "Meow Moto",
+   "icon": "🏍️",
+   "price": 6000,
+   "text": "A tiny stunt bike. Huge flips, wild wheelies: for stunt stars!",
+   "color": "#B79CFF",
+   "trim": "#6E4FC9",
+   "w": 92,
+   "h": 22,
+   "mass": 0.75,
+   "wheelMass": 0.12,
+   "wheels": [
+    {
+     "lx": -36,
+     "ly": 14,
+     "r": 20,
+     "drive": true
+    },
+    {
+     "lx": 38,
+     "ly": 14,
+     "r": 20,
+     "drive": false
+    }
+   ],
+   "rest": 12,
+   "travel": 14,
+   "k": 50,
+   "damp": 4.6,
+   "torque": 17000,
+   "maxW": 36.0,
+   "mu": 1.05,
+   "air": 13.5,
+   "kick": 1.25,
+   "tilt": 28,
+   "tank": 25,
+   "burn": 0.85,
+   "costMul": 1.5
+  },
+  {
    "id": "truck",
    "name": "Chonky Truck",
    "icon": "🚚",
@@ -248,6 +288,87 @@
    "boost": 1500,
    "boostBurn": 4,
    "costMul": 2.6
+  },
+  {
+   "id": "monster",
+   "name": "Kitty Monster Truck",
+   "icon": "🐾",
+   "price": 12000,
+   "text": "ENORMOUS wheels and cat ears. Climbs anything, crushes bumps.",
+   "color": "#FF9F43",
+   "trim": "#C9671A",
+   "w": 146,
+   "h": 42,
+   "mass": 2.0,
+   "wheelMass": 0.35,
+   "inertiaMul": 1.6,
+   "wheels": [
+    {
+     "lx": -50,
+     "ly": 22,
+     "r": 38,
+     "drive": true
+    },
+    {
+     "lx": 52,
+     "ly": 22,
+     "r": 38,
+     "drive": true
+    }
+   ],
+   "rest": 18,
+   "travel": 20,
+   "k": 110,
+   "damp": 9.6,
+   "torque": 72000,
+   "maxW": 17.0,
+   "mu": 1.35,
+   "air": 7.0,
+   "kick": 1.7,
+   "tilt": 9,
+   "tank": 36,
+   "burn": 1.35,
+   "costMul": 2.4
+  },
+  {
+   "id": "supercar",
+   "name": "Banana Supercar",
+   "icon": "🏎️",
+   "price": 20000,
+   "text": "The fastest car on the island. Low, grippy and SO quick.",
+   "color": "#FFE14D",
+   "trim": "#E2A800",
+   "w": 128,
+   "h": 24,
+   "mass": 1.1,
+   "wheelMass": 0.16,
+   "wheels": [
+    {
+     "lx": -44,
+     "ly": 11,
+     "r": 19,
+     "drive": true
+    },
+    {
+     "lx": 46,
+     "ly": 11,
+     "r": 19,
+     "drive": true
+    }
+   ],
+   "rest": 9,
+   "travel": 10,
+   "k": 72,
+   "damp": 6.0,
+   "torque": 34000,
+   "maxW": 40.0,
+   "mu": 1.2,
+   "air": 11.0,
+   "kick": 1.9,
+   "tilt": 24,
+   "tank": 28,
+   "burn": 1.05,
+   "costMul": 3
   }
  ],
  "upgrades": [
@@ -354,7 +475,7 @@
    "id": "snow",
    "name": "Frosty Peaks",
    "icon": "❄️",
-   "seed": 37,
+   "seed": 39,
    "g": 1100,
    "music": "rally",
    "hills": [
@@ -468,9 +589,9 @@
      "amp": 5
     }
    ],
-   "rise": 0.09,
-   "ramp": 1000,
-   "rampMax": 1.9,
+   "rise": 0.06,
+   "ramp": 1300,
+   "rampMax": 1.8,
    "features": {
     "lava": 0.6
    },

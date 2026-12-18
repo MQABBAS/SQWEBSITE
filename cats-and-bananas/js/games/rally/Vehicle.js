@@ -56,6 +56,20 @@ function drawBack(ctx, def, w, h, t, o) {
       ctx.save(); ctx.translate(w * 0.3, -h / 2 - 14); ctx.rotate(-0.5 + Math.sin(t) * 0.2);
       ctx.beginPath(); ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI); fillStroke(ctx, '#EDEAF7', 2.5); ctx.restore();
       break;
+    case 'moto':
+      // handlebars and a little number plate
+      ctx.lineWidth = 4; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(w * 0.28, -h / 2); ctx.lineTo(w * 0.36, -h / 2 - 30); ctx.lineTo(w * 0.24, -h / 2 - 34); ctx.stroke();
+      break;
+    case 'monster':
+      // a roll cage
+      ctx.lineWidth = 6; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(-w * 0.34, -h / 2); ctx.lineTo(-w * 0.3, -h / 2 - 44); ctx.lineTo(w * 0.02, -h / 2 - 44); ctx.lineTo(w * 0.08, -h / 2); ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = tr; ctx.stroke();
+      break;
+    case 'supercar':
+      // a big rear wing
+      ctx.lineWidth = 4; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(-w * 0.42, -h / 2); ctx.lineTo(-w * 0.44, -h / 2 - 16); ctx.stroke();
+      rr(ctx, -w * 0.56, -h / 2 - 22, 34, 8, 3); fillStroke(ctx, tr, 2.5);
+      break;
     case 'rocket': {
       rr(ctx, -w / 2 - 14, -h * 0.35, 18, h * 0.7, 6); fillStroke(ctx, '#B9B4C4', 2.5);
       if (o.boost) {
@@ -124,6 +138,33 @@ function drawBody(ctx, def, w, h, t) {
       rr(ctx, -26, -6, 34, 6, 1); fillStroke(ctx, '#5B7BD9', 2);
       ctx.restore();
       ctx.fillStyle = tr; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(w * 0.08 + i * 10, 2, 3, 0, Math.PI * 2); ctx.fill(); }
+      break;
+    }
+    case 'moto': {
+      ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 + 4); ctx.quadraticCurveTo(-w * 0.1, -h / 2 - 8, w * 0.3, -h / 2 + 2); ctx.lineTo(w / 2, h / 2 - 6); ctx.lineTo(-w * 0.2, h / 2); ctx.closePath();
+      fillStroke(ctx, c);
+      ctx.fillStyle = tr; ctx.beginPath(); ctx.moveTo(-w * 0.1, -h / 2 + 2); ctx.lineTo(w * 0.15, -h / 2 + 2); ctx.lineTo(w * 0.02, h / 2 - 4); ctx.closePath(); ctx.fill();
+      // a little paw on the tank
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-w * 0.18, 0, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(w / 2 - 6, -2, 4, 0, Math.PI * 2); fillStroke(ctx, '#FFF7C9', 2);
+      break;
+    }
+    case 'monster': {
+      rr(ctx, -w / 2, -h / 2, w, h, 10); fillStroke(ctx, c);
+      // cat ears on the roof and whiskers on the nose
+      for (const ex of [-w * 0.24, w * 0.0]) { ctx.beginPath(); ctx.moveTo(ex - 12, -h / 2 + 2); ctx.lineTo(ex, -h / 2 - 20); ctx.lineTo(ex + 12, -h / 2 + 2); ctx.closePath(); fillStroke(ctx, c, 3); ctx.beginPath(); ctx.moveTo(ex - 5, -h / 2); ctx.lineTo(ex, -h / 2 - 11); ctx.lineTo(ex + 5, -h / 2); ctx.closePath(); ctx.fillStyle = '#FF8FB1'; ctx.fill(); }
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2; for (const dy of [-4, 2, 8]) { ctx.beginPath(); ctx.moveTo(w / 2 - 16, dy); ctx.lineTo(w / 2 + 8, dy - 3 + (dy > 0 ? 4 : 0)); ctx.stroke(); }
+      ctx.fillStyle = '#FF8FB1'; ctx.beginPath(); ctx.arc(w / 2 - 10, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = tr; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(-w * 0.3 + i * 22, h * 0.15, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); }   // stripes
+      break;
+    }
+    case 'supercar': {
+      ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 + 2); ctx.lineTo(-w * 0.1, -h / 2); ctx.quadraticCurveTo(w * 0.1, -h / 2 - 14, w * 0.25, -h / 2 + 2); ctx.quadraticCurveTo(w / 2 + 10, -h / 2 + 6, w / 2 + 6, h / 2 - 4); ctx.lineTo(-w / 2 + 4, h / 2); ctx.closePath();
+      fillStroke(ctx, c);
+      ctx.fillStyle = 'rgba(80,140,200,.65)'; ctx.beginPath(); ctx.moveTo(w * 0.02, -h / 2 - 2); ctx.quadraticCurveTo(w * 0.12, -h / 2 - 11, w * 0.22, -h / 2 + 1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = tr; ctx.fillRect(-w / 2 + 6, -2, w - 14, 5);   // racing stripe
+      ctx.fillStyle = OUT; ctx.font = 'bold 10px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍌', -w * 0.2, 6);
+      ctx.beginPath(); ctx.arc(w / 2 + 1, -1, 4, 0, Math.PI * 2); fillStroke(ctx, '#FFF7C9', 2);
       break;
     }
     case 'rocket': {

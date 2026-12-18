@@ -99,8 +99,13 @@ The moral: **Mistakes can be fixed. We rebuild together.** 💖 Master Mortar hi
 
 **🧱 My Build World** (on the main menu's 🎮 More games row, or the Chapter 3 map after Level 9): a big sunny meadow with **endless blocks** of every kind. Build anything; it saves by itself. Pause → 🧹 to start fresh.
 
+## 🏠 Main menu
+Just two big buttons: **▶ Play** (to Banana Island) and **🎮 All games**, plus ⚙️ Settings in the corner. **All games** shows every game, with your **⭐ favourites** first (tap ☆ on any game to add it; Hill Rally, Banana Dash, the Arcade, the Airport, Block Pop and Fly! start as favourites), then each island, then the 🌍 World Tour: 🇵🇰 Lahore is open now, and Paris, London, Madrid, Rome and Moscow are 🚧 in development.
+
+**🔓 Everything is open:** every game, level, world, car, Fly! route, hangar part, tower shift, Doodle Bridge level, Obby course and arcade cabinet. Nothing needs a story level first.
+
 ## 🏝️ Banana Island (the hub)
-**Continue** now opens Banana Island. Every building is a game: walk your hero to one and tap ▶ Play.
+**▶ Play** opens Banana Island. The favourites stand along the back, with the ✈️ airport in the middle; planes tow banners across the sky and little sailing boats go past. The big green **🚶 Walk around town** button (bottom left) takes you into the walkable town. Every building is a game: walk your hero to one and tap ▶ Play.
 - **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Every building on every island is open.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
@@ -187,6 +192,9 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
   - 🕵️ **Detective** (opens at police rank 1): the Shalimar fountains (a pipe puzzle), the copied truck art (spot the differences), the secret biryani recipe and the Sheesh Mahal riddle.
   - 🌟 **Celebrity** (opens at ⭐ 120 fame): a Banana News interview (your answers set your kind, funny or mysterious star style), a film dance number, a TV cooking show and celebrity cricket with autographs. Bodyguards Bruno 🦍 and Bella 🐻‍❄️ then walk with you, and Penny Peel sometimes pops out with a question.
   - 🏛️ **Mayor** (opens at 💛 60 Lahore love): a friendly election against Mr Mango (a city quiz, then count the votes), shady trees along the canal and a night food market layout. Guards Rocco 🐘 and Nina 🐆 join you.
+  - **🛡️ Your security team:** a star gets bodyguards Bruno and Bella, the mayor gets Rocco and Nina too, plus a secretary, Saima, who walks at your side giving advice. Guards are people in dark suits and sunglasses (or animal guards, if you like). They really walk with you, a few steps away in a calm ring, so they never crowd you. **Tap any of them** to talk or let them go back to base. Up to half can go (more is "too risky!"), and the 🛡️ button calls everyone back. You can also call **🚓 police backup**: two officers arrive by car and ask for orders (secure the area, follow me, help people, or leave).
+  - **🚘 The mayor's official car:** the mayor's ride button becomes **🚘 My car**, a shiny black car with a driver and little flags. A 🚓 police escort car with your guards follows behind, and when you arrive the guards step out and salute. It goes to every place in the city, and during a mission the tracker's **🚘 Go** button drives you straight to your next task (everyone else gets a 🛺 rickshaw for a small fare).
+  - **👔 The mayor's uniform:** a grey suit with a red tie, a gold sash and a gold mayor's badge.
   - Missions and helping people (finishing quests) earn fame and city love. Every finished mission makes a 🍌 Banana News headline. Your ranks show in 📱 Phone › Missions.
 - **👨‍👩‍👧 Ayesha's family:** Nani's stories and kheer cooking, marbles with little Ali, and fixing Abbu's rickshaw (then his rides are free). Help the family twice and you're invited up to the roof for a sleepover under the stars, with a friendly owl "ghost" story and breakfast in the morning.
 - **📗 Urdu:** people teach you phrases as you chat (shown in Roman letters and Urdu script, spoken by the device voice when it has Urdu). Practise in the phrasebook: right answers grow 🌱 → 🌳 and come back days later.
@@ -265,7 +273,10 @@ Draw it, and it comes alive!
 Hit the gas and the nose lifts up. Tap it for a wheelie, but hold it too long and you'll flip over! Ease off on steep hills. Spin in the air for flips. 🐣 Little mode never tips over; 🔥 Pro is wilder. Each 🏁 distance flag pays once per run.
 
 
-Open it from the **🎮 More games** row on the main menu, or the **🏁 Hill Rally** button on the map. It's open from the start (a brand-new player makes their hero first). Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
+Open it from **🎮 All games** on the main menu, or the **🏁 Hill Rally** garage on Banana Island.
+
+- **9 cars**, all open: the Banana Buggy, Pawprint Jeep, Zoom Tuk-Tuk, **🏍️ Meow Moto** (a tiny stunt bike), Chonky Truck, Moon Rover, Rocket Kart, **🐾 Kitty Monster Truck** (giant wheels and cat ears) and the **🏎️ Banana Supercar** (the fastest).
+- **🧃 Juice you can reach:** a full tank gets any car about 220–330 m, so juice cans are never more than about 200 m apart. Every world was checked with every car by a test driver, so no hill is impossible: Frosty Peaks has a new, fair map, its ice is a gentle frozen pond, and Volcano Valley's lava hop keeps you level instead of flipping you. It's open from the start (a brand-new player makes their hero first). Your hero drives a little car over bumpy, never-ending hills, with your pet riding on the back.
 
 - **Gas:** → / D / the big right pedal. **Brake / reverse:** ← / A / the left pedal. In the air, gas tips you back and brake tips you forward.
 - **Rocket Kart boost:** ↑ / Space / the 🚀 pedal (uses extra juice).

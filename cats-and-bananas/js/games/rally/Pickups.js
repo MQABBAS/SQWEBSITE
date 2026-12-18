@@ -4,8 +4,9 @@ import { hash, PX_PER_M } from './Terrain.js';
 
 const CHUNK = 1600;
 export const FUEL_FIRST_M = 160;
-// juice cans get further apart the further you drive
-export const fuelGapM = m => 170 + m * 0.24;
+// juice cans get a little further apart the further you drive
+// (a full tank gets a car about 220–330 m, so a can is never more than ~200 m away: tense, but fair)
+export const fuelGapM = m => Math.min(205, 150 + m * 0.03);
 
 export class Pickups {
   constructor(terrain, startX, opts = {}) {

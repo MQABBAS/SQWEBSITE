@@ -76,7 +76,11 @@ export class Terrain {
     if (y !== undefined) return y;
     const x = i * STEP;
     const f = this.featureAt(x);
-    if (f && f.type === 'bridge') {
+    if (f && f.type === 'ice') {
+      // a frozen pond: smooth and gentle (never a steep icy wall you can't climb)
+      const a = this.raw(f.x0), b = this.raw(f.x1), t = (x - f.x0) / (f.x1 - f.x0), ss = t * t * (3 - 2 * t);
+      y = a + (b - a) * ss;
+    } else if (f && f.type === 'bridge') {
       // a straight plank bridge from one end to the other
       const a = this.raw(f.x0), b = this.raw(f.x1);
       y = a + (b - a) * (x - f.x0) / (f.x1 - f.x0);

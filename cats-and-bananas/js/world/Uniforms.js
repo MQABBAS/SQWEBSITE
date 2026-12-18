@@ -9,7 +9,7 @@ export const UNIFORMS = {
   police: { icon: '👮', name: 'Police uniform', hat: 'policeCap', neck: 'policeBadge', person: { main: '#2F57A8', third: '#1E2F55', cap: '#1E2F55' } },
   detective: { icon: '🕵️', name: 'Detective coat', hat: 'detectiveHat', neck: 'detectiveCoat', person: { main: '#B9895A', third: '#4A3B2A' } },
   celebrity: { icon: '🌟', name: 'Star outfit', hat: null, eyes: 'sunglasses', neck: 'starCape', person: { main: '#E0457B', third: '#2A1E3A' } },
-  mayor: { icon: '🏛️', name: 'Mayor’s suit', hat: null, neck: 'mayorTie', person: { main: '#2A2F3A', third: '#2A2F3A', sash: true, waistcoat: '#2A2F3A' } },
+  mayor: { icon: '🏛️', name: 'Mayor’s grey suit', hat: null, neck: 'mayorTie', person: { main: '#A3A9B3', third: '#A3A9B3', sash: true, waistcoat: '#8C929D' } },
   journalist: { icon: '🎤', name: 'Press vest', hat: null, neck: 'pressVest', person: { main: '#F2F2F2', third: '#3A4A66' } },
 };
 
@@ -35,5 +35,5 @@ export function dressed(hero, cos, id = uniformNow()) {
   L.outfit = 'tee'; L.dupatta = null; L.sash = !!P.sash; L.waistcoat = P.waistcoat || null;
   if (P.cap && !keepHead) { L.headwear = 'cap'; L.hijabColor = P.cap; c2.hat = null; }
   if (keepHead) c2.hat = null;   // nothing on top of a hijab or a turban
-  return { hero: { ...hero, look: L, colors: { ...hero.colors, main: P.main, third: P.third } }, cos: c2 };
+  return { hero: { ...hero, look: L, colors: { ...hero.colors, main: P.main, third: P.third, ...(P.second ? { second: P.second } : {}) } }, cos: c2 };
 }

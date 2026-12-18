@@ -1,4 +1,5 @@
 // 🏁 Rally progress: your cars, upgrades, best distances, unlocks, daily challenge and milestones.
+import { ALL_OPEN } from '../../core/Open.js';
 import { Save } from '../../core/Save.js';
 import { Economy } from '../../systems/EconomySystem.js';
 import { hash } from './Terrain.js';
@@ -21,8 +22,8 @@ export const vehicles = () => { const d = doodleVehicle(); return d ? [...RALLY.
 export const vehicleDef = id => (id === 'doodle' && doodleVehicle()) || RALLY.vehicles.find(v => v.id === id) || RALLY.vehicles[0];
 export const worldDef = id => RALLY.worlds.find(w => w.id === id);
 export const upLevels = id => (R().upgrades[id] ||= {});
-export const owns = id => (id === 'doodle' ? !!activeCar() : R().owned.includes(id));
-export const worldOpen = id => R().worlds.includes(id);
+export const owns = id => (id === 'doodle' ? !!activeCar() : ALL_OPEN || R().owned.includes(id));
+export const worldOpen = id => ALL_OPEN || R().worlds.includes(id);
 
 export function upgradeCost(vid, up, lvl) {
   if (lvl >= MAX_UP) return null;
