@@ -17,7 +17,12 @@ const NOT_GAMES = new Set(['title', 'select', 'customise', 'name', 'hub', 'town'
 const started = Date.now();
 let ready = false, lastShown = 0, interReady = false, rewardReady = false, busy = false;
 
-const opts = id => ({ adId: id, isTesting: !ADS.live, npa: true });
+// 🧪 Parents › "Test ads": Google's sample ads (always available, safe to tap) to check the setup
+const testMode = () => { try { return localStorage.getItem('cb_adtest') === '1'; } catch { return false; } };
+const testing = () => !ADS.live || testMode();
+const opts = id => ({ adId: id, isTesting: testing(), npa: true });
+const why = { inter: '', reward: '' };   // the last reason an ad did not load (shown to parents)
+const msg = e => String(e?.message || e?.errorMessage || e?.code || e || 'unknown').slice(0, 140);
 const little = () => Save.data?.ageMode === 'little';
 const dayKey = () => new Date().toDateString();
 const state = () => { const s = (Save.data.ads ||= { day: '', n: 0 }); if (s.day !== dayKey()) { s.day = dayKey(); s.n = 0; s.t = 0; } s.t ||= 0; return s; };
@@ -41,18 +46,23 @@ function closed(events, ms = 120000) {
   });
 }
 
-async function loadInter() { try { await ad().prepareInterstitial(opts(ADS.interstitial)); interReady = true; } catch { interReady = false; } }
+async function loadInter() { try { await ad().prepareInterstitial(opts(ADS.interstitial)); interReady = true; why.inter = ''; } catch (e) { interReady = false; why.inter = msg(e); } }
 async function showInter() {
   busy = true; interReady = false; hold(true);
   const shut = closed(['interstitialAdDismissed', 'interstitialAdFailedToShow']);
   try { await ad().showInterstitial(); await shut; lastShown = Date.now(); } catch { /* not shown */ }
   hold(false); busy = false; loadInter();
 }
-async function loadReward() { try { await ad().prepareRewardVideoAd(opts(ADS.rewarded)); rewardReady = true; } catch { rewardReady = false; } }
+async function loadReward() { try { await ad().prepareRewardVideoAd(opts(ADS.rewarded)); rewardReady = true; why.reward = ''; } catch (e) { rewardReady = false; why.reward = msg(e); } }
 
 export const Ads = {
   // the iOS app may show ads; the web version never does
   get inApp() { return !!ad(); },
+  // for the parents' corner: test mode, and what happened with loading
+  get testMode() { return testMode(); },
+  setTestMode(on) { try { localStorage.setItem('cb_adtest', on ? '1' : '0'); } catch { /* blocked */ } rewardReady = interReady = false; if (ready) { loadInter(); loadReward(); } },
+  status() { return { ready, video: rewardReady, full: interReady, why: { ...why } }; },
+  reload() { if (ready && !busy) { if (!rewardReady) loadReward(); if (!interReady) loadInter(); } },
   get available() { return !!ad() && ready; },
   get canReward() { return this.can('coins'); },
   get rewardsLeft() { return this.left('coins'); },
@@ -69,7 +79,7 @@ export const Ads = {
       // child-safe, non-tracking ads (COPPA in the US, the Children's Code in the UK / EU)
       // the whole app is made for children, so every profile is tagged as child-directed
       const kid = true;
-      await A.initialize({ initializeForTesting: !ADS.live, maxAdContentRating: 'General', tagForChildDirectedTreatment: kid, tagForUnderAgeOfConsent: kid });
+      await A.initialize({ initializeForTesting: testing(), maxAdContentRating: 'General', tagForChildDirectedTreatment: kid, tagForUnderAgeOfConsent: kid });
       // EU / UK: Google's consent form, shown only where the law needs it
       try {
         const c = await A.requestConsentInfo();
@@ -79,7 +89,7 @@ export const Ads = {
       loadInter(); loadReward();
       // if loading failed (no internet, no ad to show), quietly try again now and then
       setInterval(() => { if (!interReady && !busy) loadInter(); if (!rewardReady && !busy) loadReward(); }, 90000);
-    } catch { ready = false; }
+    } catch (e) { ready = false; why.reward = why.inter = 'start: ' + msg(e); }
   },
 
   // main.js calls this after every scene change
