@@ -11,6 +11,7 @@ import { Economy } from '../../systems/EconomySystem.js';
 import { Platform } from '../../platform/Platform.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import * as O from './Obby.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const T = O.T;
@@ -364,6 +365,7 @@ export class ObbyScene {
       if (a === 'edit') { this.slot = w.i; this.course = O.copyCourse(m); this.undo = []; this.dirty = false; this.editHud(); }
       if (a === 'menu') this.menu();
     });
+    resultsOffers(node, { coins, sel: '[data-a]:not([data-a="share"])' });
   }
 
   // ================= loop =================

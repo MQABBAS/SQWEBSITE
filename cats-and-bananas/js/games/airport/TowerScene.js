@@ -12,6 +12,7 @@ import { AgeMode } from '../../hub/AgeMode.js';
 import * as T from './Tower.js';
 import * as P from './Plane.js';
 import { airportSave } from './AirportScene.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const GRASS = '#8ED66B', GRASS2 = '#7FCB5F', APRON = '#C9CFD8', TARMAC = '#5F6B7A';
@@ -159,6 +160,7 @@ export class TowerScene {
       if (a === 'again') this.start(this.s.n);
       if (a === 'board') this.board();
     });
+    resultsOffers(node, { coins: s.coins + bonus });
   }
 
   // ---------- taps ----------

@@ -65,7 +65,7 @@ export class Game {
       if (this.scene) {
         try {
           const sc = this.scene;
-          sc.update(dt);
+          if (!this.paused) sc.update(dt);   // paused while a full-screen ad is on top
           if (this.scene === sc) sc.draw(this.ctx);   // the scene may have changed during update
         } catch (e) { console.error(e); }
       }

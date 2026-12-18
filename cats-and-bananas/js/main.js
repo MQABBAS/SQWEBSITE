@@ -143,7 +143,7 @@ async function start() {
   // 📺 a calm-moment ad (iOS app only) when coming back to the island / town after a game
   const goRaw = game.go.bind(game);
   game.go = async (name, data) => { const from = game.scene?.name; await goRaw(name, data); Ads.afterScene(from, game.scene?.name); };
-  Ads.init(); initAdOffers();
+  Ads.init(game); initAdOffers();
   window.CB = { game, Save, Input, CONFIG, Platform }; // handy for debugging in the console
   game.start();
   // ⏱️ play-time minutes for the parents' gentle break reminder
