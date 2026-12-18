@@ -34,7 +34,7 @@ const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.searc
 const SPOTS = {
   // 🏝️ Banana Island: the favourites along the back, the airport in the middle
   rally: [0.15, 0.5], dash: [0.32, 0.42], airport1: [0.5, 0.39], arcade: [0.68, 0.42], blockpop: [0.85, 0.5],
-  story: [0.13, 0.8], build: [0.31, 0.72], doodle: [0.69, 0.72], party: [0.87, 0.8],
+  story: [0.13, 0.8], build: [0.31, 0.72], doodle: [0.69, 0.72], party: [0.87, 0.8], squishy: [0.5, 0.69],
   // 🌴 Sunny Isle
   garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
   // ✈️ Sky Port
@@ -426,6 +426,16 @@ export function building(ctx, g, x, y, t) {
       box(-10, -96, 20, 96, '#E9EEF5', 3); box(-28, -124, 56, 30, '#5BC0FF', 8); box(-32, -128, 64, 8, c, 3);
       ctx.save(); ctx.translate(0, -136); ctx.scale(Math.cos(t * 2), 1); ctx.fillStyle = '#9FB3C8'; rr(ctx, -14, -4, 28, 8, 4); ctx.fill(); ctx.stroke(); ctx.restore();
       break;
+    case 'squishy': { // a soft pink studio with a giant squishy bun on the roof
+      box(-40, -54, 80, 54, '#FFF1D6', 10); door();
+      ctx.fillStyle = 'rgba(140,210,255,.85)'; rr(ctx, -32, -44, 16, 16, 4); ctx.fill(); ctx.stroke(); rr(ctx, 16, -44, 16, 16, 4); ctx.fill(); ctx.stroke();
+      const sq = 1 + Math.sin(t * 3) * 0.08;
+      ctx.save(); ctx.translate(0, -54); ctx.scale(1 / sq, sq);
+      ctx.fillStyle = c; ell(ctx, 0, -20, 34, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = OUT; ell(ctx, -10, -22, 3, 4); ctx.fill(); ell(ctx, 10, -22, 3, 4); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-5, -14); ctx.quadraticCurveTo(0, -10, 5, -14); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,90,130,.45)'; ell(ctx, -18, -15, 6, 3.5); ctx.fill(); ell(ctx, 18, -15, 6, 3.5); ctx.fill();
+      ctx.restore(); break; }
     default:
       box(-36, -60, 72, 60, c); door();
   }

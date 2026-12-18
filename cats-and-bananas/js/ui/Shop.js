@@ -6,6 +6,7 @@ import { Powers } from '../systems/PowerSystem.js';
 import { Pets } from '../systems/PetSystem.js';
 import { UI, el, esc } from './UIManager.js';
 import { toast } from './Toast.js';
+import { Ads } from '../core/Ads.js';
 
 // The Banana Bazaar: snacks, power upgrades and cosmetics.
 export function openShop(onClose, { home } = {}) {
@@ -18,7 +19,9 @@ export function openShop(onClose, { home } = {}) {
     const s = Save.data;
     node.querySelector('.coins').textContent = `🪙 ${s.coins}`;
     node.querySelector('.hearts').textContent = `❤️ ${s.hearts}`;
-    let html = '<h3>🍽️ Snacks & supplies</h3><div class="shop-list">';
+    let html = '';
+    if (Ads.canReward) html += `<div class="shop-list">${row('📺', 'Free coins', `Watch a short video for 🪙 50 · ${Ads.rewardsLeft} left today`, '<button class="btn small" data-a="adcoins" style="background:linear-gradient(#FFF3B0,#FFD84D)">📺 Watch</button>')}</div>`;
+    html += '<h3>🍽️ Snacks & supplies</h3><div class="shop-list">';
     for (const it of Data.shop.items) {
       html += row(it.icon, it.name, `${it.desc} · you have ${s.inventory[it.id] || 0}`,
         `<button class="btn small green" data-buy="${it.id}" ${s.coins < it.price ? 'disabled' : ''}>${it.price} 🪙</button>`);
@@ -65,6 +68,10 @@ export function openShop(onClose, { home } = {}) {
     } else if (b.dataset.pet) {
       const p = Data.pets.find(p => p.id === b.dataset.pet);
       if (!Pets.owned(p.id) && Economy.spend(p.price)) Pets.give(p.id);
+    } else if (b.dataset.a === 'adcoins') {
+      b.disabled = true;
+      Ads.watchForCoins(n => { Economy.add(n); Audio.sfx('coin'); toast(`📺 Thanks for watching! +🪙 ${n}`, 'gold'); }).then(() => render());
+      return;
     } else if (b.dataset.a === 'home') {
       Audio.sfx('open'); UI.close(node); home?.(); return;
     } else if (b.dataset.cos) {

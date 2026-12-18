@@ -117,6 +117,9 @@ export function stepCar(c, input, dt, env) {
   const rear = c.wheels[0], up = Math.atan2(T.height(rear.x - 8) - T.height(rear.x + 8), 16);
   const hill = Math.max(0.25, Math.min(1, 1 - Math.max(0, up) / 0.55));
   const gScale = Math.max(0.35, Math.min(1, g / 1200));
+  // a gentle launch: the engine's push-back starts soft and grows over the first second of gas,
+  // so pressing gas from a standstill doesn't flip you straight away (long holds still do!)
+  const launch = gas > 0 ? Math.min(1, 0.3 + (c.gasT || 0) * 0.7) : 1;
   for (const w of driven) {
     let tq = 0;
     if (gas > 0) tq = S.torque * gas * Math.max(0, 1 - w.om / S.maxW);
@@ -126,13 +129,13 @@ export function stepCar(c, input, dt, env) {
     }
     tq /= driven.length;
     w.om += tq / w.I * dt;
-    c.w -= tq / c.I * dt * (S.kick ?? 1) * gScale * hill;   // the engine pushes back on the car: wheelies! (gentler on the Moon)
+    c.w -= tq / c.I * dt * (S.kick ?? 1) * gScale * hill * (tq > 0 ? launch : 1);   // the engine pushes back on the car: wheelies! (gentler on the Moon)
   }
   // 🏁 gas tips the nose up while the drive wheels grip (hold it too long and you flip!)
   // holding gas for a long time builds up: after ~1 s the nose climbs more and more (let go to calm it, or you bonk your head!)
   c.gasT = gas > 0.5 ? (c.gasT || 0) + dt : Math.max(0, (c.gasT || 0) - dt * 10);
   const build = Math.min(1.8, Math.max(0, c.gasT - 1.1) * 0.6);
-  if (gas > 0 && driven.some(w => w.touch)) c.w -= ((S.tilt ?? 0) * (1 + build) + 5 * build) * gas * dt * gScale * hill;
+  if (gas > 0 && driven.some(w => w.touch)) c.w -= ((S.tilt ?? 0) * (1 + build) * launch + 5 * build) * gas * dt * gScale * hill;
   if (!grounded) {
     const air = S.air * (gas - brake);
     c.w -= air * dt;

@@ -9,7 +9,7 @@ import { drawGlim, drawRocket, drawGloomCrown, drawWobbler, drawTwinkle, drawMoo
 import { drawUnicorn } from '../../entities/Unicorn.js';
 import { UNICORNS, Unicorns } from '../../systems/Unicorns.js';
 import { Particles } from '../../systems/ParticleSystem.js';
-import { BUDDY } from './LevelScene.js';
+import { BUDDY, heroPaw } from './LevelScene.js';
 import { UI, el } from '../../ui/UIManager.js';
 import { blockSprite } from '../../systems/Blocks.js';
 import { drawMortar, drawPixel, drawRuby, drawGust, drawSandy, drawCrumbler, drawGrumblock, drawShard, drawPuffsheep, drawBalloon, drawPebble } from '../../entities/BlockFolk.js';
@@ -94,7 +94,7 @@ export const STORIES = {
       { text: 'On the hill sits Dr. Peel\'s lab. Every night its round windows glow a mysterious green… 💚', art(ctx, w, h, t) { const G = h * 0.8; night(ctx, w, h, t, G); ctx.fillStyle = '#5FB7B0'; ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.fillRect(w * 0.3, G - 200, w * 0.4, 200); ctx.strokeRect(w * 0.3, G - 200, w * 0.4, 200); for (let i = 0; i < 3; i++) { ctx.fillStyle = `rgba(124,232,163,${0.6 + Math.sin(t * 2 + i) * 0.3})`; ell(ctx, w * (0.38 + i * 0.12), G - 120, 26, 26); ctx.fill(); ctx.stroke(); } } },
       { text: 'Inside, rows of glass capsules hum quietly. And in the very last one… YOU are fast asleep. 💤', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); [0.2, 0.5, 0.8].forEach((k, i) => capsule(ctx, w * k, G, t + i, i === 1 ? () => hero(ctx, w * k, G - 22, t, { scale: 0.9, anim: 'crouch' }) : null)); } },
       { text: 'Then one stormy night… CRACK! ⚡ Lightning hit the roof, and every capsule flickered.', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G, 1); if ((t % 1.6) < 0.12) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(0, 0, w, h); } [0.2, 0.5, 0.8].forEach((k, i) => capsule(ctx, w * k, G, t + i, i === 1 ? () => hero(ctx, w * k, G - 22, t, { scale: 0.9, anim: 'crouch' }) : null, 1)); } },
-      { who: 'hero', text: 'Your eyes popped open. A tiny sparkle danced on your paw. ✨ "Where am I? And… why is my paw TINGLING?"', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); capsule(ctx, w * 0.5, G, t, () => { hero(ctx, w * 0.5, G - 22, t, { scale: 0.9, anim: 'jump' }); for (let i = 0; i < 6; i++) { const a = t * 3 + i; ctx.fillStyle = '#FFF3A6'; ell(ctx, w * 0.5 + Math.cos(a) * 34, G - 120 + Math.sin(a) * 20, 3, 3); ctx.fill(); } }); } },
+      { who: 'hero', text: 'Your eyes popped open. A tiny sparkle danced on your {paw}. ✨ "Where am I? And… why is my {paw} TINGLING?"', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); capsule(ctx, w * 0.5, G, t, () => { hero(ctx, w * 0.5, G - 22, t, { scale: 0.9, anim: 'jump' }); for (let i = 0; i < 6; i++) { const a = t * 3 + i; ctx.fillStyle = '#FFF3A6'; ell(ctx, w * 0.5 + Math.cos(a) * 34, G - 120 + Math.sin(a) * 20, 3, 3); ctx.fill(); } }); } },
       { text: 'Somewhere outside, a whole world is waiting. There\'s only one way to find out what\'s going on… GET OUT! 🔧', art(ctx, w, h, t) { const G = h * 0.86; lab(ctx, w, h, t, G); capsule(ctx, w * 0.5, G, t, () => hero(ctx, w * 0.5, G - 22, t, { scale: 0.9, anim: 'cast' })); ctx.save(); ctx.translate(w * 0.75, G - 60); ctx.rotate(Math.sin(t * 3) * 0.3); ctx.fillStyle = '#B9C3D1'; ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.fillRect(-6, -40, 12, 60); ctx.strokeRect(-6, -40, 12, 60); ell(ctx, 0, -44, 16, 12); ctx.fill(); ctx.stroke(); ctx.restore(); } },
     ],
   },
@@ -215,7 +215,7 @@ export class StoryScene extends Scene {
     const who = { mortar: '🦫 Master Mortar', pixel: '🤖 Pixel', glim: '👽 Princess Glim', zorg: '👽 Zorgax', twinkle: '⭐ Twinkle', peelr: '🧑‍🔬 Dr. Peel', hero: `${heroIcon(Save.data.hero)} ${Save.data.hero?.name || ''}`, unicorn: `🦄 ${firstUnicorn().name}` }[p.who] || '';
     n.querySelector('.who').textContent = who;
     n.querySelector('.who').classList.toggle('hidden', !who);
-    n.querySelector('.txt').textContent = p.text;
+    n.querySelector('.txt').textContent = p.text.replaceAll('{paw}', heroPaw(Save.data.hero));
     n.querySelector('.pg').textContent = `${this.i + 1} / ${this.story.pages.length}`;
     n.querySelector('[data-a="next"]').textContent = this.i === this.story.pages.length - 1 ? "Let's go! 🚀" : 'Next ▶';
     const box = n.querySelector('.story-box'); box.classList.remove('turn'); void box.offsetWidth; box.classList.add('turn');
@@ -235,7 +235,7 @@ export class StoryScene extends Scene {
     this.done = true;
     Save.data.story[this.data.id || 'intro'] = true;
     Save.write();
-    const nx = this.story.next;
+    const nx = this.data.replay ? { scene: 'map', data: {} } : this.story.next;   // 📖 re-read from the map: back to the map
     this.game.go(nx.scene, nx.data);
   }
 

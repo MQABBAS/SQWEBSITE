@@ -31,6 +31,8 @@ export class TeamBuild {
       if (id && !blueprintOk(k.ch, id)) { g.set(k.c, k.r, null); const R = g.rect(k.c, k.r); scene.particles.burst(R.x + 20, R.y + 20, 10, { colors: ['#B8B4C8', '#FFFFFF'], speed: 140, life: 0.5, size: 5 }); }
     }
     Audio.sfx('crumble');
+    // friends who stood on that rubble hop down (else they float in the air, in the way of the build)
+    for (const h of this.helpers) h.o.y = Math.max(h.o.y, g.surfaceY(h.o.x));
     this.topUp();
     const b = scene.builder;
     if (b && !b.on) b.toggle(true);
@@ -77,6 +79,9 @@ export class TeamBuild {
       if (!h.cell) {
         h.wait -= dt;
         if (h.wait <= 0) { h.cell = this.pickCell(h); h.wait = 0.4; }
+        // 🙈 nothing to do? don't stand where a block still has to go, or you can't build there
+        const inWay = !h.cell && this.bp.cells.find(k => !blueprintOk(k.ch, g.get(k.c, k.r)) && g.overlaps(k.c, k.r, o));
+        if (inWay) o.x += (o.x < (inWay.c + 0.5) * TILE ? -1 : 1) * h.speed * dt;
         continue;
       }
       const k = h.cell, cx = (k.c + 0.5) * TILE;

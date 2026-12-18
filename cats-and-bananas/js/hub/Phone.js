@@ -23,6 +23,7 @@ import { postcardToday, postcardDone } from '../world/PostcardUI.js';
 import { LAHORE_STAMPS } from '../world/data/lahore.js';
 import { careersPhoneHtml, openCareers } from '../world/CareerUI.js';
 import { openBananaBook } from '../home/BananaBook.js';
+import { Ads } from '../core/Ads.js';
 
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
@@ -206,7 +207,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
         <div class="ph-gate">${BREAK_CHOICES.map(m => `<button class="btn small ${w.parent.breakMin === m ? 'green' : 'ghost'}" data-break="${m}">${m ? m + ' min' : 'Off'}</button>`).join('')}</div>
         <h4>🔒 Safety</h4>
         <div class="ph-row static"><span>🌐</span><div><b>Online play: Off</b><small>Not in this version. When it arrives you'll approve every friend, and there will be no strangers and no free chat.</small></div></div>
-        <div class="ph-row static"><span>📢</span><div><b>Ads: none</b><small>No ads and no trackers in this version.</small></div></div>
+        <div class="ph-row static"><span>📢</span><div><b>${Ads.inApp ? 'Ads: kind ones only' : 'Ads: none'}</b><small>${Ads.inApp ? 'A short ad sometimes shows between games (never in Little mode). Ads are not personalised and there are no trackers.' : 'No ads and no trackers in this version.'}</small></div></div>
         <div class="ph-row static"><span>${AgeMode.mode.icon}</span><div><b>Age mode: ${AgeMode.mode.name} (${AgeMode.mode.ages})</b><small>Change it under 👫 Friends › Who plays.</small></div></div>`;
     },
   };

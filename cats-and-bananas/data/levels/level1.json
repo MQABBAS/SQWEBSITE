@@ -55,7 +55,7 @@
     {"id": "drink", "type": "action", "action": "drink", "near": "drain", "text": "Drink from the garden tap (tap 💧 DRINK)" },
     {"id": "race", "type": "minigame", "minigame": "race", "text": "Race Zippy to the fountain! 🏁", "grant": {"power": "earth"},
       "endDialogue": [
-        {"who": "zippy", "text": "Wait... a little sprout just popped out of your paw!"},
+        {"who": "zippy", "text": "Wait... a little sprout just popped out of your {paw}!"},
         {"who": "zippy", "text": "You have 🌱 EARTH POWER! Tap ✨ POWER near the glowing sprout by the tall house!"}
       ] },
     {"id": "vine", "type": "usePower", "power": "earth", "target": "vineSpot", "text": "Use ✨ Earth power at the glowing sprout" },

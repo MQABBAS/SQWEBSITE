@@ -113,7 +113,7 @@ The menu sits in the middle of the screen: just two big buttons, **▶ Play** (t
 ## 🏝️ Banana Island (the hub)
 **▶ Play** opens Banana Island. The favourites stand along the back, with the ✈️ airport in the middle; planes tow banners across the sky and little sailing boats go past. The big green **🚶 Walk around town** button (bottom left) takes you into the walkable town. Every building is a game: walk your hero to one and tap ▶ Play.
 - **Island life:** the island is bigger and full of fun: a swimming pool with a twisty water slide and cats and kids swimming, a playground slide, swings, flower beds, butterflies, an ice-cream cart, friends playing beach ball, a kite on a cotton string, beach umbrellas, swimmers in rubber rings and a jumping dolphin. Sunny Isle and Sky Port have their own playgrounds, flowers and swimmers. All island decorations are out from the start.
-- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Every building on every island is open.
+- **Ready now:** 📖 Story Adventure, 🏁 Hill Rally, 🧱 Build World, 🏃 Banana Dash, 🧩 Block Pop, 🎉 Party Pack, 🕹️ Minigame Arcade, 🎨 Doodle Lab, 🧸 Squishy Studio. Cross the 🌉 bridge to **🌴 Sunny Isle** for 🌱 Banana Garden, ✏️ Doodle Bridge, 🖍️ Draw & Guess and 🏃 Obby Maker; Fly on to **✈️ Sky Port** for the 🛄 airport terminal, the 🛠️ Plane Hangar, 🛫 Fly! and the 🗼 Control Tower. Every building on every island is open.
 - **⭐ Banana Stars** count up your progress in every game. The island grows as you collect them: palm trees, a fountain, a lighthouse, a hot-air balloon, a golden banana statue, a rainbow and fireworks.
 - **📅 Daily island challenge:** play the two games it names, then claim ⭐ +3.
 - **👫 Who's playing?** Tap your name at the top. Up to 4 players can share one device, each with their own hero and progress.
@@ -284,6 +284,16 @@ A party game for **2–8 players on one phone or iPad**: no typing, no chat, no 
 - **📤 Share** it as a code like `OBBY-…`. A friend pastes it into **📥 A friend's obby** to play it. Nothing goes online: the whole course is inside the code.
 - **6 starter courses**, from Banana Hop to Volcano Run. Each gives up to 3 ⭐: finish, grab every banana, beat the par time. Banana Stars: up to 18 from starters plus 1 per beaten obby of your own (max 24).
 - Keep up to 6 obbies of your own. 🐣 Little mode adds a double jump; 🔥 Pro mode has a Game Center leaderboard.
+
+## 🧸 Squishy Studio (on 🏝️ Banana Island, and a door in the walkable town)
+- **Squeeze it:** press and hold to squash it flat (it bulges out at the sides), poke the edge to dent it, drag to stretch an ear or a corner, or pinch with two fingers. Space bar gives a squeeze on a keyboard.
+- **Four squishes:** ☁️ Soft springs back, 🐌 Slow rise sinks and rises back over a few seconds, 🍮 Jelly wobbles and boings, 🫠 Mega mush melts in your hand.
+- **Design your own:** 14 shapes (bun, mochi, kitty, heart, bear, bunny, star, cloud, banana, toast, donut, peach, froggy, cake), 16 colours, 11 patterns (spots, hearts, sprinkles, galaxy, glitter…), 10 faces, 10 toppings, 8 scents and 3 sizes. Try anything on for free; you only pay coins for new parts when you save.
+- **The shelf:** keep up to 30 squishies. Rename them, ⭐ favourite them, give them away. Your favourites sit on the wall shelves; tap one to play with it.
+- **Every day:** a free 🎁 mystery bag (common, rare or super rare; extra bags cost 🪙 60), and every squeeze earns a coin, up to 30 a day. 🏅 Badges at 10 to 5,000 squeezes.
+- **⏱️ Squish Rush:** how many squeezes in 15 seconds?
+- **👃 Sniff:** banana, strawberry, vanilla, mango, bubblegum, mint, chocolate or candyfloss.
+- Code: `js/games/squishy/Squishy.js` (rules and save, runs in Node) and `SquishyScene.js` (a 48-point soft body with springs, smoothing and volume pressure).
 
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
