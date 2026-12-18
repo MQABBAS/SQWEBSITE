@@ -428,6 +428,14 @@ Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu
 - **Closing ads:** every full-screen ad has Google's own ✕ close button (it appears after a few seconds). The game pauses and goes quiet while an ad is open and carries on when it's closed. Closing a reward video early is always allowed: you just don't get that reward. No full-screen ad in the middle of a Lahore career mission.
 - Limits: 6 coin videos and 10 jar videos a day. A full-screen ad may show when you leave a game-over card or come back to the island, but not in the first 3 minutes and not more than once every 4 minutes. Settings live in `js/core/AdsConfig.js`; coin locks in `js/core/Open.js` (`SHOP_LOCKS`).
 
+## 🔔 Play reminders (iPhone and iPad app)
+
+- **Local notifications** (`@capacitor/local-notifications`): the phone schedules them itself, so there is no server, no push and no data leaves the device. The App ID needs **no Push capability**.
+- **Off until a grown-up turns them on** in 📱 Phone › 👪 Parents (behind the maths gate). Only then does iOS ask for permission.
+- **Gentle:** at most one a day at 4, 5 or 6 pm, only on days nobody has played (every open and close plans again from tomorrow), and they fade out: 1, 2, 4 and 7 days later, then stop.
+- **Kind messages only:** "🐾 Mango misses you!", "📬 A new Daily Postcard!", "🌱 The garden grew!". Never about ads, coins or buying, and no "you lost your streak".
+- **Code:** `js/core/Reminders.js` (the pure `plan()` is tested in Node).
+
 ## 🏠 Home designer, 📖 Banana Book, 🍼 growing pets and 🗓️ garden seasons
 
 - **🏠 Your home** (📱 Phone ▸ My Home, or 🛒 Shop ▸ Home designer)

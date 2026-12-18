@@ -1,5 +1,6 @@
 // 📱 The phone: ONE menu for all of Banana World. Map, Games, Passport, Banana News, Missions,
 // Friends (play together), Wardrobe, Pets, Shop, Journal, Settings and a Parents corner.
+import { Reminders, HOURS } from '../core/Reminders.js';
 import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
 import { UI, el, esc } from '../ui/UIManager.js';
@@ -118,6 +119,15 @@ function lahoreStamps() {
     ${(g.mehndi || []).length ? `<h4>✋ Your mehndi designs</h4><div class="ph-stamps">${g.mehndi.map(u => `<div class="ph-stamp got"><img src="${u}" alt="Mehndi design" width="56" height="56"></div>`).join('')}</div>` : ''}`;
 }
 
+function remindersRow() {
+  const r = Reminders.settings();
+  if (!Reminders.available) return `<div class="ph-row static"><span>🔔</span><div><b>Reminders: in the app only</b><small>In the iPhone and iPad app you can turn on a gentle "come and play" message, at most once a day.</small></div></div>`;
+  const label = h => `${h - 12} pm`;
+  return `<p class="ph-note">A gentle message like "🐾 Your pet misses you!", only on days nobody has played. It fades out after a week. Never about ads or buying.</p>
+    <div class="ph-gate"><button class="btn small ${r.on ? 'green' : 'ghost'}" data-remind="on">On</button><button class="btn small ${r.on ? 'ghost' : 'green'}" data-remind="off">Off</button></div>
+    ${r.on ? `<p class="ph-note">Time:</p><div class="ph-gate">${HOURS.map(h => `<button class="btn small ${r.hour === h ? 'green' : 'ghost'}" data-remind="${h}">${label(h)}</button>`).join('')}</div>` : ''}`;
+}
+
 export function openPhone(game, { isle = 1, app = null } = {}) {
   const node = el(`<div class="screen overlay phone-wrap"><div class="cb-phone" role="dialog" aria-label="Phone">
     <div class="ph-bar"><button class="ph-back" aria-label="Back">◀</button><b class="ph-title"></b><button class="ph-x close-x" aria-label="Close phone">✕</button></div>
@@ -206,6 +216,8 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
       return `<h4>⏱️ Play time today: ${w.time.min} min</h4>
         <p class="ph-note">Break reminder (a gentle "your pet is sleepy" message):</p>
         <div class="ph-gate">${BREAK_CHOICES.map(m => `<button class="btn small ${w.parent.breakMin === m ? 'green' : 'ghost'}" data-break="${m}">${m ? m + ' min' : 'Off'}</button>`).join('')}</div>
+        <h4>🔔 Play reminders</h4>
+        ${remindersRow()}
         <h4>🔒 Safety</h4>
         <div class="ph-row static"><span>🌐</span><div><b>Online play: Off</b><small>Not in this version. When it arrives you'll approve every friend, and there will be no strangers and no free chat.</small></div></div>
         <div class="ph-row static"><span>📢</span><div><b>${Ads.inApp ? 'Ads: kind ones only' : 'Ads: none'}</b><small>${Ads.inApp ? 'A short ad sometimes shows when a game ends, and you can choose to watch videos for coins or the 🎟️ Ticket Jar (never in Little mode). Ads are family-rated and not personalised, with no trackers.' : 'No ads and no trackers in this version.'}</small></div></div>
@@ -249,6 +261,12 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     if (d.who != null) { close(); openProfiles({ onSwitch: () => game.go(Save.data.hero ? 'hub' : 'select'), onNewPlayer: () => game.go('select') }); return; }
     if (d.gate) { if (+d.gate === gateAns) { gateAns = true; Audio.sfx('chime'); } else { gateAns = null; Audio.sfx('oops'); } show('parents'); return; }
     if (d.break) { World.setBreak(+d.break); show('parents'); }
+    if (d.remind) {
+      const v = d.remind;
+      const done = r => { if (r && !r.ok) toast(r.why === 'denied' ? '🔔 Notifications are off for this app. Turn them on in the iPhone Settings app › Cats and Bananas › Notifications, then try again.' : '🔔 Reminders only work in the iPhone and iPad app.', 'info'); else if (v === 'on') toast('🔔 Reminders are on. At most one a day, only on days nobody has played.', 'good'); show('parents'); };
+      (v === 'on' ? Reminders.turnOn() : v === 'off' ? Reminders.turnOff() : Reminders.setHour(+v)).then(done);
+      return;
+    }
     if (d.visa != null) { visaDecision(game); show(cur); return; }
     if (d.home != null) { close(); flyHome(game); return; }
   });
