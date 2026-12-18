@@ -98,7 +98,7 @@ export class LevelScene extends Scene {
     this.player = new Player(this.hero, L.playerStart);
     const b = BUDDY[this.hero.type === 'chicken' ? 'chicken' : 'cat'];
     this.buddyInfo = b; this.buddyHero = b.hero; this.buddyCos = b.cos;
-    this.zippyHero = RIVALS[this.hero.type];
+    this.zippyHero = RIVALS[this.hero.type] || RIVALS.cat;   // dogs, pandas, people… race the cat Zippy
     this.zippy = new NPC('zippy', 'Zippy', this.zippyHero, { eyes: 'sunglasses' });
     this.tasks = new TaskSystem(L, this);
     this.world = new (WORLDS[L.world] || StreetWorld)(this, L);
