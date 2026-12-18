@@ -110,7 +110,7 @@ export class HubScene extends Scene {
     if (a === 'walk') { Audio.sfx('chime'); this.game.go('town'); }
     if (a === 'games') openGameGrid(this.game, { from: 'hub' });
     if (b.dataset.q) { play(this.game, gameById(b.dataset.q), 'hub'); return; }
-    if (a === 'shop') openShop(() => this.game.go('hub'));
+    if (a === 'shop') openShop(() => this.game.go('hub'), { home: () => this.game.go('house', { from: 'hub' }) });
     if (a === 'wardrobe') openWardrobe();
     if (a === 'pets') openPetDen();
     if (a === 'journal') openJournal();

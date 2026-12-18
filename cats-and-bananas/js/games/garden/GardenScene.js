@@ -49,6 +49,9 @@ export class GardenScene {
     const now = this.now(), ripe = g.plots.filter(p => p && G.isRipe(p, now, this.mode)).length;
     if (ripe) setTimeout(() => !this.exited && toast(`🌱 ${ripe} ${ripe === 1 ? 'plant is' : 'plants are'} ready to pick!`, 'good'), 400);
     else if (!g.harvested && !g.plots.some(Boolean)) setTimeout(() => !this.exited && toast('🥕 Pick a seed at the bottom, then tap the soil to plant it!'), 400);
+    // a new season: say what's special (once per season per year)
+    const se = G.seasonAt(now), key = `${new Date(now).getFullYear()}-${se.id}`;
+    if (g.seasonSeen !== key) { g.seasonSeen = key; Save.write(); setTimeout(() => !this.exited && toast(`${se.icon} ${se.name} in the garden! ${se.tip}`, 'good'), ripe ? 2600 : 1400); }
   }
 
   exit() {
@@ -112,7 +115,8 @@ export class GardenScene {
   refreshTop() {
     if (!this.$) return;
     const now = this.now(), w = G.weatherAt(now), night = G.isNight(now);
-    const txt = `${w.icon} ${w.name}${night ? ' · 🌙' : ''} <small>${fmt(w.endsAt - now)}</small>`;
+    const se = G.seasonAt(now);
+    const txt = `<span title="${se.name}">${se.icon}</span> ${w.icon} ${w.name}${night ? ' · 🌙' : ''} <small>${fmt(w.endsAt - now)}</small>`;
     if (this.$.weather.innerHTML !== txt) this.$.weather.innerHTML = txt;
     const rs = fmt(G.shopStock(now).restockAt - now);
     if (this.$.restock.textContent !== rs) this.$.restock.textContent = rs;
@@ -217,13 +221,15 @@ export class GardenScene {
     const render = () => {
       const g = this.g, now = this.now(), st = G.shopStock(now);
       node.querySelector('.gd-rs').textContent = `New seeds in ${fmt(st.restockAt - now)} · 🪙 ${Save.data.coins}`;
-      node.querySelector('.gd-shop').innerHTML = G.SEEDS.map(s => {
-        const n = G.left(g, now, s.id), R = G.RARITY[s.rarity];
+      const se = G.seasonAt(now);
+      const list = [...G.SEEDS.filter(s => s.season && G.inSeason(s, now)), ...G.SEEDS.filter(s => !s.season), ...G.SEEDS.filter(s => s.season && !G.inSeason(s, now))];
+      node.querySelector('.gd-shop').innerHTML = `<p class="center gd-season">${se.icon} <b>${se.name}</b> · ${esc(se.tip)}</p>` + list.map(s => {
+        const n = G.left(g, now, s.id), R = G.RARITY[s.rarity], off = s.season && !G.inSeason(s, now), S = s.season && G.SEASONS[s.season];
         const can = n > 0 && Save.data.coins >= s.price;
-        return `<div class="gd-seed ${n ? '' : 'out'}" style="--rc:${R.color}">
+        return `<div class="gd-seed ${n ? '' : 'out'} ${S ? 'seasonal' : ''}" style="--rc:${R.color}">
           <span class="gd-si">${s.icon}</span>
-          <span class="gd-st"><b>${esc(s.name)}</b><small><i>${R.name}</i> · ${s.grow < 1 ? '' : ''}${s.grow} min${s.regrow ? ' · fruit again and again' : ''}${s.night ? ' · glows at night' : ''}</small></span>
-          <span class="gd-sn">${n ? `${n} left` : 'Sold out'}</span>
+          <span class="gd-st"><b>${esc(s.name)}</b><small>${S ? `${S.icon} <i>${S.name} only</i> · ` : `<i>${R.name}</i> · `}${s.grow} min${s.regrow ? ' · fruit again and again' : ''}${s.night ? ' · glows at night' : ''}</small></span>
+          <span class="gd-sn">${off ? `Back in ${S.name.toLowerCase()}` : n ? `${n} left` : 'Sold out'}</span>
           <button class="btn small ${can ? 'green' : ''}" data-buy="${s.id}" ${n ? '' : 'disabled'}>🪙 ${s.price}</button></div>`;
       }).join('');
       g.shop.slot = st.slot;
@@ -374,6 +380,14 @@ export class GardenScene {
     if (w.kind === 'snow') {
       ctx.fillStyle = 'rgba(255,255,255,.9)';
       for (let i = 0; i < 70; i++) { const x = (i * 131 + Math.sin(t + i) * 20) % W, y = (i * 71 + t * 50) % H; ell(ctx, x, y, 3, 3); ctx.fill(); }
+    }
+    const se = G.seasonAt(now);
+    if (se.id === 'spring' || se.id === 'autumn') {   // 🌸 petals / 🍂 leaves drifting down
+      const cols = se.id === 'spring' ? ['#FFB7D5', '#FFD1E6', '#FFFFFF'] : ['#E8862A', '#C8522A', '#F2B134'];
+      for (let i = 0; i < 16; i++) {
+        const k = (t * 0.07 + i / 16) % 1, x = ((i * 211) % W) + Math.sin(t * 1.3 + i) * 30, y = k * H;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + i); ctx.fillStyle = cols[i % 3]; ell(ctx, 0, 0, se.id === 'spring' ? 4 : 6, se.id === 'spring' ? 2.5 : 3.5); ctx.fill(); ctx.restore();
+      }
     }
     if (w.kind === 'rainbow' || w.kind === 'golden') for (let i = 0; i < 10; i++) { const k = (t * 0.6 + i / 10) % 1; ctx.globalAlpha = 1 - k; star(ctx, (i * 173) % W, 150 + k * 300, 5, w.kind === 'golden' ? '#FFE06B' : `hsl(${i * 36},90%,65%)`, null); ctx.globalAlpha = 1; }
     if (night > 0) {

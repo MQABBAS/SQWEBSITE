@@ -122,7 +122,7 @@ export class InteriorScene extends Scene {
       case 'pets': Audio.sfx('boop'); return openPetDen(() => {});
       case 'wardrobe': Audio.sfx('boop'); return openWardrobe(() => {});
       case 'studio': Audio.sfx('chime'); return go('studio', { from: 'interior' });
-      case 'decorate': Audio.sfx('chime'); return go('house', { from: 'hub' });
+      case 'decorate': Audio.sfx('chime'); return go('house', { from: 'interior', room: this.roomId });
       case 'nap': {
         Audio.sfx('yawn');
         if (this.mapId === 'banana') Save.data.myWorld.town.clock = 8 * 60;
