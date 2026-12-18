@@ -98,7 +98,7 @@
         {"who": "buddy", "text": "You got it! Now run with it, as fast as you can!"}
       ],
       "endDialogue": [
-        {"who": "hero", "text": "The wind… it's swirling around my paws!"},
+        {"who": "hero", "text": "The wind… it's swirling around my {paw}s!"},
         {"who": "buddy", "text": "You have 🌪️ WIND POWER now! Try it on that giant leaf pile. I heard snoring in there…"}
       ] },
     {"id": "leaves", "type": "usePower", "power": "wind", "target": "leafPile", "text": "Blow away the big leaf pile with ✨ Wind", "grant": {"pet": "fox", "friend": "kit"},

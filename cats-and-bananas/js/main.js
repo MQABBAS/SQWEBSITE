@@ -3,6 +3,7 @@ import { Game } from './core/Game.js';
 import { Input } from './core/Input.js';
 import { Save, SAVE_KEYS } from './core/Save.js';
 import { Platform } from './platform/Platform.js';
+import { Ads } from './core/Ads.js';
 import { Audio } from './core/Audio.js';
 import { loadData } from './core/Assets.js';
 import { setKurtaSource } from './entities/Character.js';
@@ -37,6 +38,7 @@ import { HangarScene } from './games/airport/HangarScene.js';
 import { FlyScene } from './games/airport/FlyScene.js';
 import { TowerScene } from './games/airport/TowerScene.js';
 import { ObbyScene } from './games/obby/ObbyScene.js';
+import { SquishyScene } from './games/squishy/SquishyScene.js';
 import { WorldScene } from './world/WorldScene.js';
 import { InteriorScene } from './world/InteriorScene.js';
 import { StudioScene } from './scenes/StudioScene.js';
@@ -111,6 +113,7 @@ async function start() {
     fly: FlyScene,
     tower: TowerScene,
     obby: ObbyScene,
+    squishy: SquishyScene,
     town: WorldScene,
     interior: InteriorScene,
     studio: StudioScene,
@@ -136,6 +139,10 @@ async function start() {
   applySettings();
   addEventListener('pointerdown', () => Audio.unlock());
   addEventListener('keydown', () => Audio.unlock());
+  // 📺 a calm-moment ad (iOS app only) when coming back to the island / town after a game
+  const goRaw = game.go.bind(game);
+  game.go = async (name, data) => { const from = game.scene?.name; await goRaw(name, data); Ads.afterScene(from, game.scene?.name); };
+  Ads.init();
   window.CB = { game, Save, Input, CONFIG, Platform }; // handy for debugging in the console
   game.start();
   // ⏱️ play-time minutes for the parents' gentle break reminder
@@ -145,7 +152,12 @@ async function start() {
     if (World.tick()) toast(`🐾 ${Save.data.pets?.active ? 'Your pet is' : 'Everyone is'} getting sleepy… time for a little break?`, 'gold');
   }, 60000);
   await document.fonts?.ready;
-  await game.go('title');
+  // 🔗 links from the game's web pages: index.html?play=garden opens that game straight away
+  // (players who haven't made a hero yet start at the title screen as usual)
+  const play = new URLSearchParams(location.search).get('play');
+  const PLAYABLE = ['map', 'rally', 'build', 'dash', 'blockpop', 'party', 'arcade', 'doodle', 'garden', 'bridge', 'guess', 'obby', 'squishy', 'airport', 'hangar', 'fly', 'tower', 'town', 'house', 'hub'];
+  if (play && PLAYABLE.includes(play) && Save.data?.hero) await game.go(play, { from: 'hub' });
+  else await game.go('title');
 }
 
 start().catch(err => {

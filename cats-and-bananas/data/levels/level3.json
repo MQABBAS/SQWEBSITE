@@ -69,7 +69,7 @@
       "endDialogue": [
         {"who": "shell", "text": "My little grandbabies! You brought every one of them safely to the sea."},
         {"who": "shell", "text": "Here's a secret, dear. Hold this shell to your ear…"},
-        {"who": "hero", "text": "I can hear waves… and now they're inside my paws!"},
+        {"who": "hero", "text": "I can hear waves… and now they're inside my {paw}s!"},
         {"who": "shell", "text": "That's 🌊 WATER POWER. The flower beds on the beach are SO thirsty. Will you help them?"}
       ] },
     {"id": "beds", "type": "usePower", "power": "water", "targetType": "bed", "count": 4, "text": "Water the thirsty flower beds 🌊" },

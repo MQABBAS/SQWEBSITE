@@ -310,7 +310,7 @@
     },
     {
      "who": "hero",
-     "text": "We'll get them out! But… paws can't break stone."
+     "text": "We'll get them out! But… {paw}s can't break stone."
     },
     {
      "who": "ruby",

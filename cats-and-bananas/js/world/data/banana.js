@@ -21,6 +21,7 @@ export const TOWN = {
     { id: 'dash', kind: 'game', game: 'dash', name: 'Dash Track', icon: '🏃', cx: 2050, by: 1270, w: 170, h: 80, color: '#FFB35A' },
     { id: 'cafe', kind: 'room', room: 'cafe', name: 'Banana Café', icon: '☕', cx: 1170, by: 1540, w: 180, h: 110, color: '#FFE08A' },
     { id: 'shop', kind: 'shop', name: 'Corner Shop', icon: '🛒', cx: 1910, by: 1540, w: 170, h: 110, color: '#7FE3D3' },
+    { id: 'squishy', kind: 'game', game: 'squishy', name: 'Squishy Studio', icon: '🧸', cx: 2300, by: 1100, w: 160, h: 100, color: '#FFB3D1' },
     { id: 'pets', kind: 'pets', name: 'Pet Den', icon: '🐾', cx: 780, by: 1100, w: 150, h: 100, color: '#C9A7FF' },
     { id: 'bridge', kind: 'isle', isle: 2, name: 'Bridge to Sunny Isle', icon: '🌴', cx: 2880, by: 1060, w: 60, h: 30, color: '#C98B4F', sign: true },
     { id: 'ferry', kind: 'ferry', name: 'Ferry to Sky Port', icon: '⛴️', cx: 1536, by: 1880, w: 60, h: 30, color: '#5BC0FF', sign: true },

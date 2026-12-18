@@ -13,6 +13,9 @@ import { openJournal } from '../../ui/Journal.js';
 import { drawGlim } from '../../entities/SpaceFolk.js';
 import { blockSprite } from '../../systems/Blocks.js';
 import { drawMortar, drawGrumblock } from '../../entities/BlockFolk.js';
+import { backLabel } from '../../hub/nav.js';
+
+let backTo = 'hub';   // where the map's back button goes (the menu or the island), kept while you play levels
 
 // 🧱 Chapter 3 map: floating blocky islands over the sea
 function drawBlockMap(ctx, w, h, t, done) {
@@ -72,6 +75,7 @@ export class WorldMapScene extends Scene {
     Audio.music('map');
     const s = Save.data;
     if (!s.hero) { this.game.go('title'); return; }
+    if (this.data.from === 'title' || this.data.from === 'hub') backTo = this.data.from;
     if (s.levelsDone.includes(5) && s.levelUnlocked < 6) { s.levelUnlocked = 6; Save.write(); }
     if (s.levelsDone.includes(8) && s.levelUnlocked < 9) { s.levelUnlocked = 9; Save.write(); }
     // 🔓 for now every chapter and every level is open to everyone (play in any order)
@@ -92,7 +96,7 @@ export class WorldMapScene extends Scene {
     }).join('');
     const node = el(`<div class="screen" style="padding:0">
       <div class="map-top"><span class="hero-name"></span><span class="pill">🪙 ${s.coins}</span><span class="pill">❤️ ${s.hearts}</span><span class="grow"></span>
-        <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button><button class="btn small blue" data-a="island">🏝️ Island</button>${s.endingSeen || s.house.owned.length ? '<button class="btn small green" data-a="house">🏠 House</button>' : ''}<button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button></div>
+        <button class="btn small" data-a="shop">🛒 Shop</button><button class="btn small pink" data-a="wardrobe">👗 Wardrobe</button><button class="btn small" data-a="pets">🐾 Pets</button><button class="btn small" data-a="journal">📖 Journal</button><button class="btn small blue" data-a="island">${backLabel(backTo)}</button>${s.endingSeen || s.house.owned.length ? '<button class="btn small green" data-a="house">🏠 House</button>' : ''}<button class="btn small icon ghost" data-a="settings" aria-label="Settings">⚙️</button></div>
       ${ch2 ? `<div class="chapter-tabs"><button class="btn small ${this.ch === 1 ? 'sel' : 'ghost'}" data-a="ch1">🍌 Chapter 1</button><button class="btn small ${this.ch === 2 ? 'sel' : 'ghost'}" data-a="ch2">🚀 Chapter 2</button>${ch3 ? `<button class="btn small ${this.ch === 3 ? 'sel' : 'ghost'}" data-a="ch3">🧱 Chapter 3</button>` : ''}${storyId && s.story?.[storyId] ? '<button class="btn small ghost" data-a="story">📖 Story</button>' : ''}${this.ch === 3 && s.levelsDone.includes(9) ? '<button class="btn small green" data-a="build">🧱 My Build World</button>' : ''}</div>` : ''}
       ${nodes}
       <div class="map-hint">${this.ch === 3 ? (s.chapter3Done ? 'Cubehaven is rebuilt! Build anything you like in 🧱 My Build World' : s.levelsDone.includes(9) ? '🧱 Chapter 3: The Builder\'s Heart · find all 4 shards! Try 🧱 My Build World too' : "🧱 Chapter 3: The Builder's Heart · build, mine and craft to save Cubehaven!") : this.ch === 2 ? (s.chapter2Done ? 'The colours are home! Replay any level to earn all the ⭐' : '🚀 Chapter 2: The Gloom Crown · help Princess Glim save Planet Bloop!') : s.endingSeen ? (ch2 ? 'A new adventure is waiting in 🚀 Chapter 2!' : 'You saved everyone! Replay any level to earn all the ⭐') : 'Tap a level to play! ⭐ = finish · find every coin · find the lab note'}</div></div>`);
@@ -108,9 +112,9 @@ export class WorldMapScene extends Scene {
         if (a === 'house') this.game.go('house');
         if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
         if (a === 'ch1' || a === 'ch2' || a === 'ch3') this.game.go('map', { chapter: +a[2] });
-        if (a === 'story') this.game.go('story', { id: storyId });
+        if (a === 'story') this.game.go('story', { id: storyId, replay: true });
         if (a === 'build') this.game.go('build');
-        if (a === 'island') this.game.go('hub');
+        if (a === 'island') this.game.go(backTo);
         return;
       }
       const n = +e.target.closest('[data-n]')?.dataset.n;

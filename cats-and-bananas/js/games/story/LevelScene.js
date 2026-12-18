@@ -10,7 +10,7 @@ import { Data, loadLevel, petDef } from '../../core/Assets.js';
 import { text } from '../../core/Renderer.js';
 import { Player } from '../../entities/Player.js';
 import { NPC } from '../../entities/NPC.js';
-import { RIVALS, heroSound } from '../../entities/Character.js';
+import { RIVALS, heroSound, heroIcon } from '../../entities/Character.js';
 import { petFollower, buddyFollower } from '../../entities/Follower.js';
 import { Particles } from '../../systems/ParticleSystem.js';
 import { NeedsSystem } from '../../systems/NeedsSystem.js';
@@ -69,6 +69,9 @@ export const BUDDY = {
   cat: { name: 'Qaimi', face: '😺', hero: { type: 'cat', pattern: 'calico', colors: { main: '#FFFFFF', second: '#F4A340', third: '#5A4636' } }, cos: { hat: 'flowerCrown' } },
   chicken: { name: 'Quimi', face: '🐤', hero: { type: 'chicken', pattern: 'plain', colors: { main: '#FFE066', second: '#fff', third: '#fff' } }, cos: { hat: 'explorerHat' } },
 };
+
+// 🐾 "paw" for furry heroes, "wing" for birds, "hand" for people (story lines say {paw} / {paw}s)
+export const heroPaw = hero => ({ chicken: 'wing', parrot: 'wing', person: 'hand' }[hero?.type] || 'paw');
 
 const BUDDY_CHAT = [
   'I saved you some {food}! …okay, I ate it. Sorry! 😋',
@@ -143,13 +146,13 @@ export class LevelScene extends Scene {
     this.hud.show(false);
     Input.setSprint(false);
     Audio.music(L.introMusic || L.music || 'street');
-    this.tasks.next();
-    this.chapterCard();
+    // the first task (and its talking) starts once the chapter card has gone, so the card never covers a speech box
+    this.chapterCard().then(() => { if (!this.exited) this.tasks.next(); });
   }
 
   // a short "previously on…" card so every level opens like a new episode
   chapterCard() {
-    const n = this.levelNum; if (!n || this.level.sandbox || FAST) return;
+    const n = this.levelNum; if (!n || this.level.sandbox || FAST) return Promise.resolve();
     const ch = n > 8 ? 3 : n > 5 ? 2 : 1, first = { 1: 1, 2: 6, 3: 9 }[ch], total = { 1: 5, 2: 3, 3: 5 }[ch];
     const chName = { 1: '🍌 The Green Capsule', 2: '🚀 The Gloom Crown', 3: "🧱 The Builder's Heart" }[ch];
     const RECAP = {
@@ -169,13 +172,26 @@ export class LevelScene extends Scene {
     };
     const node = el(`<div class="chapter-card"><div class="cc-ch">Chapter ${ch} · ${chName} · Part ${n - first + 1} of ${total}</div><div class="cc-name">${this.level.name}</div><div class="cc-recap">${RECAP[n] || ''}</div></div>`);
     (document.getElementById('app') || document.body).appendChild(node);
-    setTimeout(() => node.classList.add('out'), 3600);
-    setTimeout(() => node.remove(), 4400);
     this.cardNode = node;
+    return new Promise(done => {
+      // tap or press a key to skip it; it also goes away by itself
+      const out = () => {
+        if (this.cardOut !== out) return;
+        this.cardOut = null;
+        removeEventListener('pointerdown', out); removeEventListener('keydown', out);
+        node.classList.add('out'); setTimeout(() => node.remove(), 800);
+        done();
+      };
+      this.cardOut = out;
+      setTimeout(out, 3600);
+      setTimeout(() => { addEventListener('pointerdown', out); addEventListener('keydown', out); }, 400);
+    });
   }
 
   exit() {
+    this.cardOut?.();
     this.cardNode?.remove();
+    this.hideTalk(false);
     Dialogue.anchor = null;
     super.exit();
     this.exited = true;
@@ -188,6 +204,7 @@ export class LevelScene extends Scene {
     this.event = null;
     Audio.drone(false); Audio.setTempo(1);
     this.hud?.show(false);
+    document.querySelectorAll('.see-through').forEach(n => n.classList.remove('see-through'));
     this.hud?.showSprintTip(false);
     this.hud?.showExplore(false);
   }
@@ -195,7 +212,7 @@ export class LevelScene extends Scene {
   get speakers() {
     const cat = this.hero.type !== 'chicken';
     return {
-      hero: { name: this.hero.name, face: cat ? '🐱' : '🐔' },
+      hero: { name: this.hero.name, face: heroIcon(this.hero) },
       buddy: { name: this.buddyInfo.name, face: this.buddyInfo.face },
       peapod: { name: 'Mrs. Peapod', face: '🐰' },
       zippy: { name: 'Zippy', face: cat ? '😼' : '🐥' },
@@ -246,6 +263,7 @@ export class LevelScene extends Scene {
       .replaceAll('{color}', f.color || 'yellow')
       .replaceAll('{catch}', f.catchphrase || 'Banana-tastic!')
       .replaceAll('{age}', f.age || '7')
+      .replaceAll('{paw}', heroPaw(this.hero))
       .replaceAll('{pet}', this.pet ? petDef(this.pet.petId)?.name.split(' ')[0] : 'pet');
   }
 
@@ -497,6 +515,8 @@ export class LevelScene extends Scene {
 
   openPause() {
     this.paused = true; Input.releaseAll();
+    this.hideTalk(true);                     // a speech box would sit on top of the pause menu
+    this.cardOut?.();
     const node = el(`<div class="screen overlay"><div class="panel center" style="width:min(380px,92vw)"><h2>⏸ Paused</h2><div class="spacer"></div>
       <div style="display:flex;flex-direction:column;gap:12px;align-items:stretch">
         <button class="btn green" data-a="resume">▶ Keep playing</button>
@@ -509,8 +529,8 @@ export class LevelScene extends Scene {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (!a) return;
       Audio.sfx('boop');
-      if (a === 'resume') { UI.close(node); this.paused = false; }
-      if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; }); }
+      if (a === 'resume') { UI.close(node); this.paused = false; this.hideTalk(false); }
+      if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; this.hideTalk(false); }); }
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
       if (a === 'restart') { UI.close(node); if (this.level.sandbox) this.game.go('build'); else this.game.go('level', { level: this.levelNum }); }
       if (a === 'map') { UI.close(node); if (this.level.sandbox && ['title', 'hub'].includes(this.data.from)) { this.game.go(this.data.from); return; } this.game.go('map', { chapter: this.level.sandbox || this.levelNum > 8 ? 3 : this.levelNum > 5 ? 2 : 1 }); }
@@ -518,6 +538,8 @@ export class LevelScene extends Scene {
     });
     UI.overlay(node);
   }
+
+  hideTalk(on) { const d = document.getElementById('dialogue'); if (d) d.style.visibility = on ? 'hidden' : ''; }
 
   nap(why) {
     if (this.napping || this.finished) return;
@@ -751,11 +773,26 @@ export class LevelScene extends Scene {
     if (want !== this.hudShown) { this.hudShown = want; this.hud.show(want); }
   }
 
+  // 👻 when you walk behind the touch buttons (e.g. at the start of a level on a phone), they fade so you can see yourself
+  padsSeeThrough(dt) {
+    if ((this.padT = (this.padT || 0) - dt) > 0) return;
+    this.padT = 0.2;
+    const p = this.player, x = p.x - this.camera.x, full = this.mini?.fullscreen;
+    for (const id of ['dpad', 'actions']) {
+      const n = document.getElementById(id); if (!n) continue;
+      const r = n.getBoundingClientRect();
+      let hit = false;
+      if (r.width && !full) { const a = this.game.toVirtual(r.left, r.top), b = this.game.toVirtual(r.right, r.bottom); hit = x + 24 > a.x && x - 24 < b.x && p.y > a.y && p.y - 80 < b.y; }
+      n.classList.toggle('see-through', hit);
+    }
+  }
+
   update(dt) {
     super.update(dt);
     if (!this.world) return;
     this.updateFade(dt);
     this.syncHud();
+    this.padsSeeThrough(dt);
     if (this.mini?.fullscreen) {
       if (Input.consume('pause') && !this.paused) this.openPause();
       if (!Dialogue.active && this.fade.dir !== 1 && !this.paused) this.mini.update(dt);
@@ -767,6 +804,7 @@ export class LevelScene extends Scene {
     this.world.update(dt);
     this.zippy.update(dt);
     const blocked = this.paused || Dialogue.active || this.fade.dir === 1 || this.finished;
+    if (blocked && !this.paused && !this.finished && Input.consume('pause')) this.openPause();   // ⏸ works mid-conversation too
     const p = this.player;
     const ev = this.event;
     if (!blocked) {
