@@ -3,7 +3,7 @@ import { Save } from '../core/Save.js';
 import { Audio } from '../core/Audio.js';
 import { drawMenuBackground, banana } from '../core/Renderer.js';
 import { drawCharacter, DEFAULT_CAT, DEFAULT_CHICKEN } from '../entities/Character.js';
-import { UI, el, confirmPanel } from '../ui/UIManager.js';
+import { UI, el, esc, confirmPanel } from '../ui/UIManager.js';
 import { openSettings } from '../ui/Settings.js';
 import { toast } from '../ui/Toast.js';
 import { favs, openGameGrid, play } from '../hub/Favs.js';
@@ -23,6 +23,7 @@ export class TitleScene extends Scene {
         ${has ? '<button class="btn big green pulse" data-a="continue">▶ Play</button>' : '<button class="btn big green pulse" data-a="play">▶ Tap to Play</button>'}
         <button class="btn big blue" data-a="games">🎮 All games</button>
       </div>
+      ${has ? `<button class="title-who" data-a="players" aria-label="Change player"><span>${Save.data.hero.type === 'chicken' ? '🐔' : Save.data.hero.type === 'cat' ? '🐱' : '🙂'}</span>Playing as ${esc(Save.data.hero.name || 'you')} · change</button>` : ''}
       </div></div>`);
     const needHero = then => { if (Save.data.hero?.type) return false; Save.data.afterHero = then; Save.write(); toast('First, make your hero! 🐱🐔', 'gold'); this.game.go('select'); return true; };
     node.addEventListener('click', e => {

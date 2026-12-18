@@ -129,7 +129,10 @@ export function stepCar(c, input, dt, env) {
     c.w -= tq / c.I * dt * (S.kick ?? 1) * gScale * hill;   // the engine pushes back on the car: wheelies! (gentler on the Moon)
   }
   // 🏁 gas tips the nose up while the drive wheels grip (hold it too long and you flip!)
-  if (gas > 0 && driven.some(w => w.touch)) c.w -= (S.tilt ?? 0) * gas * dt * gScale * hill;
+  // holding gas for a long time builds up: after ~1 s the nose climbs more and more (let go to calm it, or you bonk your head!)
+  c.gasT = gas > 0.5 ? (c.gasT || 0) + dt : Math.max(0, (c.gasT || 0) - dt * 10);
+  const build = Math.min(1.8, Math.max(0, c.gasT - 1.1) * 0.6);
+  if (gas > 0 && driven.some(w => w.touch)) c.w -= ((S.tilt ?? 0) * (1 + build) + 5 * build) * gas * dt * gScale * hill;
   if (!grounded) {
     const air = S.air * (gas - brake);
     c.w -= air * dt;
