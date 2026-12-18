@@ -209,16 +209,22 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 **Code:** `js/world/maps.js` lists every walkable map; `js/world/gen/City.js` builds the city; `js/world/data/lahore.js` has the layout, people, chats and quests; `js/world/art/lahore.js` draws it; minigames live in `js/games/lahore/` (`Cricket.js` is pure rules, tested in Node).
 
 ## 🏃 Banana Dash
-An endless runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
+A runner on three lanes, through 🌼 Banana Meadow, 🪁 Lahore Bazaar, 🏖️ Banana Beach, ❄️ Frosty Town, 🌙 Moon Base (floaty jumps!) and 🧱 Cubehaven.
+- **🏁 Levels:** 12 levels, each in its own world, with a finish line and a progress bar. Earn up to ⭐⭐⭐ (finish, collect the coin goal, no bumps) and a coin bonus. Your level is saved, so the menu says **Continue level N** next time, and you can replay any level.
+- **♾️ Endless run:** pick your world (or 🌍 World Tour to visit them all) and see how far you get.
+- **🔥 Coin combos:** grab coins one after another for a combo; every 10 in a row is +5 bonus coins.
 - **Controls:** swipe ↑ ↓ (or ▲ ▼, or arrow keys) to change lanes; tap, swipe →, JUMP or Space to jump. Jump the small things, dodge the big ones.
-- **Power-ups:** 🧲 coin magnet, 🫧 bubble shield (saves you once), 🚀 banana jet (fly and smash through).
+- **Power-ups:** 🧲 coin magnet, 🫧 bubble shield (saves you once), 🚀 banana jet (fly and smash through), ✨ double coins.
 - **Age modes:** 🐣 Little is slower and never ends, 😺 Explorer has 2 hearts, 🔥 Pro is faster with 1 heart.
 
 ## 🧩 Block Pop
 A calm puzzle with no timer. Drag the three pieces onto the 8×8 board; fill a row or a column to pop it. Pop several at once, or keep popping turn after turn, for combo points.
 - **🍌 Banana blocks** are worth extra points, and each one you pop is a coin.
 - **📅 Today's puzzle:** everyone gets the same pieces each day. Can you beat your best?
-- **Age modes:** 🐣 Little gets small pieces and new ones whenever it's stuck, 😺 Explorer gets one shuffle, 🔥 Pro gets every shape and no help.
+- **Easy to place:** drag a piece, or **tap it and then tap the board**. A sloppy drop snaps into the nearest spot that fits, a green shadow shows where it lands, and a red one shows it won't fit. Dropping it back on the tray just puts it back.
+- **↩️ Undo** your last move (Little: as many as you like, Explorer: 3, Pro: 1).
+- **Fairer deals:** new pieces are chosen so they all fit when they can, so games don't end out of nowhere.
+- **Age modes:** 🐣 Little gets small pieces and new ones automatically whenever it's stuck, 😺 Explorer gets two shuffles, 🔥 Pro gets every shape and no shuffles.
 
 ## 🎉 Party Pack (1–4 players, one device)
 Friends and family play together on one phone or tablet: no internet, no strangers, no chat. Computer bots fill any empty seats, so you can play alone too.

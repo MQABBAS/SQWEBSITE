@@ -67,7 +67,9 @@ export class BlockPopScene {
     this.daily = daily;
     const mode = AgeMode.id;
     this.board = new Board(daily ? today() : (Date.now() & 0xffffff) + 1, mode);
-    this.helps = mode === 'little' ? Infinity : mode === 'explorer' ? 1 : 0;
+    this.helps = mode === 'little' ? Infinity : mode === 'explorer' ? 2 : 0;
+    this.undos = mode === 'little' ? Infinity : mode === 'explorer' ? 3 : 1;
+    this.history = []; this.sel = -1;
     this.drag = null; this.fx = []; this.floats = []; this.cheer = 0;
     this.state = 'play';
     this.buildHud();
@@ -80,14 +82,26 @@ export class BlockPopScene {
       <span class="bp-mode">${this.daily ? '📅 Today\'s puzzle' : '🧩 Block Pop'}</span>
       <span class="bp-score"><b>0</b><small>${this.bestNow() ? `Best ${this.bestNow()}` : 'Score'}</small></span>
       <span class="bp-ban">🍌 <b>0</b></span><span class="grow"></span>
+      <button class="bp-undo" aria-label="Undo">↩️ <small></small></button>
     </div></div>`);
     document.getElementById('screens').appendChild(this.hudNode);
     this.hudNode.querySelector('.bp-back').onclick = () => this.pause();
-    this.$ = { score: this.hudNode.querySelector('.bp-score b'), ban: this.hudNode.querySelector('.bp-ban b') };
+    this.hudNode.querySelector('.bp-undo').onclick = () => this.undo();
+    this.$ = { score: this.hudNode.querySelector('.bp-score b'), ban: this.hudNode.querySelector('.bp-ban b'), undo: this.hudNode.querySelector('.bp-undo'), undoN: this.hudNode.querySelector('.bp-undo small') };
+    this.refreshHud();
     requestAnimationFrame(() => this.hudNode?.classList.add('in'));
   }
   bestNow() { return this.daily ? G().daily[today()] || 0 : G().best; }
-  refreshHud() { if (!this.$) return; this.$.score.textContent = this.board.score; this.$.ban.textContent = this.board.bananas; }
+  refreshHud() {
+    if (!this.$) return; this.$.score.textContent = this.board.score; this.$.ban.textContent = this.board.bananas;
+    this.$.undo.disabled = !this.history.length || this.undos <= 0;
+    this.$.undoN.textContent = this.undos === Infinity ? '' : this.undos;
+  }
+  undo() {
+    if (this.state !== 'play' || !this.history.length || this.undos <= 0) return;
+    this.board.restore(this.history.pop()); this.undos--; this.sel = -1;
+    Audio.sfx('whoosh'); this.refreshHud();
+  }
 
   // ---------- layout ----------
   layout() {
@@ -112,8 +126,18 @@ export class BlockPopScene {
   down(e) {
     if (this.state !== 'play') return;
     const { x, y } = this.pt(e), i = this.slotAt(x, y);
+    // a piece is picked (tapped): tapping the board puts it there
+    if (i < 0 && this.sel >= 0 && this.board.tray[this.sel]) {
+      const L = this.layout(), p = this.board.tray[this.sel];
+      const gx = Math.floor((x - L.bx) / CELL), gy = Math.floor((y - L.by) / CELL);
+      if (gx >= 0 && gy >= 0 && gx < N && gy < N) {
+        const spot = this.board.snap(this.sel, gx - Math.floor((p.w - 1) / 2), gy - Math.floor((p.h - 1) / 2));
+        if (spot) { const k = this.sel; this.sel = -1; this.drop(k, spot.cx, spot.cy); } else Audio.sfx('oops');
+      }
+      return;
+    }
     if (i < 0 || !this.board.tray[i]) return;
-    this.drag = { i, x, y, lift: e.pointerType === 'mouse' ? 0 : LIFT, id: e.pointerId };
+    this.drag = { i, x, y, x0: x, y0: y, lift: e.pointerType === 'mouse' ? 0 : LIFT, id: e.pointerId };
     this.game.canvas.setPointerCapture?.(e.pointerId);
     Audio.sfx('click');
   }
@@ -123,17 +147,27 @@ export class BlockPopScene {
   }
   up(e) {
     if (!this.drag || e.pointerId !== this.drag.id) return;
-    const { cx, cy } = this.dropCell(), i = this.drag.i;
+    const d = this.drag, i = d.i, { cx, cy } = this.dropCell();
     this.drag = null;
-    this.drop(i, cx, cy);
+    // a tap (no real drag) picks the piece; tap the board to place it
+    if (Math.hypot(d.x - d.x0, d.y - d.y0) < 12) { this.sel = this.sel === i ? -1 : i; Audio.sfx('click'); return; }
+    this.sel = -1;
+    const p = this.board.tray[i];
+    // dropped back on the tray or well away from the board: just put it back
+    if (cx + p.w <= 0 || cy + p.h <= 0 || cx >= N || cy >= N) return;
+    const spot = this.board.snap(i, cx, cy);
+    if (!spot) { Audio.sfx('oops'); return; }
+    this.drop(i, spot.cx, spot.cy);
   }
 
   // place tray piece i at board cell (cx, cy): used by dragging and by tests
   drop(i, cx, cy) {
     if (this.state !== 'play') return null;
     const L = this.layout(), b = this.board;
+    const snap = b.snapshot();
     const res = b.place(i, cx, cy);
     if (!res) { Audio.sfx('oops'); return null; }
+    this.history.push(snap); if (this.history.length > 5) this.history.shift();
     Audio.sfx('thunk'); Platform.haptic('light');
     if (res.lines) {
       Audio.sfx(res.lines > 1 ? 'magic' : 'pop'); Platform.haptic(res.lines > 1 ? 'medium' : 'light');
@@ -151,17 +185,19 @@ export class BlockPopScene {
   }
 
   stuck() {
-    if (this.helps > 0) {
+    if (this.helps === Infinity) { this.board.reshuffle(); this.floats.push({ x: this.layout().tx + TRAY_W / 2, y: TOP + 20, txt: '🔀 New pieces!', life: 1.4, size: 24 }); Audio.sfx('twinkle'); if (!this.board.anyMove()) this.board.tray[0] = { name: 'dot', cells: [[0, 0]], size: 1, w: 1, h: 1, color: '#FFB35A', banana: -1 }; return; }
+    if (this.helps > 0 || (this.undos > 0 && this.history.length)) {
       this.state = 'stuck';
       const node = el(`<div class="screen overlay"><div class="panel center"><h2>😮 No room!</h2>
-        <p>None of these pieces fit. ${this.helps === Infinity ? 'Have some new ones!' : 'You have <b>1</b> shuffle left.'}</p>
-        <div class="row"><button class="btn green" data-a="shuffle">🔀 New pieces</button><button class="btn ghost" data-a="end">🏁 Finish</button></div></div></div>`);
+        <p>None of these pieces fit.${this.helps > 0 ? ` You have <b>${this.helps}</b> shuffle${this.helps === 1 ? '' : 's'} left.` : ''}${this.undos > 0 && this.history.length ? ' Or undo your last move.' : ''}</p>
+        <div class="row">${this.helps > 0 ? '<button class="btn green" data-a="shuffle">🔀 New pieces</button>' : ''}${this.undos > 0 && this.history.length ? '<button class="btn" data-a="undo">↩️ Undo</button>' : ''}<button class="btn ghost" data-a="end">🏁 Finish</button></div></div></div>`);
       node.addEventListener('click', e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (!a) return;
         UI.close(node); Audio.sfx('boop');
         this.state = 'play';
         if (a === 'shuffle') { this.helps--; this.board.reshuffle(); if (!this.board.anyMove()) this.stuck(); }
+        else if (a === 'undo') this.undo();
         else this.end();
       });
       UI.overlay(node);
@@ -235,20 +271,28 @@ export class BlockPopScene {
     ctx.fillStyle = '#FFF6E5'; rr(ctx, L.bx - 12, L.by - 12, BOARD + 24, BOARD + 24, 18); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
     // where the dragged piece would land
     let ghost = null, clear = { rows: [], cols: [] };
-    if (this.drag) { const { cx, cy } = this.dropCell(), p = b.tray[this.drag.i]; if (p && b.canPlace(p, cx, cy)) { ghost = { p, cx, cy }; clear = b.wouldClear(p, cx, cy); } }
+    let bad = null;
+    if (this.drag) {
+      const { cx, cy } = this.dropCell(), p = b.tray[this.drag.i];
+      const over = p && !(cx + p.w <= 0 || cy + p.h <= 0 || cx >= N || cy >= N);
+      const spot = over ? b.snap(this.drag.i, cx, cy) : null;
+      if (spot) { ghost = { p, cx: spot.cx, cy: spot.cy }; clear = b.wouldClear(p, spot.cx, spot.cy); } else if (over) bad = { p, cx, cy };
+    }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const px = L.bx + x * CELL, py = L.by + y * CELL, c = b.grid[y][x];
       const lit = clear.rows.includes(y) || clear.cols.includes(x);
       ctx.fillStyle = lit ? '#FFF1A8' : (x + y) % 2 ? '#EFE4D2' : '#F5ECDD'; rr(ctx, px + 2, py + 2, CELL - 4, CELL - 4, 8); ctx.fill();
       if (c) block(ctx, px, py, CELL, lit ? shade(c.color, 0.15) : c.color, c.banana, t);
     }
+    if (bad) { ctx.fillStyle = 'rgba(255,80,80,.35)'; for (const [x, y] of bad.p.cells) { const gx = bad.cx + x, gy = bad.cy + y; if (gx >= 0 && gy >= 0 && gx < N && gy < N) { rr(ctx, L.bx + gx * CELL + 2, L.by + gy * CELL + 2, CELL - 4, CELL - 4, 8); ctx.fill(); } } }
     if (ghost) { ctx.globalAlpha = 0.4; for (const [x, y] of ghost.p.cells) block(ctx, L.bx + (ghost.cx + x) * CELL, L.by + (ghost.cy + y) * CELL, CELL, ghost.p.color, false, t); ctx.globalAlpha = 1; }
     // popping cells
     for (const f of this.fx) { const k = Math.max(0, Math.min(1, f.life / 0.45)); ctx.save(); ctx.translate(f.x, f.y); ctx.scale(0.4 + k * 0.7, 0.4 + k * 0.7); ctx.globalAlpha = k; block(ctx, -CELL / 2, -CELL / 2, CELL, f.color, f.banana, t); ctx.restore(); ctx.globalAlpha = 1; }
     // tray
     for (let i = 0; i < 3; i++) {
       const cy = L.slotY(i), p = b.tray[i];
-      ctx.fillStyle = 'rgba(255,255,255,.55)'; rr(ctx, L.tx, cy - 64, TRAY_W, 128, 18); ctx.fill();
+      ctx.fillStyle = this.sel === i ? 'rgba(255,241,168,.95)' : 'rgba(255,255,255,.55)'; rr(ctx, L.tx, cy - 64, TRAY_W, 128, 18); ctx.fill();
+      if (this.sel === i) { ctx.strokeStyle = '#6FCB4A'; ctx.lineWidth = 4; ctx.stroke(); text(ctx, 'Tap the board!', L.tx + TRAY_W / 2, cy + 54, { size: 15 }); }
       if (!p || this.drag?.i === i) continue;
       const k = Math.min(0.62, 108 / (Math.max(p.w, p.h) * CELL)), s = CELL * k;
       const fits = b.fitsAnywhere(p);

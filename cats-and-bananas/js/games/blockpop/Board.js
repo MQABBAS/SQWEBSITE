@@ -48,10 +48,27 @@ export class Board {
 
   // three new pieces; outside Pro, make sure at least one of them fits
   deal() {
-    for (let tries = 0; tries < 30; tries++) {
-      this.tray = [this.makePiece(), this.makePiece(), this.makePiece()];
-      if (this.mode === 'pro' || this.tray.some(p => this.fitsAnywhere(p))) return;
+    // outside Pro, try hard for a tray where every piece fits; else at least one
+    let fallback = null;
+    for (let tries = 0; tries < 60; tries++) {
+      const tray = [this.makePiece(), this.makePiece(), this.makePiece()];
+      if (this.mode === 'pro' || tray.every(p => this.fitsAnywhere(p))) { this.tray = tray; return; }
+      if (!fallback && tray.some(p => this.fitsAnywhere(p))) fallback = tray;
     }
+    this.tray = fallback || [this.makePiece(), this.makePiece(), this.makePiece()];
+    if (!fallback && this.mode !== 'pro' && !this.anyMove()) this.tray[0] = { ...SHAPES[0], banana: -1 }; // a single block always fits somewhere
+  }
+
+  // ↩️ undo support: a copy of everything a move can change
+  snapshot() { return JSON.stringify({ grid: this.grid, tray: this.tray, score: this.score, bananas: this.bananas, streak: this.streak, moves: this.moves }); }
+  restore(snap) { Object.assign(this, JSON.parse(snap)); }
+
+  // nearest spot to (cx, cy) where piece i fits (snaps a sloppy drop by up to one cell)
+  snap(i, cx, cy) {
+    const p = this.tray[i]; if (!p) return null;
+    const tries = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+    for (const [dx, dy] of tries) if (this.canPlace(p, cx + dx, cy + dy)) return { cx: cx + dx, cy: cy + dy };
+    return null;
   }
 
   canPlace(p, cx, cy) {
