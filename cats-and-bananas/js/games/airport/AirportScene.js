@@ -18,6 +18,9 @@ import * as T from '../../world/Travel.js';
 import { World } from '../../hub/World.js';
 import * as P from './Plane.js';
 import { drawPlane } from './PlaneArt.js';
+import { jarBox, jar, needCoins } from '../../ui/AdOffers.js';
+import { Events } from '../../core/EventBus.js';
+import { Ads } from '../../core/Ads.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const FLOOR = A.FLOOR, WIN_TOP = 92, WIN_BOT = 300;
@@ -238,18 +241,30 @@ export class AirportScene {
   // ---------- 🎫 check-in ----------
   openCheckin(step = 'dest', pick = {}) {
     const a = this.a;
+    // what you can spend on a ticket: coins, the unused ticket you hold, and (cities only) the 🎟️ Ticket Jar
+    const held = a.ticket && !a.ticket.used ? a.ticket : null;
+    const haveFor = d => T.spendable(Save.data.coins + (held ? held.paid : 0), jar() + (held ? held.jar || 0 : 0), d);
     if (step === 'dest') {
       Audio.sfx('open');
       const node = this.panel(`<h2>🎫 Check-in</h2><p class="center muted">Where are you flying today, ${esc(Save.data.hero?.name || 'traveller')}?</p>
-        <p class="center ap-wallet">You have <b>🪙 ${T.fmt(Save.data.coins)}</b>. ${T.FREE_CITIES ? 'World cities are 🆓 FREE right now: fly to Lahore!' : 'Island hops are cheap; world cities cost 🪙 10,000 (return ticket included).'}</p>
+        <p class="center ap-wallet">You have <b>🪙 ${T.fmt(Save.data.coins)}</b>. ${T.FREE_CITIES ? 'World cities are 🆓 FREE right now: fly to Lahore!' : `Island hops are cheap; a world city costs 🪙 ${T.fmt(T.PRICE.city)} (return ticket included).`}</p>
+        ${T.FREE_CITIES ? '' : jarBox()}
         <div class="ap-dests">${A.DESTS.map(d => {
-          const ok = A.canVisit(d, this.a), rich = T.canAfford(Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0), d);
-          const sub = !ok ? '🛫 Fly there first!' : rich ? T.priceLabel(d) : `🔒 🪙 ${T.fmt(T.short(Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0), d))} more`;
+          const ok = A.canVisit(d, this.a), rich = T.canAfford(haveFor(d), d);
+          const sub = !ok ? '🛫 Fly there first!' : rich ? T.priceLabel(d) : `🔒 🪙 ${T.fmt(T.short(haveFor(d), d))} more`;
           return `<button class="ap-dest ${ok ? '' : 'soon'} ${ok && !rich ? 'poor' : ''} ${d.city ? 'city' : ''}" data-d="${d.id}" style="--dc:${d.color}" ${ok ? '' : 'disabled'}><span>${d.icon}</span><b>${esc(d.name)}</b><small class="ap-price">${sub}</small></button>`; }).join('')}</div>`);
+      // a video filled the jar: show the new prices
+      const off = Events.on('jar:changed', () => { off(); if (node.isConnected) { this.closePanel(node); this.openCheckin(); } });
       node.addEventListener('click', e => {
         const b = e.target.closest('[data-d]'); if (!b || b.disabled) return;
-        const d = A.destById(b.dataset.d), have = Save.data.coins + (a.ticket && !a.ticket.used ? a.ticket.paid : 0);
-        if (!T.canAfford(have, d)) { Audio.sfx('oops'); toast(`🪙 ${d.name} costs ${T.priceLabel(d)}. You need ${T.fmt(T.short(have, d))} more: earn coins in any game (rally, dash, garden, tower…)!`); return; }
+        const d = A.destById(b.dataset.d), have = haveFor(d);
+        if (!T.canAfford(have, d)) {
+          Audio.sfx('oops');
+          const ads = Ads.offer('ticket') && d.city ? ` Or fill your 🎟️ Ticket Jar: ${T.adsToGo(Save.data.coins + (held ? held.paid : 0), jar() + (held ? held.jar || 0 : 0), d)} short videos.` : '';
+          toast(`🪙 ${d.name} costs ${T.priceLabel(d)}. You need ${T.fmt(T.short(have, d))} more: earn coins in any game (rally, dash, garden, tower…)!${ads}`);
+          if (!d.city) needCoins(T.short(have, d), `a ticket to ${d.name}`);
+          return;
+        }
         Audio.sfx('click'); this.closePanel(node); this.openCheckin('seat', { dest: b.dataset.d });
       });
     } else if (step === 'seat') {
@@ -257,9 +272,10 @@ export class AirportScene {
         <div class="ap-seats">${Array.from({ length: A.ROWS }, (_, r) => `<div class="ap-row"><i>${r + 1}</i>${A.SEATS.map((c, k) => `${k === 2 ? '<span class="ap-aisle"></span>' : ''}<button class="ap-seat ${A.isWindow(c) ? 'win' : ''}" data-seat="${r + 1}${c}">${A.isWindow(c) ? '🪟' : ''}${r + 1}${c}</button>`).join('')}</div>`).join('')}</div>`);
       node.addEventListener('click', e => { const b = e.target.closest('[data-seat]'); if (!b) return; Audio.sfx('click'); this.closePanel(node); this.openCheckin('done', { ...pick, seat: b.dataset.seat }); });
     } else {
-      const paid = T.buy({ coins: Save.data.coins, ticket: a.ticket }, A.destById(pick.dest));
+      const paid = T.buy({ coins: Save.data.coins, jar: jar(), ticket: a.ticket }, A.destById(pick.dest));
       if (!paid.ok) { Audio.sfx('oops'); toast(paid.why); return; }
-      Save.data.coins = paid.coins; a.ticket = paid.ticket;
+      Save.data.coins = paid.coins; Save.data.ticketJar = paid.jar; a.ticket = paid.ticket;
+      if (paid.ticket.jar) toast(`🎟️ Your Ticket Jar paid 🪙 ${T.fmt(paid.ticket.jar)}!`, 'gold');
       if (paid.refund) toast(`🎫 Old ticket refunded: +🪙 ${T.fmt(paid.refund)}`, 'good');
       a.pass = A.makePass(pick.dest, pick.seat, Save.data.hero?.name);
       Save.write();
@@ -452,7 +468,7 @@ export class AirportScene {
   }
   land() {
     const d = this.flight.d; this.phase = 'done';
-    if (d.city) { World.startTrip(d); toast(`🛂 Welcome to ${d.flag || d.icon} ${d.name}! ${T.FREE_CITIES ? 'Stay as long as you like!' : 'Your visa lasts 3 days. Keep an eye on 📱 Phone.'}`, 'good'); }
+    if (d.city) { World.startTrip(d); toast(`🛂 Welcome to ${d.flag || d.icon} ${d.name}! ${T.FREE_VISA ? 'Stay as long as you like!' : 'Your visa lasts 3 days. Keep an eye on 📱 Phone.'}`, 'good'); }
     if (!d.isle) return this.game.go('fly', { route: d.id, from: 'airport' });   // fly the real route there
     toast(`🛬 Welcome to ${d.icon} ${d.name}!`, 'good');
     this.game.go('hub', { isle: d.isle });

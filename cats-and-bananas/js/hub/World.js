@@ -4,7 +4,7 @@
 import { Save } from '../core/Save.js';
 import { GAMES, gameById } from './GameRegistry.js';
 import { Stars } from './Stars.js';
-import { startTrip, FREE_CITIES } from '../world/Travel.js';
+import { startTrip, FREE_VISA } from '../world/Travel.js';
 import { tick as visaTick, renew as visaRenew } from '../world/Visa.js';
 
 export const ISLANDS = [
@@ -95,7 +95,7 @@ export const World = {
   startTrip(d, now) { const w = worldSave(); w.trip = startTrip(d, now); Save.write(); return w.trip; },
   endTrip() { const w = worldSave(), t = w.trip; if (t) { (w.trips ||= []).push({ dest: t.dest, at: t.at, back: Date.now() }); w.trip = null; Save.write(); } return t; },
   // minutes of city time pass: returns visa events ('warn15', 'warn5', 'deport')
-  tickTrip(dtMin = 1) { const t = this.trip(); if (!t || FREE_CITIES) return []; const ev = visaTick(t.visa, dtMin); Save.write(); return ev; },
+  tickTrip(dtMin = 1) { const t = this.trip(); if (!t || FREE_VISA) return []; const ev = visaTick(t.visa, dtMin); Save.write(); return ev; },
   renewVisa(roll) { const t = this.trip(); if (!t) return null; const r = visaRenew(t.visa, roll); Save.write(); return r; },
 
   setBreak(min) { const w = worldSave(); w.parent.breakMin = min; w.time.next = w.time.min + min; Save.write(); },

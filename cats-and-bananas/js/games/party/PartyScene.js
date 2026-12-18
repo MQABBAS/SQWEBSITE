@@ -14,6 +14,7 @@ import { Bumpers } from './games/Bumpers.js';
 import { Balloons } from './games/Balloons.js';
 import { GreenLight } from './games/GreenLight.js';
 import { StarCatch } from './games/StarCatch.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 export const PARTY_GAMES = [Bumpers, StarCatch, Balloons, GreenLight];
@@ -229,6 +230,7 @@ export class PartyScene {
       if (a === 'lobby') this.lobby();
       if (a === 'back') this.back();
     });
+    resultsOffers(node, { coins });
     setTimeout(() => !this.exited && UI.overlay(node), FAST ? 50 : 400);
   }
 

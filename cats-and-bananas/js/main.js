@@ -65,6 +65,7 @@ import { SchoolScene, TalentScene, MirrorScene } from './games/lahore/SchoolScen
 import { SearchScene, ChaseScene, InterviewScene } from './games/lahore/CaseScenes.js';
 import { TrafficScene, PipesScene, DanceScene, SignScene, VotesScene, PlantScene, MarketScene } from './games/lahore/CivicScenes.js';
 import { Nav } from './hub/nav.js';
+import { initAdOffers } from './ui/AdOffers.js';
 import './core/Music.js';
 
 // Older browsers: tiny roundRect fallback
@@ -142,7 +143,7 @@ async function start() {
   // 📺 a calm-moment ad (iOS app only) when coming back to the island / town after a game
   const goRaw = game.go.bind(game);
   game.go = async (name, data) => { const from = game.scene?.name; await goRaw(name, data); Ads.afterScene(from, game.scene?.name); };
-  Ads.init();
+  Ads.init(); initAdOffers();
   window.CB = { game, Save, Input, CONFIG, Platform }; // handy for debugging in the console
   game.start();
   // ⏱️ play-time minutes for the parents' gentle break reminder

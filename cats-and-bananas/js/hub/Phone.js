@@ -15,7 +15,8 @@ import { AgeMode } from './AgeMode.js';
 import { openProfiles } from './Profiles.js';
 import { World, worldSave, ISLANDS, CITIES, CAREERS, BREAK_CHOICES } from './World.js';
 import { toast } from '../ui/Toast.js';
-import { PRICE, fmt, FREE_CITIES as FREE } from '../world/Travel.js';
+import { PRICE, fmt, FREE_CITIES as FREE, FREE_VISA } from '../world/Travel.js';
+import { jarBox, adChip } from '../ui/AdOffers.js';
 import { photosHtml, deletePhoto } from '../world/PhotoMode.js';
 import { VISA, timeLeft } from '../world/Visa.js';
 import { Nav } from './nav.js';
@@ -28,7 +29,7 @@ import { Ads } from '../core/Ads.js';
 // 🛂 the trip card: where you are, how long your visa lasts, renew it, or fly home
 function tripCard() {
   const t = World.trip(); if (!t) return '';
-  if (FREE) return `<div class="ph-trip"><b>📍 In ${esc(t.name)} ${t.flag || ''}</b><small>🆓 Free pass: stay as long as you like!</small>
+  if (FREE_VISA) return `<div class="ph-trip"><b>📍 In ${esc(t.name)} ${t.flag || ''}</b><small>🎫 Your ticket is good: stay as long as you like!</small>
     <div class="ph-trip-b"><button class="btn small ghost" data-home>✈️ Fly home</button></div></div>`;
   const v = t.visa, low = v.left <= VISA.warnAt[0];
   return `<div class="ph-trip ${low ? 'low' : ''}"><b>📍 In ${esc(t.name)} ${t.flag || ''}</b>
@@ -130,7 +131,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
   const views = {
     home() {
       const last = World.last(), s = Save.data;
-      return `<div class="ph-hello">Hi ${esc(s.hero?.name || '')}! <span>🪙 ${s.coins} · ⭐ ${s.bananaStars || 0}</span></div>
+      return `<div class="ph-hello">Hi ${esc(s.hero?.name || '')}! <span><i data-coins>🪙 ${s.coins}</i> · ⭐ ${s.bananaStars || 0}</span>${adChip()}</div>
         ${tripCard()}
         ${last ? `<button class="ph-continue" data-play="${last.id}">▶ Keep playing: ${last.icon} ${esc(last.name)}</button>` : ''}
         <div class="ph-grid">${APPS.map(([id, ic, nm]) => `<button class="ph-app" data-app="${id}"><span>${ic}</span>${nm}</button>`).join('')}</div>`;
@@ -143,9 +144,9 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
         <h4>🏠 My Home</h4><button class="ph-row" data-go="house"><span>🏠</span><div><b>${esc(Save.data.hero?.name || 'My')}'s house</b><small>Design 4 rooms and a garden yard: drag furniture anywhere.</small></div></button>
         <button class="ph-row" data-book="1"><span>📖</span><div><b>Banana Book</b><small>Everything you've found. Finish a page to win a prize!</small></div></button>
         <h4>🏝️ My islands</h4>${ISLANDS.map(i => `<button class="ph-row ${i.id === isle ? 'here' : ''}" data-isle="${i.id}"><span>${i.icon}</span><div><b>${i.name}${i.id === isle ? ' · you are here' : ''}</b><small>${esc(i.blurb)}</small></div></button>`).join('')}
-        <h4>🌍 The World Tour</h4>${tripCard()}${World.trip()?.dest === 'lahore' || FREE ? '<button class="ph-row" data-go="lahore"><span>🛺</span><div><b>Walk around Lahore 🇵🇰</b><small>Rickshaws, chai, kites, cricket and Food Street. Your friends are waiting!</small></div></button>' : ''}<p class="ph-note">${FREE ? 'World cities are <b>🆓 FREE</b> right now: walk straight into Lahore!' : `A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket. Island hops cost 🪙 ${PRICE.island}.`}</p>
-        ${FREE ? '' : `<div class="ph-save"><div style="width:${Math.min(100, Save.data.coins / PRICE.city * 100)}%"></div><span>You have 🪙 ${fmt(Save.data.coins)} of ${fmt(PRICE.city)}</span></div>`}
-        <div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.id === 'lahore' ? (World.trip()?.dest === 'lahore' ? '📍 You are here!' : '🆓 Open now! Tap Walk around Lahore') : c.next ? '🚧 In development · coming next!' : '🚧 Coming soon'}${c.id === 'lahore' && FREE ? '' : ` · 🪙 ${fmt(PRICE.city)}`}</em></div>`).join('')}</div>
+        <h4>🌍 The World Tour</h4>${tripCard()}${World.trip()?.dest === 'lahore' || FREE ? '<button class="ph-row" data-go="lahore"><span>🛺</span><div><b>Walk around Lahore 🇵🇰</b><small>Rickshaws, chai, kites, cricket and Food Street. Your friends are waiting!</small></div></button>' : ''}<p class="ph-note">${FREE ? 'World cities are <b>🆓 FREE</b> right now: walk straight into Lahore!' : `A city trip costs <b>🪙 ${fmt(PRICE.city)}</b> with the return ticket: buy it at ✈️ Sky Port check-in. Island hops cost 🪙 ${PRICE.island}.`}</p>
+        ${FREE ? '' : jarBox()}
+        <div class="ph-cities">${CITIES.map(c => `<div class="ph-city ${c.next ? 'next' : ''}"><span>${c.flag}</span><b>${c.name}</b><small>${esc(c.sights)}</small><em>${c.id === 'lahore' ? (World.trip()?.dest === 'lahore' ? '📍 You are here!' : (FREE ? '🆓 Open now! Tap Walk around Lahore' : '✈️ Open now! Get a ticket at Sky Port')) : c.next ? '🚧 In development · coming next!' : '🚧 Coming soon'}${c.id === 'lahore' && FREE ? '' : ` · 🪙 ${fmt(PRICE.city)}`}</em></div>`).join('')}</div>
         <p class="ph-note">Fly from ✈️ Sky Port when a city opens. ${w.isles[3] ? '' : 'Visit Sky Port to get ready!'}</p>`;
     },
     games() {
@@ -207,7 +208,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
         <div class="ph-gate">${BREAK_CHOICES.map(m => `<button class="btn small ${w.parent.breakMin === m ? 'green' : 'ghost'}" data-break="${m}">${m ? m + ' min' : 'Off'}</button>`).join('')}</div>
         <h4>🔒 Safety</h4>
         <div class="ph-row static"><span>🌐</span><div><b>Online play: Off</b><small>Not in this version. When it arrives you'll approve every friend, and there will be no strangers and no free chat.</small></div></div>
-        <div class="ph-row static"><span>📢</span><div><b>${Ads.inApp ? 'Ads: kind ones only' : 'Ads: none'}</b><small>${Ads.inApp ? 'A short ad sometimes shows between games (never in Little mode). Ads are not personalised and there are no trackers.' : 'No ads and no trackers in this version.'}</small></div></div>
+        <div class="ph-row static"><span>📢</span><div><b>${Ads.inApp ? 'Ads: kind ones only' : 'Ads: none'}</b><small>${Ads.inApp ? 'A short ad sometimes shows when a game ends, and you can choose to watch videos for coins or the 🎟️ Ticket Jar (never in Little mode). Ads are family-rated and not personalised, with no trackers.' : 'No ads and no trackers in this version.'}</small></div></div>
         <div class="ph-row static"><span>${AgeMode.mode.icon}</span><div><b>Age mode: ${AgeMode.mode.name} (${AgeMode.mode.ages})</b><small>Change it under 👫 Friends › Who plays.</small></div></div>`;
     },
   };

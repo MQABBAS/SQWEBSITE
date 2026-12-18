@@ -44,7 +44,7 @@
    "id": "jeep",
    "name": "Pawprint Jeep",
    "icon": "🐾",
-   "price": 2500,
+   "price": 1500,
    "text": "Grippy tyres. Great on ice and steep hills.",
    "color": "#7FC97F",
    "trim": "#3E8E5A",
@@ -84,7 +84,7 @@
    "id": "tuktuk",
    "name": "Zoom Tuk-Tuk",
    "icon": "🛺",
-   "price": 4000,
+   "price": 2500,
    "text": "Light and super fast. Flips easily: hold on!",
    "color": "#FF8FB1",
    "trim": "#C9507A",
@@ -124,7 +124,7 @@
    "id": "moto",
    "name": "Meow Moto",
    "icon": "🏍️",
-   "price": 6000,
+   "price": 3500,
    "text": "A tiny stunt bike. Huge flips, wild wheelies: for stunt stars!",
    "color": "#B79CFF",
    "trim": "#6E4FC9",
@@ -164,7 +164,7 @@
    "id": "truck",
    "name": "Chonky Truck",
    "icon": "🚚",
-   "price": 7000,
+   "price": 4000,
    "text": "Giant bouncy wheels. Slow but almost never tips over.",
    "color": "#8EC5FF",
    "trim": "#3D7CC9",
@@ -205,7 +205,7 @@
    "id": "rover",
    "name": "Moon Rover",
    "icon": "🌙",
-   "price": 10000,
+   "price": 6000,
    "text": "Three wheels and super-soft springs. Floats over bumps.",
    "color": "#D9D4F5",
    "trim": "#8E7CC3",
@@ -251,7 +251,7 @@
    "id": "rocket",
    "name": "Rocket Kart",
    "icon": "🚀",
-   "price": 15000,
+   "price": 9000,
    "text": "Has a BOOST button! Boosting uses extra juice.",
    "color": "#FF6B5E",
    "trim": "#B83A3A",
@@ -293,7 +293,7 @@
    "id": "monster",
    "name": "Kitty Monster Truck",
    "icon": "🐾",
-   "price": 12000,
+   "price": 7000,
    "text": "ENORMOUS wheels and cat ears. Climbs anything, crushes bumps.",
    "color": "#FF9F43",
    "trim": "#C9671A",
@@ -334,7 +334,7 @@
    "id": "supercar",
    "name": "Banana Supercar",
    "icon": "🏎️",
-   "price": 20000,
+   "price": 12000,
    "text": "The fastest car on the island. Low, grippy and SO quick.",
    "color": "#FFE14D",
    "trim": "#E2A800",
@@ -481,7 +481,7 @@
    "unlock": {
     "from": "meadow",
     "m": 500,
-    "coins": 1500
+    "coins": 1000
    },
    "obstacles": [
     "rock"
@@ -519,7 +519,7 @@
    "unlock": {
     "from": "desert",
     "m": 600,
-    "coins": 3000
+    "coins": 2000
    },
    "obstacles": [
     "snowball",
@@ -556,7 +556,7 @@
    "unlock": {
     "from": "snow",
     "m": 700,
-    "coins": 5000
+    "coins": 3000
    },
    "obstacles": [
     "moonrock"
@@ -594,7 +594,7 @@
    "unlock": {
     "from": "moon",
     "m": 800,
-    "coins": 7000
+    "coins": 4500
    },
    "obstacles": [
     "log",
@@ -633,7 +633,7 @@
    "unlock": {
     "from": "jungle",
     "m": 900,
-    "coins": 10000
+    "coins": 6000
    },
    "obstacles": [
     "rock"

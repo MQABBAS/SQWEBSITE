@@ -147,7 +147,7 @@ The phone also remembers your last game: **▶ Keep playing** jumps straight bac
 
 ## ✈️ Tickets and 🛂 visas
 
-- Flights cost coins at the 🎫 Check-in desk: **🪙 50** to hop between your islands, **🪙 500** to Snowy Peak, Jungle Falls or the Moon, and **🪙 10,000** to a world city like Lahore. The city price **includes the flight home**. Save up by playing any game!
+- Flights cost coins at the 🎫 Check-in desk: **🪙 50** to hop between your islands, **🪙 500** to Snowy Peak, Jungle Falls or the Moon, and **🪙 5,000** to a world city like Lahore. The city price **includes the flight home**. Save up by playing any game, or (in the iOS app) fill the **🎟️ Ticket Jar** with short videos.
 - Changing your flight before you board gives the old ticket back.
 - In a city you get a **🛂 visa on arrival** for 3 city days (60 minutes of play). Your 📱 phone shows how long is left. You get a message at 15 and 5 minutes left: tap **Renew**. Most applications are approved, but sometimes one is rejected and you can try again 5 minutes later. If your visa runs out you're sent home to Sky Port. Your return ticket was already paid, so you lose no coins.
 
@@ -166,7 +166,7 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 **Engine:** `js/sim/` is the rules of the world, written in pure JavaScript with no browser bits. It runs at 20 ticks a second, and players change the world only by sending commands through `LocalHost`. That means the same code can run on a server later for playing with friends. `js/world/gen/Town.js` builds the same town every time from one seed. The view (`js/world/*Scene.js`, `TownArt.js`) only draws.
 
 ## 🇵🇰 Lahore: the first World Tour city
-**🆓 Free for now:** pick Lahore at the Sky Port check-in (no coins needed), fly the route, then tap **🚶 Walk into Lahore**, or jump straight in from 📱 Phone ▸ Map ▸ **Walk around Lahore**. The visa doesn't run out while cities are free (`FREE_CITIES` in `js/world/Travel.js` turns the 🪙 10,000 tickets back on).
+**🎫 Getting there:** a return ticket to Lahore costs **🪙 5,000** at the Sky Port check-in. Pick Lahore, fly the route, then tap **🚶 Walk into Lahore**. While you hold the ticket you can also jump in from 📱 Phone ▸ Map ▸ **Walk around Lahore**, and you can stay as long as you like (`FREE_VISA` in `js/world/Travel.js` turns the visa clock back on; `FREE_CITIES` makes cities free again).
 - **Arrival:** Officer Hina stamps your passport at Lahore Airport ("Assalam-o-Alaikum!") and your 🛂 visa starts. ✈️ Fly home from the airport desk or the phone (the ticket is already paid). Lahore remembers where you were.
 - **The city:** a big walkable city with the Walled City (brick lanes, havelis, Delhi, Lahori and Roshnai gates, the pigeon Chowk), the Badshahi Mosque and the Fort, Food Street, Anarkali Bazaar, Mall Road, Iqbal Park with the Minar-e-Pakistan, and the Ravi river.
 - **🛺 Rickshaws:** tap **Rickshaw**, pick where to go and pay 🪙 5–15 (free in Little mode). Say "Kitnay ka hai?" for a discount. The ride drives along the real roads; **⏩ Hurry** skips ahead.
@@ -394,7 +394,7 @@ Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu
 ## 🎁 Little extras that make it nicer
 
 - **💾 Your save is safe.** The game keeps a spare copy of your save. If the main save ever breaks, it comes back from the spare. In ⚙️ Settings, **💾 Backup code** gives you a code (copy it or download it as a file) and **📥 Restore** brings everything back from that code, on this device or another one.
-- **🚫 No ads · 🛍️ No extra purchases · 🤝 No strangers:** this promise is on the title screen.
+- **🛍️ No extra purchases · 🤝 No strangers:** this promise is on the title screen. The website has no ads; the iOS app has kind ads only (see below).
 - **📬 Friday Post:** every Friday a post box bobs on Banana Island with a small present (something to wear plus coins). If you've been away for more than 3 days, a **welcome back** present is waiting too.
 - **🧩 Block Pop is kinder:** clearing 2 or more lines at once pops up a cheer ("Great!", "Perfect!", "Amazing!", "BANANAS!"), and every 1,000 points gives you a free shuffle.
 - **👻 Hill Rally ghost:** after a new best, a see-through "your best" car drives next to you on your next try in that world, so you can race yourself.
@@ -405,6 +405,27 @@ Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu
 - **📮 Stamp facts:** every Lahore landmark stamp now comes with a short fun fact (read aloud if you like).
 - **🐱 Hidden kittens:** 12 kittens are hiding by trees around Lahore. Walk close to one to find it (+10 coins each). The 📱 Phone's passport counts them.
 - **⚙️ Comfort settings:** **🗣️ Read words aloud** (for little readers, in every age mode) and **🐢 Less flashing and shaking** (turns off screen shake, camera flashes and bouncy animations).
+
+## 🪙 Coins, unlocks and 📺 kind ads
+
+**Coins unlock better things.** Games and levels are all open, but these cost coins (anything you already use stays yours):
+
+| What | Where | Price |
+|---|---|---|
+| Hill Rally cars | 🔧 Garage | Jeep 1,500 · Tuk-tuk 2,500 · Moto 3,500 · Truck 4,000 · Rover 6,000 · Monster 7,000 · Rocket 9,000 · Supercar 12,000 |
+| Hill Rally worlds | 🔧 Garage (or drive far enough in the world before) | 1,000 · 2,000 · 3,000 · 4,500 · 6,000 |
+| Plane parts | 🛠️ Hangar | 120–300 |
+| Characters | 🎨 Character Studio (your first character is any kind, free) | 🐰 Bunny 300 · 🦊 Fox 500 · 🐼 Panda 800 · 🦜 Parrot 1,200 |
+| Hats, glasses, pets, power upgrades | 🛒 Banana Bazaar | as marked |
+| ✈️ A world city (Lahore) | Sky Port check-in | 5,000 return |
+
+**Balance:** a good Hill Rally run earns about 100–300 🪙, and daily challenges, 🎯 challenges and milestones add a few hundred more. So the first new car or world takes about a day of play, and the top items take a couple of weeks. Videos are a small bonus on top, never the main way to earn.
+
+**📺 Kind ads (iOS app only, never on the website, never for 🐣 Little profiles, never during play).** Every video is the player's choice:
+- **📺 +200** next to your coins (island, town, home, shop, garage, story map, phone), and "Need more coins?" when something costs more than you have;
+- **📺 Double your coins** (up to +300) on results cards, and **📺 Keep going** once a run (Hill Rally: refill your juice; Banana Dash: one more life);
+- **🎟️ Ticket Jar** at the Sky Port check-in and in 📱 Phone ▸ Map: each video adds 🪙 500 to a jar that only pays for world-city tickets, so 10 videos fill a Lahore ticket.
+- Limits: 6 coin videos and 10 jar videos a day. A full-screen ad may show when you leave a game-over card or come back to the island, but not in the first 3 minutes and not more than once every 4 minutes. Settings live in `js/core/AdsConfig.js`; coin locks in `js/core/Open.js` (`SHOP_LOCKS`).
 
 ## 🏠 Home designer, 📖 Banana Book, 🍼 growing pets and 🗓️ garden seasons
 

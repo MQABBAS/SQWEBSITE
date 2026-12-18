@@ -20,6 +20,7 @@ import { RallyHUD } from './RallyHUD.js';
 import { PX_PER_M } from './Terrain.js';
 import { AgeMode } from '../../hub/AgeMode.js';
 import { check as checkChallenges, active as activeChallenges, level as chalLevel, rewardFor, progress as chalProgress, allDone } from './Challenges.js';
+import { resultsOffers } from '../../ui/AdOffers.js';
 
 const DT = 1 / 120;
 const START_X = 220;
@@ -97,7 +98,7 @@ export class RallyScene {
     this.setup(world, vehicle);
     this.run = { world, vehicle };
     this.rec = []; this.recT = 0; this.driveT = 0; this.ghost = loadGhost(world);
-    this.state = 'countdown';
+    this.state = 'countdown'; this.paid = 0; this.counted = null; this.revived = false;
     this.count = FAST ? 0.3 : 2.4;
     this.hud = new RallyHUD({
       boost: !!this.spec.boost, best: R().best[world] || 0,
@@ -373,8 +374,11 @@ export class RallyScene {
     Audio.engine(false);
     this.hud?.show(false);
     const m = this.metres();
-    if (this.coins > 0) Economy.add(this.coins);
-    const res = finishRun({ ...this.run, m, flips: this.flips });
+    const fresh = this.coins - (this.paid || 0);   // after a "📺 Keep going", only the new coins
+    if (fresh > 0) Economy.add(fresh);
+    this.paid = this.coins;
+    const res = finishRun({ ...this.run, m, flips: this.flips, counted: this.counted });
+    this.counted = { m, flips: this.flips };
     if (res.newBest && this.rec?.length > 6) saveGhost(this.run.world, this.run.vehicle, this.rec);
     Audio.sfx(res.newBest ? 'fanfare' : 'chime');
     const title = { bonk: '💫 Bonk!', fuel: '🧃 Out of Banana Juice!', stuck: '🏳️ Run over', quit: '🏁 Run over' }[reason] || '🏁 Run over';
@@ -398,7 +402,15 @@ export class RallyScene {
       if (a === 'garage') this.openGarage();
       if (a === 'map') this.back();
     });
+    // 📺 optional: double the coins, or (out of juice, once a run) refill and keep driving
+    resultsOffers(node, { coins: fresh, revive: reason === 'fuel' && !this.revived ? { label: 'Keep going! Refill your juice', go: () => this.revive() } : null });
     setTimeout(() => !this.exited && UI.overlay(node), FAST ? 50 : 500);
+  }
+  // 📺 a watched video refills the tank: carry on from where you stopped
+  revive() {
+    this.revived = true; this.fuel = this.spec.tank; this.emptyT = 0; this.saidEmpty = false; this.progressT = 0;
+    this.state = 'drive'; this.hud?.show(true); Audio.engine(true); Audio.music(this.W.music);
+    this.say('🧃 Tank full! Keep going!', 'good');
   }
 
   // ---------- drawing ----------

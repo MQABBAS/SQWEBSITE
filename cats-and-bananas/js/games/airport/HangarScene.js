@@ -15,6 +15,7 @@ import * as A from './Airport.js';
 import * as P from './Plane.js';
 import { drawPlane, forgetPlane } from './PlaneArt.js';
 import { airportSave } from './AirportScene.js';
+import { needCoins } from '../../ui/AdOffers.js';
 
 const FAST = typeof location !== 'undefined' && /[?&]fast\b/.test(location.search);
 const TABS = [['build', '🔧', 'Build'], ['paint', '🎨', 'Paint'], ['stickers', '⭐', 'Stickers'], ['draw', '✏️', 'Draw']];
@@ -195,7 +196,7 @@ export class HangarScene {
       if (u.why === 'passport') { Audio.sfx('oops'); return toast('📘 Collect all 10 passport stamps at the 🛄 Terminal to unlock rocket parts!'); }
       if (u.why === 'buy') {
         return confirmPanel(`Buy the ${part.name} ${P.SLOT_NAMES[d.slot].toLowerCase()} for 🪙 ${part.price}? You keep it for every plane.`, () => {
-          if (!Economy.spend(part.price)) { Audio.sfx('oops'); return toast('Not enough coins yet! Earn some in the ☕ café or other games.'); }
+          if (!Economy.spend(part.price)) { Audio.sfx('oops'); if (!needCoins(part.price - Save.data.coins, `the ${part.name}`)) toast('Not enough coins yet! Earn some in the ☕ café or other games.'); return; }
           this.h.owned.push(P.partKey(d.slot, d.id)); Save.write(); Audio.sfx('coin');
           toast(`🛠️ You got the ${part.name} ${P.SLOT_NAMES[d.slot].toLowerCase()}!`, 'gold');
           p[d.slot] = d.id; this.changed('magic'); this.fillTab();

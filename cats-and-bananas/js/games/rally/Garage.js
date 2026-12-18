@@ -8,13 +8,15 @@ import { active as activeChallenges, level as chalLevel, allDone, MAX_LEVEL, CHA
 import { RALLY, R, vehicles, vehicleDef, upLevels, owns, worldOpen, upgradeCost, buyUpgrade, buyVehicle, worldUnlockInfo, buyWorld, dailyChallenge } from './Progress.js';
 import { MAX_UP, seatOf, HERO_SCALE } from './Specs.js';
 import { drawCarPreview } from './Vehicle.js';
+import { adChip, needCoins } from '../../ui/AdOffers.js';
+import { Ads } from '../../core/Ads.js';
 
 export function openGarage({ onDrive, onExit, onDoodle }) {
   const S = R();
   let vi = Math.max(0, vehicles().findIndex(v => v.id === S.vehicle));
   const node = el(`<div class="screen overlay rally-garage"><div class="panel has-close garage">
     <button class="close-x" aria-label="Back to the map">✕</button>
-    <div class="g-head"><h2>🏁 Banana Hill Rally</h2><span class="g-coins"></span></div>
+    <div class="g-head"><h2>🏁 Banana Hill Rally</h2><span class="g-coins" data-coins></span>${adChip()}</div>
     <div class="g-body">
       <div class="g-car">
         <div class="g-pick"><button class="btn small icon ghost" data-a="prev" aria-label="Previous car">◀</button><canvas></canvas><button class="btn small icon ghost" data-a="next" aria-label="Next car">▶</button></div>
@@ -56,7 +58,7 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
     node.querySelector('.g-coins').textContent = `🪙 ${Save.data.coins}`;
     node.querySelector('.g-name').innerHTML = `<b>${def.icon} ${esc(def.name)}</b><small>${esc(def.text)}</small>` +
       (own ? (S.vehicle === def.id ? '<span class="tag">⭐ Driving this one</span>' : '<button class="btn small green" data-a="use">Drive this car</button>')
-        : `<button class="btn small" data-a="buy" ${Save.data.coins < def.price ? 'disabled' : ''}>Buy for 🪙 ${def.price}</button>`) +
+        : `<button class="btn small" data-a="buy" ${Save.data.coins < def.price && !Ads.offer() ? 'disabled' : ''}>Buy for 🪙 ${def.price}</button>`) +
       (def.id === 'doodle' && onDoodle ? '<button class="btn small ghost" data-a="doodle">🎨 Edit in Doodle Lab</button>' : '');
     const lv = upLevels(def.id);
     node.querySelector('.g-ups').innerHTML = own ? RALLY.upgrades.filter(u => !u.only || u.only === def.id).map(u => {
@@ -90,7 +92,7 @@ export function openGarage({ onDrive, onExit, onDoodle }) {
     if (a === 'prev' || a === 'next') { const V = vehicles(); vi = (vi + (a === 'next' ? 1 : -1) + V.length) % V.length; Audio.sfx('pop'); if (owns(V[vi].id)) S.vehicle = V[vi].id; Save.write(); }
     if (a === 'doodle') { running = false; Audio.sfx('boop'); UI.close(node); onDoodle(); return; }
     if (a === 'use') { S.vehicle = def.id; Save.write(); Audio.sfx('chime'); }
-    if (a === 'buy') { if (buyVehicle(def.id)) { Audio.sfx('fanfare'); toast(`🎉 You got the ${def.name}!`, 'gold'); } else { Audio.sfx('oops'); toast('Not enough coins yet! 🪙'); } }
+    if (a === 'buy') { if (buyVehicle(def.id)) { Audio.sfx('fanfare'); toast(`🎉 You got the ${def.name}!`, 'gold'); } else { Audio.sfx('oops'); if (!needCoins(def.price - Save.data.coins, `the ${def.name}`)) toast('Not enough coins yet! 🪙'); } }
     if (b.dataset.up) {
       const n = upLevels(def.id)[b.dataset.up] || 0, cost = upgradeCost(def.id, b.dataset.up, n);
       if (cost == null) { toast('Already the best it can be! ⭐'); }
