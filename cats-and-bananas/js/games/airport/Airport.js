@@ -10,7 +10,7 @@ export const WORLD = 3400, FLOOR = 468;        // the terminal is a long room; t
 export const DESTS = [
   { id: 'banana', name: 'Banana Island', icon: '🏝️', code: 'BAN', isle: 1, color: '#FFD84D' },
   { id: 'sunny', name: 'Sunny Isle', icon: '🌴', code: 'SUN', isle: 2, color: '#9BE36B' },
-  { id: 'lahore', name: 'Lahore', icon: '🕌', code: 'LHE', color: '#FFB35A', city: true, flag: '🇵🇰' },   // a World Tour city: 🪙 10,000 return
+  { id: 'lahore', name: 'Lahore', icon: '🕌', code: 'LHE', color: '#FFB35A', city: true, flag: '🇵🇰' },   // a World Tour city: 🪙 2,000 return
   { id: 'snow', name: 'Snowy Peak', icon: '🏔️', code: 'SNO', color: '#BFE9FF' },
   { id: 'jungle', name: 'Jungle Falls', icon: '🦜', code: 'JNG', color: '#3DBB5C' },
   { id: 'moon', name: 'The Moon', icon: '🌙', code: 'MUN', color: '#B79CFF' },
