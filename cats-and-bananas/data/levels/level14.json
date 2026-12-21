@@ -1,0 +1,101 @@
+{
+  "id": 14,
+  "name": "Za Nin",
+  "bonus": true,
+  "world": "forest",
+  "music": "forest",
+  "worldWidth": 4300,
+  "playerStart": 200,
+  "jumpHeight": 140,
+  "startNeeds": {"hunger": 85, "thirst": 75},
+  "companion": true,
+  "noWaterHint": "Thirsty? The bubbling spring in Za Nin has fresh water 💧",
+  "objects": [
+    {"type": "sign", "x": 140, "text": "🏮 Za Nin"},
+    {"type": "spring", "id": "spring", "x": 520, "drink": true},
+    {"type": "coin", "x": 600, "y": 320},
+    {"type": "bush", "x": 760},
+    {"type": "berry", "x": 790, "from": "berries"},
+    {"type": "banana", "x": 880, "y": 430},
+    {"type": "mushroom", "x": 1000, "h": 60, "bounce": 240, "color": "#FFB35A"},
+    {"type": "coin", "x": 1000, "y": 240},
+    {"type": "npc", "id": "bunny", "x": 1200},
+    {"type": "berry", "x": 1330, "from": "berries"},
+    {"type": "oak", "x": 1480, "top": 150},
+    {"type": "ledge", "branch": true, "x": 1400, "y": 330, "w": 120},
+    {"type": "berry", "x": 1450, "y": 330, "from": "berries"},
+    {"type": "ledge", "branch": true, "x": 1510, "y": 245, "w": 120},
+    {"type": "coin", "x": 1560, "y": 205},
+    {"type": "bush", "x": 1700},
+    {"type": "berry", "x": 1670, "from": "berries"},
+    {"type": "berry", "x": 1730, "from": "berries"},
+    {"type": "dig", "x": 1860},
+    {"type": "mushroom", "x": 1990, "h": 64, "bounce": 320, "color": "#B79CFF"},
+    {"type": "berry", "x": 1990, "y": 230, "from": "berries"},
+    {"type": "coin", "x": 2120, "y": 300},
+    {"type": "bush", "x": 2260},
+    {"type": "berry", "x": 2230, "from": "berries"},
+    {"type": "berry", "x": 2290, "from": "berries"},
+    {"type": "oak", "x": 2480, "top": 120},
+    {"type": "ledge", "branch": true, "x": 2410, "y": 195, "w": 130},
+    {"type": "note", "x": 2470, "y": 195},
+    {"type": "berry", "x": 2430, "y": 195, "from": "berries"},
+    {"type": "coin", "x": 2520, "y": 140},
+    {"type": "banana", "x": 2700, "y": 430},
+    {"type": "log", "id": "log", "x": 2860},
+    {"type": "npc", "id": "bean", "x": 2980},
+    {"type": "berry", "x": 3080, "from": "berries"},
+    {"type": "coin", "x": 3120, "y": 330},
+    {"type": "mushroom", "x": 3290, "h": 60, "bounce": 250},
+    {"type": "oak", "x": 3480, "top": 130},
+    {"type": "ledge", "branch": true, "x": 3380, "y": 300, "w": 110},
+    {"type": "ledge", "branch": true, "x": 3470, "y": 215, "w": 130},
+    {"type": "kite", "id": "kite", "x": 3540, "y": 215, "arrowH": 110},
+    {"type": "coin", "x": 3560, "y": 150},
+    {"type": "dig", "x": 3720},
+    {"type": "bush", "x": 3880},
+    {"type": "coin", "x": 4000, "y": 330},
+    {"type": "arch", "id": "exit", "x": 4190, "label": "Lantern Picnic 🏮", "arrowH": 220}
+  ],
+  "tasks": [
+    {"id": "explore", "type": "timer", "seconds": 45, "text": "Explore the hidden valley of Za Nin",
+      "startDialogue": [
+        {"who": "hero", "text": "Whoa… a secret valley! Orange mushrooms, tall trees and a bubbling spring!"},
+        {"who": "buddy", "text": "This is Za Nin! Tonight is the Lantern Picnic, and everyone in the valley is invited 🏮"}
+      ] },
+    {"id": "clover", "type": "talk", "npc": "bunny", "text": "Say hello to Clover the bunny 🐰", "grant": {"hearts": 1},
+      "endDialogue": [
+        {"who": "bunny", "text": "Hello, hello! Welcome to Za Nin! I'm Clover."},
+        {"who": "bunny", "text": "Oh no… the wind blew my basket over, and all the glow-berries for the picnic rolled away!"},
+        {"who": "hero", "text": "Don't worry, Clover. We'll find them all!"}
+      ] },
+    {"id": "berries", "type": "collect", "item": "berry", "count": 10, "text": "Find Clover's 10 glow-berries", "grant": {"hearts": 1},
+      "startDialogue": [
+        {"who": "buddy", "text": "Some berries are high up in the trees. Bounce on a mushroom to reach them!"}
+      ],
+      "endDialogue": [
+        {"who": "buddy", "text": "That's all ten! Clover will be SO happy. Let's keep going down the valley."}
+      ] },
+    {"id": "bean", "type": "talk", "npc": "bean", "text": "Who is that sad puppy by the log? 🐶", "grant": {"friend": "bean"},
+      "endDialogue": [
+        {"who": "bean", "text": "Woof… I'm Bean. I made a lantern kite for the picnic, but it's stuck in the big oak tree!"},
+        {"who": "hero", "text": "I can climb up the branches and get it for you!"}
+      ] },
+    {"id": "kite", "type": "reach", "target": "kite", "radius": 80, "text": "Rescue Bean's lantern kite from the old oak 🪁",
+      "startDialogue": [
+        {"who": "buddy", "text": "Bounce on the mushroom, then jump along the branches!"}
+      ] },
+    {"id": "kiteRun", "type": "minigame", "minigame": "kite", "seconds": 5, "text": "Run with the kite! Tap 🏃 SPRINT to make it fly high",
+      "startDialogue": [
+        {"who": "bean", "text": "You got it! Run fast so it lights up the whole sky!"}
+      ],
+      "endDialogue": [
+        {"who": "bean", "text": "Look at it glow! Thank you, thank you! Woof!"}
+      ] },
+    {"id": "exit", "type": "reach", "target": "exit", "radius": 90, "text": "Go to the Lantern Picnic 🏮",
+      "endDialogue": [
+        {"who": "bunny", "text": "Everyone's here! Glow-berries, a lantern kite and the best new friends. Welcome to Za Nin!"},
+        {"who": "buddy", "text": "Za Nin is my new favourite place. Let's come back soon!"}
+      ] }
+  ]
+}

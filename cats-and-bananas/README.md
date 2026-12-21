@@ -74,6 +74,10 @@ Inside the crown was **Twinkle**, a lonely little star who only wanted friends. 
 
 Your 🦄 unicorn still helps (shield and horn beam), you can never lose (you always get back up), and **Calm Mode** makes it gentler. Glim hid a page of her diary in every level, so look for them in the 📖 Journal.
 
+## ⭐ Bonus level: 🏮 Za Nin
+
+On the Chapter 1 map, above the path, open any time (it doesn't change the story order). Za Nin is a hidden green valley getting ready for the **Lantern Picnic**: meet **Clover** the bunny and find her 10 glow-berries, help **Bean** the puppy rescue his lantern kite from the old oak, run with it to light up the sky, then join the picnic. Reward: 🐶 Bean the Puppy as a pet (or coins if you have him). The level is `data/levels/level14.json`; bonus levels have `bonus: true` there and in `LEVELS` (`js/games/story/WorldMapScene.js`).
+
 ## 🧱 Chapter 3: The Builder's Heart
 
 Twinkle finds a new land on her star-map: **Cubehaven**, where *everything* is made of chunky blocks. Its magic **Builder's Heart** crystal shattered into four shards, and the pieces formed **Grumblock**, a huge grumpy rock giant. Little dust-blob **Crumblers** are knocking the town down. Join the **Order of the Trowel** (Master Mortar the beaver, Pixel the robot, Ruby the mole, Captain Gust the puffin and Sandy the camel) and build your way to the four shards.

@@ -67,8 +67,10 @@ export const LEVELS = [
   { n: 11, name: 'Sky Islands', icon: '☁️', pos: [0.5, 0.62], playable: true, ch: 3 },
   { n: 12, name: 'Sunstone Ruins', icon: '🏜️', pos: [0.69, 0.4], playable: true, ch: 3 },
   { n: 13, name: "Grumblock's Fortress", icon: '🗿', pos: [0.86, 0.6], playable: true, ch: 3 },
+  // ⭐ bonus levels: on a chapter's map, off the main path, playable any time
+  { n: 14, name: 'Za Nin', icon: '🏮', pos: [0.5, 0.36], playable: true, ch: 1, bonus: true },
 ];
-const chap = n => (n > 8 ? 3 : n > 5 ? 2 : 1);
+export const chap = n => LEVELS[n - 1]?.ch || (n > 8 ? 3 : n > 5 ? 2 : 1);
 
 export class WorldMapScene extends Scene {
   async enter() {
@@ -91,9 +93,9 @@ export class WorldMapScene extends Scene {
     const storyId = { 1: 'ch1intro', 2: 'intro', 3: 'ch3intro' }[this.ch];
     const nodes = this.levels.map(L => {
       const done = s.levelsDone.includes(L.n);
-      const open = L.playable && (ALL_OPEN || L.n <= s.levelUnlocked);
-      return `<button class="map-node ${done ? 'done' : ''} ${open ? 'open' : 'locked'}" data-n="${L.n}" style="left:${L.pos[0] * 100}%;top:${L.pos[1] * 100}%">
-        <span class="bubble" style="position:relative">${open || done ? L.icon : '🔒'}</span><span class="label">${L.n}. ${esc(L.name)}</span><span class="stars">${[1, 2, 3].map(k => `<i class="${(s.stars?.[L.n] || 0) >= k ? '' : 'dim'}">⭐</i>`).join('')}</span></button>`;
+      const open = L.playable && (ALL_OPEN || L.bonus || L.n <= s.levelUnlocked);
+      return `<button class="map-node ${done ? 'done' : ''} ${open ? 'open' : 'locked'}${L.bonus ? ' bonus' : ''}" data-n="${L.n}" style="left:${L.pos[0] * 100}%;top:${L.pos[1] * 100}%">
+        <span class="bubble" style="position:relative">${open || done ? L.icon : '🔒'}</span><span class="label">${L.bonus ? '⭐ Bonus' : L.n + '.'} ${esc(L.name)}</span><span class="stars">${[1, 2, 3].map(k => `<i class="${(s.stars?.[L.n] || 0) >= k ? '' : 'dim'}">⭐</i>`).join('')}</span></button>`;
     }).join('');
     const node = el(`<div class="screen" style="padding:0">
       <div class="map-top"><span class="hero-name"></span>${coinPill()}<span class="pill">❤️ ${s.hearts}</span><span class="grow"></span>
@@ -133,7 +135,7 @@ export class WorldMapScene extends Scene {
 
   draw(ctx) {
     const { w, h } = this.game.view;
-    const LV = this.levels || LEVELS.slice(0, 5);
+    const LV = (this.levels || LEVELS.slice(0, 5)).filter(L => !L.bonus);
     if (this.ch === 3) drawBlockMap(ctx, w, h, this.t, Save.data.chapter3Done);
     else if (this.ch === 2) drawSpaceMap(ctx, w, h, this.t);
     else drawMenuBackground(ctx, w, h, this.t, { sky: ['#9ED8FF', '#E8F6FF'], hills: ['#BDE8B5', '#9EDB95', '#7FD17A'] });
