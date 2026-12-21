@@ -1,3 +1,4 @@
+import { chap } from './WorldMapScene.js';
 import { backLabel } from '../../hub/nav.js';
 import { CONFIG, FAST } from '../../config.js';
 import { Scene } from '../../core/Scene.js';
@@ -153,7 +154,7 @@ export class LevelScene extends Scene {
   // a short "previously on…" card so every level opens like a new episode
   chapterCard() {
     const n = this.levelNum; if (!n || this.level.sandbox || FAST) return Promise.resolve();
-    const ch = n > 8 ? 3 : n > 5 ? 2 : 1, first = { 1: 1, 2: 6, 3: 9 }[ch], total = { 1: 5, 2: 3, 3: 5 }[ch];
+    const ch = chap(n), first = { 1: 1, 2: 6, 3: 9 }[ch], total = { 1: 5, 2: 3, 3: 5 }[ch];
     const chName = { 1: '🍌 The Green Capsule', 2: '🚀 The Gloom Crown', 3: "🧱 The Builder's Heart" }[ch];
     const RECAP = {
       1: 'You just woke up inside a glass capsule in Dr. Peel\'s lab. Get out and explore!',
@@ -169,8 +170,9 @@ export class LevelScene extends Scene {
       11: 'One shard found! The next one is up on the floating Sky Islands.',
       12: 'Two shards! Captain Gust is flying south to the hot Sunstone Ruins.',
       13: 'Three shards… and the last one is inside Grumblock\'s Fortress.',
+      14: 'A secret valley full of lanterns and fireflies. Tonight is the Lantern Picnic!',
     };
-    const node = el(`<div class="chapter-card"><div class="cc-ch">Chapter ${ch} · ${chName} · Part ${n - first + 1} of ${total}</div><div class="cc-name">${this.level.name}</div><div class="cc-recap">${RECAP[n] || ''}</div></div>`);
+    const node = el(`<div class="chapter-card"><div class="cc-ch">${this.level.bonus ? `⭐ Bonus level · ${chName}` : `Chapter ${ch} · ${chName} · Part ${n - first + 1} of ${total}`}</div><div class="cc-name">${this.level.name}</div><div class="cc-recap">${RECAP[n] || ''}</div></div>`);
     (document.getElementById('app') || document.body).appendChild(node);
     this.cardNode = node;
     return new Promise(done => {
@@ -533,7 +535,7 @@ export class LevelScene extends Scene {
       if (a === 'shop') { UI.close(node); openShop(() => { this.paused = false; this.hideTalk(false); }); }
       if (a === 'settings') openSettings({ onReset: () => this.game.go('title') });
       if (a === 'restart') { UI.close(node); if (this.level.sandbox) this.game.go('build'); else this.game.go('level', { level: this.levelNum }); }
-      if (a === 'map') { UI.close(node); if (this.level.sandbox && ['title', 'hub'].includes(this.data.from)) { this.game.go(this.data.from); return; } this.game.go('map', { chapter: this.level.sandbox || this.levelNum > 8 ? 3 : this.levelNum > 5 ? 2 : 1 }); }
+      if (a === 'map') { UI.close(node); if (this.level.sandbox && ['title', 'hub'].includes(this.data.from)) { this.game.go(this.data.from); return; } this.game.go('map', { chapter: this.level.sandbox ? 3 : chap(this.levelNum) }); }
       if (a === 'clear' && confirm('Clear your whole Build World? This cannot be undone!')) { UI.close(node); this.clearWorld?.(); this.paused = false; }
     });
     this.extendPause?.(node);
@@ -566,7 +568,7 @@ export class LevelScene extends Scene {
     this.finished = true;
     const s = Save.data;
     if (!s.levelsDone.includes(this.levelNum)) s.levelsDone.push(this.levelNum);
-    s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(13, this.levelNum + 1));
+    if (!this.level.bonus) s.levelUnlocked = Math.max(s.levelUnlocked, Math.min(13, this.levelNum + 1));
     const W = this.world;
     const allCoins = W.coinsTaken >= W.coinTotal;
     const note = W.noteFound || s.notes.includes(this.levelNum);
@@ -582,7 +584,7 @@ export class LevelScene extends Scene {
       const pw = this.level.unlockPower && Data.powers[this.level.unlockPower];
       const pet = this.level.petReward && petDef(this.level.petReward);
       const starRow = [1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'dim'}">⭐</span>`).join('');
-      const node = el(`<div class="screen overlay"><div class="panel complete-panel"><div class="stars">${starRow}</div><h2>Level ${this.levelNum} Complete!</h2><p class="muted">${this.level.name}</p>
+      const node = el(`<div class="screen overlay"><div class="panel complete-panel"><div class="stars">${starRow}</div><h2>${this.level.bonus ? '⭐ Bonus level' : `Level ${this.levelNum}`} Complete!</h2><p class="muted">${this.level.name}</p>
         <div class="stat"><span>🪙 Mew Coins earned</span><span>+${earned}</span></div>
         <div class="stat"><span>🪙 Coins found</span><span>${W.coinsTaken} / ${W.coinTotal} ${allCoins ? '⭐' : ''}</span></div>
         <div class="stat"><span>📜 Secret lab note</span><span>${note ? 'Found! ⭐' : 'Still hidden…'}</span></div>

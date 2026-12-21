@@ -1,3 +1,4 @@
+import { chap } from './WorldMapScene.js';
 import { Scene } from '../../core/Scene.js';
 import { Audio } from '../../core/Audio.js';
 import { drawMenuBackground } from '../../core/Renderer.js';
@@ -31,7 +32,7 @@ export class RewardScene extends Scene {
         else if (fresh && this.level === 7) this.game.go('story', { id: 'ship' });
         else if (fresh && this.level === 8) this.game.go('story', { id: 'finale' });
         else if (fresh && this.level >= 9 && this.level <= 13) this.game.go('story', { id: { 9: 'caves', 10: 'sky', 11: 'ruins', 12: 'fortress', 13: 'ch3finale' }[this.level] });
-        else this.game.go('map', { chapter: this.level > 8 ? 3 : this.level > 5 ? 2 : 1 });
+        else this.game.go('map', { chapter: chap(this.level) });
         return;
       }
       const g = e.target.closest('.gift');
