@@ -42,6 +42,8 @@ export const GAMES = [
     blurb: 'Be the vet! Kittens, puppies, bunnies and more wait with their owners. Pull out thorns, listen with the stethoscope, cure the sniffles, bath muddy pups, catch fleas, then groom them with bows and hats and send them home happy.', freeText: 'Free', board: null },
   { id: 'bakery', place: "🐴 Pony Meadows · Banana Bakery", name: 'Bakery & Café', icon: '🧁', scene: 'bakery', players: [1, 1], free: true, color: '#FF9EC4', isle: 4,
     blurb: 'Run your own bakery! Read each customer\'s order card, bake cupcakes, cookies, doughnuts, cake and pancakes until they are golden, spread the icing, add sprinkles and cherries, pour drinks to the line, and ring the bell to serve.', freeText: 'Free', board: null },
+  { id: 'salon', place: "🐴 Pony Meadows · Banana Salon", name: 'Salon & Dress-up', icon: '💇', scene: 'salon', players: [1, 1], free: true, color: '#B98AF0', isle: 4,
+    blurb: 'Run the Banana Salon! Each client brings a wish card. Shampoo and rinse, pick the hairstyle and colour (fun pink and blue too), choose a top and a crown, glasses or face paint, then reveal the look in the mirror. Free Style mode hangs your looks on the wall.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)
