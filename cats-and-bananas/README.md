@@ -363,6 +363,13 @@ Run the **Banana Salon**. Each client brings a picture wish card: a hairstyle, a
 - **🎨 Free Style:** no wish card. Make any look and hang its photo on the salon wall (6 frames).
 - New styles, colours and extras unlock as you serve more clients.
 
+## 🦕 Dinosaur Dig (on 🐴 Pony Meadows)
+The **Dino Museum** has six empty stands. Tap one to visit its dig site.
+- **Digging:** the site is a grid of dirt with rocks. The ⛏️ pick is fast (a whole layer per tap, and it smashes rocks) but cracks a bone if it hits one. The 🖌️ brush is slow and always safe. Bones start to peek through when one layer is left.
+- **Building:** drag each bone (skull, backbone, tail, ribs, legs, plates, wings, armour…) onto its faint outline on the stand. When the last bone clicks in, the dinosaur comes to life and roars.
+- **Six dinosaurs:** Tyrannosaurus, Triceratops, Stegosaurus, Brachiosaurus, Pteranodon and Ankylosaurus, each with a fun fact. Finish one to open the next dig.
+- **Stars:** 3 with no cracks, 2 with one or two, 1 otherwise. Little mode's pick never cracks bones and the outlines snap from further away; Pro digs a layer deeper.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.

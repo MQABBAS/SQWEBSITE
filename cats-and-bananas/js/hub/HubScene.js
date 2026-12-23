@@ -454,6 +454,14 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'dino': { // a stone museum with columns and a long-necked dinosaur peeking over
+      box(-44, -48, 88, 48, '#EDE4D3', 4); door();
+      ctx.fillStyle = '#D9CBB0'; ctx.beginPath(); ctx.moveTo(-50, -48); ctx.lineTo(0, -66); ctx.lineTo(50, -48); ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (const px of [-34, -20, 20, 34]) { ctx.fillStyle = '#FFF8E6'; ctx.fillRect(px - 3, -46, 6, 38); ctx.strokeRect(px - 3, -46, 6, 38); }
+      const nod = Math.sin(t * 2) * 3;
+      ctx.fillStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(30, -60); ctx.quadraticCurveTo(44, -86, 52 + nod, -96); ctx.lineTo(60 + nod, -92); ctx.quadraticCurveTo(50, -80, 40, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ell(ctx, 58 + nod, -96, 9, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = OUT; ell(ctx, 61 + nod, -98, 1.5, 1.5); ctx.fill();
+      break; }
     case 'salon': { // a lilac salon with a big mirror sign and a pair of scissors
       box(-38, -52, 76, 52, '#F3EAFF', 6); door();
       ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-44, -50); ctx.lineTo(44, -50); ctx.lineTo(38, -62); ctx.lineTo(-38, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
