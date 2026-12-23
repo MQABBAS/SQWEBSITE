@@ -50,6 +50,8 @@ export const GAMES = [
     blurb: 'Join Banana Rescue! Answer the radio, pick the fire engine, the ladder truck or the helicopter, and race to help: spray out fires and help pets down, raise the ladder to kittens up trees, and lift animals off flooded roofs. Go from Cadet to Chief.', freeText: 'Free', board: null },
   { id: 'karts', place: "🎢 Fun Park · Kart Track", name: 'Go-Karts', icon: '🏎️', scene: 'karts', players: [1, 1], free: true, color: '#5BC0FF', isle: 5,
     blurb: 'Pick a kart colour and race Ziggy, Pip and Bongo round four tracks: the Fun Park Loop, a sandy wiggle, a pretzel-shaped figure eight and a mountain zigzag. Gas is automatic, so you just steer. Hit the boost pads, grab coins and finish in the top three to open the next track.', freeText: 'Free', board: null },
+  { id: 'fishing', place: "🎢 Fun Park · Fishing Dock", name: 'Fishing & Aquarium', icon: '🎣', scene: 'fishing', players: [1, 1], free: true, color: '#4FA3E3', isle: 5,
+    blurb: 'Cast your line at the Lily Pond, the Rushy River and the Sparkle Sea. Tap at the big dip, then reel gently so the line never snaps. Keep your catch in your own aquarium, feed them and decorate the tank, or let them swim free. 15 fish to find for the fish book.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)

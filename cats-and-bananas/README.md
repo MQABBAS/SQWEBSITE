@@ -386,6 +386,13 @@ Race Ziggy 🦊, Pip 🐰 and Bongo 🐼 in top-down go-karts.
 - **Kart colour:** 8 colours, saved. **Stars:** 1st = 3, 2nd = 2, 3rd = 1 (best per track). Rivals stay close (they ease off when far ahead and speed up when far behind).
 - **Ages:** Little has steering help and gentle rivals; Pro is faster with sharper rivals.
 
+## 🎣 Fishing & Aquarium (on 🎢 Fun Park)
+- **Fishing:** tap the water to cast. Nibbles wobble the float; tap at the big dip (❗). Then hold (button, screen or space) to reel the fish to your bucket while watching the line's tension: let go when it turns red or it snaps. Missing the dip or letting go too long lets the fish swim off.
+- **Spots:** 🌿 Lily Pond, 🏞️ Rushy River (4 kinds found), 🌊 Sparkle Sea (8 kinds). 15 fish, Common to Legendary, each with a size; coins depend on rarity and size, plus 20 for a new kind.
+- **Aquarium:** keep up to 12 fish or let them swim free. Tap the water to feed them (they race for the food, with hearts), tap a fish to meet it or set it free, and buy 6 decorations.
+- **Fish book:** every kind with your biggest catch; missing ones show as shadows. One ⭐ per kind.
+- **Ages:** Little's line never snaps and bites come quickly; Pro's bite window is short, tapping early scares the fish, and rare fish pull hard.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.
