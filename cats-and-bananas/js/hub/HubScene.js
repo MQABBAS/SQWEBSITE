@@ -454,6 +454,15 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'bakery': { // a pink bakery with a striped awning and a big cupcake on the roof
+      box(-40, -50, 80, 50, '#FFE3EE', 6); door();
+      for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? '#fff' : c; ctx.beginPath(); ctx.moveTo(-46 + i * 18.4, -50); ctx.lineTo(-46 + (i + 1) * 18.4, -50); ctx.lineTo(-46 + (i + 1) * 18.4, -40); ctx.quadraticCurveTo(-46 + (i + 0.5) * 18.4, -34, -46 + i * 18.4, -40); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(140,210,255,.85)'; rr(ctx, -34, -30, 16, 14, 4); ctx.fill(); ctx.stroke(); rr(ctx, 18, -30, 16, 14, 4); ctx.fill(); ctx.stroke();
+      const b = Math.sin(t * 3) * 2;
+      ctx.fillStyle = '#7FC8FF'; ctx.beginPath(); ctx.moveTo(-14, -58 + b); ctx.lineTo(14, -58 + b); ctx.lineTo(10, -48 + b); ctx.lineTo(-10, -48 + b); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFF4F8'; ell(ctx, 0, -64 + b, 16, 9); ctx.fill(); ctx.stroke(); ell(ctx, 0, -72 + b, 10, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E2445C'; ell(ctx, 0, -80 + b, 4, 4); ctx.fill(); ctx.stroke();
+      break; }
     case 'vet': { // a mint pet clinic with a big paw-in-a-heart sign
       box(-42, -54, 84, 54, '#FFFFFF', 8); door();
       ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-48, -52); ctx.quadraticCurveTo(0, -78, 48, -52); ctx.closePath(); ctx.fill(); ctx.stroke();

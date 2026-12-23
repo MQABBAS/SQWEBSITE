@@ -40,6 +40,8 @@ export const GAMES = [
     blurb: 'Look after your own pony: brush off the mud, wash it with bubbles, feed it apples and pick out its hooves. Dress it up with saddles, bows and braids, then go on trail rides, jump at the horse show and race your friends!', freeText: 'Free', board: null },
   { id: 'vet', place: "🐴 Pony Meadows · Pet Clinic", name: 'Pet Vet', icon: '🐾', scene: 'vet', players: [1, 1], free: true, color: '#7FD4C1', isle: 4,
     blurb: 'Be the vet! Kittens, puppies, bunnies and more wait with their owners. Pull out thorns, listen with the stethoscope, cure the sniffles, bath muddy pups, catch fleas, then groom them with bows and hats and send them home happy.', freeText: 'Free', board: null },
+  { id: 'bakery', place: "🐴 Pony Meadows · Banana Bakery", name: 'Bakery & Café', icon: '🧁', scene: 'bakery', players: [1, 1], free: true, color: '#FF9EC4', isle: 4,
+    blurb: 'Run your own bakery! Read each customer\'s order card, bake cupcakes, cookies, doughnuts, cake and pancakes until they are golden, spread the icing, add sprinkles and cherries, pour drinks to the line, and ring the bell to serve.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)
