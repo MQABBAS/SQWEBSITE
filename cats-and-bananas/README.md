@@ -336,6 +336,15 @@ Cross the bridge from ✈️ Sky Port to **Pony Meadows**. Your first pony, **Bi
 - Care never punishes: needs drift down gently while you're away but never below a calm floor. Care coins are capped each day.
 - **Little mode:** jumps happen by themselves and you can't knock a pole.
 
+## 🐾 Pet Vet & Grooming (on 🐴 Pony Meadows)
+The **Banana Pet Clinic** sits next to the stables. Three pets wait with their owners; tap one to bring it to the exam table.
+- **10 problems:** a thorn in a paw, the sniffles, very muddy, itchy fleas, a sore tooth, a tummy ache, long claws, a little scratch, tangled fur, and feeling sad.
+- **16 tools:** look 🔍, listen 🩺, thermometer 🌡️, tweezers, cream, plaster, medicine, tissue, sponge, shower, dryer, brush, clippers, toothbrush, cuddles and a 🍪 treat. Pick the right tool, then tap, rub, hold or pull on the right spot. The checklist shows the steps.
+- **No failing:** a wrong tool only costs a star. In Explorer mode the right tool glows after a few seconds, Little mode shows it straight away, and Pro mode hides the later steps.
+- **Grooming:** add a bow tie, a heart necklace, a flower crown and more (unlocked as you help more pets), then send them home. The owner pays coins.
+- **7 kinds of patient:** kittens, puppies and bunnies first; fox cubs and chicks after 4 patients; panda cubs and parrots after 9.
+- The 📒 **patient book** ticks off every animal and problem you've helped.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.

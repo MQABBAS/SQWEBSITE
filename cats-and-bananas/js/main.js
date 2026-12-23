@@ -42,6 +42,7 @@ import { TowerScene } from './games/airport/TowerScene.js';
 import { ObbyScene } from './games/obby/ObbyScene.js';
 import { SquishyScene } from './games/squishy/SquishyScene.js';
 import { StablesScene } from './games/stables/StablesScene.js';
+import { VetScene } from './games/vet/VetScene.js';
 import { WorldScene } from './world/WorldScene.js';
 import { InteriorScene } from './world/InteriorScene.js';
 import { StudioScene } from './scenes/StudioScene.js';
@@ -119,6 +120,7 @@ async function start() {
     obby: ObbyScene,
     squishy: SquishyScene,
     stables: StablesScene,
+    vet: VetScene,
     town: WorldScene,
     interior: InteriorScene,
     studio: StudioScene,
@@ -163,7 +165,7 @@ async function start() {
   // 🔗 links from the game's web pages: index.html?play=garden opens that game straight away
   // (players who haven't made a hero yet start at the title screen as usual)
   const play = new URLSearchParams(location.search).get('play');
-  const PLAYABLE = ['map', 'rally', 'build', 'dash', 'blockpop', 'party', 'arcade', 'doodle', 'garden', 'bridge', 'guess', 'obby', 'squishy', 'stables', 'airport', 'hangar', 'fly', 'tower', 'town', 'house', 'hub'];
+  const PLAYABLE = ['map', 'rally', 'build', 'dash', 'blockpop', 'party', 'arcade', 'doodle', 'garden', 'bridge', 'guess', 'obby', 'squishy', 'stables', 'vet', 'airport', 'hangar', 'fly', 'tower', 'town', 'house', 'hub'];
   if (play && PLAYABLE.includes(play) && Save.data?.hero) await game.go(play, { from: 'hub' });
   else await game.go('title');
 }
