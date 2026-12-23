@@ -35,6 +35,9 @@ export const GAMES = [
     blurb: 'A party for 2–8 on one device: the artist draws a secret word, everyone else shouts out guesses. Over 340 kid-friendly words!', freeText: 'Free', board: null },
   { id: 'obby', place: "🌴 Sunny Isle · Obby Park", name: 'Obby Maker', icon: '🏃', scene: 'obby', players: [1, 1], free: true, color: '#FFB35A', isle: 2,
     blurb: 'Build your own obstacle course with bouncy blocks, ice, lava and lifts. Beat it, then swap it with friends using a code. Or race 6 starter courses!', freeText: 'Free', board: 'cab.obby.best' },
+  // 🐴 Pony Meadows (across the bridge from Sky Port)
+  { id: 'stables', place: "🐴 Pony Meadows · Stables", name: 'Horse Stables', icon: '🐴', scene: 'stables', players: [1, 1], free: true, color: '#C98B4F', isle: 4,
+    blurb: 'Look after your own pony: brush off the mud, wash it with bubbles, feed it apples and pick out its hooves. Dress it up with saddles, bows and braids, then go on trail rides, jump at the horse show and race your friends!', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)

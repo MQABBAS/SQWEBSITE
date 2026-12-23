@@ -20,7 +20,7 @@ export function toggleFav(id) {
 // favourites first (in your order), then the rest in the island order
 export function ordered() { const f = favs(); return [...f.map(gameById), ...GAMES.filter(g => !f.includes(g.id))]; }
 
-const ISLE = { 1: '🏝️ Banana Island', 2: '🌴 Sunny Isle', 3: '✈️ Sky Port' };
+const ISLE = { 1: '🏝️ Banana Island', 2: '🌴 Sunny Isle', 3: '✈️ Sky Port', 4: '🐴 Pony Meadows' };
 export function play(game, g, from) {
   if (!g?.scene) return;
   if (!Save.data.hero?.type) { Save.data.afterHero = g.scene; Save.write(); toast('First, make your hero! 🐱🐔', 'gold'); game.go('select'); return; }
@@ -36,7 +36,7 @@ export function openGameGrid(game, { from = 'hub' } = {}) {
       <button class="gg-star ${isFav(g.id) ? 'on' : ''}" data-fav="${g.id}" aria-label="${isFav(g.id) ? 'Remove from' : 'Add to'} favourites">${isFav(g.id) ? '⭐' : '☆'}</button></div>`;
   const render = () => {
     const f = favs();
-    const groups = [1, 2, 3].map(n => `<h4>${ISLE[n]}</h4><div class="gg-grid">${GAMES.filter(g => isleOf(g) === n && !f.includes(g.id)).map(card).join('')}</div>`).join('');
+    const groups = [1, 2, 3, 4].map(n => `<h4>${ISLE[n]}</h4><div class="gg-grid">${GAMES.filter(g => isleOf(g) === n && !f.includes(g.id)).map(card).join('')}</div>`).join('');
     return `<div class="panel has-close game-grid"><button class="close-x" aria-label="Close">✕</button>
       <h2>🎮 All games</h2><p class="muted center">Everything is open. Tap ☆ to put a game in your ⭐ favourites, they go first everywhere.</p>
       <div class="gg-scroll">
