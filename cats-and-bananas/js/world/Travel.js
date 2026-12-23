@@ -1,15 +1,15 @@
 // ✈️ Travel: what flights cost, and your trip while you're away. Pure (no DOM): tested in Node.
-// Hopping between your own islands is cheap. A world city is a BIG trip: 🪙 2,000, and that
+// Hopping between your own islands is cheap. A world city is a BIG trip: 🪙 200, and that
 // already includes the flight home. Save up by playing any game!
 import { startVisa } from './Visa.js';
 
-// 🎫 A world city is a BIG trip: 🪙 2,000 for a return ticket. Save up by playing, or (in the iOS
+// 🎫 A world city is a BIG trip: 🪙 200 for a return ticket. Save up by playing, or (in the iOS
 // app) fill the 🎟️ Ticket Jar by watching short videos: each one adds 🪙 500 to the jar, and the
 // jar only pays for city tickets. Set FREE_CITIES to true to make cities free again.
 export const FREE_CITIES = false;
 // 🛂 the visa clock: while this is true, once you're in a city you can stay as long as you like
 export const FREE_VISA = true;
-export const PRICE = { island: 50, place: 500, city: FREE_CITIES ? 0 : 2000 };
+export const PRICE = { island: 50, place: 500, city: FREE_CITIES ? 0 : 200 };
 export const JAR_AD = 500;   // each 📺 ticket video adds this much to the 🎟️ Ticket Jar
 
 // island = one of your home islands; city = a World Tour city (Lahore, Paris…); place = everywhere else
