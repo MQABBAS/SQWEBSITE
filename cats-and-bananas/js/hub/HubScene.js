@@ -454,6 +454,15 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'vet': { // a mint pet clinic with a big paw-in-a-heart sign
+      box(-42, -54, 84, 54, '#FFFFFF', 8); door();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-48, -52); ctx.quadraticCurveTo(0, -78, 48, -52); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(140,210,255,.85)'; rr(ctx, -34, -44, 16, 14, 4); ctx.fill(); ctx.stroke(); rr(ctx, 18, -44, 16, 14, 4); ctx.fill(); ctx.stroke();
+      const pul = 1 + Math.sin(t * 3) * 0.06;
+      ctx.save(); ctx.translate(0, -84); ctx.scale(pul, pul);
+      ctx.fillStyle = '#FF8FB1'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.bezierCurveTo(-24, 0, -16, -18, 0, -8); ctx.bezierCurveTo(16, -18, 24, 0, 0, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ell(ctx, 0, 2, 5, 4); ctx.fill(); [[-6, -4], [-2, -7], [2, -7], [6, -4]].forEach(([px, py]) => { ell(ctx, px, py, 1.8, 2.2); ctx.fill(); });
+      ctx.restore(); break; }
     default:
       box(-36, -60, 72, 60, c); door();
   }

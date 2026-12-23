@@ -23,6 +23,7 @@ const SOURCES = {
   fly: s => Math.min(18, Object.values(s.games.airport?.fly?.stars || {}).reduce((a, b) => a + (b || 0), 0)),
   obby: s => Math.min(24, Object.values(s.games.obby?.stars || {}).reduce((a, b) => a + (b || 0), 0) + Math.min(6, (s.games.obby?.mine || []).filter(m => m.ok).length)),
   guess: s => Math.min(10, s.games.guess?.played || 0),
+  vet: s => { const g = s.games.vet; if (!g) return 0; return Math.min(20, Math.floor((g.stars || 0) / 6)); },
   stables: s => { const g = s.games.stables; if (!g) return 0; const r = g.rosettes || {}; return Math.min(20, (r.gold || 0) * 2 + (r.silver || 0) + (g.trailsDone?.length || 0) + Math.min(3, (g.horses?.length || 1) - 1)); },
   doodle: s => Math.min(6, (s.games.doodle?.cars?.length || 0) + (s.games.doodle?.hats?.length || 0)),
 };

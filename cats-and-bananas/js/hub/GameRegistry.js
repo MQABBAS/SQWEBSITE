@@ -38,6 +38,8 @@ export const GAMES = [
   // 🐴 Pony Meadows (across the bridge from Sky Port)
   { id: 'stables', place: "🐴 Pony Meadows · Stables", name: 'Horse Stables', icon: '🐴', scene: 'stables', players: [1, 1], free: true, color: '#C98B4F', isle: 4,
     blurb: 'Look after your own pony: brush off the mud, wash it with bubbles, feed it apples and pick out its hooves. Dress it up with saddles, bows and braids, then go on trail rides, jump at the horse show and race your friends!', freeText: 'Free', board: null },
+  { id: 'vet', place: "🐴 Pony Meadows · Pet Clinic", name: 'Pet Vet', icon: '🐾', scene: 'vet', players: [1, 1], free: true, color: '#7FD4C1', isle: 4,
+    blurb: 'Be the vet! Kittens, puppies, bunnies and more wait with their owners. Pull out thorns, listen with the stethoscope, cure the sniffles, bath muddy pups, catch fleas, then groom them with bows and hats and send them home happy.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)
