@@ -456,6 +456,15 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'karts': { // a garage with a checkered flag waving on the roof and a kart out front
+      box(-42, -40, 84, 40, c, 4);
+      ctx.fillStyle = '#3A3F4A'; rr(ctx, -32, -30, 36, 30, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(30, -40); ctx.lineTo(30, -78); ctx.stroke();
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const wv = Math.sin(t * 6 + i * 0.8) * 2; ctx.fillStyle = (i + j) % 2 ? '#fff' : '#222'; ctx.fillRect(30 + i * 6, -78 + j * 6 + wv, 6, 6); }
+      const kx = 14 + Math.sin(t * 1.5) * 4; ctx.fillStyle = '#E8584F'; ctx.lineWidth = 2; rr(ctx, kx - 2, -12, 26, 10, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2B2B33'; ell(ctx, kx + 3, -2, 4, 4); ctx.fill(); ell(ctx, kx + 18, -2, 4, 4); ctx.fill();
+      ctx.fillStyle = '#fff'; ell(ctx, kx + 9, -15, 4, 4); ctx.fill(); ctx.stroke();
+      break; }
     case 'rescue': { // a red rescue station with a big door, a lookout tower and flashing lights
       box(-44, -50, 70, 50, c, 4);
       ctx.fillStyle = '#3A3F4A'; rr(ctx, -36, -36, 40, 36, 4); ctx.fill(); ctx.stroke();
