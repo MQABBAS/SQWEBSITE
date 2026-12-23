@@ -353,6 +353,16 @@ Run the **Banana Bakery**. Each customer shows an order card: the treat, the ici
 - **Stars and coins:** 3 stars when everything matches. Nothing fails: a mistake only costs a star. Six customers make a day, then you get a day summary.
 - New treats, toppings and drinks unlock as you serve more customers.
 
+## 💇 Salon & Dress-up (on 🐴 Pony Meadows)
+Run the **Banana Salon**. Each client brings a picture wish card: a hairstyle, a hair colour, a top colour and one extra.
+- **Shampoo and rinse:** rub the hair to make bubbles, then rub again to rinse them away.
+- **Style and colour:** short, long, curly, bun, puffs or a buzz cut, in natural colours or fun pink, blue, purple and silver.
+- **Dress:** 8 top colours, plus an extra: flower crown, bow tie, glasses, heart necklace, sunglasses, face paint, star stickers, heart glasses, party hat or crown.
+- **Clients who wear a hijab** choose a new scarf colour instead of a hairstyle (no hair washing).
+- **The mirror:** the reflection updates as you work, and "Ta-da!" reveals the look for 1–3 stars and coins. Ticks on the wish card show what already matches.
+- **🎨 Free Style:** no wish card. Make any look and hang its photo on the salon wall (6 frames).
+- New styles, colours and extras unlock as you serve more clients.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.

@@ -454,6 +454,16 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'salon': { // a lilac salon with a big mirror sign and a pair of scissors
+      box(-38, -52, 76, 52, '#F3EAFF', 6); door();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-44, -50); ctx.lineTo(44, -50); ctx.lineTo(38, -62); ctx.lineTo(-38, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(140,210,255,.85)'; rr(ctx, -32, -42, 16, 14, 4); ctx.fill(); ctx.stroke(); rr(ctx, 16, -42, 16, 14, 4); ctx.fill(); ctx.stroke();
+      const sw = Math.sin(t * 4) * 0.25;
+      ctx.fillStyle = '#F4C66A'; ell(ctx, 0, -80, 13, 16); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#CFEFFF'; ell(ctx, 0, -80, 9, 12); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(22, -76); ctx.lineWidth = 2.5;
+      for (const a of [sw, -sw]) { ctx.save(); ctx.rotate(a); ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(12, -6); ctx.stroke(); ctx.restore(); }
+      ctx.fillStyle = c; ell(ctx, -4, 3, 3.5, 3.5); ctx.fill(); ctx.stroke(); ell(ctx, -4, -3, 3.5, 3.5); ctx.fill(); ctx.stroke(); ctx.restore();
+      break; }
     case 'bakery': { // a pink bakery with a striped awning and a big cupcake on the roof
       box(-40, -50, 80, 50, '#FFE3EE', 6); door();
       for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? '#fff' : c; ctx.beginPath(); ctx.moveTo(-46 + i * 18.4, -50); ctx.lineTo(-46 + (i + 1) * 18.4, -50); ctx.lineTo(-46 + (i + 1) * 18.4, -40); ctx.quadraticCurveTo(-46 + (i + 0.5) * 18.4, -34, -46 + i * 18.4, -40); ctx.closePath(); ctx.fill(); ctx.stroke(); }
