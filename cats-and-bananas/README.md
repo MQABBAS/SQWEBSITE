@@ -370,6 +370,14 @@ The **Dino Museum** has six empty stands. Tap one to visit its dig site.
 - **Six dinosaurs:** Tyrannosaurus, Triceratops, Stegosaurus, Brachiosaurus, Pteranodon and Ankylosaurus, each with a fun fact. Finish one to open the next dig.
 - **Stars:** 3 with no cracks, 2 with one or two, 1 otherwise. Little mode's pick never cracks bones and the outlines snap from further away; Pro digs a layer deeper.
 
+## 🚒 Rescue Heroes (on 🎢 Fun Park)
+Fun Park is the fifth island, over the bridge from Pony Meadows. Its first building is the **Banana Rescue** station.
+- **The call:** the radio tells you what's wrong. Pick the right vehicle: 🚒 fire engine for fires, 🪜 ladder truck for a kitten up a tree, 🚁 helicopter for a flood. The wrong one gets a friendly hint (and costs a star outside Little mode).
+- **🔥 Fire:** hold on each flame to spray water (flames slowly grow back in Explorer and Pro), then tap the pet in the window to help it down.
+- **🐱 Tree:** hold to raise the ladder and let go when it reaches the kitten. Too short or too tall and it comes down for another try.
+- **🌊 Flood:** drag to fly, hold 🪢 to lower the rope onto an animal, then carry it to the ⛺ hill. Pro's rope sways.
+- **Ranks:** Cadet → Rescuer (3) → Hero (8) → Captain (15) → Chief (25). Every rescue pays coins and 1–3 stars. Nobody is ever hurt.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.

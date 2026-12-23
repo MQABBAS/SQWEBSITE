@@ -228,6 +228,11 @@ export function drawIsleLife(ctx, w, h, t, isle) {
     chase(ctx, w * 0.5, h * 0.92, t, 'black');
     ringSwimmer(ctx, w * 0.94, h * 0.38, t, 'grey', '#FF6B6B');
     iceCream(ctx, w * 0.33, h * 0.7, t);
+  } else if (isle === 5) {
+    miniWheel(ctx, w * 0.5, h * 0.64, Math.min(w, h) * 0.07, t);
+    [[0.36, 0.92, 50], [0.64, 0.92, 50]].forEach(([fx, fy, bw], i) => flowerBed(ctx, w * fx, h * fy, bw, i * 5 + 17, t));
+    balloons(ctx, w * 0.1, h * 0.66, t); balloons(ctx, w * 0.9, h * 0.68, t + 2);
+    chase(ctx, w * 0.5, h * 0.86, t, 'black');
   } else if (isle === 4) {
     paddock(ctx, w * 0.5, h * 0.66, w * 0.16, h * 0.08, t);
     [[0.34, 0.9, 50], [0.66, 0.9, 50]].forEach(([fx, fy, bw], i) => flowerBed(ctx, w * fx, h * fy, bw, i * 7 + 11, t));
@@ -235,6 +240,30 @@ export function drawIsleLife(ctx, w, h, t, isle) {
     chase(ctx, w * 0.42, h * 0.84, t, 'ginger');
     for (let i = 0; i < 2; i++) butterfly(ctx, w * (0.4 + i * 0.2) + Math.sin(t * 0.7 + i * 2) * 30, h * 0.58 + Math.cos(t * 1.1 + i) * 14, t + i, ['#FFD84D', '#FF8FB1'][i]);
   }
+}
+
+// 🎡 a little Ferris wheel turning in the middle of Fun Park
+function miniWheel(ctx, x, y, r, t) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-r * 0.6, r * 1.2); ctx.lineTo(0, 0); ctx.lineTo(r * 0.6, r * 1.2); ctx.stroke();
+  ctx.strokeStyle = '#FF6FA8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+  const cols = ['#FFD84D', '#5BC0FF', '#7FD17A', '#FF8F5A', '#B79CFF', '#FF6B8B'];
+  for (let i = 0; i < 6; i++) {
+    const a = t * 0.5 + i * Math.PI / 3, cx = Math.cos(a) * r, cy = Math.sin(a) * r;
+    ctx.strokeStyle = 'rgba(74,59,42,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.fillStyle = cols[i]; ctx.strokeStyle = OUT; ctx.lineWidth = 2; rr(ctx, cx - 6, cy, 12, 9, 3); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = '#FFD84D'; ell(ctx, 0, 0, 4, 4); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// 🎈 a bunch of balloons bobbing on strings
+function balloons(ctx, x, y, t) {
+  const cols = ['#FF6B8B', '#FFD84D', '#5BC0FF'];
+  cols.forEach((c, i) => {
+    const bx = x + (i - 1) * 10 + Math.sin(t * 1.3 + i) * 3, by = y - 40 - i % 2 * 8;
+    ctx.strokeStyle = 'rgba(74,59,42,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(bx, by + 9); ctx.stroke();
+    ctx.fillStyle = c; ctx.strokeStyle = OUT; ctx.lineWidth = 2; ell(ctx, bx, by, 8, 10); ctx.fill(); ctx.stroke();
+  });
 }
 
 // 🐴 a white-fenced paddock with a pony trotting round it
