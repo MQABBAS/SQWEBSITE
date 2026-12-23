@@ -48,6 +48,8 @@ const THEMES = {
   arcade: { base: 523, tempo: 0.14, wave: 'square', notes: [0, 12, 7, 12, 4, 12, 7, 12, 5, 12, 9, 12, 7, 11, 14, 11], bass: [0, 0, 5, 5, 7, 7, 0, 0], kick: true },
   // 🌱 Banana Garden (sunny and bouncy)
   garden: { base: 494, tempo: 0.26, wave: 'triangle', notes: [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 5, 4, 2], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
+  // 🦕 Dino Dig: an adventurous stomp
+  dino: { base: 392, tempo: 0.26, wave: 'triangle', notes: [0, 0, 7, 5, 3, 5, 7, 10, 12, 10, 7, 5, 3, 2, 0, -2], bass: [0, 0, -4, -4, -2, -2, 0, 0] },
   // 💇 Salon: a sparkly pop groove
   salon: { base: 494, tempo: 0.22, wave: 'square', notes: [0, 7, 12, 7, 9, 7, 4, 2, 0, 4, 7, 11, 12, 11, 7, 4], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
   // 🍰 Bakery: a bouncy café tune

@@ -44,6 +44,8 @@ export const GAMES = [
     blurb: 'Run your own bakery! Read each customer\'s order card, bake cupcakes, cookies, doughnuts, cake and pancakes until they are golden, spread the icing, add sprinkles and cherries, pour drinks to the line, and ring the bell to serve.', freeText: 'Free', board: null },
   { id: 'salon', place: "🐴 Pony Meadows · Banana Salon", name: 'Salon & Dress-up', icon: '💇', scene: 'salon', players: [1, 1], free: true, color: '#B98AF0', isle: 4,
     blurb: 'Run the Banana Salon! Each client brings a wish card. Shampoo and rinse, pick the hairstyle and colour (fun pink and blue too), choose a top and a crown, glasses or face paint, then reveal the look in the mirror. Free Style mode hangs your looks on the wall.', freeText: 'Free', board: null },
+  { id: 'dino', place: "🐴 Pony Meadows · Dino Museum", name: 'Dinosaur Dig', icon: '🦕', scene: 'dino', players: [1, 1], free: true, color: '#C9A27E', isle: 4,
+    blurb: 'Dig up dinosaur fossils! The pick is fast but can crack a bone, the brush is slow and safe. Find every bone, then build the skeleton on its museum stand and watch it come to life. Six dinosaurs to discover.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)

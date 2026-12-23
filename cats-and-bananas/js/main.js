@@ -45,6 +45,7 @@ import { StablesScene } from './games/stables/StablesScene.js';
 import { VetScene } from './games/vet/VetScene.js';
 import { BakeryScene } from './games/bakery/BakeryScene.js';
 import { SalonScene } from './games/salon/SalonScene.js';
+import { DinoScene } from './games/dino/DinoScene.js';
 import { WorldScene } from './world/WorldScene.js';
 import { InteriorScene } from './world/InteriorScene.js';
 import { StudioScene } from './scenes/StudioScene.js';
@@ -125,6 +126,7 @@ async function start() {
     vet: VetScene,
     bakery: BakeryScene,
     salon: SalonScene,
+    dino: DinoScene,
     town: WorldScene,
     interior: InteriorScene,
     studio: StudioScene,
@@ -169,7 +171,7 @@ async function start() {
   // 🔗 links from the game's web pages: index.html?play=garden opens that game straight away
   // (players who haven't made a hero yet start at the title screen as usual)
   const play = new URLSearchParams(location.search).get('play');
-  const PLAYABLE = ['map', 'rally', 'build', 'dash', 'blockpop', 'party', 'arcade', 'doodle', 'garden', 'bridge', 'guess', 'obby', 'squishy', 'stables', 'vet', 'bakery', 'salon', 'airport', 'hangar', 'fly', 'tower', 'town', 'house', 'hub'];
+  const PLAYABLE = ['map', 'rally', 'build', 'dash', 'blockpop', 'party', 'arcade', 'doodle', 'garden', 'bridge', 'guess', 'obby', 'squishy', 'stables', 'vet', 'bakery', 'salon', 'dino', 'airport', 'hangar', 'fly', 'tower', 'town', 'house', 'hub'];
   if (play && PLAYABLE.includes(play) && Save.data?.hero) await game.go(play, { from: 'hub' });
   else await game.go('title');
 }
