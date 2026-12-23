@@ -48,6 +48,8 @@ const THEMES = {
   arcade: { base: 523, tempo: 0.14, wave: 'square', notes: [0, 12, 7, 12, 4, 12, 7, 12, 5, 12, 9, 12, 7, 11, 14, 11], bass: [0, 0, 5, 5, 7, 7, 0, 0], kick: true },
   // 🌱 Banana Garden (sunny and bouncy)
   garden: { base: 494, tempo: 0.26, wave: 'triangle', notes: [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 5, 4, 2], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
+  // 🏎️ Go-Karts: fast and zippy
+  karts: { base: 392, tempo: 0.15, wave: 'square', notes: [0, 7, 12, 7, 0, 7, 12, 14, 12, 7, 5, 7, 0, 4, 7, 12], bass: [0, 0, 7, 7, 5, 5, 7, 7] },
   // 🚒 Rescue Heroes: brave and bouncy
   rescue: { base: 440, tempo: 0.2, wave: 'square', notes: [0, 4, 7, 12, 7, 4, 7, 9, 7, 5, 4, 2, 4, 7, 4, 0], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
   // 🦕 Dino Dig: an adventurous stomp

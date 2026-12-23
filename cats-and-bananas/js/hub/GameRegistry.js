@@ -48,6 +48,8 @@ export const GAMES = [
     blurb: 'Dig up dinosaur fossils! The pick is fast but can crack a bone, the brush is slow and safe. Find every bone, then build the skeleton on its museum stand and watch it come to life. Six dinosaurs to discover.', freeText: 'Free', board: null },
   { id: 'rescue', place: "🎢 Fun Park · Banana Rescue", name: 'Rescue Heroes', icon: '🚒', scene: 'rescue', players: [1, 1], free: true, color: '#E8584F', isle: 5,
     blurb: 'Join Banana Rescue! Answer the radio, pick the fire engine, the ladder truck or the helicopter, and race to help: spray out fires and help pets down, raise the ladder to kittens up trees, and lift animals off flooded roofs. Go from Cadet to Chief.', freeText: 'Free', board: null },
+  { id: 'karts', place: "🎢 Fun Park · Kart Track", name: 'Go-Karts', icon: '🏎️', scene: 'karts', players: [1, 1], free: true, color: '#5BC0FF', isle: 5,
+    blurb: 'Pick a kart colour and race Ziggy, Pip and Bongo round four tracks: the Fun Park Loop, a sandy wiggle, a pretzel-shaped figure eight and a mountain zigzag. Gas is automatic, so you just steer. Hit the boost pads, grab coins and finish in the top three to open the next track.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)

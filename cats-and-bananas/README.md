@@ -378,6 +378,14 @@ Fun Park is the fifth island, over the bridge from Pony Meadows. Its first build
 - **🌊 Flood:** drag to fly, hold 🪢 to lower the rope onto an animal, then carry it to the ⛺ hill. Pro's rope sways.
 - **Ranks:** Cadet → Rescuer (3) → Hero (8) → Captain (15) → Chief (25). Every rescue pays coins and 1–3 stars. Nobody is ever hurt.
 
+## 🏎️ Go-Karts (on 🎢 Fun Park)
+Race Ziggy 🦊, Pip 🐰 and Bongo 🐼 in top-down go-karts.
+- **Controls:** gas is automatic; hold ◀ ▶ in the corners, tap the left or right half of the screen, or use the arrow keys / A D. The camera follows your kart and a mini map shows the whole track.
+- **Tracks:** 🎡 Fun Park Loop, 🏖️ Sandy Wiggle, 🥨 Pretzel Twist (a figure eight) and 🏔️ Mountain Zigzag (2 laps). Finish in the top 3 to open the next one.
+- **On the track:** grass halves your speed, ⚡ pads boost you, 🪙 coins pay extra, and karts bump gently. Stuck on the grass? You pop back onto the road.
+- **Kart colour:** 8 colours, saved. **Stars:** 1st = 3, 2nd = 2, 3rd = 1 (best per track). Rivals stay close (they ease off when far ahead and speed up when far behind).
+- **Ages:** Little has steering help and gentle rivals; Pro is faster with sharper rivals.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.
