@@ -456,6 +456,17 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'fishing': { // a blue boathouse on stilts with a little dock, a bobbing float and a jumping fish
+      ctx.fillStyle = '#5BA8E0'; ell(ctx, 6, 2, 54, 10); ctx.fill(); ctx.stroke();
+      box(-40, -44, 56, 40, c, 4);
+      ctx.fillStyle = '#fff'; rr(ctx, -30, -32, 16, 14, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C08A55'; rr(ctx, 16, -8, 34, 7, 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#6B4423'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(40, -8); ctx.quadraticCurveTo(52, -40, 62, -42); ctx.stroke();
+      ctx.strokeStyle = 'rgba(60,60,60,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(62, -42); ctx.lineTo(56, 2); ctx.stroke();
+      ctx.fillStyle = '#E8584F'; ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ell(ctx, 56, 2 + Math.sin(t * 3) * 1.5, 3.5, 3.5); ctx.fill(); ctx.stroke();
+      const jp = (t * 0.6) % 1; if (jp < 0.4) { const a = jp / 0.4; ctx.fillStyle = '#FFD84D'; ell(ctx, -14 + a * 20, 2 - Math.sin(a * Math.PI) * 22, 6, 3.5); ctx.fill(); ctx.stroke(); }
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      break; }
     case 'karts': { // a garage with a checkered flag waving on the roof and a kart out front
       box(-42, -40, 84, 40, c, 4);
       ctx.fillStyle = '#3A3F4A'; rr(ctx, -32, -30, 36, 30, 4); ctx.fill(); ctx.stroke();
