@@ -151,7 +151,7 @@ The phone also remembers your last game: **▶ Keep playing** jumps straight bac
 
 ## ✈️ Tickets and 🛂 visas
 
-- Flights cost coins at the 🎫 Check-in desk: **🪙 50** to hop between your islands, **🪙 500** to Snowy Peak, Jungle Falls or the Moon, and **🪙 2,000** to a world city like Lahore. The city price **includes the flight home**. Save up by playing any game, or (in the iOS app) fill the **🎟️ Ticket Jar** with short videos.
+- Flights cost coins at the 🎫 Check-in desk: **🪙 50** to hop between your islands, **🪙 500** to Snowy Peak, Jungle Falls or the Moon, and **🪙 200** to a world city like Lahore. The city price **includes the flight home**. Save up by playing any game, or (in the iOS app) fill the **🎟️ Ticket Jar** with short videos.
 - Changing your flight before you board gives the old ticket back.
 - In a city you get a **🛂 visa on arrival** for 3 city days (60 minutes of play). Your 📱 phone shows how long is left. You get a message at 15 and 5 minutes left: tap **Renew**. Most applications are approved, but sometimes one is rejected and you can try again 5 minutes later. If your visa runs out you're sent home to Sky Port. Your return ticket was already paid, so you lose no coins.
 
@@ -170,7 +170,7 @@ Tap **🚶 Walk around town** on the island map (or Phone ▸ Map) to walk aroun
 **Engine:** `js/sim/` is the rules of the world, written in pure JavaScript with no browser bits. It runs at 20 ticks a second, and players change the world only by sending commands through `LocalHost`. That means the same code can run on a server later for playing with friends. `js/world/gen/Town.js` builds the same town every time from one seed. The view (`js/world/*Scene.js`, `TownArt.js`) only draws.
 
 ## 🇵🇰 Lahore: the first World Tour city
-**🎫 Getting there:** a return ticket to Lahore costs **🪙 2,000** at the Sky Port check-in. Pick Lahore, fly the route, then tap **🚶 Walk into Lahore**. While you hold the ticket you can also jump in from 📱 Phone ▸ Map ▸ **Walk around Lahore**, and you can stay as long as you like (`FREE_VISA` in `js/world/Travel.js` turns the visa clock back on; `FREE_CITIES` makes cities free again).
+**🎫 Getting there:** a return ticket to Lahore costs **🪙 200** at the Sky Port check-in. Pick Lahore, fly the route, then tap **🚶 Walk into Lahore**. While you hold the ticket you can also jump in from 📱 Phone ▸ Map ▸ **Walk around Lahore**, and you can stay as long as you like (`FREE_VISA` in `js/world/Travel.js` turns the visa clock back on; `FREE_CITIES` makes cities free again).
 - **Arrival:** Officer Hina stamps your passport at Lahore Airport ("Assalam-o-Alaikum!") and your 🛂 visa starts. ✈️ Fly home from the airport desk or the phone (the ticket is already paid). Lahore remembers where you were.
 - **The city:** a big walkable city with the Walled City (brick lanes, havelis, Delhi, Lahori and Roshnai gates, the pigeon Chowk), the Badshahi Mosque and the Fort, Food Street, Anarkali Bazaar, Mall Road, Iqbal Park with the Minar-e-Pakistan, and the Ravi river.
 - **🛺 Rickshaws:** tap **Rickshaw**, pick where to go and pay 🪙 5–15 (free in Little mode). Say "Kitnay ka hai?" for a discount. The ride drives along the real roads; **⏩ Hurry** skips ahead.
@@ -421,7 +421,7 @@ Each unicorn has a favourite power that is extra strong (⭐ in the unicorn menu
 | Plane parts | 🛠️ Hangar | 120–300 |
 | Characters | 🎨 Character Studio (your first character is any kind, free) | 🐰 Bunny 300 · 🦊 Fox 500 · 🐼 Panda 800 · 🦜 Parrot 1,200 |
 | Hats, glasses, pets, power upgrades | 🛒 Banana Bazaar | as marked |
-| ✈️ A world city (Lahore) | Sky Port check-in | 2,000 return |
+| ✈️ A world city (Lahore) | Sky Port check-in | 200 return |
 
 **Balance:** a good Hill Rally run earns about 100–300 🪙, and daily challenges, 🎯 challenges and milestones add a few hundred more. So the first new car or world takes about a day of play, and the top items take a couple of weeks. Videos are a small bonus on top, never the main way to earn.
 
