@@ -43,9 +43,11 @@ const SPOTS = {
   airport: [0.5, 0.44], hangar: [0.2, 0.62], fly: [0.8, 0.62], tower: [0.83, 0.38],
   // 🐴 Pony Meadows
   stables: [0.3, 0.5], vet: [0.7, 0.5], bakery: [0.17, 0.74], salon: [0.83, 0.74], dino: [0.5, 0.42],
+  // 🎢 Fun Park
+  rescue: [0.2, 0.5], karts: [0.5, 0.4], fishing: [0.8, 0.5], park: [0.31, 0.78], sports: [0.69, 0.78],
 };
-const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' }, 3: { name: 'Sky Port', icon: '✈️' }, 4: { name: 'Pony Meadows', icon: '🐴' } };
-const LAST = 4;
+const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' }, 3: { name: 'Sky Port', icon: '✈️' }, 4: { name: 'Pony Meadows', icon: '🐴' }, 5: { name: 'Fun Park', icon: '🎢' } };
+const LAST = 5;
 const hubSave = () => (Save.data.games.hub ||= { bonus: 0, seen: 0, daily: {} });
 const HOME = [0.5, 0.86];
 // the games on an island (Banana Island has a door to the airport too)
@@ -215,13 +217,13 @@ export class HubScene extends Scene {
     // ⛵ boats sailing past
     for (let i = 0; i < 3; i++) { const dir = i % 2 ? -1 : 1, bx = dir > 0 ? ((t * (14 + i * 5) + i * 400) % (w + 200)) - 100 : w + 100 - ((t * (12 + i * 4) + i * 300) % (w + 200)), by = h * [0.255, 0.97, 0.265][i]; boat(ctx, bx, by + Math.sin(t * 2 + i) * 2, dir, ['#FF6B6B', '#FFD84D', '#6BB8FF'][i], t); }
     // the island (Sunny Isle is sandier, with flowers)
-    const sunny = this.isle === 2, sky = this.isle === 3, pony = this.isle === 4;
+    const sunny = this.isle === 2, sky = this.isle === 3, pony = this.isle === 4, fun = this.isle === 5;
     // bridges to the islands either side
     if (this.isle > 1) bridge(ctx, 0, h * 0.8, w * 0.1);
     if (this.isle < LAST) bridge(ctx, w * 0.9, h * 0.8, w * 0.1);
-    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : pony ? '#EFD9A8' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.64, w * 0.52, h * 0.42); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : pony ? '#9CDB74' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.615, w * 0.475, h * 0.355); ctx.fill();
-    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : pony ? '#86CF60' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.58, w * 0.38, h * 0.24); ctx.fill();
+    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : pony ? '#EFD9A8' : fun ? '#FFE0B8' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.64, w * 0.52, h * 0.42); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : pony ? '#9CDB74' : fun ? '#A8E08A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.615, w * 0.475, h * 0.355); ctx.fill();
+    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : pony ? '#86CF60' : fun ? '#92D472' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.58, w * 0.38, h * 0.24); ctx.fill();
     if (sky) skyPort(ctx, w, h, t);
     if (sunny) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + (i % 7) * 0.035; ctx.fillStyle = ['#FF8FB1', '#FFE06B', '#fff', '#B79CFF'][i % 4]; ell(ctx, w * (0.5 + Math.cos(a) * r * 1.9), h * (0.6 + Math.sin(a) * r * 1.05), 4, 4); ctx.fill(); }
     // paths from home to each building
@@ -229,7 +231,7 @@ export class HubScene extends Scene {
     for (const [x, y] of onIsle(this.isle).map(gm => spotOf(gm.id, this.isle)).filter(Boolean)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
     ctx.lineCap = 'butt';
     // decorations (unlocked with stars)
-    if ((D.has('palms') || sunny) && !sky && !pony) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
+    if ((D.has('palms') || sunny) && !sky && !pony && !fun) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
     if (sunny || sky || pony) { /* the other islands keep their own decorations */ }
     else if (D.has('lighthouse')) lighthouse(ctx, w * 0.965, h * 0.42, t);
     if (this.isle === 1) drawBananaLife(ctx, w, h, t, true);
@@ -454,6 +456,15 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'rescue': { // a red rescue station with a big door, a lookout tower and flashing lights
+      box(-44, -50, 70, 50, c, 4);
+      ctx.fillStyle = '#3A3F4A'; rr(ctx, -36, -36, 40, 36, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C9CED8'; for (let k = 0; k < 3; k++) ctx.fillRect(-36, -36 + k * 6, 40, 3);
+      ctx.fillStyle = '#F4D19B'; rr(ctx, 26, -76, 20, 76, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#B5523B'; ctx.beginPath(); ctx.moveTo(22, -76); ctx.lineTo(36, -90); ctx.lineTo(50, -76); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const on = Math.floor(t * 4) % 2; ctx.fillStyle = on ? '#5BC0FF' : '#FFD84D'; ell(ctx, -30, -56, 5, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = on ? '#FFD84D' : '#5BC0FF'; ell(ctx, -10, -56, 5, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFD84D'; ell(ctx, 36, -60, 5, 3, -0.5); ctx.fill(); ctx.stroke();
+      break; }
     case 'dino': { // a stone museum with columns and a long-necked dinosaur peeking over
       box(-44, -48, 88, 48, '#EDE4D3', 4); door();
       ctx.fillStyle = '#D9CBB0'; ctx.beginPath(); ctx.moveTo(-50, -48); ctx.lineTo(0, -66); ctx.lineTo(50, -48); ctx.closePath(); ctx.fill(); ctx.stroke();

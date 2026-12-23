@@ -46,6 +46,8 @@ export const GAMES = [
     blurb: 'Run the Banana Salon! Each client brings a wish card. Shampoo and rinse, pick the hairstyle and colour (fun pink and blue too), choose a top and a crown, glasses or face paint, then reveal the look in the mirror. Free Style mode hangs your looks on the wall.', freeText: 'Free', board: null },
   { id: 'dino', place: "🐴 Pony Meadows · Dino Museum", name: 'Dinosaur Dig', icon: '🦕', scene: 'dino', players: [1, 1], free: true, color: '#C9A27E', isle: 4,
     blurb: 'Dig up dinosaur fossils! The pick is fast but can crack a bone, the brush is slow and safe. Find every bone, then build the skeleton on its museum stand and watch it come to life. Six dinosaurs to discover.', freeText: 'Free', board: null },
+  { id: 'rescue', place: "🎢 Fun Park · Banana Rescue", name: 'Rescue Heroes', icon: '🚒', scene: 'rescue', players: [1, 1], free: true, color: '#E8584F', isle: 5,
+    blurb: 'Join Banana Rescue! Answer the radio, pick the fire engine, the ladder truck or the helicopter, and race to help: spray out fires and help pets down, raise the ladder to kittens up trees, and lift animals off flooded roofs. Go from Cadet to Chief.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)
