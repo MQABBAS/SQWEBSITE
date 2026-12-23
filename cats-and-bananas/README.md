@@ -322,6 +322,20 @@ A party game for **2–8 players on one phone or iPad**: no typing, no chat, no 
   - **🔁 Share code:** turn your squishy into a code like `SQ1-…` to give a friend, and type in a friend's code to try theirs on. It all works offline, and a code that doesn't check out is turned away.
 - Code: `js/games/squishy/Squishy.js` (rules and save, runs in Node), `SquishyScene.js` (a 48-point soft body with springs, smoothing and volume pressure), `SquishyArt.js` (drawing the squishies, accessories and backdrops) and `SquishyExtras.js` (sounds, the draw, paint, photo, quest and share panels, and the play date).
 
+## 🐴 Horse Stables (on 🐴 Pony Meadows, island 4)
+Cross the bridge from ✈️ Sky Port to **Pony Meadows**. Your first pony, **Biscuit**, is waiting in the red barn.
+- **🪮 Brush:** rub the brush over the mud spots until your pony sparkles.
+- **🧽 Wash:** scrub on lots of bubbles, then 🚿 rinse them all off.
+- **🍎 Feed:** drag an apple, carrot, hay or oats to its mouth. Every horse has a favourite.
+- **💧 Water:** tap the bucket. **🦶 Hooves:** tap all four hooves to pick out the stones. **💕 Pat** its head for a happy neigh.
+- **🎀 Style:** saddles, saddle pads, bridles, mane bows, flower crowns, ear bonnets, rugs, braids, and you can rename your horse.
+- **🐴 Horses:** 8 to collect: Biscuit, Pip the Shetland, Toffee, Misty, Patches, Midnight, Sultan the Arabian and Sparkle the unicorn.
+- **🏇 Trail rides:** Banana Meadow, Sunny Beach, Punjab Canal Fields and Snowy Peak Path. Jump logs and hay bales, splash through puddles, hold 🏇 GALLOP, grab apples and coins.
+- **🏅 Horse Show:** show jumping (Little Jumpers, Club Class, Champion Cup): tap JUMP just before each fence. A clear round wins 🥇. Plus **✨ Best Turned Out**: the judge checks how clean, fed and smart your horse looks (coins once a day).
+- **🏁 Pony Race:** race Clover, Dash and Ginger. Tap GALLOP in bursts and watch your puff bar.
+- Care never punishes: needs drift down gently while you're away but never below a calm floor. Care coins are capped each day.
+- **Little mode:** jumps happen by themselves and you can't knock a pole.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.

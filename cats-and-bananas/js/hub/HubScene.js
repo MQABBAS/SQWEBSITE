@@ -41,9 +41,11 @@ const SPOTS = {
   garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
   // ✈️ Sky Port
   airport: [0.5, 0.44], hangar: [0.2, 0.62], fly: [0.8, 0.62], tower: [0.83, 0.38],
+  // 🐴 Pony Meadows
+  stables: [0.3, 0.5], vet: [0.7, 0.5], bakery: [0.17, 0.74], salon: [0.83, 0.74], dino: [0.5, 0.42],
 };
-const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' }, 3: { name: 'Sky Port', icon: '✈️' } };
-const LAST = 3;
+const ISLES = { 1: { name: 'Banana Island', icon: '🏝️' }, 2: { name: 'Sunny Isle', icon: '🌴' }, 3: { name: 'Sky Port', icon: '✈️' }, 4: { name: 'Pony Meadows', icon: '🐴' } };
+const LAST = 4;
 const hubSave = () => (Save.data.games.hub ||= { bonus: 0, seen: 0, daily: {} });
 const HOME = [0.5, 0.86];
 // the games on an island (Banana Island has a door to the airport too)
@@ -213,13 +215,13 @@ export class HubScene extends Scene {
     // ⛵ boats sailing past
     for (let i = 0; i < 3; i++) { const dir = i % 2 ? -1 : 1, bx = dir > 0 ? ((t * (14 + i * 5) + i * 400) % (w + 200)) - 100 : w + 100 - ((t * (12 + i * 4) + i * 300) % (w + 200)), by = h * [0.255, 0.97, 0.265][i]; boat(ctx, bx, by + Math.sin(t * 2 + i) * 2, dir, ['#FF6B6B', '#FFD84D', '#6BB8FF'][i], t); }
     // the island (Sunny Isle is sandier, with flowers)
-    const sunny = this.isle === 2, sky = this.isle === 3;
+    const sunny = this.isle === 2, sky = this.isle === 3, pony = this.isle === 4;
     // bridges to the islands either side
     if (this.isle > 1) bridge(ctx, 0, h * 0.8, w * 0.1);
     if (this.isle < LAST) bridge(ctx, w * 0.9, h * 0.8, w * 0.1);
-    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.64, w * 0.52, h * 0.42); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.615, w * 0.475, h * 0.355); ctx.fill();
-    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.58, w * 0.38, h * 0.24); ctx.fill();
+    ctx.fillStyle = sunny ? '#FFE7A8' : sky ? '#E9E2D0' : pony ? '#EFD9A8' : '#F7DE9A'; ell(ctx, w * 0.5, h * 0.64, w * 0.52, h * 0.42); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = sunny ? '#A6E07A' : sky ? '#9ED68A' : pony ? '#9CDB74' : '#8ED66B'; ell(ctx, w * 0.5, h * 0.615, w * 0.475, h * 0.355); ctx.fill();
+    ctx.fillStyle = sunny ? '#93D66A' : sky ? '#8CCB78' : pony ? '#86CF60' : '#7CC95A'; ell(ctx, w * 0.5, h * 0.58, w * 0.38, h * 0.24); ctx.fill();
     if (sky) skyPort(ctx, w, h, t);
     if (sunny) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + (i % 7) * 0.035; ctx.fillStyle = ['#FF8FB1', '#FFE06B', '#fff', '#B79CFF'][i % 4]; ell(ctx, w * (0.5 + Math.cos(a) * r * 1.9), h * (0.6 + Math.sin(a) * r * 1.05), 4, 4); ctx.fill(); }
     // paths from home to each building
@@ -227,8 +229,8 @@ export class HubScene extends Scene {
     for (const [x, y] of onIsle(this.isle).map(gm => spotOf(gm.id, this.isle)).filter(Boolean)) { ctx.beginPath(); ctx.moveTo(w * HOME[0], h * HOME[1]); ctx.quadraticCurveTo(w * 0.5, h * 0.62, w * x, h * (y + 0.02)); ctx.stroke(); }
     ctx.lineCap = 'butt';
     // decorations (unlocked with stars)
-    if ((D.has('palms') || sunny) && !sky) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
-    if (sunny || sky) { /* the other islands keep their own decorations */ }
+    if ((D.has('palms') || sunny) && !sky && !pony) [[0.05, 0.62], [0.95, 0.62], [0.27, 0.9], [0.74, 0.9]].forEach(([x, y]) => palm(ctx, w * x, h * y, t));
+    if (sunny || sky || pony) { /* the other islands keep their own decorations */ }
     else if (D.has('lighthouse')) lighthouse(ctx, w * 0.965, h * 0.42, t);
     if (this.isle === 1) drawBananaLife(ctx, w, h, t, true);
     if (this.isle === 2 && D.has('fountain')) fountain(ctx, w * 0.5, h * 0.82, t);
@@ -437,6 +439,20 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = OUT; ell(ctx, -10, -22, 3, 4); ctx.fill(); ell(ctx, 10, -22, 3, 4); ctx.fill();
       ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-5, -14); ctx.quadraticCurveTo(0, -10, 5, -14); ctx.stroke();
       ctx.fillStyle = 'rgba(255,90,130,.45)'; ell(ctx, -18, -15, 6, 3.5); ctx.fill(); ell(ctx, 18, -15, 6, 3.5); ctx.fill();
+      ctx.restore(); break; }
+    case 'stables': { // a red barn with a hay loft and a horse looking out of the stable door
+      box(-44, -56, 88, 56, '#C0392B', 4);
+      ctx.fillStyle = '#A93226'; ctx.beginPath(); ctx.moveTo(-50, -54); ctx.lineTo(-30, -84); ctx.lineTo(30, -84); ctx.lineTo(50, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F2D58A'; rr(ctx, -10, -78, 20, 16, 3); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#FFF6E5'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-36, -48); ctx.lineTo(-36, -4); ctx.moveTo(36, -48); ctx.lineTo(36, -4); ctx.stroke(); ctx.strokeStyle = OUT;
+      ctx.fillStyle = '#5A3A22'; rr(ctx, -16, -40, 32, 40, [4, 4, 0, 0]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7A4E2D'; ctx.fillRect(-16, -18, 32, 18); ctx.strokeRect(-16, -18, 32, 18);
+      const nod = Math.sin(t * 2) * 2;
+      ctx.save(); ctx.translate(0, -22 + nod);
+      ctx.fillStyle = '#E8B866'; ell(ctx, 0, -6, 11, 13); ctx.fill(); ctx.stroke(); ell(ctx, 0, 4, 8, 6); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8, -16); ctx.lineTo(-10, -26); ctx.lineTo(-3, -18); ctx.moveTo(8, -16); ctx.lineTo(10, -26); ctx.lineTo(3, -18); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
+      ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
     default:
       box(-36, -60, 72, 60, c); door();

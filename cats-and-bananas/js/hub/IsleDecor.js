@@ -228,5 +228,32 @@ export function drawIsleLife(ctx, w, h, t, isle) {
     chase(ctx, w * 0.5, h * 0.92, t, 'black');
     ringSwimmer(ctx, w * 0.94, h * 0.38, t, 'grey', '#FF6B6B');
     iceCream(ctx, w * 0.33, h * 0.7, t);
+  } else if (isle === 4) {
+    paddock(ctx, w * 0.5, h * 0.66, w * 0.16, h * 0.08, t);
+    [[0.34, 0.9, 50], [0.66, 0.9, 50]].forEach(([fx, fy, bw], i) => flowerBed(ctx, w * fx, h * fy, bw, i * 7 + 11, t));
+    hayBales(ctx, w * 0.12, h * 0.56); hayBales(ctx, w * 0.9, h * 0.58);
+    chase(ctx, w * 0.42, h * 0.84, t, 'ginger');
+    for (let i = 0; i < 2; i++) butterfly(ctx, w * (0.4 + i * 0.2) + Math.sin(t * 0.7 + i * 2) * 30, h * 0.58 + Math.cos(t * 1.1 + i) * 14, t + i, ['#FFD84D', '#FF8FB1'][i]);
   }
+}
+
+// 🐴 a white-fenced paddock with a pony trotting round it
+function paddock(ctx, x, y, rx, ry, t) {
+  ctx.fillStyle = '#A6DE7E'; ell(ctx, x, y, rx, ry); ctx.fill();
+  const a = t * 0.6, px = x + Math.cos(a) * rx * 0.62, py = y + Math.sin(a) * ry * 0.5, dir = -Math.sin(a) >= 0 ? 1 : -1;
+  ctx.save(); ctx.translate(px, py); ctx.scale(dir, 1); ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  const b = Math.abs(Math.sin(t * 8)) * 2;
+  ctx.fillStyle = '#8A5A3B';
+  for (const lx of [-9, -5, 5, 9]) { ctx.fillRect(lx - 1.5, -10 - b, 3, 10 + b * (lx % 2 ? 0 : 0.5)); }
+  ell(ctx, 0, -14 - b, 13, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, -18 - b); ctx.lineTo(14, -28 - b); ctx.lineTo(20, -24 - b); ctx.lineTo(13, -15 - b); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3B2A20'; ctx.fillRect(-15, -16 - b, 3, 10);
+  ctx.restore();
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3;
+  for (let i = 0; i < 18; i++) { const k = i / 18 * Math.PI * 2; if (Math.sin(k) < -0.1) continue; const fx = x + Math.cos(k) * rx, fy = y + Math.sin(k) * ry; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 10); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(x, y - 7, rx, ry, 0, -0.1, Math.PI + 0.1); ctx.stroke();
+}
+function hayBales(ctx, x, y) {
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  for (const [dx, dy] of [[-12, 0], [12, 0], [0, -12]]) { ctx.fillStyle = '#F2D58A'; rr(ctx, x + dx - 11, y + dy - 10, 22, 12, 3); ctx.fill(); ctx.stroke(); }
 }

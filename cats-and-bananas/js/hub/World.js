@@ -11,6 +11,7 @@ export const ISLANDS = [
   { id: 1, name: 'Banana Island', icon: '🏝️', blurb: 'Your home town: the Story Tree, Dash Track, Hill Road and Builder\'s Yard.' },
   { id: 2, name: 'Sunny Isle', icon: '🌴', blurb: 'Garden, bridges over the gaps, the Obby Park and party games.' },
   { id: 3, name: 'Sky Port', icon: '✈️', blurb: 'The airport: your gateway to the whole world.' },
+  { id: 4, name: 'Pony Meadows', icon: '🐴', blurb: 'Horses and ponies: the stables, trail rides and the horse show.' },
 ];
 
 // 🌍 The World Tour: built one city at a time: Lahore is open, Paris comes next

@@ -169,7 +169,7 @@ export function openPhone(game, { isle = 1, app = null } = {}) {
     },
     games() {
       const groups = [['🏠 My Home', g => g.place?.startsWith('🏠')], ['🏝️ Banana Island', g => isleOf(g) === 1 && !g.place?.startsWith('🏠')],
-        ['🌴 Sunny Isle', g => isleOf(g) === 2 && !g.place?.startsWith('🏠')], ['✈️ Sky Port', g => isleOf(g) === 3]];
+        ['🌴 Sunny Isle', g => isleOf(g) === 2 && !g.place?.startsWith('🏠')], ['✈️ Sky Port', g => isleOf(g) === 3], ['🐴 Pony Meadows', g => isleOf(g) === 4]];
       return `<p class="ph-note">Tap a game to play it straight away.</p>` + groups.map(([h, f]) => {
         const list = GAMES.filter(f); if (!list.length) return '';
         return `<h4>${h}</h4><div class="ph-games">${list.map(g => `<button class="ph-game" data-play="${g.id}" style="--gc:${g.color}"><span>${g.icon}</span><b>${esc(g.name)}</b><small>${g.players[1] > 1 ? `👫 ${g.players[0]}–${g.players[1]}` : '👤 1'}</small></button>`).join('')}</div>`;
