@@ -896,3 +896,10 @@ body.big-buttons #hud { --btn: clamp(64px, 16vmin, 120px); }
 .vt-brow span { display: flex; gap: 2px; flex-wrap: wrap; }
 .vt-brow i { font-style: normal; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #F1EAF9; font-size: 16px; color: #b9a; }
 .vt-brow i.got { background: #C8F5DE; }
+
+/* 🍰 Bakery */
+.bk-bar .bk-big { padding: 0 22px; font-size: clamp(20px, 5vmin, 28px); }
+.bk-bar .bk-big span { display: inline !important; }
+.bk-bar .bk-ok { background: linear-gradient(#C8F5DE, #7CE8A3); }
+.bk-sw { display: inline-block; width: 1em; height: 1em; border-radius: 50%; border: 3px solid var(--brown); vertical-align: middle; }
+.bk-glow { animation: vtglow 1s ease-in-out infinite; }

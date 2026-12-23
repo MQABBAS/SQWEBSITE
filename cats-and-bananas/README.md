@@ -345,6 +345,14 @@ The **Banana Pet Clinic** sits next to the stables. Three pets wait with their o
 - **7 kinds of patient:** kittens, puppies and bunnies first; fox cubs and chicks after 4 patients; panda cubs and parrots after 9.
 - The 📒 **patient book** ticks off every animal and problem you've helped.
 
+## 🧁 Bakery & Café (on 🐴 Pony Meadows)
+Run the **Banana Bakery**. Each customer shows an order card: the treat, the icing colour, the toppings and sometimes a drink.
+- **Bake:** pick a cupcake, cookie, doughnut, cake slice or pancakes and take it out of the oven when the needle is in the ✨ golden zone (wider for Little, narrower for Pro). Leave it too long and it comes out toasty.
+- **Ice and top:** pick one of 6 icing flavours and rub to spread it, then pick toppings (sprinkles, cherries, choc chips, strawberries, banana slices, candles) and tap them onto the treat.
+- **Drinks:** pour hot chocolate, lemonade or a milkshake. Hold to pour and let go at the line.
+- **Stars and coins:** 3 stars when everything matches. Nothing fails: a mistake only costs a star. Six customers make a day, then you get a day summary.
+- New treats, toppings and drinks unlock as you serve more customers.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.
