@@ -214,7 +214,7 @@ export function drawBananaLife(ctx, w, h, t, back) {
 // 🌴 Sunny Isle and ✈️ Sky Port get some life too
 export function drawIsleLife(ctx, w, h, t, isle) {
   if (isle === 2) {
-    [[0.33, 0.78, 60], [0.6, 0.78, 50], [0.5, 0.56, 50]].forEach(([fx, fy, bw], i) => flowerBed(ctx, w * fx, h * fy, bw, i * 5 + 3, t));
+    [[0.33, 0.78, 60], [0.5, 0.56, 50]].forEach(([fx, fy, bw], i) => flowerBed(ctx, w * fx, h * fy, bw, i * 5 + 3, t));
     umbrella(ctx, w * 0.7, h * 0.94, '#FFD84D', '😸');
     ringSwimmer(ctx, w * 0.06, h * 0.38, t, 'ginger', '#7FD17A');
     dolphin(ctx, w * 0.93, h * 0.45, t + 3);
