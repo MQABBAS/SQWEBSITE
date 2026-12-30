@@ -393,6 +393,13 @@ Race Ziggy 🦊, Pip 🐰 and Bongo 🐼 in top-down go-karts.
 - **Fish book:** every kind with your biggest catch; missing ones show as shadows. One ⭐ per kind.
 - **Ages:** Little's line never snaps and bites come quickly; Pro's bite window is short, tapping early scares the fish, and rare fish pull hard.
 
+## 🖌️ Paint Studio (on 🌴 Sunny Isle)
+- **Draw anything:** 14 brushes (pen, pencil, marker, crayon, paintbrush with bristles, watercolour, spray can, chalk, glitter, rainbow, neon, calligraphy, pattern and eraser), a 🪣 paint bucket, ⭐ stamps, 🦄 stickers, 🔷 shapes (outline or filled), 🔤 words in 4 fonts and a 💉 colour picker. Size and see-through sliders; a stylus draws thinner and thicker with pressure.
+- **Any colour:** 24 ready colours, a surprise colour and a full colour chooser.
+- **Paper:** 16 papers (white, sketchbook, notebook, squared, dotted, brown paper, art canvas, watercolour paper, chalkboard, black, pink and mint card, blue sky, sunset, starry night, see-through) in 4 sizes (landscape, portrait, square, banner), plus 8 colouring pages whose outlines stay on top while you colour.
+- **Mirror drawing:** 🦋 mirror, ❄️ 4-way and 🔆 kaleidoscope. Undo and redo (40 steps, Ctrl+Z / Ctrl+Y), pinch or ➕➖ to zoom, ✋ to move around.
+- **Then play with it:** 💾 save to your gallery (40 per player, kept on the device; 🪙 20 for the first, 5 after), 📤 share or download a PNG, ✨ bring it to life (wobble, bounce, dance, float, flip or party, with the paper cut away) or 🧩 turn it into a jigsaw (6 to 24 pieces). Your unfinished picture is kept for next time.
+
 ## 🎨 Doodle Lab
 Draw it, and it comes alive!
 - **🚗 Doodle Car:** draw a car body, tap on 2 or 3 wheels (small, medium or big), and watch it drive on the test track straight away. Its ⚡ speed, 🛞 grip, 🤸 balance and 🪶 weight come from the shape you drew. Name it, then drive it in 🏁 Hill Rally, where it can be upgraded like any other car and keeps its own best distance.

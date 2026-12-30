@@ -38,7 +38,7 @@ const SPOTS = {
   rally: [0.15, 0.5], dash: [0.32, 0.42], airport1: [0.5, 0.39], arcade: [0.68, 0.42], blockpop: [0.85, 0.5],
   story: [0.13, 0.8], build: [0.31, 0.72], doodle: [0.69, 0.72], party: [0.87, 0.8], squishy: [0.5, 0.69],
   // 🌴 Sunny Isle
-  garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66],
+  garden: [0.22, 0.6], bridge: [0.44, 0.42], obby: [0.68, 0.42], guess: [0.84, 0.66], artstudio: [0.64, 0.8],
   // ✈️ Sky Port
   airport: [0.5, 0.44], hangar: [0.2, 0.62], fly: [0.8, 0.62], tower: [0.83, 0.38],
   // 🐴 Pony Meadows
@@ -456,6 +456,17 @@ export function building(ctx, g, x, y, t) {
       ctx.fillStyle = '#FFF3D6'; ell(ctx, 0, -18, 6, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(-2, -12, 4, 10);
       ctx.fillStyle = OUT; ell(ctx, -5, -8, 1.8, 2.2); ctx.fill(); ell(ctx, 5, -8, 1.8, 2.2); ctx.fill();
       ctx.restore(); break; }
+    case 'artstudio': { // a pink art studio with a big round window, an easel out front and a paint-splat roof
+      box(-38, -42, 64, 42, c, 4);
+      ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.moveTo(-44, -42); ctx.quadraticCurveTo(-6, -64, 32, -42); ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (const [x, y, col] of [[-26, -48, '#5BC0FF'], [-8, -54, '#E53935'], [12, -49, '#7CE8A3']]) { ctx.fillStyle = col; ell(ctx, x, y, 4, 3); ctx.fill(); }
+      ctx.fillStyle = '#BDE8FF'; ell(ctx, -18, -24, 9, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; rr(ctx, 0, -26, 16, 26, 3); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#8A5A33'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(36, 2); ctx.lineTo(44, -32); ctx.lineTo(52, 2); ctx.moveTo(44, -32); ctx.lineTo(44, 2); ctx.stroke();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.fillStyle = '#fff'; rr(ctx, 33, -30, 22, 18, 2); ctx.fill(); ctx.stroke();
+      const hue = (t * 60) % 360; ctx.strokeStyle = `hsl(${hue},85%,55%)`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(37, -18); ctx.quadraticCurveTo(44, -28 + Math.sin(t * 2) * 3, 51, -18); ctx.stroke();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+      break; }
     case 'fishing': { // a blue boathouse on stilts with a little dock, a bobbing float and a jumping fish
       ctx.fillStyle = '#5BA8E0'; ell(ctx, 6, 2, 54, 10); ctx.fill(); ctx.stroke();
       box(-40, -44, 56, 40, c, 4);

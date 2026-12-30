@@ -49,6 +49,7 @@ const THEMES = {
   // 🌱 Banana Garden (sunny and bouncy)
   garden: { base: 494, tempo: 0.26, wave: 'triangle', notes: [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 5, 4, 2], bass: [0, 0, 5, 5, 7, 7, 0, 0] },
   // 🎣 Fishing: lazy, lapping water
+  artstudio: { base: 392, tempo: 0.34, wave: 'triangle', notes: [0, 4, 7, 11, 9, 7, 4, 2, 4, 7, 9, 7, 4, 2, 0, -1], bass: [0, 0, 9, 9, 5, 5, 7, 7] },
   fishing: { base: 330, tempo: 0.3, wave: 'triangle', notes: [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 4, 2, 0, -1], bass: [0, 0, 5, 5, 0, 0, 7, 7] },
   // 🏎️ Go-Karts: fast and zippy
   karts: { base: 392, tempo: 0.15, wave: 'square', notes: [0, 7, 12, 7, 0, 7, 12, 14, 12, 7, 5, 7, 0, 4, 7, 12], bass: [0, 0, 7, 7, 5, 5, 7, 7] },

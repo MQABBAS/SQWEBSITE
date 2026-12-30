@@ -52,6 +52,8 @@ export const GAMES = [
     blurb: 'Pick a kart colour and race Ziggy, Pip and Bongo round four tracks: the Fun Park Loop, a sandy wiggle, a pretzel-shaped figure eight and a mountain zigzag. Gas is automatic, so you just steer. Hit the boost pads, grab coins and finish in the top three to open the next track.', freeText: 'Free', board: null },
   { id: 'fishing', place: "🎢 Fun Park · Fishing Dock", name: 'Fishing & Aquarium', icon: '🎣', scene: 'fishing', players: [1, 1], free: true, color: '#4FA3E3', isle: 5,
     blurb: 'Cast your line at the Lily Pond, the Rushy River and the Sparkle Sea. Tap at the big dip, then reel gently so the line never snaps. Keep your catch in your own aquarium, feed them and decorate the tank, or let them swim free. 15 fish to find for the fish book.', freeText: 'Free', board: null },
+  { id: 'artstudio', place: "🌴 Sunny Isle · Paint Studio", name: 'Paint Studio', icon: '🖌️', scene: 'artstudio', players: [1, 1], free: true, color: '#FF8FB1', isle: 2,
+    blurb: 'Draw anything you like! 14 brushes (pencil, crayon, paintbrush, watercolour, spray, glitter, rainbow, neon and more), any colour you want, a paint bucket, stamps, stickers, shapes and words. 16 papers in 4 sizes, colouring pages and mirror drawing. Then save it, share it, bring it to life or turn it into a jigsaw.', freeText: 'Free', board: null },
 ];
 
 // ✈️ Sky Port (the airport island)
